@@ -343,6 +343,19 @@ describe('EditorMachineTranslationTab', () => {
       expect(CatToolStore.setJobMetadata).not.toHaveBeenCalled()
       expect(CatToolStore.emitChange).not.toHaveBeenCalled()
     })
+
+    test('does not refresh contributions when CatToolStore has no job metadata yet', async () => {
+      CatToolStore.getJobMetadata.mockReturnValue(undefined)
+
+      const {rerender} = renderComponent()
+      reRenderComponent(rerender, {...baseTemplate, mtQualityValueInEditor: 90})
+
+      await waitFor(() =>
+        expect(CatToolStore.getJobMetadata).toHaveBeenCalled(),
+      )
+
+      expect(SegmentActions.getContributions).not.toHaveBeenCalled()
+    })
   })
 
   describe('contribution matches refresh', () => {
@@ -351,11 +364,13 @@ describe('EditorMachineTranslationTab', () => {
       expect(SegmentActions.getContributions).not.toHaveBeenCalled()
     })
 
-    test('calls getContributions for the current segment when mtQualityValueInEditor changes', () => {
+    test('calls getContributions for the current segment when mtQualityValueInEditor changes', async () => {
       const {rerender} = renderComponent()
       reRenderComponent(rerender, {...baseTemplate, mtQualityValueInEditor: 90})
 
-      expect(SegmentActions.getContributions).toHaveBeenCalledTimes(1)
+      await waitFor(() =>
+        expect(SegmentActions.getContributions).toHaveBeenCalledTimes(1),
+      )
       expect(SegmentActions.getContributions).toHaveBeenCalledWith(
         SegmentStore.getCurrentSegmentId(),
         crossLanguageMatches,
@@ -363,7 +378,7 @@ describe('EditorMachineTranslationTab', () => {
       )
     })
 
-    test('calls getContributions when a tracked mt.extra value changes', () => {
+    test('calls getContributions when a tracked mt.extra value changes', async () => {
       const initialTemplate = {
         ...baseTemplate,
         mt: {extra: {lara_style: 'faithful'}},
@@ -374,7 +389,9 @@ describe('EditorMachineTranslationTab', () => {
         mt: {extra: {lara_style: 'creative'}},
       })
 
-      expect(SegmentActions.getContributions).toHaveBeenCalledTimes(1)
+      await waitFor(() =>
+        expect(SegmentActions.getContributions).toHaveBeenCalledTimes(1),
+      )
       expect(SegmentActions.getContributions).toHaveBeenCalledWith(
         SegmentStore.getCurrentSegmentId(),
         crossLanguageMatches,
@@ -382,20 +399,51 @@ describe('EditorMachineTranslationTab', () => {
       )
     })
 
-    test('does not call getContributions again on an unchanged re-render', () => {
+    test('does not call getContributions before updateJobMetadata resolves', async () => {
+      let resolveUpdate
+      updateJobMetadata.mockReturnValueOnce(
+        new Promise((resolve) => {
+          resolveUpdate = resolve
+        }),
+      )
+
+      const {rerender} = renderComponent()
+      reRenderComponent(rerender, {...baseTemplate, mtQualityValueInEditor: 90})
+
+      expect(updateJobMetadata).toHaveBeenCalledTimes(1)
+      expect(SegmentActions.getContributions).not.toHaveBeenCalled()
+
+      resolveUpdate({})
+
+      await waitFor(() =>
+        expect(SegmentActions.getContributions).toHaveBeenCalledTimes(1),
+      )
+      expect(SegmentActions.getContributions).toHaveBeenCalledWith(
+        SegmentStore.getCurrentSegmentId(),
+        crossLanguageMatches,
+        true,
+      )
+    })
+
+    test('does not call getContributions again on an unchanged re-render', async () => {
       const {rerender} = renderComponent()
       const changedTemplate = {...baseTemplate, mtQualityValueInEditor: 90}
       reRenderComponent(rerender, changedTemplate)
       reRenderComponent(rerender, changedTemplate)
 
+      await waitFor(() =>
+        expect(SegmentActions.getContributions).toHaveBeenCalledTimes(1),
+      )
+      await Promise.resolve()
       expect(SegmentActions.getContributions).toHaveBeenCalledTimes(1)
     })
 
-    test('does not call getContributions when is_cattool is false', () => {
+    test('does not call getContributions when is_cattool is false', async () => {
       global.config.is_cattool = false
       const {rerender} = renderComponent()
       reRenderComponent(rerender, {...baseTemplate, mtQualityValueInEditor: 90})
 
+      await Promise.resolve()
       expect(SegmentActions.getContributions).not.toHaveBeenCalled()
     })
   })
