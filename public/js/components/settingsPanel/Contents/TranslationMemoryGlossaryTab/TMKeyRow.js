@@ -52,6 +52,11 @@ import {
   DropdownMenu,
 } from '../../../common/DropdownMenu/DropdownMenu'
 import Tooltip from '../../../common/Tooltip'
+import {
+  Checkbox,
+  CHECKBOX_SIZE,
+  CHECKBOX_STATE,
+} from '../../../common/Checkbox'
 
 export const TMKeyRow = ({row, onExpandRow}) => {
   const {isImportTMXInProgress} = useContext(CreateProjectContext)
@@ -81,6 +86,12 @@ export const TMKeyRow = ({row, onExpandRow}) => {
 
   const isMMSharedKey = row.id === SPECIAL_ROWS_ID.defaultTranslationMemory
   const isOwner = isOwnerOfKey(row.key)
+  // A key the job owner chose, seen by someone else who has it in their keyring:
+  // only the owner can change how the job uses it
+  const isJobOwnerKey = Boolean(row.isJobOwnerKey)
+  const jobOwnerKeyTitle = isJobOwnerKey
+    ? {title: 'Set by the project owner'}
+    : {}
   const getPublicMatches = currentProjectTemplate.get_public_matches
   const publicTmPenalty = currentProjectTemplate.public_tm_penalty
 
@@ -89,8 +100,8 @@ export const TMKeyRow = ({row, onExpandRow}) => {
     setIsUpdating(row.w ?? false)
   }, [row.r, row.w])
 
-  const onChangeIsLookup = (e) => {
-    const isLookup = e.currentTarget.checked
+  const onChangeIsLookup = (isChecked) => {
+    const isLookup = isChecked
     if (
       isLookup &&
       !row.isActive &&
@@ -117,8 +128,8 @@ export const TMKeyRow = ({row, onExpandRow}) => {
     setIsLookup(isLookup)
   }
 
-  const onChangeIsUpdating = (e) => {
-    const isUpdating = e.currentTarget.checked
+  const onChangeIsUpdating = (isChecked) => {
+    const isUpdating = isChecked
     updateRow({isLookup, isUpdating})
     setIsUpdating(isUpdating)
   }
@@ -384,12 +395,17 @@ export const TMKeyRow = ({row, onExpandRow}) => {
                 This resource is also linked to your ModernMT account:
               </span>
               <div>
-                <input
-                  checked={deleteTmKeyRemoveFrom.current.MMT}
-                  onChange={(e) => {
-                    deleteTmKeyRemoveFrom.current.MMT = e.currentTarget.checked
+                <Checkbox
+                  value={
+                    deleteTmKeyRemoveFrom.current.MMT
+                      ? CHECKBOX_STATE.CHECKED
+                      : CHECKBOX_STATE.UNCHECKED
+                  }
+                  size={CHECKBOX_SIZE.SMALL}
+                  onChange={(isChecked) => {
+                    deleteTmKeyRemoveFrom.current.MMT = isChecked
                   }}
-                  type="checkbox"
+                  testId="delete-remove-from-mmt"
                 />
                 Permanently delete it from my ModernMT account
               </div>
@@ -403,12 +419,17 @@ export const TMKeyRow = ({row, onExpandRow}) => {
               )}
               <span>This resource is also linked to your Lara account:</span>
               <div>
-                <input
-                  checked={deleteTmKeyRemoveFrom.current.Lara}
-                  onChange={(e) => {
-                    deleteTmKeyRemoveFrom.current.Lara = e.currentTarget.checked
+                <Checkbox
+                  value={
+                    deleteTmKeyRemoveFrom.current.Lara
+                      ? CHECKBOX_STATE.CHECKED
+                      : CHECKBOX_STATE.UNCHECKED
+                  }
+                  size={CHECKBOX_SIZE.SMALL}
+                  onChange={(isChecked) => {
+                    deleteTmKeyRemoveFrom.current.Lara = isChecked
                   }}
-                  type="checkbox"
+                  testId="delete-remove-from-lara"
                 />
                 Permanently delete it from my Lara account
               </div>
@@ -427,24 +448,32 @@ export const TMKeyRow = ({row, onExpandRow}) => {
                   accounts:
                 </span>
                 <div>
-                  <input
-                    checked={deleteTmKeyRemoveFrom.current.Lara}
-                    onChange={(e) => {
-                      deleteTmKeyRemoveFrom.current.Lara =
-                        e.currentTarget.checked
+                  <Checkbox
+                    value={
+                      deleteTmKeyRemoveFrom.current.Lara
+                        ? CHECKBOX_STATE.CHECKED
+                        : CHECKBOX_STATE.UNCHECKED
+                    }
+                    size={CHECKBOX_SIZE.SMALL}
+                    onChange={(isChecked) => {
+                      deleteTmKeyRemoveFrom.current.Lara = isChecked
                     }}
-                    type="checkbox"
+                    testId="delete-remove-from-lara"
                   />
                   Permanently delete it from my Lara account
                 </div>
                 <div>
-                  <input
-                    checked={deleteTmKeyRemoveFrom.current.MMT}
-                    onChange={(e) => {
-                      deleteTmKeyRemoveFrom.current.MMT =
-                        e.currentTarget.checked
+                  <Checkbox
+                    value={
+                      deleteTmKeyRemoveFrom.current.MMT
+                        ? CHECKBOX_STATE.CHECKED
+                        : CHECKBOX_STATE.UNCHECKED
+                    }
+                    size={CHECKBOX_SIZE.SMALL}
+                    onChange={(isChecked) => {
+                      deleteTmKeyRemoveFrom.current.MMT = isChecked
                     }}
-                    type="checkbox"
+                    testId="delete-remove-from-mmt"
                   />
                   Permanently delete it from my ModernMT account
                 </div>
@@ -509,31 +538,36 @@ export const TMKeyRow = ({row, onExpandRow}) => {
 
   return (
     <Fragment>
-      <div className="tm-key-lookup align-center">
-        <input
-          checked={isLookup}
+      <div className="tm-key-lookup align-center" {...jobOwnerKeyTitle}>
+        <Checkbox
+          value={isLookup ? CHECKBOX_STATE.CHECKED : CHECKBOX_STATE.UNCHECKED}
+          size={CHECKBOX_SIZE.SMALL}
           onChange={onChangeIsLookup}
           disabled={
             (!isOwner && !isMMSharedKey) ||
             (isMMSharedKey && !config.ownerIsMe) ||
-            row.isTmFromFile
+            row.isTmFromFile ||
+            isJobOwnerKey
           }
-          type="checkbox"
-          data-testid={`tmkey-lookup-${row.id}`}
+          testId={`tmkey-lookup-${row.id}`}
         />
       </div>
-      <div className="tm-key-update align-center">
+      <div className="tm-key-update align-center" {...jobOwnerKeyTitle}>
         {row.isActive && (
-          <input
-            checked={isMMSharedKey ? isMMSharedUpdateChecked : isUpdating}
+          <Checkbox
+            value={
+              (isMMSharedKey ? isMMSharedUpdateChecked : isUpdating)
+                ? CHECKBOX_STATE.CHECKED
+                : CHECKBOX_STATE.UNCHECKED
+            }
+            size={CHECKBOX_SIZE.SMALL}
             onChange={onChangeIsUpdating}
-            type="checkbox"
-            disabled={isMMSharedKey || !isOwner}
+            disabled={isMMSharedKey || !isOwner || isJobOwnerKey}
             {...(isMMSharedKey &&
               isMMSharedUpdateChecked && {
                 title: 'Add a private resource to disable updating',
               })}
-            data-testid={`tmkey-update-${row.id}`}
+            testId={`tmkey-update-${row.id}`}
           />
         )}
       </div>
@@ -557,6 +591,7 @@ export const TMKeyRow = ({row, onExpandRow}) => {
         </div>
       </Tooltip>
       {isOwner &&
+        !isJobOwnerKey &&
         row.isActive &&
         isLookup &&
         ((isMMSharedKey && config.ownerIsMe) || !isMMSharedKey) && (

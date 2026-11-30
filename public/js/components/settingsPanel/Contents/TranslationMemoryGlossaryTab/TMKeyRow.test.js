@@ -272,6 +272,69 @@ test('delete: with no other templates involved, expands the DeleteResource row d
   ).toBeInTheDocument()
 })
 
+test('delete: checking the ModernMT removal checkbox requests removal from ModernMT', async () => {
+  const user = userEvent.setup()
+  const row = baseRow()
+  deleteTmKey.mockResolvedValue({})
+  getTmKeyEnginesInfo.mockResolvedValue(['MMT'])
+
+  render(<Wrapper row={row} />)
+
+  await act(async () => user.click(screen.getByTestId('tm-row-menu')))
+  await act(async () => user.click(screen.getByTestId('delete-resource')))
+
+  await act(async () =>
+    user.click(screen.getByTestId('delete-remove-from-mmt')),
+  )
+  await act(async () => user.click(screen.getByText('Confirm')))
+
+  expect(deleteTmKey).toHaveBeenCalledWith({key: row.key, removeFrom: 'MMT'})
+})
+
+test('delete: checking the Lara removal checkbox requests removal from Lara', async () => {
+  const user = userEvent.setup()
+  const row = baseRow()
+  deleteTmKey.mockResolvedValue({})
+  getTmKeyEnginesInfo.mockResolvedValue(['Lara'])
+
+  render(<Wrapper row={row} />)
+
+  await act(async () => user.click(screen.getByTestId('tm-row-menu')))
+  await act(async () => user.click(screen.getByTestId('delete-resource')))
+
+  await act(async () =>
+    user.click(screen.getByTestId('delete-remove-from-lara')),
+  )
+  await act(async () => user.click(screen.getByText('Confirm')))
+
+  expect(deleteTmKey).toHaveBeenCalledWith({key: row.key, removeFrom: 'Lara'})
+})
+
+test('delete: when both MMT and Lara are linked, checking both checkboxes requests removal from both', async () => {
+  const user = userEvent.setup()
+  const row = baseRow()
+  deleteTmKey.mockResolvedValue({})
+  getTmKeyEnginesInfo.mockResolvedValue(['MMT', 'Lara'])
+
+  render(<Wrapper row={row} />)
+
+  await act(async () => user.click(screen.getByTestId('tm-row-menu')))
+  await act(async () => user.click(screen.getByTestId('delete-resource')))
+
+  await act(async () =>
+    user.click(screen.getByTestId('delete-remove-from-lara')),
+  )
+  await act(async () =>
+    user.click(screen.getByTestId('delete-remove-from-mmt')),
+  )
+  await act(async () => user.click(screen.getByText('Confirm')))
+
+  expect(deleteTmKey).toHaveBeenCalledWith({
+    key: row.key,
+    removeFrom: 'Lara,MMT',
+  })
+})
+
 test('delete: with other templates involved, opens the confirmation modal listing them', async () => {
   const user = userEvent.setup()
   const row = baseRow()
@@ -504,4 +567,42 @@ test('the MM shared key row shows the public translation memory icon and hides t
   expect(
     screen.getByTestId(`tmkey-row-name-${row.id}`),
   ).toHaveClass('tm-key-row-name-disabled')
+})
+
+test('a key the job owner chose is locked for someone else: no lookup, update or penalty change', async () => {
+  const user = userEvent.setup()
+  const row = {...baseRow(), owner: true, isJobOwnerKey: true, w: false}
+  const setTmKeys = jest.fn()
+
+  render(<Wrapper row={row} setTmKeys={setTmKeys} />)
+
+  const lookup = screen.getByTestId(`tmkey-lookup-${row.id}`)
+  const update = screen.getByTestId(`tmkey-update-${row.id}`)
+  expect(lookup).toBeDisabled()
+  expect(update).toBeDisabled()
+  expect(lookup).toBeChecked()
+  expect(update).not.toBeChecked()
+  // the lookup and update cells explain why
+  expect(screen.getAllByTitle('Set by the project owner')).toHaveLength(2)
+  expect(screen.queryByText('Add penalty')).not.toBeInTheDocument()
+
+  await user.click(update)
+  expect(setTmKeys).not.toHaveBeenCalled()
+
+  // The name and TMX import stay available to a keyring owner
+  expect(screen.getByTestId(`tmkey-row-name-${row.id}`)).toBeEnabled()
+  expect(screen.getByTestId('tm-row-import-tmx')).toBeInTheDocument()
+})
+
+test('the job owner keeps full control of the same key', () => {
+  const row = {...baseRow(), owner: true, isJobOwnerKey: false}
+
+  render(<Wrapper row={row} />)
+
+  expect(screen.getByTestId(`tmkey-lookup-${row.id}`)).toBeEnabled()
+  expect(screen.getByTestId(`tmkey-update-${row.id}`)).toBeEnabled()
+  expect(
+    screen.queryByTitle('Set by the project owner'),
+  ).not.toBeInTheDocument()
+  expect(screen.getByText('Add penalty')).toBeInTheDocument()
 })

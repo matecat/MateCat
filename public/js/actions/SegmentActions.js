@@ -62,6 +62,53 @@ import {getTranslationMismatches as getTranslationMismatchesApi} from '../api/ge
 import TextUtils from '../utils/textUtils'
 import {TAB} from '../constants/SegmentTabConstants'
 
+// How long a segment waits for its SSE glossary result before it can be
+// requested again. Under load the queue is slow, not empty: a short timeout
+// re-enqueues the same segment and adds to the load.
+export const GLOSSARY_PENDING_TIMEOUT_MS = 60000
+
+/**
+ * Segments whose glossary was requested and has not arrived yet, keyed by
+ * segment id, valued by the timer that expires the wait.
+ *
+ * The glossary `_get` POST only acknowledges that the request was queued: the
+ * terms arrive later through the SSE `glossary_get` event. A segment stays
+ * pending until then, so opening segments while the queue is slow does not
+ * enqueue the same request again. The timer frees it if the result never
+ * arrives (a worker failure, a lost message).
+ */
+const pendingGlossaryRequests = new Map()
+
+const isGlossaryPending = (sid) => pendingGlossaryRequests.has(String(sid))
+
+const clearPendingGlossary = (sid) => {
+  const key = String(sid)
+  clearTimeout(pendingGlossaryRequests.get(key))
+  pendingGlossaryRequests.delete(key)
+}
+
+const markGlossaryPending = (sid) => {
+  clearPendingGlossary(sid)
+  const key = String(sid)
+  pendingGlossaryRequests.set(
+    key,
+    setTimeout(
+      () => pendingGlossaryRequests.delete(key),
+      GLOSSARY_PENDING_TIMEOUT_MS,
+    ),
+  )
+}
+
+const requestGlossary = (sid, source) => {
+  markGlossaryPending(sid)
+  //Response inside SSE Channel
+  getGlossaryForSegment({idSegment: sid, source}).catch(() => {
+    // Nothing was queued, so no result will arrive: allow a retry.
+    clearPendingGlossary(sid)
+    OfflineUtils.failedConnection()
+  })
+}
+
 // Async-loaded to break circular dependency for static analysis.
 let _SegmentsFilterUtil
 let _SetTranslationUtil
@@ -83,6 +130,17 @@ const getSetTranslationUtil = () => {
     throw new Error('[SegmentActions] SetTranslationUtil not loaded yet')
   return _SetTranslationUtil
 }
+
+// Segments sent in a single bulk status change request
+const BULK_STATUS_CHUNK_SIZE = 100
+const MAX_LISTED_SEGMENT_IDS = 20
+
+const listSegmentIds = (ids) =>
+  ids.length > MAX_LISTED_SEGMENT_IDS
+    ? `${ids.slice(0, MAX_LISTED_SEGMENT_IDS).join(', ')} and ${
+        ids.length - MAX_LISTED_SEGMENT_IDS
+      } more`
+    : ids.join(', ')
 
 const SegmentActions = {
   localStorageCommentsClosed:
@@ -195,6 +253,11 @@ const SegmentActions = {
     this.closeIssuesPanel()
   },
   saveSegmentBeforeClose: function (segment) {
+    // An empty target is never saved: leaving it, show again the translation the server holds
+    if (!segment.translation && segment.savedTranslation) {
+      SegmentActions.restoreSavedTranslation(segment)
+      return Promise.resolve()
+    }
     if (getSetTranslationUtil().translationIsToSaveBeforeClose(segment)) {
       return getSetTranslationUtil().segmentTranslation(
         segment,
@@ -205,6 +268,12 @@ const SegmentActions = {
     } else {
       return Promise.resolve()
     }
+  },
+  restoreSavedTranslation: function ({sid, savedTranslation}) {
+    // The original first, so the store does not count the restored text as a change
+    SegmentActions.updateOriginalTranslation(sid, savedTranslation)
+    // Through the editor, which stays mounted when the segment closes and keeps its own content
+    SegmentActions.replaceEditAreaTextContent(sid, savedTranslation)
   },
   scrollToCurrentSegment() {
     if (SegmentStore.getCurrentSegment())
@@ -384,6 +453,8 @@ const SegmentActions = {
         !segToModify.splitted
       ) {
         SegmentActions.updateOriginalTranslation(sid, segment.translation)
+        // The server saved it there too
+        SegmentActions.setSavedTranslation(sid, segment.translation)
         SegmentActions.replaceEditAreaTextContent(sid, segment.translation)
         //Tag Projection: disable it if enable
         SegmentActions.setSegmentAsTagged(sid)
@@ -716,6 +787,13 @@ const SegmentActions = {
    * @param fid
    * @param originalTranslation
    */
+  setSavedTranslation: function (sid, translation) {
+    AppDispatcher.dispatch({
+      actionType: SegmentConstants.SET_SAVED_TRANSLATION,
+      id: sid,
+      translation,
+    })
+  },
   updateOriginalTranslation: function (sid, originalTranslation) {
     AppDispatcher.dispatch({
       actionType: SegmentConstants.SET_SEGMENT_ORIGINAL_TRANSLATION,
@@ -882,18 +960,14 @@ const SegmentActions = {
   getGlossaryForSegment: function ({sid, fid, text, shouldRefresh = false}) {
     if (!CatToolStore.haveKeysGlossary) return
 
-    // refresh segment glossary already included
+    // refresh segment glossary already included: the terms changed, so a
+    // result still pending for the old ones does not cover it
     if (shouldRefresh) {
       const source = DraftMatecatUtils.removePlaceholdersForGlossary(
         DraftMatecatUtils.removeTagsFromText(text),
       )
       if (source && source !== ' ') {
-        getGlossaryForSegment({
-          idSegment: sid,
-          source,
-        }).catch(() => {
-          OfflineUtils.failedConnection()
-        })
+        requestGlossary(sid, source)
       }
       return
     }
@@ -934,6 +1008,7 @@ const SegmentActions = {
       if (
         segment &&
         request.text &&
+        !isGlossaryPending(request.sid) &&
         (typeof segment.glossary === 'undefined' || sid === request.sid)
       ) {
         const source = DraftMatecatUtils.removePlaceholdersForGlossary(
@@ -941,13 +1016,7 @@ const SegmentActions = {
         )
 
         if (source && source !== ' ') {
-          //Response inside SSE Channel
-          getGlossaryForSegment({
-            idSegment: request.sid,
-            source,
-          }).catch(() => {
-            OfflineUtils.failedConnection()
-          })
+          requestGlossary(request.sid, source)
         }
       }
     }
@@ -972,7 +1041,16 @@ const SegmentActions = {
     })
   },
 
+  // The SSE stream is down or was restarted: results sent meanwhile are lost,
+  // stop waiting for them.
+  clearAllPendingGlossaryRequests: () => {
+    pendingGlossaryRequests.forEach((timer) => clearTimeout(timer))
+    pendingGlossaryRequests.clear()
+  },
+
+  // SSE `glossary_get` result
   setGlossaryForSegment: (sid, terms) => {
+    clearPendingGlossary(sid)
     AppDispatcher.dispatch({
       actionType: SegmentConstants.SET_GLOSSARY_TO_CACHE,
       sid: sid,
@@ -1378,23 +1456,26 @@ const SegmentActions = {
     return promise
   },
 
-  showApproveAllModalWarnirng: function () {
-    var props = {
-      text: 'It was not possible to approve all segments. There are some segments that have not been translated.',
-      successText: 'Ok',
-      successCallback: function () {
-        ModalsActions.onCloseModal()
-      },
-    }
-    ModalsActions.showModalComponent(
-      MODAL_KEY.CONFIRM_MESSAGE,
-      props,
-      'Warning',
+  showApproveAllModalWarnirng: function (segmentIds) {
+    SegmentActions.showBulkStatusWarning(
+      'It was not possible to approve all segments. There are some segments that have not been translated.',
+      segmentIds,
     )
   },
-  showTranslateAllModalWarnirng: function () {
-    var props = {
-      text: 'It was not possible to translate all segments.',
+  showTranslateAllModalWarnirng: function (segmentIds) {
+    SegmentActions.showBulkStatusWarning(
+      'It was not possible to translate all segments.',
+      segmentIds,
+    )
+  },
+  showBulkStatusWarning: function (message, segmentIds) {
+    const props = {
+      text: (
+        <>
+          <p>{message}</p>
+          <p>Segments not saved: {listSegmentIds(segmentIds)}</p>
+        </>
+      ),
       successText: 'Ok',
       successCallback: function () {
         ModalsActions.onCloseModal()
@@ -1407,56 +1488,52 @@ const SegmentActions = {
     )
   },
   approveFilteredSegments: function (segmentsArray) {
-    if (segmentsArray.length >= 100) {
-      var subArray = segmentsArray.slice(0, 99)
-      var todoArray = segmentsArray.slice(99, segmentsArray.length - 1)
-      return this.approveFilteredSegments(subArray).then(() => {
-        return this.approveFilteredSegments(todoArray)
-      })
-    } else {
-      const promise = approveSegments(segmentsArray)
-      promise.then((response) => {
-        this.checkUnchangebleSegments(
-          response,
-          segmentsArray,
-          SEGMENTS_STATUS.APPROVED,
-        )
-        setTimeout(CatToolActions.updateFooterStatistics(), 2000)
-      })
-      return promise
-    }
+    return SegmentActions.changeFilteredSegmentsStatus(
+      segmentsArray,
+      approveSegments,
+    )
   },
   translateFilteredSegments: function (segmentsArray) {
-    if (segmentsArray.length >= 100) {
-      var subArray = segmentsArray.slice(0, 99)
-      var todoArray = segmentsArray.slice(99, segmentsArray.length)
-      return this.translateFilteredSegments(subArray).then(() => {
-        return this.translateFilteredSegments(todoArray)
-      })
-    } else {
-      const promise = translateSegments(segmentsArray)
-      promise.then((response) => {
-        this.checkUnchangebleSegments(
-          response,
-          segmentsArray,
-          SEGMENTS_STATUS.TRANSLATED,
-        )
-        setTimeout(CatToolActions.updateFooterStatistics(), 2000)
-      })
-      return promise
-    }
+    return SegmentActions.changeFilteredSegmentsStatus(
+      segmentsArray,
+      translateSegments,
+    )
   },
-  checkUnchangebleSegments: function (response, status) {
-    if (response.unchangeble_segments.length > 0) {
+  /**
+   * Sends the bulk status change in chunks, one after the other, and reports once, at the end, every
+   * segment the server left unchanged.
+   *
+   * @returns {Promise<Array>} the ids of the segments the server did not change
+   */
+  changeFilteredSegmentsStatus: async function (segmentsArray, request) {
+    const unchangeable = []
+    for (let i = 0; i < segmentsArray.length; i += BULK_STATUS_CHUNK_SIZE) {
+      const response = await request(
+        segmentsArray.slice(i, i + BULK_STATUS_CHUNK_SIZE),
+      )
+      unchangeable.push(...(response?.unchangeble_segments ?? []))
+    }
+    // The footer statistics are not refreshed here: the request only queues the change, and the
+    // statistics are right once the worker has committed it (see bulkChangeStatusCallback)
+    SegmentActions.checkUnchangebleSegments(unchangeable)
+    return unchangeable
+  },
+  checkUnchangebleSegments: function (segmentIds) {
+    if (segmentIds.length > 0) {
       if (!config.isReview) {
-        this.showTranslateAllModalWarnirng()
+        SegmentActions.showTranslateAllModalWarnirng(segmentIds)
       } else {
-        this.showApproveAllModalWarnirng()
+        SegmentActions.showApproveAllModalWarnirng(segmentIds)
       }
     }
   },
+  /**
+   * Runs on the bulk_segment_status_change SSE message, which the worker publishes after committing
+   * the change: from here the job statistics include it.
+   */
   bulkChangeStatusCallback: function (segmentsArray, status) {
     if (segmentsArray.length > 0) {
+      CatToolActions.updateFooterStatistics()
       segmentsArray.forEach((item) => {
         var segment = SegmentStore.getSegmentByIdToJS(item)
         if (segment) {

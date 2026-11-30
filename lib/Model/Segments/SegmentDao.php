@@ -282,6 +282,44 @@ class SegmentDao extends AbstractDao
     }
 
     /**
+     * Build the join or the condition for the issues_in_r filter.
+     *
+     * Revision, category and severity must all hold on the same issue: a segment with a minor in R1
+     * and a polish in R2 is not a "minor in R2". When the issue filters already join qa_entries, the
+     * revision is one more condition on that join; otherwise it gets a join of its own.
+     *
+     * @param int|null $issuesInRevision 1 or 2, or null for no revision filter
+     * @param bool $hasIssueJoin whether issueFilterClauses() joined qa_entries as `e`
+     * @param array<string, mixed> $bindings receives the value to bind
+     *
+     * @return array{0: string, 1: string} the join, then the conditions
+     */
+    private static function revisionFilterClauses(?int $issuesInRevision, bool $hasIssueJoin, array &$bindings): array
+    {
+        if ($issuesInRevision === null) {
+            return ['', ''];
+        }
+
+        $bindings['source_page'] = $issuesInRevision + 1;
+
+        if ($hasIssueJoin) {
+            return ['', " AND e.source_page = :source_page "];
+        }
+
+        return [" INNER JOIN qa_entries en ON en.id_segment = st.id_segment AND en.source_page = :source_page AND en.id_job = st.id_job AND en.deleted_at IS NULL ", ''];
+    }
+
+    /**
+     * A quality report revision filter value as 1 or 2; anything else means "no revision".
+     */
+    private static function revisionFilterValue(mixed $value): ?int
+    {
+        $revision = filter_var($value, FILTER_VALIDATE_INT);
+
+        return $revision === 1 || $revision === 2 ? $revision : null;
+    }
+
+    /**
      * @param JobStruct $chunk
      * @param int $step
      * @param int $ref_segment
@@ -351,21 +389,21 @@ class SegmentDao extends AbstractDao
             $union_ice = "";
         }
 
-        // this filter allows to get only the segments with issues in R1 or R2
-        if (isset($options['filter']['issues_in_r'])) {
-            if($options['filter']['issues_in_r'] == 1 || $options['filter']['issues_in_r'] == 2){
-                $options_join_query .= " INNER JOIN qa_entries en ON en.id_segment = st.id_segment AND en.source_page = :source_page AND en.id_job = st.id_job AND en.deleted_at IS NULL ";
-                $options_conditions_values['source_page'] = $options['filter']['issues_in_r']+1;
-            }
-        }
-
         [$issueJoin, $issueConditions] = self::issueFilterClauses(
             $options['filter']['issue_category'] ?? null,
             $options['filter']['severity'] ?? null,
             $options_conditions_values
         );
-        $options_join_query .= $issueJoin;
-        $options_conditions_query .= $issueConditions;
+
+        // issues_in_r keeps only the segments with issues in R1 or R2, on the same issue as the filters above.
+        [$revisionJoin, $revisionConditions] = self::revisionFilterClauses(
+            self::revisionFilterValue($options['filter']['issues_in_r'] ?? null),
+            $issueJoin !== '',
+            $options_conditions_values
+        );
+
+        $options_join_query .= $revisionJoin . $issueJoin;
+        $options_conditions_query .= $issueConditions . $revisionConditions;
 
         if (!empty($options['filter']['id_segment'])) {
             $options_conditions_query .= " AND s.id = :id_segment ";
@@ -508,6 +546,8 @@ class SegmentDao extends AbstractDao
                 st.suggestion_match as suggestion_match,
                 st.suggestion_source,
                 st.suggestion,
+                st.suggestions_array,
+                st.suggestion_position,
                 st.edit_distance,
                 st.locked,
                 st.match_type,

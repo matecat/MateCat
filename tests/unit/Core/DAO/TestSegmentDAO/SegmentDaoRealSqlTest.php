@@ -444,6 +444,59 @@ class SegmentDaoRealSqlTest extends AbstractTest
     }
 
     #[Test]
+    public function getSegmentsIdForQR_issues_in_r_and_severity_match_the_same_issue(): void
+    {
+        $this->seedQrTranslations();
+        $cat = $this->fixtures->makeQaCategory('RsqQrSame', 1, '{}');
+        // segment 0: minor in R1 (source_page 2) and polish in R2 (source_page 3): not a "minor in R2".
+        $this->insertQaEntry($this->segIds[0], $cat['id'], 'minor', 2);
+        $this->insertQaEntry($this->segIds[0], $cat['id'], 'polish', 3);
+        // segment 1: minor in R2.
+        $this->insertQaEntry($this->segIds[1], $cat['id'], 'minor', 3);
+
+        $ids = array_map('intval', $this->dao->getSegmentsIdForQR($this->jobStruct, 100, min($this->segIds) - 1, 'after', [
+            'filter' => ['issues_in_r' => '2', 'severity' => 'minor'],
+        ]));
+
+        $this->assertSame([$this->segIds[1]], $ids);
+    }
+
+    #[Test]
+    public function getSegmentsIdForQR_issues_in_r_and_severity_list_match_the_same_issue(): void
+    {
+        $this->seedQrTranslations();
+        $cat = $this->fixtures->makeQaCategory('RsqQrSameList', 1, '{}');
+        // segment 0: minor in R1 and polish in R2: no "minor" or "major" in R2.
+        $this->insertQaEntry($this->segIds[0], $cat['id'], 'minor', 2);
+        $this->insertQaEntry($this->segIds[0], $cat['id'], 'polish', 3);
+        // segment 1: major in R2.
+        $this->insertQaEntry($this->segIds[1], $cat['id'], 'major', 3);
+
+        $ids = array_map('intval', $this->dao->getSegmentsIdForQR($this->jobStruct, 100, min($this->segIds) - 1, 'after', [
+            'filter' => ['issues_in_r' => '2', 'severity' => ['minor', 'major']],
+        ]));
+
+        $this->assertSame([$this->segIds[1]], $ids);
+    }
+
+    #[Test]
+    public function getSegmentsIdForQR_issues_in_r_still_applies_when_the_severity_list_is_empty(): void
+    {
+        $this->seedQrTranslations();
+        $cat = $this->fixtures->makeQaCategory('RsqQrEmptyList', 1, '{}');
+        // segment 0: an issue in R1 only; segment 1: an issue in R2.
+        $this->insertQaEntry($this->segIds[0], $cat['id'], 'minor', 2);
+        $this->insertQaEntry($this->segIds[1], $cat['id'], 'minor', 3);
+
+        // A list of empty values is no severity filter, so the revision filter needs its own join.
+        $ids = array_map('intval', $this->dao->getSegmentsIdForQR($this->jobStruct, 100, min($this->segIds) - 1, 'after', [
+            'filter' => ['issues_in_r' => '2', 'severity' => ['']],
+        ]));
+
+        $this->assertSame([$this->segIds[1]], $ids);
+    }
+
+    #[Test]
     public function getSegmentsIdForQR_issue_category_string_and_severity(): void
     {
         $this->seedQrTranslations();
