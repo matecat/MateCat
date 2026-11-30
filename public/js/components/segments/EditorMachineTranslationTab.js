@@ -141,13 +141,13 @@ export const EditorMachineTranslationTab = (props) => {
         CatToolStore.emitChange(CatToolConstants.GET_JOB_METADATA, {
           jobMetadata: CatToolStore.getJobMetadata(),
         })
-      })
 
-      SegmentActions.getContributions(
-        SegmentStore.getCurrentSegmentId(),
-        userInfoRef.current.metadata[METADATA_KEY],
-        true,
-      )
+        SegmentActions.getContributions(
+          SegmentStore.getCurrentSegmentId(),
+          userInfoRef.current.metadata[METADATA_KEY],
+          true,
+        )
+      })
     }
 
     previousCurrentProjectTemplate.current = {
