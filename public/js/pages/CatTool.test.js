@@ -2,6 +2,7 @@ import React from 'react'
 import {act, fireEvent, render, screen} from '@testing-library/react'
 import {ApplicationWrapperContext} from '../components/common/ApplicationWrapper/ApplicationWrapperContext'
 import CatToolStore from '../stores/CatToolStore'
+import {JobMetadataProxy} from '../stores/JobMetadataProxy'
 import SegmentStore from '../stores/SegmentStore'
 import CatToolConstants from '../constants/CatToolConstants'
 import SegmentConstants from '../constants/SegmentConstants'
@@ -222,12 +223,12 @@ jest.mock('../components/header/cattol/Header', () => ({
 jest.mock('../components/segments/SegmentsContainer', () => () => (
   <div data-testid="segments-container" />
 ))
-jest.mock('../components/settingsPanel', () => ({
-  SETTINGS_PANEL_TABS: {editorSettings: 'editorSettings'},
+jest.mock('../components/settingsPanel/SettingsPanel', () => ({
   SettingsPanel: () => <div data-testid="settings-panel" />,
 }))
 jest.mock('../components/settingsPanel/SettingsPanelConstants', () => ({
   DEFAULT_ENGINE_MEMORY: {id: 0, name: 'No engine'},
+  SETTINGS_PANEL_TABS: {editorSettings: 'editorSettings'},
 }))
 jest.mock('../components/footer/CattoolFooter', () => ({
   CattoolFooter: () => <div data-testid="cattool-footer" />,
@@ -397,7 +398,8 @@ describe('CatTool', () => {
           value: 'editorSettings',
         })
       })
-      expect(screen.getByTestId('settings-panel')).toBeInTheDocument()
+      // The panel is lazy-loaded, so it appears once its chunk resolves.
+      expect(await screen.findByTestId('settings-panel')).toBeInTheDocument()
     })
   })
 
@@ -440,21 +442,26 @@ describe('CatTool', () => {
   })
 
   describe('jobMetadata mandatory_issues mapping', () => {
-    const makeJobMetadata = (mandatory_issues) => ({
-      job: {
-        tm_prioritization: false,
-        character_counter_count_tags: false,
-        character_counter_mode: null,
-        subfiltering_handlers: [],
-        mandatory_issues,
-      },
-      project: {
-        mandatory_issues,
-        mt_quality_value_in_editor: false,
-        mt_extra: {},
-        icu_enabled: 0,
-      },
-    })
+    // CatTool.js stores whatever GET_JOB_METADATA emits as-is, which in
+    // production is CatToolStore.getJobMetadata() — a JobMetadataProxy
+    // instance. Building the fixture through the real class (rather than a
+    // hand-flattened object) exercises the actual job/project merge rules.
+    const makeJobMetadata = (mandatory_issues) =>
+      new JobMetadataProxy({
+        job: {
+          tm_prioritization: false,
+          character_counter_count_tags: false,
+          character_counter_mode: null,
+          subfiltering_handlers: [],
+          mandatory_issues,
+        },
+        project: {
+          mandatory_issues,
+          mt_quality_value_in_editor: false,
+          mt_extra: {},
+          icu_enabled: 0,
+        },
+      }).proxy
 
     const emitJobMetadata = (metadata) =>
       CatToolStore.emit(CatToolConstants.GET_JOB_METADATA, {

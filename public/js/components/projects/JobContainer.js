@@ -1,6 +1,6 @@
 import PropTypes from 'prop-types'
 import React, {useEffect, useRef, useState} from 'react'
-import {Checkbox, CHECKBOX_STATE} from '../common/Checkbox'
+import {Checkbox, CHECKBOX_SIZE, CHECKBOX_STATE} from '../common/Checkbox'
 import JobMenu from './JobMenu'
 import Download from '../../../img/icons/Download'
 import CommonUtils from '../../utils/commonUtils'
@@ -417,15 +417,8 @@ export const JobContainer = ({
   }
 
   const getJobMenu = () => {
-    const jobTMXUrl = '/api/v2/tmx/' + job.get('id') + '/' + job.get('password')
-    const exportXliffUrl =
-      '/api/v2/xliff/' +
-      job.get('id') +
-      '/' +
-      job.get('password') +
-      '/' +
-      project.get('project_slug') +
-      '.zip'
+    const jobTMXUrl = `/api/v3/jobs/${job.get('id')}/${job.get('password')}/tmx`
+    const exportXliffUrl = `/api/v3/jobs/${job.get('id')}/${job.get('password')}/xliff`
 
     const originalUrl = `/api/v2/original/${job.get('id')}/${job.get('password')}`
 
@@ -733,6 +726,7 @@ export const JobContainer = ({
       >
         {!isChunk && (
           <Checkbox
+            size={CHECKBOX_SIZE.SMALL}
             onChange={() => onCheckedJob(job.get('id'))}
             value={
               isChecked ? CHECKBOX_STATE.CHECKED : CHECKBOX_STATE.UNCHECKED

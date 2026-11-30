@@ -1,4 +1,6 @@
 import React, {
+  lazy,
+  Suspense,
   useCallback,
   useContext,
   useEffect,
@@ -20,8 +22,10 @@ import useSegmentsLoader from '../hooks/useSegmentsLoader'
 import LXQ from '../utils/lxq.main'
 import {getTmKeysUser} from '../api/getTmKeysUser'
 import {getMTEngines as getMtEnginesApi} from '../api/getMTEngines'
-import {SETTINGS_PANEL_TABS, SettingsPanel} from '../components/settingsPanel'
-import {DEFAULT_ENGINE_MEMORY} from '../components/settingsPanel/SettingsPanelConstants'
+import {
+  DEFAULT_ENGINE_MEMORY,
+  SETTINGS_PANEL_TABS,
+} from '../components/settingsPanel/SettingsPanelConstants'
 import {getTmKeysJob} from '../api/getTmKeysJob'
 import {getSupportedLanguages} from '../api/getSupportedLanguages'
 import ApplicationStore from '../stores/ApplicationStore'
@@ -60,6 +64,13 @@ import UserStore from '../stores/UserStore'
 
 // Share of the window height the context preview panel takes when it opens.
 const CONTEXT_PREVIEW_HEIGHT_RATIO = 0.4
+
+// The settings panel opens on demand and is the largest piece of the cattool; load it when first opened.
+const SettingsPanel = lazy(() =>
+  import('../components/settingsPanel/SettingsPanel').then((module) => ({
+    default: module.SettingsPanel,
+  })),
+)
 
 const urlParams = new URLSearchParams(window.location.search)
 const initialStateIsOpenSettings = Boolean(urlParams.get('openTab'))
@@ -100,6 +111,7 @@ function CatTool() {
   const contextPreviewUrl = `${window.origin}/context-preview/${config.id_job}/${config.password}?source_code=${encodeURIComponent(config.source_code)}&target_code=${encodeURIComponent(config.target_code)}`
   const popupWindowRef = useRef(null)
   const previewDesiredOpenRef = useRef(false)
+  const isJobmetadataParsedOnInit = useRef(false)
   // Open the panel by itself on the first segment that has a preview, once per page load.
   // Any manual open, close or pop-out cancels it.
   const autoOpenPendingRef = useRef(true)
@@ -637,42 +649,43 @@ function CatTool() {
     Array.isArray(temporaryFakeTemplate.tm)
 
   useEffect(() => {
-    if (isFakeCurrentTemplateReady && typeof jobMetadata?.job !== 'undefined') {
+    if (
+      isFakeCurrentTemplateReady &&
+      typeof jobMetadata?.job !== 'undefined' &&
+      !isJobmetadataParsedOnInit.current
+    ) {
       const isValidPresetCharacterMode = Object.values(
         CHARS_SIZE_COUNTER_TYPES,
       ).some((value) => value === catToolInterface.getCharacterCounterMode())
 
       modifyingCurrentTemplate((prevTemplate) => ({
         ...prevTemplate,
-        tmPrioritization: jobMetadata?.job?.tm_prioritization ?? false,
+        tmPrioritization: jobMetadata?.tm_prioritization ?? false,
         characterCounterCountTags:
-          jobMetadata?.job?.character_counter_count_tags ?? false,
+          jobMetadata?.character_counter_count_tags ?? false,
         characterCounterMode:
-          typeof jobMetadata?.job?.character_counter_mode === 'string'
-            ? jobMetadata?.job?.character_counter_mode
+          typeof jobMetadata?.character_counter_mode === 'string'
+            ? jobMetadata?.character_counter_mode
             : isValidPresetCharacterMode
               ? catToolInterface.getCharacterCounterMode()
               : undefined,
-        subfilteringHandlers: jobMetadata.job.subfiltering_handlers,
-        mtQualityValueInEditor: jobMetadata.project.mt_quality_value_in_editor,
+        subfilteringHandlers: jobMetadata.subfiltering_handlers,
+        mtQualityValueInEditor: jobMetadata.mt_quality_value_in_editor,
         mt: {
           ...prevTemplate.mt,
           extra: {
-            ...(jobMetadata.project.mt_extra ?? {}),
+            ...(jobMetadata.mt_extra ?? {}),
           },
         },
-        icuEnabled: !!jobMetadata.project.icu_enabled ?? false,
-        mandatoryIssues: Array.isArray(jobMetadata.job.mandatory_issues)
-          ? jobMetadata.job.mandatory_issues
+        icuEnabled: !!jobMetadata.icu_enabled ?? false,
+        mandatoryIssues: Array.isArray(jobMetadata.mandatory_issues)
+          ? jobMetadata.mandatory_issues
           : ['r1', 'r2'],
       }))
+
+      isJobmetadataParsedOnInit.current = true
     }
-  }, [
-    jobMetadata?.job,
-    jobMetadata?.project,
-    isFakeCurrentTemplateReady,
-    modifyingCurrentTemplate,
-  ])
+  }, [jobMetadata, isFakeCurrentTemplateReady, modifyingCurrentTemplate])
 
   return (
     <>
@@ -807,34 +820,36 @@ function CatTool() {
       </div>
 
       {isUserLogged && openSettings.isOpen && isFakeCurrentTemplateReady && (
-        <SettingsPanel
-          {...{
-            onClose: closeSettings,
-            isOpened: openSettings.isOpen,
-            tabOpen: openSettings.tab,
-            tmKeys,
-            setTmKeys,
-            mtEngines,
-            setMtEngines,
-            sourceLang: {
-              name: ApplicationStore.getLanguageNameFromLocale(
-                config.source_code,
-              ),
-              code: config.source_code,
-            },
-            targetLangs: [
-              {
+        <Suspense fallback={null}>
+          <SettingsPanel
+            {...{
+              onClose: closeSettings,
+              isOpened: openSettings.isOpen,
+              tabOpen: openSettings.tab,
+              tmKeys,
+              setTmKeys,
+              mtEngines,
+              setMtEngines,
+              sourceLang: {
                 name: ApplicationStore.getLanguageNameFromLocale(
-                  config.target_code,
+                  config.source_code,
                 ),
-                code: config.target_code,
+                code: config.source_code,
               },
-            ],
-            projectTemplates,
-            currentProjectTemplate,
-            modifyingCurrentTemplate,
-          }}
-        />
+              targetLangs: [
+                {
+                  name: ApplicationStore.getLanguageNameFromLocale(
+                    config.target_code,
+                  ),
+                  code: config.target_code,
+                },
+              ],
+              projectTemplates,
+              currentProjectTemplate,
+              modifyingCurrentTemplate,
+            }}
+          />
+        </Suspense>
       )}
       {isUserLogged && (
         <CattoolFooter

@@ -302,6 +302,39 @@ test('setFilter with extended state applies it, submits, and enables the unlock 
   jest.useRealTimers()
 })
 
+test('the unlock action is offered for the locked sample, not for the unlocked one', () => {
+  jest.useFakeTimers()
+
+  const applyFilter = (samplingType) => {
+    act(() => {
+      CatToolStore.emit(
+        CatToolConstants.SET_SEGMENT_FILTER,
+        {count: 2, segment_ids: [3, 4]},
+        {samplingType, samplingSize: 10, dataSampleEnabled: true},
+      )
+    })
+    act(() => {
+      jest.advanceTimersByTime(100)
+    })
+  }
+
+  const {unmount} = renderFilter()
+  applyFilter('locked')
+
+  fireEvent.click(screen.getByText('Unlock all filtered segments'))
+  expect(SegmentActions.unlockSegments).toHaveBeenCalledWith([3, 4])
+
+  unmount()
+  renderFilter()
+  applyFilter('unlocked')
+
+  expect(
+    screen.queryByText('Unlock all filtered segments'),
+  ).not.toBeInTheDocument()
+
+  jest.useRealTimers()
+})
+
 test('selecting a status submits the filter and the reset button clears it', () => {
   jest.useFakeTimers()
   renderFilter()
@@ -522,4 +555,36 @@ test('lists the locked filters first, then the 101% ones', () => {
           Node.DOCUMENT_POSITION_FOLLOWING,
       ).toBeTruthy(),
     )
+})
+
+test('offers the "with issues" filter only in review mode', () => {
+  config.isReview = false
+  const {rerender} = renderFilter()
+  fireEvent.click(screen.getByText('Others'))
+  expect(screen.queryByTestId('option-with_issues')).not.toBeInTheDocument()
+
+  config.isReview = true
+  rerender(<SegmentsFilter active={true} />)
+  expect(screen.getByTestId('option-with_issues')).toHaveTextContent(
+    'With issues',
+  )
+})
+
+test('selecting "with issues" submits the filter with that sample type', () => {
+  config.isReview = true
+  jest.useFakeTimers()
+  renderFilter()
+
+  fireEvent.click(screen.getByText('Others'))
+  fireEvent.click(screen.getByTestId('option-with_issues'))
+  act(() => {
+    jest.advanceTimersByTime(100)
+  })
+
+  expect(SegmentFilterUtils.filterSubmit).toHaveBeenLastCalledWith(
+    expect.objectContaining({sample: {type: 'with_issues'}}),
+    expect.objectContaining({samplingType: 'with_issues'}),
+  )
+
+  jest.useRealTimers()
 })

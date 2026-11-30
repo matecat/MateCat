@@ -28,6 +28,9 @@ const MORE_FILTERS = [
   {value: 'todo', label: 'To do'},
 ]
 
+// Issues are only flagged in revision, so this filter is offered on the R1/R2 pages alone
+const REVISION_MORE_FILTERS = [{value: 'with_issues', label: 'With issues'}]
+
 const DEFAULT_STATE = {
   selectedStatus: undefined,
   samplingType: undefined,
@@ -305,8 +308,12 @@ const SegmentsFilter = ({active}) => {
   const statusOptions = config.searchable_statuses.map((item) => ({
     name: (
       <>
-        <div className={'status-dot ' + item.label.toLowerCase() + '-color'} />
-        {item.label}
+        <span className="status-dropdown-option">
+          <span
+            className={'status-dot ' + item.label.toLowerCase() + '-color'}
+          />
+          {item.label}
+        </span>
       </>
     ),
     id: item.value,
@@ -316,15 +323,20 @@ const SegmentsFilter = ({active}) => {
     statusOptions.push({
       name: (
         <>
-          <div className={'status-dot approved-2ndpass-color'} />
-          APPROVED 2
+          <span className="status-dropdown-option">
+            <span className={'status-dot approved-2ndpass-color'} />
+            APPROVED 2
+          </span>
         </>
       ),
       id: SEGMENTS_STATUS.APPROVED2,
     })
   }
 
-  const moreOptions = MORE_FILTERS.map((item) => ({
+  const moreOptions = [
+    ...MORE_FILTERS,
+    ...(config.isReview ? REVISION_MORE_FILTERS : []),
+  ].map((item) => ({
     name: item.label,
     id: item.value,
   }))
@@ -411,13 +423,14 @@ const SegmentsFilter = ({active}) => {
                     </button>
                   </div>
                 )}
-                {filteredCount > 0 && samplingType === 'ice' && (
-                  <div className="select-all-filter">
-                    <button onClick={handleUnlockAll}>
-                      Unlock all filtered segments
-                    </button>
-                  </div>
-                )}
+                {filteredCount > 0 &&
+                  (samplingType === 'ice' || samplingType === 'locked') && (
+                    <div className="select-all-filter">
+                      <button onClick={handleUnlockAll}>
+                        Unlock all filtered segments
+                      </button>
+                    </div>
+                  )}
               </div>
             )}
           </div>

@@ -122,6 +122,75 @@ describe('ProjectsBulkActions selection', () => {
     expect(screen.getByTestId('jobs-bulk')).toHaveTextContent('1,2,3')
   })
 
+  test('shift-clicking a job with no previous click selects just that job', () => {
+    renderComponent()
+    const errors = []
+    const onError = (event) => {
+      event.preventDefault()
+      errors.push(event.error)
+    }
+    window.addEventListener('error', onError)
+
+    fireEvent.keyDown(document, {key: 'Shift'})
+    fireEvent.click(screen.getByText('check-job-2'))
+    fireEvent.keyUp(document, {key: 'Shift'})
+    window.removeEventListener('error', onError)
+
+    expect(errors).toEqual([])
+    expect(screen.getByTestId('jobs-bulk')).toHaveTextContent(/^2$/)
+  })
+
+  test('shift-clicking a project with no previous click selects just its jobs', () => {
+    renderComponent()
+    const errors = []
+    const onError = (event) => {
+      event.preventDefault()
+      errors.push(event.error)
+    }
+    window.addEventListener('error', onError)
+
+    fireEvent.keyDown(document, {key: 'Shift'})
+    fireEvent.click(screen.getByText('check-project-100'))
+    fireEvent.keyUp(document, {key: 'Shift'})
+    window.removeEventListener('error', onError)
+
+    expect(errors).toEqual([])
+    expect(screen.getByTestId('jobs-bulk')).toHaveTextContent(/^1,2$/)
+  })
+
+  test('shift-clicking a project after a later job selects up to its last job', () => {
+    renderComponent()
+    fireEvent.click(screen.getByText('check-job-3'))
+    fireEvent.keyDown(document, {key: 'Shift'})
+    fireEvent.click(screen.getByText('check-project-100'))
+    fireEvent.keyUp(document, {key: 'Shift'})
+
+    expect(screen.getByTestId('jobs-bulk')).toHaveTextContent('3,2')
+  })
+
+  test('shift-clicking a project with a split job selects up to its last job', () => {
+    // A split job repeats its id once per chunk
+    const splitProject = {
+      ...project1,
+      jobs: [job1, {...job1, password: 'pass1-chunk2'}, job2],
+    }
+    const errors = []
+    const onError = (event) => {
+      event.preventDefault()
+      errors.push(event.error)
+    }
+    window.addEventListener('error', onError)
+    renderComponent({projects: [splitProject, project2]})
+    fireEvent.click(screen.getByText('check-job-3'))
+    fireEvent.keyDown(document, {key: 'Shift'})
+    fireEvent.click(screen.getByText('check-project-100'))
+    fireEvent.keyUp(document, {key: 'Shift'})
+    window.removeEventListener('error', onError)
+
+    expect(errors).toEqual([])
+    expect(screen.getByTestId('jobs-bulk')).toHaveTextContent('3,2')
+  })
+
   test('checking a project selects every job belonging to it', () => {
     renderComponent()
     fireEvent.click(screen.getByText('check-project-100'))
@@ -333,7 +402,8 @@ describe('ProjectsBulkActions submit flows', () => {
     expect(ManageActions.changeJobStatus).toHaveBeenCalledTimes(10)
   })
 
-  test('generating revise 2 skips jobs that already have two revise passwords', () => {
+  test('generating revise 2 skips jobs that already have two revise passwords', async () => {
+    ManageActions.getSecondPassReview.mockResolvedValueOnce('review2-pass')
     const alreadyGenerated = {
       id: 4,
       password: 'p4',
@@ -358,8 +428,59 @@ describe('ProjectsBulkActions submit flows', () => {
       undefined,
       1,
       'pass1',
+      {notify: false},
     )
-    expect(CatToolActions.addNotification).toHaveBeenCalledWith(
+    await waitFor(() =>
+      expect(CatToolActions.addNotification).toHaveBeenCalledWith(
+        expect.objectContaining({title: 'Revise 2 links generated'}),
+      ),
+    )
+  })
+
+  test('generating revise 2 reports failed jobs in one error notification instead of the success one', async () => {
+    ManageActions.getSecondPassReview
+      .mockResolvedValueOnce('review2-pass')
+      .mockResolvedValueOnce(undefined)
+    renderComponent({projects: [project1]})
+    fireEvent.click(screen.getByLabelText('Select all visible jobs'))
+    fireEvent.click(screen.getByLabelText('Generate revise 2'))
+
+    await waitFor(() =>
+      expect(CatToolActions.addNotification).toHaveBeenCalledTimes(1),
+    )
+    expect(ManageActions.getSecondPassReview).toHaveBeenCalledTimes(2)
+    expect(CatToolActions.addNotification).toHaveBeenCalledWith({
+      title: 'Generate revise 2',
+      text: 'The Revise 2 link could not be generated for 1 of 2 jobs. Please try again.',
+      type: 'error',
+      position: 'bl',
+      timer: 10000,
+    })
+  })
+
+  test('generating revise 2 for a single job that fails shows the single-job error text', async () => {
+    ManageActions.getSecondPassReview.mockResolvedValueOnce(undefined)
+    render(
+      <ProjectsBulkActions
+        projects={[{id: 300, id_team: 1, jobs: [job1]}]}
+        teams={teams}
+        isSelectedTeamPersonal={false}
+      >
+        <TestConsumer />
+      </ProjectsBulkActions>,
+    )
+    fireEvent.click(screen.getByLabelText('Select all visible jobs'))
+    fireEvent.click(screen.getByLabelText('Generate revise 2'))
+
+    await waitFor(() =>
+      expect(CatToolActions.addNotification).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: 'error',
+          text: 'The Revise 2 link could not be generated. Please try again.',
+        }),
+      ),
+    )
+    expect(CatToolActions.addNotification).not.toHaveBeenCalledWith(
       expect.objectContaining({title: 'Revise 2 links generated'}),
     )
   })

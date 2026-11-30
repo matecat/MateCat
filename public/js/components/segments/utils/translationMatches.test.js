@@ -90,11 +90,7 @@ jest.mock('../../../api/laraTranslate', () => ({
 }))
 
 jest.mock('../../../stores/CatToolStore', () => ({
-  getJobMetadata: jest.fn(() => ({
-    project: {
-      mt_extra: {},
-    },
-  })),
+  getJobMetadata: jest.fn(),
 }))
 
 jest.mock('./DraftMatecatUtils/tagUtils', () => ({
@@ -102,7 +98,9 @@ jest.mock('./DraftMatecatUtils/tagUtils', () => ({
   encodeTagsFromUnicodeChar: jest.fn((text) => text),
 }))
 
-import TranslationMatches from './translationMatches'
+import TranslationMatches, {
+  CONTRIBUTION_PENDING_TIMEOUT_MS,
+} from './translationMatches'
 import SegmentStore from '../../../stores/SegmentStore'
 import SegmentUtils from '../../../utils/segmentUtils'
 import CommonUtils from '../../../utils/commonUtils'
@@ -110,6 +108,7 @@ import OfflineUtils from '../../../utils/offlineUtils'
 import Speech2Text from '../../../utils/speech2text'
 import DraftMatecatUtils from './DraftMatecatUtils'
 import CatToolStore from '../../../stores/CatToolStore'
+import {JobMetadataProxy} from '../../../stores/JobMetadataProxy'
 import CatToolActions from '../../../actions/CatToolActions'
 import {getContributions} from '../../../api/getContributions'
 import {deleteContribution} from '../../../api/deleteContribution'
@@ -123,7 +122,10 @@ import {
   setSegmentContributions,
   setChoosenSuggestion,
 } from '../../../actions/segmentDispatchActions'
-import {getSegmentsQa, startSegmentQACheck} from '../../../actions/segmentQaActions'
+import {
+  getSegmentsQa,
+  startSegmentQACheck,
+} from '../../../actions/segmentQaActions'
 import {disableTPOnSegment} from '../../../actions/tagProjectionActions'
 
 const flushPromises = async () => {
@@ -132,10 +134,15 @@ const flushPromises = async () => {
   await Promise.resolve()
 }
 
+const mockJobMetadata = (mtExtra) =>
+  CatToolStore.getJobMetadata.mockReturnValue(
+    new JobMetadataProxy({project: {mt_extra: mtExtra}}).proxy,
+  )
+
 describe('translationMatches', () => {
   beforeEach(() => {
     jest.clearAllMocks()
-    TranslationMatches.segmentsWaitingForContributions = []
+    TranslationMatches.clearAllPendingContributions()
 
     global.config = {
       translation_matches_enabled: true,
@@ -146,6 +153,8 @@ describe('translationMatches', () => {
       password: 'pw',
       id_client: 99,
     }
+
+    mockJobMetadata({})
 
     SegmentUtils.getSegmentContext.mockReturnValue({
       contextListBefore: ['ctx before'],
@@ -169,13 +178,9 @@ describe('translationMatches', () => {
   })
 
   test('calls Lara translate with style guide and requests contributions with prosa model', async () => {
-    CatToolStore.getJobMetadata.mockReturnValue({
-      project: {
-        mt_extra: {
-          lara_style_guideline_id: 'style-1',
-          lara_glossaries: ['gl-1'],
-        },
-      },
+    mockJobMetadata({
+      lara_style_guideline_id: 'style-1',
+      lara_glossaries: ['gl-1'],
     })
 
     TranslationMatches.getContribution({
@@ -211,17 +216,12 @@ describe('translationMatches', () => {
       }),
     )
 
-    expect(TranslationMatches.segmentsWaitingForContributions).toEqual([])
+    // Queued, not answered: the SSE result frees it
+    expect(TranslationMatches.isContributionPending(101)).toBe(true)
   })
 
   test('falls back to classic contributions when Lara auth fails', async () => {
-    CatToolStore.getJobMetadata.mockReturnValue({
-      project: {
-        mt_extra: {
-          lara_style_guideline_id: 'style-2',
-        },
-      },
-    })
+    mockJobMetadata({lara_style_guideline_id: 'style-2'})
 
     laraAuthJob.mockRejectedValueOnce(new Error('auth failed'))
 
@@ -452,7 +452,9 @@ describe('translationMatches', () => {
     test('does nothing when the top match reports an error', () => {
       SegmentStore.getSegmentByIdToJS.mockReturnValue(
         makeSegment({
-          contributions: {matches: [{translation: 'x', match: '100%', error: 'boom'}]},
+          contributions: {
+            matches: [{translation: 'x', match: '100%', error: 'boom'}],
+          },
         }),
       )
 
@@ -751,7 +753,10 @@ describe('translationMatches', () => {
 
     test('retries after a delay when the client id is not yet available', () => {
       jest.useFakeTimers()
-      const getContributionSpy = jest.spyOn(TranslationMatches, 'getContribution')
+      const getContributionSpy = jest.spyOn(
+        TranslationMatches,
+        'getContribution',
+      )
       delete global.config.id_client
 
       TranslationMatches.getContribution({
@@ -771,7 +776,7 @@ describe('translationMatches', () => {
     })
 
     test('does not start a duplicate request for a segment already awaiting contributions', async () => {
-      TranslationMatches.segmentsWaitingForContributions = [101]
+      TranslationMatches.markContributionPending(101)
       global.config.active_engine = {engine_type: 'DeepL'}
 
       await TranslationMatches.getContribution({
@@ -798,10 +803,30 @@ describe('translationMatches', () => {
       )
     })
 
-    test('skips the Lara flow on fast fetch even when Lara prosa is allowed', async () => {
-      CatToolStore.getJobMetadata.mockReturnValue({
-        project: {mt_extra: {lara_style_guideline_id: 'style-1'}},
+    // MATECAT-5NR: a prefetched segment whose original sid is not loaded
+    test('fetches contributions without context when the original segment is not in the store', async () => {
+      global.config.active_engine = {engine_type: 'DeepL'}
+      SegmentUtils.getSegmentContext.mockImplementation(() => {
+        throw new Error('Segment not found.')
       })
+
+      await TranslationMatches.getContribution({
+        sid: 1,
+        crossLanguageSettings: null,
+        force: false,
+      })
+
+      expect(getContributions).toHaveBeenCalledWith(
+        expect.objectContaining({
+          idSegment: 101,
+          contextListBefore: [],
+          contextListAfter: [],
+        }),
+      )
+    })
+
+    test('skips the Lara flow on fast fetch even when Lara prosa is allowed', async () => {
+      mockJobMetadata({lara_style_guideline_id: 'style-1'})
 
       await TranslationMatches.getContribution({
         sid: 1,
@@ -815,9 +840,7 @@ describe('translationMatches', () => {
     })
 
     test('falls back to classic contributions when Lara translate fails', async () => {
-      CatToolStore.getJobMetadata.mockReturnValue({
-        project: {mt_extra: {lara_style_guideline_id: 'style-1'}},
-      })
+      mockJobMetadata({lara_style_guideline_id: 'style-1'})
       laraTranslate.mockRejectedValueOnce(new Error('translate failed'))
 
       TranslationMatches.getContribution({
@@ -849,6 +872,85 @@ describe('translationMatches', () => {
         [],
         expect.any(Error),
       )
+    })
+  })
+
+  describe('pending contributions', () => {
+    const request = (overrides = {}) =>
+      TranslationMatches.getContribution({
+        sid: 1,
+        crossLanguageSettings: null,
+        force: false,
+        ...overrides,
+      })
+
+    beforeEach(() => {
+      global.config.active_engine = {engine_type: 'DeepL'}
+    })
+
+    afterEach(() => jest.useRealTimers())
+
+    test('does not enqueue a segment again once the request is queued but its result has not arrived', async () => {
+      getContributions.mockResolvedValue({data: {message: 'OK'}})
+
+      await request()
+      await request()
+
+      expect(getContributions).toHaveBeenCalledTimes(1)
+    })
+
+    test('requests the segment again after its SSE result frees it', async () => {
+      getContributions.mockResolvedValue({data: {message: 'OK'}})
+
+      await request()
+      // The SSE payload carries the id as a string
+      TranslationMatches.clearPendingContribution('101')
+      await request()
+
+      expect(getContributions).toHaveBeenCalledTimes(2)
+    })
+
+    test('requests the segment again after a failed request', async () => {
+      getContributions.mockRejectedValueOnce([{code: -1, message: 'boom'}])
+      getContributions.mockResolvedValueOnce({data: {message: 'OK'}})
+
+      await request()
+      await request()
+
+      expect(getContributions).toHaveBeenCalledTimes(2)
+    })
+
+    test('requests the segment again when its result never arrives', async () => {
+      jest.useFakeTimers()
+      getContributions.mockResolvedValue({data: {message: 'OK'}})
+
+      await request()
+      jest.advanceTimersByTime(CONTRIBUTION_PENDING_TIMEOUT_MS - 1)
+      await request()
+      expect(getContributions).toHaveBeenCalledTimes(1)
+
+      jest.advanceTimersByTime(1)
+      await request()
+      expect(getContributions).toHaveBeenCalledTimes(2)
+    })
+
+    test('a forced request is sent even while the segment is pending', async () => {
+      getContributions.mockResolvedValue({data: {message: 'OK'}})
+
+      await request()
+      await request({force: true})
+
+      expect(getContributions).toHaveBeenCalledTimes(2)
+    })
+
+    test('clearing all pending segments allows every segment to be requested again', async () => {
+      getContributions.mockResolvedValue({data: {message: 'OK'}})
+
+      await request()
+      TranslationMatches.clearAllPendingContributions()
+      await request()
+
+      expect(getContributions).toHaveBeenCalledTimes(2)
     })
   })
 

@@ -154,13 +154,10 @@ jest.mock('lodash', () => {
     each: actual.each,
     forEach: actual.forEach,
     isUndefined: (v) => typeof v === 'undefined',
+    debounce: (fn) => fn,
   }
 })
-jest.mock('lodash/function', () => ({
-  debounce: (fn) => fn,
-}))
 jest.mock('immutable', () => ({fromJS: jest.fn()}))
-jest.mock('lodash/array', () => ({union: jest.fn()}))
 
 jest.mock('../utils/speech2text', () => ({
   __esModule: true,
@@ -189,10 +186,11 @@ jest.mock('../utils/segmentLocalStorage', () => ({
 }))
 
 import React from 'react'
-import SegmentActions from './SegmentActions'
+import SegmentActions, {GLOSSARY_PENDING_TIMEOUT_MS} from './SegmentActions'
 import SegmentUtils from '../utils/segmentUtils'
 import ModalsActions from './ModalsActions'
 import CatToolStore from '../stores/CatToolStore'
+import {JobMetadataProxy} from '../stores/JobMetadataProxy'
 import AppDispatcher from '../stores/AppDispatcher'
 import SegmentStore from '../stores/SegmentStore'
 import CatToolActions from './CatToolActions'
@@ -364,10 +362,15 @@ describe('SegmentActions.clickOnApprovedButton — mandatory issues gate', () =>
     versions: [],
   })
 
+  // fed through the real JobMetadataProxy so the job/project merge rules
+  // (job overrides project) are actually exercised, not just assumed
+  const mockJobMetadata = (job, project = {}) =>
+    CatToolStore.getJobMetadata.mockReturnValue(
+      new JobMetadataProxy({job, project}).proxy,
+    )
+
   test('opens issues panel when mandatory_issues is undefined (non-array defaults to required)', () => {
-    CatToolStore.getJobMetadata.mockReturnValue({
-      job: {mandatory_issues: undefined},
-    })
+    mockJobMetadata({mandatory_issues: undefined})
     SegmentActions.clickOnApprovedButton(makeSegment(), false)
     expect(openIssuesSpy).toHaveBeenCalledWith({sid: '1-1'}, true)
   })
@@ -381,52 +384,42 @@ describe('SegmentActions.clickOnApprovedButton — mandatory issues gate', () =>
   })
 
   test('opens issues panel when current revision is in mandatory_issues array', () => {
-    CatToolStore.getJobMetadata.mockReturnValue({
-      job: {mandatory_issues: ['r1', 'r2']},
-    })
+    mockJobMetadata({mandatory_issues: ['r1', 'r2']})
     SegmentActions.clickOnApprovedButton(makeSegment(), false)
     expect(openIssuesSpy).toHaveBeenCalledWith({sid: '1-1'}, true)
   })
 
   test('skips issues panel when current revision is absent from mandatory_issues', () => {
-    CatToolStore.getJobMetadata.mockReturnValue({
-      job: {mandatory_issues: ['r2']},
-    })
+    mockJobMetadata({mandatory_issues: ['r2']})
     SegmentActions.clickOnApprovedButton(makeSegment(), false)
     expect(openIssuesSpy).not.toHaveBeenCalled()
   })
 
   test('skips issues panel when mandatory_issues is empty (none required)', () => {
-    CatToolStore.getJobMetadata.mockReturnValue({
-      job: {mandatory_issues: []},
-    })
+    mockJobMetadata({mandatory_issues: []})
     SegmentActions.clickOnApprovedButton(makeSegment(), false)
     expect(openIssuesSpy).not.toHaveBeenCalled()
   })
 
   test('opens issues panel for revision 2 when r2 is in mandatory_issues', () => {
     global.config.revisionNumber = 2
-    CatToolStore.getJobMetadata.mockReturnValue({
-      job: {mandatory_issues: ['r1', 'r2']},
-    })
+    mockJobMetadata({mandatory_issues: ['r1', 'r2']})
     SegmentActions.clickOnApprovedButton(makeSegment(), false)
     expect(openIssuesSpy).toHaveBeenCalledWith({sid: '1-1'}, true)
   })
 
   test('skips issues panel for revision 2 when only r1 is in mandatory_issues', () => {
     global.config.revisionNumber = 2
-    CatToolStore.getJobMetadata.mockReturnValue({
-      job: {mandatory_issues: ['r1']},
-    })
+    mockJobMetadata({mandatory_issues: ['r1']})
     SegmentActions.clickOnApprovedButton(makeSegment(), false)
     expect(openIssuesSpy).not.toHaveBeenCalled()
   })
 
   test('skips a per-job "only r2" override even if project-level default still lists r1 (regression)', () => {
-    CatToolStore.getJobMetadata.mockReturnValue({
-      project: {mandatory_issues: ['r1', 'r2']},
-      job: {mandatory_issues: ['r2']},
-    })
+    mockJobMetadata(
+      {mandatory_issues: ['r2']},
+      {mandatory_issues: ['r1', 'r2']},
+    )
     SegmentActions.clickOnApprovedButton(makeSegment(), false)
     expect(openIssuesSpy).not.toHaveBeenCalled()
   })
@@ -888,9 +881,9 @@ describe('SegmentActions.clickOnApprovedButton — translation path', () => {
     global.config = baseConfig()
     global.config.isReview = true
     jest.clearAllMocks()
-    CatToolStore.getJobMetadata.mockReturnValue({
-      job: {mandatory_issues: []},
-    })
+    CatToolStore.getJobMetadata.mockReturnValue(
+      new JobMetadataProxy({job: {mandatory_issues: []}, project: {}}).proxy,
+    )
   })
 
   test('runs approve and goes to next segment (no goToNextUnapproved)', () => {
@@ -1441,6 +1434,7 @@ describe('SegmentActions glossary flows', () => {
     global.config = baseConfig()
     jest.clearAllMocks()
     CatToolStore.haveKeysGlossary = true
+    SegmentActions.clearAllPendingGlossaryRequests()
   })
 
   test('getGlossaryForSegment returns early without glossary keys', () => {
@@ -1468,6 +1462,85 @@ describe('SegmentActions glossary flows', () => {
     SegmentStore.getSegmentByIdToJS.mockReturnValue({glossary: undefined})
     SegmentActions.getGlossaryForSegment({sid: '1', fid: 2, text: 'hi'})
     expect(getGlossaryForSegment).toHaveBeenCalled()
+  })
+
+  describe('pending glossary requests', () => {
+    beforeEach(() => {
+      getGlossaryForSegment.mockReturnValue(Promise.resolve())
+      SegmentStore.getNextSegment.mockReturnValue(null)
+      SegmentStore.getSegmentByIdToJS.mockReturnValue({glossary: undefined})
+    })
+
+    afterEach(() => {
+      jest.useRealTimers()
+      SegmentActions.clearAllPendingGlossaryRequests()
+    })
+
+    const openSegment = (sid = '1') =>
+      SegmentActions.getGlossaryForSegment({sid, fid: 2, text: 'hello'})
+
+    test('reopening a segment whose result has not arrived does not request it again', () => {
+      openSegment()
+      openSegment()
+      expect(getGlossaryForSegment).toHaveBeenCalledTimes(1)
+    })
+
+    test('the SSE result frees the segment for a new request', () => {
+      openSegment()
+      SegmentActions.setGlossaryForSegment(1, [])
+      openSegment()
+      expect(getGlossaryForSegment).toHaveBeenCalledTimes(2)
+    })
+
+    test('a prefetched segment still waiting for its result is not requested again', () => {
+      SegmentStore.getNextSegment.mockImplementation(({current_sid}) =>
+        current_sid === '1' ? {sid: '2', fid: 2, segment: 'next'} : null,
+      )
+      openSegment('1')
+      openSegment('1')
+      const requested = getGlossaryForSegment.mock.calls.map(
+        ([{idSegment}]) => idSegment,
+      )
+      expect(requested).toEqual(['1', '2'])
+    })
+
+    test('a failed request frees the segment, since no result will arrive', async () => {
+      getGlossaryForSegment.mockReturnValueOnce(Promise.reject(new Error('x')))
+      openSegment()
+      await Promise.resolve()
+      await Promise.resolve()
+      openSegment()
+      expect(getGlossaryForSegment).toHaveBeenCalledTimes(2)
+      expect(OfflineUtils.failedConnection).toHaveBeenCalled()
+    })
+
+    test('a result that never arrives frees the segment after the timeout', () => {
+      jest.useFakeTimers()
+      openSegment()
+      jest.advanceTimersByTime(GLOSSARY_PENDING_TIMEOUT_MS - 1)
+      openSegment()
+      expect(getGlossaryForSegment).toHaveBeenCalledTimes(1)
+      jest.advanceTimersByTime(1)
+      openSegment()
+      expect(getGlossaryForSegment).toHaveBeenCalledTimes(2)
+    })
+
+    test('a refresh asks again even while a result is pending', () => {
+      openSegment()
+      SegmentActions.getGlossaryForSegment({
+        sid: '1',
+        text: 'hello',
+        shouldRefresh: true,
+      })
+      expect(getGlossaryForSegment).toHaveBeenCalledTimes(2)
+    })
+
+    test('clearing all pending requests frees every segment', () => {
+      openSegment('1')
+      SegmentActions.clearAllPendingGlossaryRequests()
+      openSegment('1')
+      expect(getGlossaryForSegment).toHaveBeenCalledTimes(2)
+    })
   })
 
   test('searchGlossary calls api and tracks target search flag', () => {
@@ -2025,5 +2098,16 @@ describe('SegmentActions.refreshTagMap', () => {
     expect(renderSpy).toHaveBeenCalledWith([{sid: '1'}], '1')
     expect(AppDispatcher.dispatch).toHaveBeenCalled()
     renderSpy.mockRestore()
+  })
+})
+
+describe('SegmentActions.setCurrentSegment', () => {
+  // MATECAT-5NX: called on mount with the sid of a segment that has none
+  test('does nothing when no segment id is given', () => {
+    jest.clearAllMocks()
+
+    expect(() => SegmentActions.setCurrentSegment(undefined)).not.toThrow()
+    expect(setLastSegmentFromLocalStorage).not.toHaveBeenCalled()
+    expect(setCurrentSegment).not.toHaveBeenCalled()
   })
 })

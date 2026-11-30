@@ -1,7 +1,7 @@
 import PropTypes from 'prop-types'
 import React, {useEffect, useMemo, useRef, useState} from 'react'
 import {JobContainer} from './JobContainer'
-import {Checkbox, CHECKBOX_STATE} from '../common/Checkbox'
+import {Checkbox, CHECKBOX_SIZE, CHECKBOX_STATE} from '../common/Checkbox'
 import IconDown from '../../../img/icons/IconDown'
 import JobMenu from './JobMenu'
 import useShowMore from '../../hooks/useShowMore'
@@ -205,15 +205,8 @@ export const ChunksJobContainer = ({
   }
 
   const getJobMenu = () => {
-    const jobTMXUrl = '/api/v2/tmx/' + job.get('id') + '/' + job.get('password')
-    const exportXliffUrl =
-      '/api/v2/xliff/' +
-      job.get('id') +
-      '/' +
-      job.get('password') +
-      '/' +
-      props.project.get('project_slug') +
-      '.zip'
+    const jobTMXUrl = `/api/v3/jobs/${job.get('id')}/${job.get('password')}/tmx`
+    const exportXliffUrl = `/api/v3/jobs/${job.get('id')}/${job.get('password')}/xliff`
 
     const originalUrl = `/api/v2/original/${job.get('id')}/${job.get('password')}`
 
@@ -254,6 +247,7 @@ export const ChunksJobContainer = ({
       <div className="chunks-job-container-line">
         <div className="chunks-job-container-line-sx">
           <Checkbox
+            size={CHECKBOX_SIZE.SMALL}
             onChange={() => props.onCheckedJob(job.get('id'))}
             value={
               props.isChecked
