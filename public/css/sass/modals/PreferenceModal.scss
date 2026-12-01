@@ -358,3 +358,21 @@
   display: flex;
   gap: 16px;
 }
+
+.preferences-modal .user-theme {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 10px 0 25px;
+  padding: 10px;
+  background: colors.$white;
+}
+
+.preferences-modal .user-theme-control {
+  flex: 0 0 300px;
+}
+
+.preferences-modal .user-theme-hint {
+  color: colors.$grey500;
+  font-size: variables.$font-size-xsmall;
+}

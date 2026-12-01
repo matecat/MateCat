@@ -22,6 +22,14 @@ import {getUserData} from '../../api/getUserData'
 import {ApplicationWrapperContext} from '../common/ApplicationWrapper/ApplicationWrapperContext'
 import ModalsActions from '../../actions/ModalsActions'
 import CommonUtils from '../../utils/commonUtils'
+import {SegmentedControl} from '../common/SegmentedControl'
+import {getThemePreference, setThemePreference} from '../../utils/theme'
+
+const THEME_OPTIONS = [
+  {id: 'light', name: 'Light'},
+  {id: 'dark', name: 'Dark'},
+  {id: 'system', name: 'System'},
+]
 
 const PreferencesModal = (props) => {
   const {userInfo, setUserInfo, logout} = useContext(ApplicationWrapperContext)
@@ -36,6 +44,7 @@ const PreferencesModal = (props) => {
   )
   const [credentialsCreated, setCredentialsCreated] = useState(false)
   const [credentialsCopied, setCredentialsCopied] = useState(false)
+  const [theme, setTheme] = useState(getThemePreference)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [modifyUser, setModifyUser] = useState(false)
   const [firstName, setFirstName] = useState(user.first_name)
@@ -376,6 +385,27 @@ const PreferencesModal = (props) => {
       </div>
     )
   }
+  const themeSection = (
+    <div>
+      <h4>Theme</h4>
+      <div className="user-theme">
+        <SegmentedControl
+          name="theme"
+          options={THEME_OPTIONS}
+          selectedId={theme}
+          onChange={(preference) => {
+            setThemePreference(preference)
+            setTheme(preference)
+          }}
+          className="user-theme-control"
+          compact
+        />
+        <span className="user-theme-hint">
+          Saved in this browser. System follows your device setting.
+        </span>
+      </div>
+    </div>
+  )
   useEffect(() => {
     modifyUser && inputName.current.focus()
   }, [modifyUser])
@@ -451,6 +481,7 @@ const PreferencesModal = (props) => {
         <div className="user-reset-password">{gdriveMessage}</div>
         {getApiKeyHtml()}
         {googleDrive}
+        {themeSection}
       </div>
     </div>
   )

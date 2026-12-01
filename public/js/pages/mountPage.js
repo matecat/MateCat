@@ -5,8 +5,11 @@ import React from 'react'
 import NotificationBox from '../components/notificationsComponent/NotificationBox'
 import {ModalWindow} from '../components/modals/ModalWindow'
 import {PageErrorBoundary} from '../components/common/PageErrorBoundary/PageErrorBoundary'
+import {initTheme} from '../utils/theme'
 
 export const mountPage = ({Component, rootElement}) => {
+  initTheme()
+
   document.addEventListener('DOMContentLoaded', () => {
     const pageRoot = createRoot(rootElement, rootErrorOptions)
 

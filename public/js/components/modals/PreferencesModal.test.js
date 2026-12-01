@@ -309,3 +309,29 @@ test('an API failure while fetching the key leaves credentials null', async () =
     ).toBeInTheDocument(),
   )
 })
+
+describe('theme', () => {
+  afterEach(() => {
+    window.localStorage.clear()
+    delete document.documentElement.dataset.theme
+  })
+
+  test('starts on light and switches the page to dark when dark is chosen', () => {
+    renderModal()
+
+    expect(screen.getByRole('radio', {name: 'Light'})).toBeChecked()
+
+    fireEvent.click(screen.getByRole('radio', {name: 'Dark'}))
+
+    expect(screen.getByRole('radio', {name: 'Dark'})).toBeChecked()
+    expect(document.documentElement.dataset.theme).toBe('dark')
+    expect(window.localStorage.getItem('matecat-theme')).toBe('dark')
+  })
+
+  test('shows the choice already saved in this browser', () => {
+    window.localStorage.setItem('matecat-theme', 'system')
+    renderModal()
+
+    expect(screen.getByRole('radio', {name: 'System'})).toBeChecked()
+  })
+})
