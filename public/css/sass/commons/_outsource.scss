@@ -919,3 +919,8 @@
     max-width: 350px;
   }
 }
+
+// Dark theme: the Translated loader artwork is black; show its white copy.
+:root[data-theme='dark'] .translated-loader img {
+  content: url(/public/img/loader-matecat-translated-outsource-white.gif);
+}
