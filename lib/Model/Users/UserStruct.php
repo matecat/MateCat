@@ -47,6 +47,13 @@ class UserStruct extends AbstractDaoSilentStruct implements IDaoStruct
     public ?string $confirmation_token_created_at = null;
 
     /**
+     * A second address the user picks for communications, distinct from the login `email`, which
+     * stays the unique identity. Copied from `email` when the account is created; null once the
+     * user clears it.
+     */
+    public ?string $communication_email = null;
+
+    /**
      * @return bool
      */
     public function isAnonymous(): bool

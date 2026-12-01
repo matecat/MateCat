@@ -57,6 +57,24 @@ class UserProfileTest extends AbstractTest
         $this->assertSame('test@example.com', $result['user']['email']);
     }
 
+    public function testRenderItemExposesTheCommunicationEmailToItsOwner(): void
+    {
+        $user                      = $this->makeUser();
+        $user->communication_email = 'news@example.com';
+
+        $result = (new UserProfile())->renderItem($user, [], new UserDao(obtainTestDatabase()), $this->redis());
+
+        $this->assertSame('news@example.com', $result['user']['communication_email']);
+    }
+
+    public function testRenderItemCarriesANullCommunicationEmail(): void
+    {
+        $result = (new UserProfile())->renderItem($this->makeUser(), [], new UserDao(obtainTestDatabase()), $this->redis());
+
+        $this->assertArrayHasKey('communication_email', $result['user']);
+        $this->assertNull($result['user']['communication_email']);
+    }
+
     public function testRenderItemEmptyServicesReturnsEmptyArray(): void
     {
         $view   = new UserProfile();

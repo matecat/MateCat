@@ -6,6 +6,7 @@ import {createUserApiKey} from '../../api/createUserApiKey'
 import {deleteUserApiKey} from '../../api/deleteUserApiKey'
 import {connectedServicesGDrive} from '../../api/connectedServicesGDrive'
 import {modifyUserInfo} from '../../api/modifyUserInfo/modifyUser'
+import {updateCommunicationEmail} from '../../api/updateCommunicationEmail'
 import UserStore from '../../stores/UserStore'
 import ModalsActions from '../../actions/ModalsActions'
 import {ApplicationWrapperContext} from '../common/ApplicationWrapper/ApplicationWrapperContext'
@@ -15,6 +16,7 @@ jest.mock('../../api/createUserApiKey')
 jest.mock('../../api/deleteUserApiKey')
 jest.mock('../../api/connectedServicesGDrive')
 jest.mock('../../api/modifyUserInfo/modifyUser')
+jest.mock('../../api/updateCommunicationEmail')
 jest.mock('../../api/getUserData')
 jest.mock('../../actions/UserActions')
 jest.mock('../../stores/UserStore')
@@ -26,6 +28,7 @@ const baseUserInfo = () => ({
     first_name: 'John',
     last_name: 'Doe',
     email: 'john@doe.com',
+    communication_email: 'news@doe.com',
     has_password: true,
   },
   metadata: null,
@@ -308,4 +311,173 @@ test('an API failure while fetching the key leaves credentials null', async () =
       screen.getByText(/There is no API key associated to your account/),
     ).toBeInTheDocument(),
   )
+})
+
+describe('communication email', () => {
+  const openEditor = async () => {
+    fireEvent.click(await screen.findByTestId('communication-email-edit'))
+    return screen.getByRole('textbox')
+  }
+
+  const withCommunicationEmail = (value) => {
+    const userInfo = baseUserInfo()
+    userInfo.user.communication_email = value
+    return userInfo
+  }
+
+  test('shows the saved communication email', async () => {
+    renderModal()
+    await waitFor(() =>
+      expect(screen.getByTestId('communication-email-value')).toHaveTextContent(
+        'news@doe.com',
+      ),
+    )
+    expect(screen.getByText('Communication email')).toBeInTheDocument()
+  })
+
+  test('shows "Not set" when the address is null', async () => {
+    renderModal({userInfo: withCommunicationEmail(null)})
+    await waitFor(() =>
+      expect(screen.getByTestId('communication-email-value')).toHaveTextContent(
+        'Not set',
+      ),
+    )
+  })
+
+  test('shows "Not set" when the profile predates the field', async () => {
+    const userInfo = baseUserInfo()
+    delete userInfo.user.communication_email
+    renderModal({userInfo})
+    await waitFor(() =>
+      expect(screen.getByTestId('communication-email-value')).toHaveTextContent(
+        'Not set',
+      ),
+    )
+  })
+
+  test('the edit icon opens an email input pre-filled and focused', async () => {
+    renderModal()
+    const input = await openEditor()
+
+    expect(input).toHaveAttribute('type', 'email')
+    expect(input).toHaveValue('news@doe.com')
+    expect(input).toHaveFocus()
+  })
+
+  test('an invalid address shows an error and disables Confirm', async () => {
+    renderModal()
+    const input = await openEditor()
+
+    fireEvent.change(input, {target: {value: 'not-an-email'}})
+
+    expect(screen.getByText('Insert a valid email address')).toBeInTheDocument()
+    expect(screen.getByText('Confirm')).toBeDisabled()
+    fireEvent.keyUp(input, {key: 'Enter'})
+    expect(updateCommunicationEmail).not.toHaveBeenCalled()
+  })
+
+  test('confirm saves the trimmed address and updates the context', async () => {
+    updateCommunicationEmail.mockResolvedValue({
+      uid: 1,
+      email: 'john@doe.com',
+      communication_email: 'jane@roe.com',
+    })
+    const setUserInfo = jest.fn()
+    renderModal({setUserInfo})
+    const input = await openEditor()
+
+    fireEvent.change(input, {target: {value: '  jane@roe.com  '}})
+    fireEvent.click(screen.getByText('Confirm'))
+
+    expect(updateCommunicationEmail).toHaveBeenCalledWith('jane@roe.com')
+    await waitFor(() => expect(setUserInfo).toHaveBeenCalled())
+
+    const updater = setUserInfo.mock.calls[0][0]
+    expect(updater(baseUserInfo()).user).toEqual({
+      ...baseUserInfo().user,
+      communication_email: 'jane@roe.com',
+    })
+    await waitFor(() =>
+      expect(screen.queryByRole('textbox')).not.toBeInTheDocument(),
+    )
+  })
+
+  test('clearing the field sends null', async () => {
+    updateCommunicationEmail.mockResolvedValue({
+      uid: 1,
+      email: 'john@doe.com',
+      communication_email: null,
+    })
+    const setUserInfo = jest.fn()
+    renderModal({setUserInfo})
+    const input = await openEditor()
+
+    fireEvent.change(input, {target: {value: '   '}})
+    expect(screen.getByText('Confirm')).toBeEnabled()
+    fireEvent.click(screen.getByText('Confirm'))
+
+    expect(updateCommunicationEmail).toHaveBeenCalledWith(null)
+    await waitFor(() => expect(setUserInfo).toHaveBeenCalled())
+    const updater = setUserInfo.mock.calls[0][0]
+    expect(updater(baseUserInfo()).user.communication_email).toBeNull()
+  })
+
+  test('a server error is shown and the editor stays open', async () => {
+    updateCommunicationEmail.mockRejectedValue(
+      new Error('Invalid communication email'),
+    )
+    const setUserInfo = jest.fn()
+    renderModal({setUserInfo})
+    const input = await openEditor()
+
+    fireEvent.change(input, {target: {value: 'jane@roe.com'}})
+    fireEvent.click(screen.getByText('Confirm'))
+
+    expect(
+      await screen.findByText('Invalid communication email'),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('textbox')).toHaveValue('jane@roe.com')
+    expect(setUserInfo).not.toHaveBeenCalled()
+
+    fireEvent.change(screen.getByRole('textbox'), {
+      target: {value: 'jane@roe.co'},
+    })
+    expect(
+      screen.queryByText('Invalid communication email'),
+    ).not.toBeInTheDocument()
+  })
+
+  test('cancel restores the saved value without calling the API', async () => {
+    renderModal()
+    const input = await openEditor()
+
+    fireEvent.change(input, {target: {value: 'changed@doe.com'}})
+    fireEvent.click(
+      screen.getByRole('button', {name: 'Cancel communication email edit'}),
+    )
+
+    expect(screen.getByTestId('communication-email-value')).toHaveTextContent(
+      'news@doe.com',
+    )
+    expect(updateCommunicationEmail).not.toHaveBeenCalled()
+
+    fireEvent.click(screen.getByTestId('communication-email-edit'))
+    expect(screen.getByRole('textbox')).toHaveValue('news@doe.com')
+  })
+
+  test('pressing Enter submits a valid address', async () => {
+    updateCommunicationEmail.mockResolvedValue({
+      uid: 1,
+      communication_email: 'news@doe.com',
+    })
+    renderModal()
+    const input = await openEditor()
+
+    fireEvent.keyUp(input, {key: 'Enter'})
+
+    expect(updateCommunicationEmail).toHaveBeenCalledWith('news@doe.com')
+    await waitFor(() =>
+      expect(screen.queryByRole('textbox')).not.toBeInTheDocument(),
+    )
+  })
 })

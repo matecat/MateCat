@@ -47,7 +47,9 @@ class UserProfile
         array $userMetadata = []
     ): array {
         return [
-            'user' => User::renderItem($user),
+            // communication_email is added here and not in User::renderItem(), which also renders
+            // team members and job translators: the address is visible only to its owner.
+            'user' => User::renderItem($user) + ['communication_email' => $user->communication_email],
             'connected_services' => (new ConnectedService($servicesStruct ?? []))->render(),
             'teams' => (new Team($userDao, $redis))->render($teams),
             'metadata' => (empty($userMetadata) ? null : $userMetadata),

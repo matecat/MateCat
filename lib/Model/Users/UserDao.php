@@ -195,6 +195,34 @@ class UserDao extends AbstractDao
     }
 
     /**
+     * Signup and OAuth create their row through here, so this is where a new account gets its
+     * communication address.
+     *
+     * @param IDaoStruct $struct
+     * @param array{ignore?: bool, no_nulls?: bool, on_duplicate_update?: array<string, string>}|null $options
+     *
+     * @return int|false
+     * @throws Exception
+     */
+    public function insertStruct(IDaoStruct $struct, ?array $options = []): int|false
+    {
+        if ($struct instanceof UserStruct) {
+            self::defaultCommunicationEmail($struct);
+        }
+
+        return parent::insertStruct($struct, $options);
+    }
+
+    /**
+     * A new account starts with its communication address equal to the login one; the user can
+     * change or clear it later from the profile.
+     */
+    private static function defaultCommunicationEmail(UserStruct $user): void
+    {
+        $user->communication_email ??= $user->email;
+    }
+
+    /**
      * @param UserStruct $obj
      *
      * @return UserStruct|null
@@ -211,14 +239,15 @@ class UserDao extends AbstractDao
             $obj->create_date = date('Y-m-d H:i:s');
             $stmt = $conn->prepare(
                 "INSERT INTO users " .
-                " ( uid, email, salt, pass, create_date, first_name, last_name, confirmation_token ) " .
+                " ( uid, email, salt, pass, create_date, first_name, last_name, confirmation_token, communication_email ) " .
                 " VALUES " .
                 " ( " .
                 " :uid, :email, :salt, :pass, :create_date, " .
-                " :first_name, :last_name, :confirmation_token " .
+                " :first_name, :last_name, :confirmation_token, :communication_email " .
                 " )"
             );
 
+            self::defaultCommunicationEmail($obj);
             $stmt->execute($obj->toArray([
                 'uid',
                 'email',
@@ -227,7 +256,8 @@ class UserDao extends AbstractDao
                 'create_date',
                 'first_name',
                 'last_name',
-                'confirmation_token'
+                'confirmation_token',
+                'communication_email'
             ])
             );
 
@@ -305,6 +335,47 @@ class UserDao extends AbstractDao
         }
 
         $this->invalidateUserProfileCache((int)$obj->uid);
+
+        return $record;
+    }
+
+    /**
+     * Writes only `communication_email`. It does not go through updateUser(), whose full-row
+     * overwrite would let any caller holding a partially loaded struct null the column.
+     *
+     * @param int $uid
+     * @param string|null $communicationEmail null clears the address
+     *
+     * @return UserStruct
+     * @throws Exception when the user cannot be reloaded after the update
+     * @throws PDOException
+     * @throws ReflectionException
+     * @throws RuntimeException
+     * @throws TypeError
+     * @throws Throwable the update runs inside a transaction scope, which re-throws the original
+     */
+    public function updateCommunicationEmail(int $uid, ?string $communicationEmail): UserStruct
+    {
+        $conn = $this->database->getConnection();
+
+        $record = $this->database->transaction(function () use ($conn, $uid, $communicationEmail): ?UserStruct {
+            $stmt = $conn->prepare(
+                "UPDATE users SET communication_email = :communication_email WHERE uid = :uid"
+            );
+            $stmt->execute([
+                'communication_email' => $communicationEmail,
+                'uid' => $uid,
+            ]);
+
+            return $this->getByUid($uid);
+        });
+
+        if (!$record instanceof UserStruct) {
+            throw new Exception('Unable to reload updated user');
+        }
+
+        $this->destroyCache($record);
+        $this->invalidateUserProfileCache($uid);
 
         return $record;
     }

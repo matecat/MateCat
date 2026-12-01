@@ -26,6 +26,21 @@ class UserStructTest extends AbstractTest
     }
 
     #[Test]
+    public function communicationEmailDefaultsToNull(): void
+    {
+        $this->assertNull((new UserStruct())->communication_email);
+    }
+
+    #[Test]
+    public function communicationEmailRoundTripsThroughToArray(): void
+    {
+        $user = new UserStruct(['email' => 'login@example.com', 'communication_email' => 'news@example.com']);
+
+        $this->assertSame('news@example.com', $user->communication_email);
+        $this->assertSame(['communication_email' => 'news@example.com'], $user->toArray(['communication_email']));
+    }
+
+    #[Test]
     public function isLoggedReturnsFalseWhenMissingFields(): void
     {
         $user = new UserStruct();

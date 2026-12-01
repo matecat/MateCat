@@ -19,6 +19,7 @@ use PHPUnit\Framework\Exception as PHPUnitException;
 use PHPUnit\Framework\MockObject\Exception as MockObjectException;
 use TypeError;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
 use ReflectionClass;
@@ -191,6 +192,166 @@ class UserV2ControllerTest extends AbstractTest
             }));
 
         $this->controller->edit();
+    }
+
+    // ─── editCommunicationEmail() ───
+
+    /**
+     * @throws ReflectionException
+     */
+    private function setRawBody(string $body): void
+    {
+        $serverParams = ['REQUEST_URI' => '/api/v2/user/communication-email', 'REQUEST_METHOD' => 'PUT'];
+        $this->setProp('request', new Request([], [], [], $serverParams, [], $body));
+    }
+
+    private function storedCommunicationEmail(): ?string
+    {
+        $stmt = $this->seedConnection()->prepare('SELECT communication_email FROM users WHERE uid = ?');
+        $stmt->execute([$this->userId(self::BASE)]);
+        $value = $stmt->fetchColumn();
+
+        return $value === false ? null : $value;
+    }
+
+    /**
+     * @throws ReflectionException
+     * @throws TypeError
+     * @throws PHPUnitException
+     */
+    #[Test]
+    public function editCommunicationEmail_persists_the_trimmed_address_and_returns_it(): void
+    {
+        $this->setBody(['communication_email' => '  news@example.org  ']);
+
+        $this->responseMock->expects($this->never())->method('code');
+        $this->responseMock->expects($this->once())
+            ->method('json')
+            ->with($this->callback(function (array $data): bool {
+                $this->assertSame(
+                    [
+                        'uid' => $this->userId(self::BASE),
+                        'email' => $this->ownerEmail(self::BASE),
+                        'communication_email' => 'news@example.org',
+                    ],
+                    $data
+                );
+                return true;
+            }));
+
+        $this->controller->editCommunicationEmail();
+
+        $this->assertSame('news@example.org', $this->storedCommunicationEmail());
+    }
+
+    /**
+     * @return array<string, array{mixed}>
+     */
+    public static function clearingValues(): array
+    {
+        return [
+            'null' => [null],
+            'empty string' => [''],
+            'only whitespace' => ['   '],
+        ];
+    }
+
+    /**
+     * @throws ReflectionException
+     * @throws TypeError
+     * @throws PHPUnitException
+     */
+    #[Test]
+    #[DataProvider('clearingValues')]
+    public function editCommunicationEmail_clears_the_address(mixed $value): void
+    {
+        $this->seedConnection()->prepare('UPDATE users SET communication_email = ? WHERE uid = ?')
+            ->execute(['old@example.org', $this->userId(self::BASE)]);
+        $this->setBody(['communication_email' => $value]);
+
+        $this->responseMock->expects($this->once())
+            ->method('json')
+            ->with($this->callback(function (array $data): bool {
+                $this->assertNull($data['communication_email']);
+                return true;
+            }));
+
+        $this->controller->editCommunicationEmail();
+
+        $this->assertNull($this->storedCommunicationEmail());
+    }
+
+    /**
+     * @return array<string, array{string, string}>
+     */
+    public static function invalidBodies(): array
+    {
+        return [
+            'missing key' => ['{"email":"a@b.org"}', 'Communication email is required'],
+            'not json' => ['not json', 'Communication email is required'],
+            'json scalar' => ['"a@b.org"', 'Communication email is required'],
+            'not an address' => ['{"communication_email":"not-an-email"}', 'Invalid communication email'],
+            'no domain' => ['{"communication_email":"name@"}', 'Invalid communication email'],
+            'a number' => ['{"communication_email":42}', 'Invalid communication email'],
+            'an array' => ['{"communication_email":["a@b.org"]}', 'Invalid communication email'],
+            'non-ascii' => ['{"communication_email":"jos\u00e9@example.org"}', 'Invalid communication email'],
+            'too long' => [
+                '{"communication_email":"' . self::addressOfLength(255) . '"}',
+                'Communication email must be at most 254 characters',
+            ],
+        ];
+    }
+
+    /**
+     * @throws ReflectionException
+     * @throws TypeError
+     * @throws PHPUnitException
+     */
+    #[Test]
+    #[DataProvider('invalidBodies')]
+    public function editCommunicationEmail_rejects_with_400(string $body, string $message): void
+    {
+        $this->seedConnection()->prepare('UPDATE users SET communication_email = ? WHERE uid = ?')
+            ->execute(['untouched@example.org', $this->userId(self::BASE)]);
+        $this->setRawBody($body);
+
+        $this->responseMock->expects($this->once())->method('code')->with(400);
+        $this->responseMock->expects($this->once())
+            ->method('json')
+            ->with(['error' => $message]);
+
+        $this->controller->editCommunicationEmail();
+
+        $this->assertSame('untouched@example.org', $this->storedCommunicationEmail());
+    }
+
+    /**
+     * A syntactically valid address of the given length (>= 200): a 64-character local part and a
+     * domain split into labels of at most 63 characters, which is what FILTER_VALIDATE_EMAIL allows.
+     */
+    private static function addressOfLength(int $length): string
+    {
+        $domainLength = $length - 65 - 4; // local part, "@", ".org"
+        $labels = [];
+        while ($domainLength > 0) {
+            $size = min(63, $domainLength);
+            if ($domainLength - $size === 1) {
+                $size--; // never leave a lone dot with no label after it
+            }
+            $labels[] = str_repeat('b', $size);
+            $domainLength -= $size + 1;
+        }
+
+        return str_repeat('a', 64) . '@' . implode('.', $labels) . '.org';
+    }
+
+    #[Test]
+    public function validateCommunicationEmail_accepts_exactly_254_characters(): void
+    {
+        $address = self::addressOfLength(254);
+        $this->assertSame(254, strlen($address));
+
+        $this->assertSame($address, UserController::validateCommunicationEmail(['communication_email' => $address]));
     }
 
     // ─── setMetadata() ───

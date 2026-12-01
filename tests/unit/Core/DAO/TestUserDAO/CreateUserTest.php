@@ -92,7 +92,7 @@ class CreateUserTest extends AbstractTest
 
         $wrapped_result = $this->database_instance->getConnection()->query($this->sql_select_user)->fetchAll(PDO::FETCH_ASSOC);
         $result = $wrapped_result['0'];
-        $this->assertCount(12, $result);
+        $this->assertCount(13, $result);
         $this->assertEquals($this->uid, $result['uid']);
         $this->assertEquals("barandfoo@translated.net", $result['email']);
         $this->assertEquals("801b32d6a9ce745", $result['salt']);
@@ -101,5 +101,6 @@ class CreateUserTest extends AbstractTest
         $this->assertEquals("Edoardo", $result['first_name']);
         $this->assertEquals("BarAndFoo", $result['last_name']);
         $this->assertNull($result['oauth_access_token']);
+        $this->assertEquals("barandfoo@translated.net", $result['communication_email']);
     }
 }

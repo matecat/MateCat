@@ -22,6 +22,8 @@ import {getUserData} from '../../api/getUserData'
 import {ApplicationWrapperContext} from '../common/ApplicationWrapper/ApplicationWrapperContext'
 import ModalsActions from '../../actions/ModalsActions'
 import CommonUtils from '../../utils/commonUtils'
+import {updateCommunicationEmail} from '../../api/updateCommunicationEmail'
+import {Input, INPUT_TYPE} from '../common/Input/Input'
 
 const PreferencesModal = (props) => {
   const {userInfo, setUserInfo, logout} = useContext(ApplicationWrapperContext)
@@ -41,7 +43,22 @@ const PreferencesModal = (props) => {
   const [firstName, setFirstName] = useState(user.first_name)
   const [lastName, setLastName] = useState(user.last_name)
 
+  const [modifyCommunicationEmail, setModifyCommunicationEmail] =
+    useState(false)
+  const [communicationEmail, setCommunicationEmail] = useState(
+    user.communication_email ?? '',
+  )
+  const [communicationEmailError, setCommunicationEmailError] = useState()
+  const [savingCommunicationEmail, setSavingCommunicationEmail] =
+    useState(false)
+
   const inputName = useRef()
+  const inputCommunicationEmail = useRef()
+
+  const trimmedCommunicationEmail = communicationEmail.trim()
+  const isCommunicationEmailValid =
+    trimmedCommunicationEmail === '' ||
+    CommonUtils.checkEmail(trimmedCommunicationEmail)
 
   useEffect(() => {
     getUserApiKey()
@@ -149,6 +166,105 @@ const PreferencesModal = (props) => {
       user: {...prevState.user, first_name: firstName, last_name: lastName},
     }))
   }
+
+  const cancelCommunicationEmail = () => {
+    setCommunicationEmail(user.communication_email ?? '')
+    setCommunicationEmailError(undefined)
+    setModifyCommunicationEmail(false)
+  }
+
+  const saveCommunicationEmail = () => {
+    if (!isCommunicationEmailValid || savingCommunicationEmail) return
+
+    setSavingCommunicationEmail(true)
+    setCommunicationEmailError(undefined)
+
+    // Waits for the server, unlike the name edit: an address it refuses must stay on screen with
+    // the reason instead of looking saved.
+    updateCommunicationEmail(trimmedCommunicationEmail || null)
+      .then((data) => {
+        const saved = data.communication_email ?? null
+        setCommunicationEmail(saved ?? '')
+        setModifyCommunicationEmail(false)
+        setUserInfo((prevState) => ({
+          ...prevState,
+          user: {...prevState.user, communication_email: saved},
+        }))
+      })
+      .catch((error) => {
+        setCommunicationEmailError({message: error.message})
+      })
+      .finally(() => setSavingCommunicationEmail(false))
+  }
+
+  const communicationEmailHtml = (
+    <div className="user-communication-email">
+      <span className="user-communication-email-label">
+        Communication email
+      </span>
+      {modifyCommunicationEmail ? (
+        <div className="user-info-details user-info-modify">
+          <Input
+            ref={inputCommunicationEmail}
+            name="communication_email"
+            type={INPUT_TYPE.EMAIL}
+            placeholder="name@example.com"
+            value={communicationEmail}
+            error={
+              communicationEmailError ??
+              (isCommunicationEmailValid
+                ? undefined
+                : {message: 'Insert a valid email address'})
+            }
+            onKeyUp={(e) => e.key === 'Enter' && saveCommunicationEmail()}
+            onChange={(e) => {
+              setCommunicationEmail(e.target.value)
+              setCommunicationEmailError(undefined)
+            }}
+          />
+          <div className="user-info-modify-buttons">
+            <Button
+              type={BUTTON_TYPE.PRIMARY}
+              size={BUTTON_SIZE.MEDIUM}
+              onClick={saveCommunicationEmail}
+              tabIndex="0"
+              disabled={!isCommunicationEmailValid || savingCommunicationEmail}
+            >
+              Confirm
+            </Button>
+            <Button
+              type={BUTTON_TYPE.WARNING}
+              size={BUTTON_SIZE.ICON_STANDARD}
+              tabIndex="0"
+              aria-label="Cancel communication email edit"
+              onClick={cancelCommunicationEmail}
+            >
+              <IconClose />
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <div className="user-info-details">
+          {user.communication_email ? (
+            <span data-testid="communication-email-value">
+              {user.communication_email}
+            </span>
+          ) : (
+            <span className="grey-txt" data-testid="communication-email-value">
+              Not set
+            </span>
+          )}
+          <div
+            className="user-info-icon-update"
+            data-testid="communication-email-edit"
+            onClick={() => setModifyCommunicationEmail(true)}
+          >
+            <IconEdit size={18} />
+          </div>
+        </div>
+      )}
+    </div>
+  )
 
   const getApiKeyHtml = () => {
     return (
@@ -379,6 +495,9 @@ const PreferencesModal = (props) => {
   useEffect(() => {
     modifyUser && inputName.current.focus()
   }, [modifyUser])
+  useEffect(() => {
+    modifyCommunicationEmail && inputCommunicationEmail.current?.focus()
+  }, [modifyCommunicationEmail])
   return (
     <div className="preferences-modal">
       <div className="user-info-form">
@@ -438,6 +557,7 @@ const PreferencesModal = (props) => {
           )}
           <span className="grey-txt">{user.email}</span>
           <br />
+          {communicationEmailHtml}
         </div>
         <br />
         <div className="user-link">

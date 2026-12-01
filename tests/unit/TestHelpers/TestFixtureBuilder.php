@@ -135,7 +135,7 @@ class TestFixtureBuilder
 
     /**
      * @param array<string,int|string|null> $overrides
-     * @return array{uid:int,email:string,confirmation_token:?string,first_name:string,last_name:string}
+     * @return array{uid:int,email:string,confirmation_token:?string,first_name:string,last_name:string,communication_email:?string}
      */
     public function makeUser(array $overrides = []): array
     {
@@ -149,6 +149,7 @@ class TestFixtureBuilder
             'pass'               => (string)($overrides['pass'] ?? bin2hex(random_bytes(8))),
             'confirmation_token' => $overrides['confirmation_token'] ?? null,
             'oauth_access_token' => $overrides['oauth_access_token'] ?? null,
+            'communication_email' => isset($overrides['communication_email']) ? (string)$overrides['communication_email'] : null,
         ];
         $uid = $this->insertAi('users', 'uid', $values);
 
@@ -158,6 +159,7 @@ class TestFixtureBuilder
             'confirmation_token' => $values['confirmation_token'],
             'first_name'         => $values['first_name'],
             'last_name'          => $values['last_name'],
+            'communication_email' => $values['communication_email'],
         ];
     }
 
