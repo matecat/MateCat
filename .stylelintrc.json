@@ -1,5 +1,5 @@
 {
-  "extends": ["stylelint-config-standard-scss"],
+  "extends": ["stylelint-config-standard-scss", "./.stylelintrc.colors.json"],
   "plugins": ["stylelint-selector-bem-pattern"],
   "rules": {
     "max-nesting-depth": [
