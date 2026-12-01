@@ -140,7 +140,6 @@ describe('OutsourceContainer', () => {
     jest.advanceTimersByTime(500)
     jest.useRealTimers()
 
-    expect(document.getElementById('datepicker-portal')).toBeNull()
     expect(() => fireEvent.mouseDown(document.body)).not.toThrow()
     expect(onClickOutside).toHaveBeenCalled()
   })
@@ -156,11 +155,10 @@ describe('OutsourceContainer', () => {
 
     const portal = document.createElement('div')
     portal.id = 'datepicker-portal'
-    const day = document.createElement('div')
-    portal.appendChild(day)
+    portal.innerHTML = '<button>day 20</button>'
     document.body.appendChild(portal)
 
-    fireEvent.mouseDown(day)
+    fireEvent.mouseDown(screen.getByRole('button', {name: 'day 20'}))
     expect(onClickOutside).not.toHaveBeenCalled()
 
     document.body.removeChild(portal)

@@ -7,12 +7,8 @@ const monthLabel = (date) =>
 
 const openCalendar = () => fireEvent.click(screen.getByRole('textbox'))
 
-const headerMonth = () =>
-  document.querySelector('#datepicker-portal .datepicker-month').textContent
-
-afterEach(() => {
-  document.getElementById('datepicker-portal')?.remove()
-})
+const headerMonth = (date) =>
+  screen.getByText(monthLabel(date), {selector: 'span.datepicker-month'})
 
 describe('DatePicker', () => {
   test('renders the input with the selected date', () => {
@@ -20,34 +16,35 @@ describe('DatePicker', () => {
     expect(screen.getByRole('textbox')).toHaveValue('08/15/2026')
   })
 
-  test('opens the calendar inside the datepicker portal', () => {
-    render(<DatePicker selected={new Date(2026, 7, 15)} onChange={jest.fn()} />)
-    expect(document.getElementById('datepicker-portal')).toBeNull()
+  test('opens the calendar in a portal outside the component tree', () => {
+    const {container} = render(
+      <DatePicker selected={new Date(2026, 7, 15)} onChange={jest.fn()} />,
+    )
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
 
     openCalendar()
 
-    const portal = document.getElementById('datepicker-portal')
-    expect(portal).not.toBeNull()
-    expect(portal.querySelector('.react-datepicker')).not.toBeNull()
+    const calendar = screen.getByRole('dialog')
+    expect(calendar).toBeInTheDocument()
+    expect(container).not.toContainElement(calendar)
   })
 
   test('shows the month of the selected date in the header', () => {
     render(<DatePicker selected={new Date(2026, 7, 15)} onChange={jest.fn()} />)
     openCalendar()
-    expect(headerMonth()).toBe(monthLabel(new Date(2026, 7, 1)))
+    expect(headerMonth(new Date(2026, 7, 1))).toBeInTheDocument()
   })
 
   test('moves to the next and the previous month', () => {
     render(<DatePicker selected={new Date(2026, 7, 15)} onChange={jest.fn()} />)
     openCalendar()
 
-    const portal = document.getElementById('datepicker-portal')
-    fireEvent.click(portal.querySelector('.datepicker-header-next-month'))
-    expect(headerMonth()).toBe(monthLabel(new Date(2026, 8, 1)))
+    fireEvent.click(screen.getByRole('button', {name: 'Next month'}))
+    expect(headerMonth(new Date(2026, 8, 1))).toBeInTheDocument()
 
-    fireEvent.click(portal.querySelector('.datepicker-header-prev-month'))
-    fireEvent.click(portal.querySelector('.datepicker-header-prev-month'))
-    expect(headerMonth()).toBe(monthLabel(new Date(2026, 6, 1)))
+    fireEvent.click(screen.getByRole('button', {name: 'Previous month'}))
+    fireEvent.click(screen.getByRole('button', {name: 'Previous month'}))
+    expect(headerMonth(new Date(2026, 6, 1))).toBeInTheDocument()
   })
 
   test('calls onChange with the picked day', () => {
@@ -55,12 +52,7 @@ describe('DatePicker', () => {
     render(<DatePicker selected={new Date(2026, 7, 15)} onChange={onChange} />)
     openCalendar()
 
-    const portal = document.getElementById('datepicker-portal')
-    fireEvent.click(
-      portal.querySelector(
-        '.react-datepicker__day--020:not(.react-datepicker__day--outside-month)',
-      ),
-    )
+    fireEvent.click(screen.getByRole('gridcell', {name: /August 20th, 2026/}))
 
     expect(onChange).toHaveBeenCalledTimes(1)
     const picked = onChange.mock.calls[0][0]

@@ -29,6 +29,7 @@ export const DatePicker = ({selected, onChange}) => {
             onClick={decreaseMonth}
             disabled={prevMonthButtonDisabled}
             className="datepicker-header-prev-month"
+            aria-label="Previous month"
           >
             <IconDown size={16} />
           </Button>
@@ -46,6 +47,7 @@ export const DatePicker = ({selected, onChange}) => {
             onClick={increaseMonth}
             disabled={nextMonthButtonDisabled}
             className="datepicker-header-next-month"
+            aria-label="Next month"
           >
             <IconDown size={16} />
           </Button>
