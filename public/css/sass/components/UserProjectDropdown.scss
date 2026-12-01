@@ -1,4 +1,5 @@
 @use '../tokens/colors';
+@use 'commons/variables';
 
 .user-project-dropdown-trigger {
   position: relative;
@@ -68,7 +69,8 @@
   min-width: 250px;
   max-height: 450px;
   overflow: auto;
-  box-shadow: 0px 2px 3px 0px rgba(34, 36, 38, 0.15);
+  box-shadow: 0 0 24px rgba(0, 0, 0, 0.15);
+  border-radius: variables.$border-radius-default;
 
   ul {
     padding: 0;
@@ -96,7 +98,6 @@
   }
 
   .add-new-member {
-    border-bottom: 1px solid colors.$grey200;
     margin-bottom: 10px;
     text-transform: uppercase;
     color: colors.$blue500;
@@ -110,7 +111,7 @@
   }
 
   .search-by-name {
-    padding: 0 10px !important;
+    padding: 0 2px !important;
 
     &:hover {
       background-color: unset !important;
@@ -120,9 +121,7 @@
       width: 100%;
 
       input {
-        height: 30px;
-        margin: 10px 0;
-        border-color: transparent;
+        margin: 0 0 10px;
 
         &::placeholder {
           color: colors.$grey400;
@@ -136,7 +135,6 @@
       }
 
       svg {
-        top: 16px;
         color: colors.$grey600;
       }
     }
