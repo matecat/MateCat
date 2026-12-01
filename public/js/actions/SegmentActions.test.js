@@ -184,6 +184,7 @@ jest.mock('../utils/segmentLocalStorage', () => ({
   setLastSegmentFromLocalStorage: jest.fn(),
 }))
 
+import React from 'react'
 import {render, screen} from '@testing-library/react'
 import SegmentActions, {GLOSSARY_PENDING_TIMEOUT_MS} from './SegmentActions'
 import SegmentUtils from '../utils/segmentUtils'
