@@ -119,14 +119,14 @@ $padding-top-and-bottom: 8px;
   background-image: linear-gradient(
     to right,
     colors.$black,
-    rgba(colors.$black, 0)
+    color-mix(in srgb, colors.$black 0%, transparent)
   );
 }
 .dropdown__most-popular::after {
   right: 0;
   background-image: linear-gradient(
     to right,
-    rgba(colors.$black, 0),
+    color-mix(in srgb, colors.$black 0%, transparent),
     colors.$black
   );
 }

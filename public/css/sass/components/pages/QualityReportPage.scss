@@ -529,7 +529,7 @@ header
   .layout__container
   .qr-production-quality
   .qr-effort.qr-score.qr-pass {
-  background: #{rgba(colors.$green500, 0.2)};
+  background: #{color-mix(in srgb, colors.$green500 20%, transparent)};
 }
 
 .qr-wrapper
@@ -551,7 +551,7 @@ header
   .layout__container
   .qr-production-quality
   .qr-effort.qr-score.qr-fail {
-  background: #{rgba(colors.$red500, 0.2)};
+  background: #{color-mix(in srgb, colors.$red500 20%, transparent)};
 }
 
 .qr-wrapper

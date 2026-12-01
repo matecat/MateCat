@@ -97,7 +97,7 @@
 }
 
 .settings-panel-tab-active {
-  background-color: rgba(colors.$grey150, 0.24);
+  background-color: color-mix(in srgb, colors.$grey150 24%, transparent);
   opacity: 1;
 }
 
@@ -291,7 +291,7 @@
       display: inline-block;
       width: 100%;
       content: '';
-      border-top: solid 2px rgba(colors.$blue50, 0.5);
+      border-top: solid 2px color-mix(in srgb, colors.$blue50 50%, transparent);
     }
 
     > h2 {

@@ -100,7 +100,7 @@
     color: white !important;
 
     &:hover {
-      background-color: rgba($color: colors.$green800, $alpha: 0.9) !important;
+      background-color: color-mix(in srgb, colors.$green800 90%, transparent) !important;
     }
   }
 }
@@ -700,9 +700,9 @@
       margin-top: 5px;
       background: linear-gradient(
         90deg,
-        rgba(colors.$grey200, 0.6) 0%,
-        rgba(colors.$grey200, 0.6) 75%,
-        rgba(colors.$grey200, 0) 100%
+        color-mix(in srgb, colors.$grey200 60%, transparent) 0%,
+        color-mix(in srgb, colors.$grey200 60%, transparent) 75%,
+        color-mix(in srgb, colors.$grey200 0%, transparent) 100%
       );
     }
   }

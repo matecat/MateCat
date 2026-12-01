@@ -404,7 +404,7 @@ div#manage-container {
               }
               .job-menu {
                 &:hover {
-                  background-color: rgba(colors.$grey200, 0.5) !important;
+                  background-color: color-mix(in srgb, colors.$grey200 50%, transparent) !important;
                 }
               }
 

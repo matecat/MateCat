@@ -38,7 +38,7 @@
   border-radius: 4px;
   padding: 4px 8px;
   background-color: colors.$white;
-  box-shadow: 0 0 16px rgba(colors.$black, 0.25);
+  box-shadow: 0 0 16px color-mix(in srgb, colors.$black 25%, transparent);
   color: colors.$grey700;
   white-space: normal;
   font-size: 14px;

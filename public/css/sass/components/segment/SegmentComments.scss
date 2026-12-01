@@ -64,7 +64,7 @@
   }
 }
 .comments-wrap .comment-thread-resolved .comment-item:not(:last-of-type) {
-  background-color: rgba(colors.$green300, 0.2);
+  background-color: color-mix(in srgb, colors.$green300 20%, transparent);
   border-radius: 4px;
 }
 
@@ -169,7 +169,7 @@
 }
 
 .comment-input__suggestions__item--focused {
-  background-color: rgba(colors.$grey75, 0.6);
+  background-color: color-mix(in srgb, colors.$grey75 60%, transparent);
   color: colors.$blue500;
 }
 
@@ -178,7 +178,7 @@
 }
 
 .tagging-item-textarea {
-  background-color: rgba(colors.$blue500, 0.3);
+  background-color: color-mix(in srgb, colors.$blue500 30%, transparent);
   border-radius: 10px;
   padding: 2px 0;
 }

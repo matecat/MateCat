@@ -82,7 +82,7 @@ header {
       color: colors.$white !important;
 
       &:disabled {
-        color: #{rgba(colors.$white, 0.5)} !important;
+        color: #{color-mix(in srgb, colors.$white 50%, transparent)} !important;
       }
     }
 
@@ -155,11 +155,11 @@ header {
         gap: 8px;
         padding: 8px;
         border-radius: variables.$border-radius-default;
-        background-color: #{rgba(colors.$grey75, 0.5)};
+        background-color: #{color-mix(in srgb, colors.$grey75 50%, transparent)};
         &.resolved {
-          background-color: #{rgba(colors.$green300, 0.15)};
+          background-color: #{color-mix(in srgb, colors.$green300 15%, transparent)};
           &:hover {
-            background-color: #{rgba(colors.$green300, 0.25)};
+            background-color: #{color-mix(in srgb, colors.$green300 25%, transparent)};
           }
         }
         &:hover {

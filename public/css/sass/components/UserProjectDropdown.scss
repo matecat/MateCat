@@ -47,14 +47,14 @@
   height: 24px;
   justify-content: center;
   align-items: center;
-  background-color: rgba(colors.$grey400, 0.5);
+  background-color: color-mix(in srgb, colors.$grey400 50%, transparent);
   border-radius: 50%;
   color: colors.$white;
   transition: opacity 0.2s ease-in-out;
   opacity: 0;
 
   &:hover {
-    background-color: rgba(colors.$grey400, 0.7);
+    background-color: color-mix(in srgb, colors.$grey400 70%, transparent);
   }
 }
 

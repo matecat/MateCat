@@ -7,7 +7,7 @@
   border-radius: variables.$border-radius-default;
   padding: 5px 10px;
   background-color: colors.$white;
-  box-shadow: 0 0 16px rgba(colors.$black, 0.25);
+  box-shadow: 0 0 16px color-mix(in srgb, colors.$black 25%, transparent);
   color: colors.$grey700;
   pointer-events: none;
   white-space: normal;

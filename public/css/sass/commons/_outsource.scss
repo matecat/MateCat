@@ -673,7 +673,7 @@
       align-items: flex-start;
       gap: 8px;
       border-radius: variables.$border-radius-big;
-      background-color: rgba(colors.$green800, 0.08);
+      background-color: color-mix(in srgb, colors.$green800 8%, transparent);
 
       #accept-outsource-quote {
         width: 100%;

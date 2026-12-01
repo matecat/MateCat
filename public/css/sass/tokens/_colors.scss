@@ -22,6 +22,7 @@
   --color-black-100: rgba(26, 26, 41, 0.07);
 
   // Grey scale (lightest → darkest)
+  --color-grey-25: #fafafa;
   --color-grey-50: #f5f6f7;
   --color-grey-75: #f3f3f3;
   --color-grey-100: #eaebee;
@@ -48,6 +49,7 @@
   --color-orange-900: #e9511f;
 
   // Red scale (lightest → darkest)
+  --color-red-50: #fdeae2;
   --color-red-100: #ffc8ca;
   --color-red-400: #ef4740;
   --color-red-500: #e02020;
@@ -64,6 +66,7 @@
   --color-blue-800: #3174b4;
   --color-blue-900: #002b5a;
   --color-blue-950: #00254f;
+  --color-blue-selected: #086de7;
 
   // Purple scale (lightest → darkest)
   --color-purple-200: #b58dd2;
@@ -80,6 +83,12 @@
   --color-green-700: #1ba61b;
   --color-green-800: #22c55e;
   --color-green-1000: #15803d;
+
+  // Notifications
+  --color-notification-success: #11c38f;
+  --color-notification-error: #ed655c;
+  --color-notification-warning: #d9943e;
+  --color-notification-info: #60a9f6;
 
   // --- 2. Semantic Aliases --------------------------------------------------
 
@@ -125,105 +134,110 @@
 
 // --- SCSS Variable Aliases (backward compatibility) -------------------------
 // Existing code using `colors.$approvedGreen` continues to compile unchanged.
-// These map 1:1 to the legacy _colors.scss variables.
+// Every alias resolves to a custom property above, so a theme that redefines
+// the properties recolours legacy code too. Never pass these to a Sass colour
+// function: `rgba($var, a)` compiles to invalid CSS — use
+// `color-mix(in srgb, $var 50%, transparent)` instead.
 
-$white: white;
+$white: var(--color-white);
 
-$black: #000;
-$black100: rgba(#1a1a29, 0.07);
+$black: var(--color-black);
+$black100: var(--color-black-100);
 
 // Grey scale
-$grey25: #fafafa;
-$grey50: #f5f6f7;
-$grey75: #f3f3f3;
-$grey100: #eaebee;
-$grey150: #d9e0e8;
-$grey200: #d7d8db;
-$grey300: #aebdcd;
-$grey400: #9e9e9e;
-$grey500: #788190;
-$grey600: #6f6f6f;
-$grey700: #666666;
-$grey800: #84848c;
-$grey1300: #29292d;
+$grey25: var(--color-grey-25);
+$grey50: var(--color-grey-50);
+$grey75: var(--color-grey-75);
+$grey100: var(--color-grey-100);
+$grey150: var(--color-grey-150);
+$grey200: var(--color-grey-200);
+$grey300: var(--color-grey-300);
+$grey400: var(--color-grey-400);
+$grey500: var(--color-grey-500);
+$grey600: var(--color-grey-600);
+$grey700: var(--color-grey-700);
+$grey800: var(--color-grey-800);
+$grey1300: var(--color-grey-1300);
 
 // Orange scale
-$orange50: #fffed8;
-$orange100: #fee47a;
-$orange200: #ffcc01;
-$orange300: #ebbf47;
-$orange400: #efbf00;
-$orange500: #ffaa8e;
-$orange600: #ff8734;
-$orange700: #f2711c;
-$orange800: #df681a;
-$orange900: #e9511f;
+$orange50: var(--color-orange-50);
+$orange100: var(--color-orange-100);
+$orange200: var(--color-orange-200);
+$orange300: var(--color-orange-300);
+$orange400: var(--color-orange-400);
+$orange500: var(--color-orange-500);
+$orange600: var(--color-orange-600);
+$orange700: var(--color-orange-700);
+$orange800: var(--color-orange-800);
+$orange900: var(--color-orange-900);
 
 // Red scale
-$red50: #fdeae2;
-$red100: #ffc8ca;
-$red400: #ef4740;
-$red500: #e02020;
-$red600: #d31d1d;
+$red50: var(--color-red-50);
+$red100: var(--color-red-100);
+$red400: var(--color-red-400);
+$red500: var(--color-red-500);
+$red600: var(--color-red-600);
 
 // Blue scale
-$blue50: #e4f2fb;
-$blue200: #63c3e3;
-$blue300: #86aacd;
-$blue400: #2a8cfc;
-$blue500: #0099cc;
-$blue600: #0889b3;
-$blue700: #4184c4;
-$blue800: #3174b4;
-$blue900: #002b5a;
-$blue950: #00254f;
+$blue50: var(--color-blue-50);
+$blue200: var(--color-blue-200);
+$blue300: var(--color-blue-300);
+$blue400: var(--color-blue-400);
+$blue500: var(--color-blue-500);
+$blue600: var(--color-blue-600);
+$blue700: var(--color-blue-700);
+$blue800: var(--color-blue-800);
+$blue900: var(--color-blue-900);
+$blue950: var(--color-blue-950);
 
 // Purple scale
-$purple200: #b58dd2;
-$purple500: #9352c1;
-$purple1000: #7e22ce;
+$purple200: var(--color-purple-200);
+$purple500: var(--color-purple-500);
+$purple1000: var(--color-purple-1000);
 
 // Green scale
-$green50: #d1e0d1;
-$green200: #80d5af;
-$green300: #7cc576;
-$green400: #4ade80;
-$green500: #1fbd1f;
-$green600: #1c9f64;
-$green700: #1ba61b;
-$green800: #22c55e;
-$green1000: #15803d;
+$green50: var(--color-green-50);
+$green200: var(--color-green-200);
+$green300: var(--color-green-300);
+$green400: var(--color-green-400);
+$green500: var(--color-green-500);
+$green600: var(--color-green-600);
+$green700: var(--color-green-700);
+$green800: var(--color-green-800);
+$green1000: var(--color-green-1000);
 
 // Semantic aliases (legacy variable names)
-$transparentBlue: $blue50;
-$translatedBlueTransparent: $blue200;
-$linkBlueTransparent: $blue300;
-$translatedBlue: $blue500;
-$translatedBlueHover: $blue600;
-$linkBlue: $blue700;
-$linkBlueHover: $blue800;
-$darkBlue: $blue900;
-$darkBlueHover: $blue950;
+$transparentBlue: var(--color-translated-bg);
+$translatedBlueTransparent: var(--color-translated-transparent);
+$linkBlueTransparent: var(--color-link-transparent);
+$translatedBlue: var(--color-translated);
+$translatedBlueHover: var(--color-translated-hover);
+$linkBlue: var(--color-link);
+$linkBlueHover: var(--color-link-hover);
+$darkBlue: var(--color-dark);
+$darkBlueHover: var(--color-dark-hover);
 
-$selectedBlue: #086de7;
-$selectedBlueTransparent: rgba($selectedBlue, 0.13);
+$selectedBlue: var(--color-blue-selected);
+$selectedBlueTransparent: color-mix(in srgb, $selectedBlue 13%, transparent);
 
+// greenDefault and redDefault colour generic buttons and errors, not only
+// review states, so they stay on the primitive palette.
 $greenDefaultTransparent2: $green50;
-$approvedGreenTransparent: $green200;
-$greenDefaultTransparent: $green300;
-$approvedGreen: $green800;
-$greenDefault: $green500;
-$approvedGreenHover: $green600;
-$greenDefaultHover: $green700;
+$approvedGreenTransparent: var(--color-approved-transparent);
+$greenDefaultTransparent: var(--color-green-default-transparent);
+$approvedGreen: var(--color-approved);
+$greenDefault: var(--color-green-default);
+$approvedGreenHover: var(--color-approved-hover);
+$greenDefaultHover: var(--color-green-default-hover);
 
-$approved2GreenTransparent: $purple200;
-$approved2Green: $purple500;
-$approved2GreenHover: $purple1000;
+$approved2GreenTransparent: var(--color-approved2-transparent);
+$approved2Green: var(--color-approved2);
+$approved2GreenHover: var(--color-approved2-hover);
 
-$warning: $orange700;
-$warningHover: $orange800;
-$rebuttedRedTransparent: $orange500;
-$rebuttedRed: $orange600;
+$warning: var(--color-warning);
+$warningHover: var(--color-warning-hover);
+$rebuttedRedTransparent: var(--color-rebutted-transparent);
+$rebuttedRed: var(--color-rebutted);
 
 $redDefaultTransparent: $red100;
 $redDefault: $red500;
