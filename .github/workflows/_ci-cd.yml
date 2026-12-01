@@ -444,9 +444,11 @@ jobs:
           # coverage report" — a verdict no amount of testing could change.
           # public/js/components/editor/e2e/** holds the editor's Playwright tests and their
           # harness: they run in a browser, never under jest, so its coverage can never reach them.
+          # public/img/icons/** are SVG markup components with no logic; no icon has a test, and
+          # one asserting a path or fill would only restate the markup.
           extra-exclude-patterns: >-
             .github/**, daemons/**, dev-tools/**, migrations/**, tests/unit/TestHelpers/**,
-            public/js/components/editor/e2e/**
+            public/js/components/editor/e2e/**, public/img/icons/**
           ai-enabled: 'true'
           # test-guard v2: GitHub Models was retired 2026-07-30 and Layer 3 now
           # calls any OpenAI-compatible endpoint, so it needs a provider key.
