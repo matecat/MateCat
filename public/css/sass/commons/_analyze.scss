@@ -19,7 +19,7 @@ body {
 
 body.analyze {
   min-width: 1024px;
-  background-color: colors.$grey100;
+  background-color: colors.$surface-sunken;
   overflow-x: auto;
   overflow-y: hidden;
   font: variables.$font-style-base;
@@ -108,7 +108,11 @@ body.analyze {
           .analysis-progressbar {
             width: 100%;
             .progress-wrapper {
-              background-color: color-mix(in srgb, colors.$blue500 24%, transparent);
+              background-color: color-mix(
+                in srgb,
+                colors.$blue500 24%,
+                transparent
+              );
               .progress {
                 background-color: colors.$blue500;
               }

@@ -438,8 +438,7 @@
   .index-counter {
     margin-left: 2px;
     margin-right: 2px;
-    // stylelint-disable-next-line color-no-hex -- fixed dark counter chip under on-accent text, the same in both themes
-    background-color: #444c54;
+    background-color: colors.$chip-counter;
     border-radius: 10px;
     padding-left: 5px;
     padding-right: 5px;

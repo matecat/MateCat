@@ -25,10 +25,13 @@ import CommonUtils from '../../utils/commonUtils'
 import {SegmentedControl} from '../common/SegmentedControl'
 import {getThemePreference, setThemePreference} from '../../utils/theme'
 
+// SegmentedControl uses the option id as the input id, so it carries a prefix
+// to stay unique in the page.
+const THEME_ID_PREFIX = 'theme-'
 const THEME_OPTIONS = [
-  {id: 'light', name: 'Light'},
-  {id: 'dark', name: 'Dark'},
-  {id: 'system', name: 'System'},
+  {id: 'theme-light', name: 'Light'},
+  {id: 'theme-dark', name: 'Dark'},
+  {id: 'theme-system', name: 'System'},
 ]
 
 const PreferencesModal = (props) => {
@@ -387,13 +390,18 @@ const PreferencesModal = (props) => {
   }
   const themeSection = (
     <div>
-      <h4>Theme</h4>
-      <div className="user-theme">
+      <h4 id="user-theme-heading">Theme</h4>
+      <div
+        className="user-theme"
+        role="radiogroup"
+        aria-labelledby="user-theme-heading"
+      >
         <SegmentedControl
           name="theme"
           options={THEME_OPTIONS}
-          selectedId={theme}
-          onChange={(preference) => {
+          selectedId={`${THEME_ID_PREFIX}${theme}`}
+          onChange={(id) => {
+            const preference = id.slice(THEME_ID_PREFIX.length)
             setThemePreference(preference)
             setTheme(preference)
           }}

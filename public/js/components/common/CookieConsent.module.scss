@@ -7,8 +7,7 @@
   min-height: 21px;
   z-index: var(--z-tooltip);
   background: colors.$surface-inverse;
-  // stylelint-disable-next-line function-disallowed-list -- text on the fixed black banner, the same in both themes
-  color: rgb(221, 221, 221);
+  color: colors.$on-inverse;
   line-height: 21px;
   padding: 5px 16px;
   font-family: arial, sans-serif;
@@ -23,7 +22,6 @@
   }
   a {
     text-decoration: none;
-    // stylelint-disable-next-line function-disallowed-list -- text on the fixed black banner, the same in both themes
-    color: rgb(170, 170, 170);
+    color: colors.$on-inverse-subtle;
   }
 }

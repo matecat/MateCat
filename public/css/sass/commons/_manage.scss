@@ -11,7 +11,7 @@ body {
 body.manage {
   min-width: 1200px;
   font-family: Calibri, Arial, Helvetica, sans-serif;
-  background-color: colors.$grey100;
+  background-color: colors.$surface-sunken;
   overflow-y: hidden;
   overflow-x: auto;
   font-size: variables.$font-size-xsmall;
@@ -323,7 +323,8 @@ div#manage-container {
                   box-shadow:
                     0 0 0 colors.$grey200,
                     0 0 2px color-mix(in srgb, colors.$shadow 12%, transparent),
-                    0 2px 4px color-mix(in srgb, colors.$shadow 24%, transparent) !important;
+                    0 2px 4px
+                      color-mix(in srgb, colors.$shadow 24%, transparent) !important;
                 }
                 &:active {
                   box-shadow: none !important;
@@ -393,7 +394,8 @@ div#manage-container {
                   box-shadow:
                     0 0 0 colors.$grey200,
                     0 0 2px color-mix(in srgb, colors.$shadow 12%, transparent),
-                    0 2px 4px color-mix(in srgb, colors.$shadow 24%, transparent) !important;
+                    0 2px 4px
+                      color-mix(in srgb, colors.$shadow 24%, transparent) !important;
                 }
                 &:focus {
                   box-shadow: none !important;
@@ -404,7 +406,11 @@ div#manage-container {
               }
               .job-menu {
                 &:hover {
-                  background-color: color-mix(in srgb, colors.$grey200 50%, transparent) !important;
+                  background-color: color-mix(
+                    in srgb,
+                    colors.$grey200 50%,
+                    transparent
+                  ) !important;
                 }
               }
 

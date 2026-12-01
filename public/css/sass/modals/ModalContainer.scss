@@ -22,7 +22,6 @@
   width: 100%;
   height: 100%;
   overflow: auto;
-  background-color: colors.$scrim;
   background-color: color-mix(in srgb, colors.$scrim 40%, transparent);
   @include mixins.animation-name(fadeIn);
   @include mixins.animation-duration(0.25s);

@@ -90,7 +90,11 @@
 
 .notification-type-success {
   .notification-item-icon {
-    background-color: color-mix(in srgb, variables.$notification-success 10%, transparent);
+    background-color: color-mix(
+      in srgb,
+      variables.$notification-success 10%,
+      transparent
+    );
 
     svg {
       color: variables.$notification-success;
@@ -100,7 +104,11 @@
 
 .notification-type-error {
   .notification-item-icon {
-    background-color: color-mix(in srgb, variables.$notification-error 10%, transparent);
+    background-color: color-mix(
+      in srgb,
+      variables.$notification-error 10%,
+      transparent
+    );
 
     svg {
       color: variables.$notification-error;
@@ -115,7 +123,11 @@
 
 .notification-type-warning {
   .notification-item-icon {
-    background-color: color-mix(in srgb, variables.$notification-warning 10%, transparent);
+    background-color: color-mix(
+      in srgb,
+      variables.$notification-warning 10%,
+      transparent
+    );
 
     svg {
       color: variables.$notification-warning;
@@ -126,7 +138,11 @@
 
 .notification-type-info {
   .notification-item-icon {
-    background-color: color-mix(in srgb, variables.$notification-info 10%, transparent);
+    background-color: color-mix(
+      in srgb,
+      variables.$notification-info 10%,
+      transparent
+    );
 
     svg {
       color: variables.$notification-info;

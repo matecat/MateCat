@@ -157,9 +157,17 @@ header {
         border-radius: variables.$border-radius-default;
         background-color: #{color-mix(in srgb, colors.$grey75 50%, transparent)};
         &.resolved {
-          background-color: #{color-mix(in srgb, colors.$green300 15%, transparent)};
+          background-color: #{color-mix(
+              in srgb,
+              colors.$green300 15%,
+              transparent
+            )};
           &:hover {
-            background-color: #{color-mix(in srgb, colors.$green300 25%, transparent)};
+            background-color: #{color-mix(
+                in srgb,
+                colors.$green300 25%,
+                transparent
+              )};
           }
         }
         &:hover {

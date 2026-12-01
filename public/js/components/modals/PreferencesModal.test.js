@@ -1,5 +1,11 @@
 import React from 'react'
-import {render, screen, fireEvent, waitFor} from '@testing-library/react'
+import {
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import PreferencesModal from './PreferencesModal'
 import {getUserApiKey} from '../../api/getUserApiKey'
 import {createUserApiKey} from '../../api/createUserApiKey'
@@ -319,9 +325,10 @@ describe('theme', () => {
   test('starts on light and switches the page to dark when dark is chosen', () => {
     renderModal()
 
-    expect(screen.getByRole('radio', {name: 'Light'})).toBeChecked()
+    const group = screen.getByRole('radiogroup', {name: 'Theme'})
+    expect(within(group).getByRole('radio', {name: 'Light'})).toBeChecked()
 
-    fireEvent.click(screen.getByRole('radio', {name: 'Dark'}))
+    fireEvent.click(within(group).getByRole('radio', {name: 'Dark'}))
 
     expect(screen.getByRole('radio', {name: 'Dark'})).toBeChecked()
     expect(document.documentElement.dataset.theme).toBe('dark')

@@ -100,7 +100,11 @@
     color: colors.$on-accent !important;
 
     &:hover {
-      background-color: color-mix(in srgb, colors.$green800 90%, transparent) !important;
+      background-color: color-mix(
+        in srgb,
+        colors.$green800 90%,
+        transparent
+      ) !important;
     }
   }
 }

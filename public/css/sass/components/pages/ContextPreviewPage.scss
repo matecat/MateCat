@@ -161,6 +161,10 @@
   flex: 1;
   overflow: auto;
   cursor: default;
+  // The document keeps the page's light background and text in both themes
+  // (.theme-light on the element).
+  background-color: colors.$white;
+  color: colors.$black;
   transform: translateZ(0);
 
   &__scaler {

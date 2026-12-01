@@ -42,7 +42,11 @@ body.cattool {
 
       &.segment-selected-inBulk {
         &:hover {
-          background: color-mix(in srgb, colors.$blue50 50%, transparent) !important;
+          background: color-mix(
+            in srgb,
+            colors.$blue50 50%,
+            transparent
+          ) !important;
         }
       }
     }

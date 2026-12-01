@@ -99,7 +99,11 @@ section .header {
   &.segment-counter-limit-error {
     .segment-counter-current {
       color: variables.$notification-error;
-      background-color: color-mix(in srgb, variables.$notification-error 20%, transparent);
+      background-color: color-mix(
+        in srgb,
+        variables.$notification-error 20%,
+        transparent
+      );
       border-radius: 4px;
       padding: 2px;
     }

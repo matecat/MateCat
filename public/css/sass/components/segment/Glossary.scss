@@ -3,8 +3,7 @@
 .qaCheckGlossaryItem {
   display: inline-block;
   position: relative;
-  // stylelint-disable-next-line function-disallowed-list -- amber term tint, the same in both themes
-  background: rgba(255, 169, 2, 0.24);
+  background: color-mix(in srgb, colors.$term-check 24%, transparent);
   border-bottom: 2px solid colors.$orange400;
   cursor: pointer;
 }
@@ -17,8 +16,7 @@
 }
 
 .blacklistItem {
-  // stylelint-disable-next-line function-disallowed-list -- red term tint, the same in both themes
-  background: rgba(255, 47, 34, 0.24);
+  background: color-mix(in srgb, colors.$term-blacklist 24%, transparent);
   border-bottom: 2px solid colors.$red500;
   display: inline-block;
   position: relative;

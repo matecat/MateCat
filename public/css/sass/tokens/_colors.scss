@@ -15,7 +15,8 @@
 
 // --- 1. Primitive Palette ---------------------------------------------------
 
-:root {
+:root,
+.theme-light {
   // White / Black
   --color-white: #fff;
   --color-black: #000;
@@ -93,9 +94,11 @@
 
   // --- 2. Semantic Aliases --------------------------------------------------
 
-  // Theme-fixed roles: the neutral palette above is mirrored by a dark theme,
-  // these are not. Use them where the colour must keep its value whatever
-  // the surface does.
+  // Role tokens: the neutral palette above is mirrored by a dark theme, these
+  // are not. on-accent, shadow, surface-inverse, on-highlight and the search
+  // fills keep their value in every theme; the others are given their own dark
+  // value in section 3 rather than the mirrored one. Use a role where the
+  // colour must not simply follow the surface.
   --color-on-accent: #fff; //       text and icons on a coloured or dark fill
   --color-shadow: #000; //          box-shadow, text-shadow, drop-shadow
   --color-scrim: #000; //           backdrops dimming the page behind a layer
@@ -110,15 +113,18 @@
 
   // Grey fills that carry on-accent text (badges, table headings): they match
   // the grey scale in light and stay dark in a dark theme.
-  --color-chip-grey-300: #aebdcd;
-  --color-chip-grey-400: #9e9e9e;
-  --color-chip-grey-500: #788190;
-  --color-chip-grey-600: #6f6f6f;
-  --color-chip-grey-700: #666666;
+  --color-chip-grey-300: var(--color-grey-300);
+  --color-chip-grey-400: var(--color-grey-400);
+  --color-chip-grey-500: var(--color-grey-500);
+  --color-chip-grey-600: var(--color-grey-600);
+  --color-chip-grey-700: var(--color-grey-700);
 
   // Raised layers (modal bodies): the grey-50 fill in light, lighter than the
   // page in dark, where elevation reads as a lighter surface.
-  --color-surface-raised: #f5f6f7;
+  --color-surface-raised: var(--color-grey-50);
+  // Page background behind cards (analysis, manage): grey-100 in light,
+  // darker than the cards in dark, where the mirror would make it lighter.
+  --color-surface-sunken: var(--color-grey-100);
   // Hairline edge around a raised layer: invisible in light, where the
   // shadow does the job, and a faint light ring in dark.
   --color-edge-raised: transparent;
@@ -126,9 +132,9 @@
   // Solid frame borders drawn in a dark grey (modal boxes, pickers, table
   // outlines): the grey itself in light, a muted line in dark rather than the
   // bright text grey the mirror would give.
-  --color-border-grey-500: #788190;
-  --color-border-grey-600: #6f6f6f;
-  --color-border-grey-700: #666666;
+  --color-border-grey-500: var(--color-grey-500);
+  --color-border-grey-600: var(--color-grey-600);
+  --color-border-grey-700: var(--color-grey-700);
 
   // Tag chips in the editors: brand navy in light, a lighter blue in dark so
   // the chip stands clear of the dark editor surface.
@@ -136,6 +142,18 @@
 
   // Light tint laid over the brand navy (selected tab on a navy header).
   --color-on-brand-tint: #d9e0e8;
+
+  // Term highlights (glossary check and blacklist), laid over text as
+  // translucent tints: the same amber and red in every theme.
+  --color-term-check: #ffa902;
+  --color-term-blacklist: #ff2f22;
+  // Dark counter chip under on-accent text (tag count), in every theme.
+  --color-chip-counter: #444c54;
+  // Placeholder text that reads on both a light and a dark input.
+  --color-placeholder: #cdd4de;
+  // Text on a surface-inverse banner (cookie consent).
+  --color-on-inverse: #dddddd;
+  --color-on-inverse-subtle: #aaaaaa;
 
   // Brand navy as a text colour; as a fill it stays --color-blue-900.
   --color-text-brand: var(--color-blue-900);
@@ -185,8 +203,9 @@
 // borders turn light, and elevation is kept (panels sit lighter than the
 // page). Light tints used as fills become deep tints; saturated accents keep
 // their hue and are lifted only where they read too dim on a dark surface.
-// Theme-fixed roles (on-accent, shadow, surface-inverse) are not redefined;
-// the scrim keeps its hue but dims less.
+// The role tokens of section 2 are not mirrored: on-accent, shadow,
+// surface-inverse, on-highlight and the search fills are not redefined here,
+// the others get a dark value of their own below.
 
 :root[data-theme='dark'] {
   color-scheme: dark;
@@ -240,6 +259,7 @@
   --color-text-brand: #9cc3ee;
   --color-chip-brand: #3a6ca8;
   --color-surface-raised: #2b2f36;
+  --color-surface-sunken: #1b1e22;
   --color-edge-raised: rgba(255, 255, 255, 0.16);
   // Backdrops dim less: the page behind is already dark.
   --color-scrim: rgba(0, 0, 0, 0.85);
@@ -254,17 +274,27 @@
   --color-highlight-text: #29292d;
 }
 
+// A light island inside the dark theme, for content that is not ours to
+// recolour: the customer document and screenshot of the context preview. The
+// light palette above is declared on it again, so every token resolves light.
+.theme-light {
+  color-scheme: light;
+}
+
 // --- SCSS Variable Aliases (backward compatibility) -------------------------
 // Existing code using `colors.$approvedGreen` continues to compile unchanged.
 // Every alias resolves to a custom property above, so a theme that redefines
 // the properties recolours legacy code too. Never pass these to a Sass colour
 // function: `rgba($var, a)` compiles to invalid CSS — use
 // `color-mix(in srgb, $var 50%, transparent)` instead.
+// Odd percentages such as `$shadow 10.3%` come from the old grey-ink overlays
+// (rgba(34, 36, 38, .12)): each was converted to black at the alpha that gives
+// the same colour on white.
 
 $white: var(--color-white);
 
-// Theme-fixed roles (see :root). $white and $black mirror in a dark theme;
-// these keep their value.
+// Role tokens (see :root, section 2). $white and $black mirror in a dark
+// theme; these do not.
 $on-accent: var(--color-on-accent);
 $shadow: var(--color-shadow);
 $scrim: var(--color-scrim);
@@ -275,8 +305,15 @@ $highlight-search: var(--color-highlight-search);
 $highlight-search-current: var(--color-highlight-search-current);
 $text-brand: var(--color-text-brand);
 $on-brand-tint: var(--color-on-brand-tint);
+$term-check: var(--color-term-check);
+$term-blacklist: var(--color-term-blacklist);
+$chip-counter: var(--color-chip-counter);
+$placeholder: var(--color-placeholder);
+$on-inverse: var(--color-on-inverse);
+$on-inverse-subtle: var(--color-on-inverse-subtle);
 $chip-brand: var(--color-chip-brand);
 $surface-raised: var(--color-surface-raised);
+$surface-sunken: var(--color-surface-sunken);
 $edge-raised: var(--color-edge-raised);
 $border-grey500: var(--color-border-grey-500);
 $border-grey600: var(--color-border-grey-600);

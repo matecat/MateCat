@@ -7,8 +7,7 @@
   $medium-blue: colors.$blue700;
   $dark-blue: colors.$blue900;
 
-  // stylelint-disable-next-line color-no-hex -- placeholder tint chosen to read on both the light and the dark input
-  $placeholder-gray: #cdd4de;
+  $placeholder-gray: colors.$placeholder;
 
   $medium-gray: colors.$grey300;
   $dark-gray: colors.$grey500;

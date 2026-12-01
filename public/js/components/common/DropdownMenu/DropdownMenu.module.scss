@@ -81,7 +81,11 @@
 
     &:hover,
     &[data-highlighted] {
-      background-color: color-mix(in srgb, colors.$redDefaultHover 24%, transparent) !important;
+      background-color: color-mix(
+        in srgb,
+        colors.$redDefaultHover 24%,
+        transparent
+      ) !important;
       color: colors.$redDefault !important;
     }
   }

@@ -49,7 +49,11 @@
         &:hover {
           color: colors.$green800 !important;
           box-shadow: inset 0 0 0 1px colors.$green800;
-          background-color: color-mix(in srgb, colors.$green800 10%, transparent);
+          background-color: color-mix(
+            in srgb,
+            colors.$green800 10%,
+            transparent
+          );
         }
         &.approved-2nd-pass {
           box-shadow: inset 0 0 0 1px colors.$purple500;
@@ -58,7 +62,11 @@
           &:hover {
             color: colors.$purple500 !important;
             box-shadow: inset 0 0 0 1px colors.$purple500;
-            background-color: color-mix(in srgb, colors.$purple500 10%, transparent);
+            background-color: color-mix(
+              in srgb,
+              colors.$purple500 10%,
+              transparent
+            );
           }
         }
       }
