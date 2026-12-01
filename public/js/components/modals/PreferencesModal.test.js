@@ -322,11 +322,11 @@ describe('theme', () => {
     delete document.documentElement.dataset.theme
   })
 
-  test('starts on light and switches the page to dark when dark is chosen', () => {
+  test('starts on system and switches the page to dark when dark is chosen', () => {
     renderModal()
 
     const group = screen.getByRole('radiogroup', {name: 'Theme'})
-    expect(within(group).getByRole('radio', {name: 'Light'})).toBeChecked()
+    expect(within(group).getByRole('radio', {name: 'System'})).toBeChecked()
 
     fireEvent.click(within(group).getByRole('radio', {name: 'Dark'}))
 
@@ -335,10 +335,24 @@ describe('theme', () => {
     expect(window.localStorage.getItem('matecat-theme')).toBe('dark')
   })
 
+  test('explains the selected option', () => {
+    renderModal()
+    expect(
+      screen.getByText(/follows the light or dark setting of your device/),
+    ).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('radio', {name: 'Light'}))
+
+    expect(screen.getByText(/Matecat stays light/)).toBeInTheDocument()
+    expect(
+      screen.queryByText(/follows the light or dark setting of your device/),
+    ).not.toBeInTheDocument()
+  })
+
   test('shows the choice already saved in this browser', () => {
-    window.localStorage.setItem('matecat-theme', 'system')
+    window.localStorage.setItem('matecat-theme', 'light')
     renderModal()
 
-    expect(screen.getByRole('radio', {name: 'System'})).toBeChecked()
+    expect(screen.getByRole('radio', {name: 'Light'})).toBeChecked()
   })
 })

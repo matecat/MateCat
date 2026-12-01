@@ -3,4 +3,4 @@
   afterwards and whose tests run this script). PHPTAL escapes '&' inside a script and rejects a bare '<', so the
   script uses neither.
 -->
-<script metal:define-macro="THEME_BOOT" tal:attributes="nonce x_nonce_unique_id">(function(){try{var p=localStorage.getItem('matecat-theme'),d=p==='dark';if(p==='system'){if(window.matchMedia){d=window.matchMedia('(prefers-color-scheme: dark)').matches}}if(d){document.documentElement.setAttribute('data-theme','dark')}}catch(e){}})()</script>
+<script metal:define-macro="THEME_BOOT" tal:attributes="nonce x_nonce_unique_id">(function(){try{var p=localStorage.getItem('matecat-theme'),d=p==='dark';if(p!=='light'){if(p!=='dark'){if(window.matchMedia){d=window.matchMedia('(prefers-color-scheme: dark)').matches}}}if(d){document.documentElement.setAttribute('data-theme','dark')}}catch(e){}})()</script>

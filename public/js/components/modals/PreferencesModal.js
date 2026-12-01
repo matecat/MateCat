@@ -33,6 +33,11 @@ const THEME_OPTIONS = [
   {id: 'theme-dark', name: 'Dark'},
   {id: 'theme-system', name: 'System'},
 ]
+const THEME_HINTS = {
+  light: 'Matecat stays light.',
+  dark: 'Matecat stays dark.',
+  system: 'Matecat follows the light or dark setting of your device.',
+}
 
 const PreferencesModal = (props) => {
   const {userInfo, setUserInfo, logout} = useContext(ApplicationWrapperContext)
@@ -408,8 +413,8 @@ const PreferencesModal = (props) => {
           className="user-theme-control"
           compact
         />
-        <span className="user-theme-hint">
-          Saved in this browser. System follows your device setting.
+        <span className="user-theme-hint" aria-live="polite">
+          {THEME_HINTS[theme]}
         </span>
       </div>
     </div>

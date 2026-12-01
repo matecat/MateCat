@@ -33,10 +33,11 @@ beforeEach(() => {
 const currentTheme = () => document.documentElement.dataset.theme ?? 'light'
 
 describe('theme preference', () => {
-  test('stays light when nothing is stored', () => {
+  test('follows the device when nothing is stored', () => {
+    setSystemDark(true)
     applyTheme()
-    expect(getThemePreference()).toBe('light')
-    expect(currentTheme()).toBe('light')
+    expect(getThemePreference()).toBe('system')
+    expect(currentTheme()).toBe('dark')
   })
 
   test('applies a stored dark preference', () => {
@@ -45,11 +46,12 @@ describe('theme preference', () => {
     expect(currentTheme()).toBe('dark')
   })
 
-  test('ignores an unknown stored value', () => {
+  test('treats an unknown stored value as the device setting', () => {
     window.localStorage.setItem(THEME_STORAGE_KEY, 'sepia')
+    setSystemDark(true)
     applyTheme()
-    expect(getThemePreference()).toBe('light')
-    expect(currentTheme()).toBe('light')
+    expect(getThemePreference()).toBe('system')
+    expect(currentTheme()).toBe('dark')
   })
 
   test('system follows the operating system setting', () => {
@@ -76,11 +78,17 @@ describe('theme preference', () => {
     expect(currentTheme()).toBe('dark')
   })
 
-  test('choosing light clears the stored value', () => {
-    setThemePreference('dark')
+  test('choosing light keeps the page light on a dark device', () => {
+    setSystemDark(true)
     setThemePreference('light')
-    expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBeNull()
+    expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe('light')
     expect(currentTheme()).toBe('light')
+  })
+
+  test('choosing system clears the stored value', () => {
+    setThemePreference('dark')
+    setThemePreference('system')
+    expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBeNull()
   })
 })
 

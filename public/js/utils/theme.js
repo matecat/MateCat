@@ -1,7 +1,7 @@
 // Colour theme preference, kept in this browser only (localStorage).
 //
 // The preference is 'light', 'dark' or 'system'; with nothing stored the app
-// stays light. The resolved theme is written as data-theme on <html>, which
+// follows the device setting ('system'). The resolved theme is written as data-theme on <html>, which
 // the :root[data-theme='dark'] palette in tokens/_colors.scss keys off.
 //
 // The same resolution also runs inline in every page <head>, from the PHPTAL
@@ -12,7 +12,7 @@
 export const THEME_STORAGE_KEY = 'matecat-theme'
 const DARK_QUERY = '(prefers-color-scheme: dark)'
 const THEME_PREFERENCES = ['light', 'dark', 'system']
-const DEFAULT_THEME_PREFERENCE = 'light'
+const DEFAULT_THEME_PREFERENCE = 'system'
 
 export const getThemePreference = () => {
   try {
