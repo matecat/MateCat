@@ -967,12 +967,22 @@ class ProjectManager
     }
 
     /**
+     * Writes the fast analysis payload: the segments the editor shows, in order.
+     *
+     * The TM analysis queries each segment with its neighbours in this list as context, while the
+     * editor queries with the neighbours it shows. A hidden segment (show_in_cattool 0) left in the
+     * list becomes the context of the segments around it, so a 101% match the editor finds falls to
+     * 100% in the analysis. Pre-translations remove hidden segments too, but they run only when the
+     * files carry translations.
+     *
      * @throws DomainException
      * @throws Exception
      * @throws TypeError
      */
-    private function writeFastAnalysisData(): void
+    protected function writeFastAnalysisData(): void
     {
+        $this->getSegmentStorageService()->cleanSegmentsMetadata($this->projectStructure);
+
         $job_id_passes = ltrim(
             array_reduce(
                 array_keys($this->projectStructure->array_jobs['job_segments']),
@@ -991,13 +1001,24 @@ class ProjectManager
         }
         unset($segmentElement); // break the reference to the last array element to avoid accidental overwrites
 
-        $fs = FilesStorageFactory::create();
+        $fs = $this->fastAnalysisStorage();
         $fs->storeFastAnalysisFile((string)$this->project->id, $this->projectStructure->segments_metadata);
 
         $this->logger->debug("Stored fast analysis data for project {$this->project->id} with " . count($this->projectStructure->segments_metadata) . " segments.");
 
         //free memory
         $this->projectStructure->segments_metadata = [];
+    }
+
+    /**
+     * The storage the fast analysis payload is written to; tests replace it.
+     *
+     * @throws Exception
+     * @throws TypeError
+     */
+    protected function fastAnalysisStorage(): AbstractFilesStorage
+    {
+        return FilesStorageFactory::create();
     }
 
     /**
