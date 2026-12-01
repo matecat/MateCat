@@ -131,6 +131,39 @@ describe('OutsourceContainer', () => {
     document.body.removeChild(ignoredEl)
   })
 
+  test('calls onClickOutside when no date picker portal exists yet', () => {
+    jest.useFakeTimers()
+    const onClickOutside = jest.fn()
+    render(
+      <OutsourceContainer {...baseProps} onClickOutside={onClickOutside} />,
+    )
+    jest.advanceTimersByTime(500)
+    jest.useRealTimers()
+
+    expect(() => fireEvent.mouseDown(document.body)).not.toThrow()
+    expect(onClickOutside).toHaveBeenCalled()
+  })
+
+  test('does not call onClickOutside for clicks inside the date picker portal', () => {
+    jest.useFakeTimers()
+    const onClickOutside = jest.fn()
+    render(
+      <OutsourceContainer {...baseProps} onClickOutside={onClickOutside} />,
+    )
+    jest.advanceTimersByTime(500)
+    jest.useRealTimers()
+
+    const portal = document.createElement('div')
+    portal.id = 'datepicker-portal'
+    portal.innerHTML = '<button>day 20</button>'
+    document.body.appendChild(portal)
+
+    fireEvent.mouseDown(screen.getByRole('button', {name: 'day 20'}))
+    expect(onClickOutside).not.toHaveBeenCalled()
+
+    document.body.removeChild(portal)
+  })
+
   test('calls onClickOutside when the Escape key is pressed', () => {
     jest.useFakeTimers()
     const onClickOutside = jest.fn()
