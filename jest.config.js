@@ -53,7 +53,7 @@ module.exports = {
     '.github/scripts/',
   ],
   transform: {
-    '^.+\\.m?js$': 'babel-jest',
+    '^.+\\.js$': 'babel-jest',
     '.+\\.(css|styl|less|sass|scss)$': 'jest-transform-css',
   },
   moduleNameMapper: {

@@ -4,16 +4,15 @@
 // stays light. The resolved theme is written as data-theme on <html>, which
 // the :root[data-theme='dark'] palette in tokens/_colors.scss keys off.
 //
-// The same resolution also runs inline in every page <head> (see the
-// html-templates plugin in vite.config.mjs) so the theme is set before the
-// first paint; this module keeps it current afterwards.
+// The same resolution also runs inline in every page <head>, from the PHPTAL
+// macro lib/View/templates/theme-boot.html, so the theme is set before the
+// first paint; this module keeps it current afterwards. theme.test.js runs
+// that script against resolveTheme, so the two cannot drift apart.
 
-import {DARK_QUERY, THEME_BOOT_SCRIPT, THEME_STORAGE_KEY} from './themeBoot.mjs'
-
-export {THEME_BOOT_SCRIPT, THEME_STORAGE_KEY}
-export const THEME_PREFERENCES = ['light', 'dark', 'system']
-export const DEFAULT_THEME_PREFERENCE = 'light'
-export const THEME_CHANGE_EVENT = 'matecat:theme-change'
+export const THEME_STORAGE_KEY = 'matecat-theme'
+const DARK_QUERY = '(prefers-color-scheme: dark)'
+const THEME_PREFERENCES = ['light', 'dark', 'system']
+const DEFAULT_THEME_PREFERENCE = 'light'
 
 export const getThemePreference = () => {
   try {
@@ -80,9 +79,6 @@ export const setThemePreference = (preference) => {
     // Storage blocked: the choice still applies to this page.
   }
   applyThemeAnimated(preference)
-  window.dispatchEvent(
-    new CustomEvent(THEME_CHANGE_EVENT, {detail: {preference}}),
-  )
 }
 
 let started = false
@@ -108,10 +104,6 @@ export const initTheme = () => {
 
   window.addEventListener('storage', (event) => {
     if (event.key !== THEME_STORAGE_KEY && event.key !== null) return
-    const preference = getThemePreference()
-    applyTheme(preference)
-    window.dispatchEvent(
-      new CustomEvent(THEME_CHANGE_EVENT, {detail: {preference}}),
-    )
+    applyTheme()
   })
 }

@@ -1,6 +1,6 @@
+import {readFileSync, readdirSync} from 'fs'
+import {resolve} from 'path'
 import {
-  THEME_BOOT_SCRIPT,
-  THEME_CHANGE_EVENT,
   THEME_STORAGE_KEY,
   applyTheme,
   getThemePreference,
@@ -60,14 +60,20 @@ describe('theme preference', () => {
   })
 
   test('choosing dark stores it and switches the page', () => {
-    const onChange = jest.fn()
-    window.addEventListener(THEME_CHANGE_EVENT, onChange)
     setThemePreference('dark')
-    window.removeEventListener(THEME_CHANGE_EVENT, onChange)
-
     expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe('dark')
     expect(currentTheme()).toBe('dark')
-    expect(onChange.mock.calls[0][0].detail).toEqual({preference: 'dark'})
+  })
+
+  test('still switches the page when storage is blocked', () => {
+    const setItem = jest
+      .spyOn(Storage.prototype, 'setItem')
+      .mockImplementation(() => {
+        throw new Error('SecurityError')
+      })
+    setThemePreference('dark')
+    setItem.mockRestore()
+    expect(currentTheme()).toBe('dark')
   })
 
   test('choosing light clears the stored value', () => {
@@ -81,10 +87,22 @@ describe('theme preference', () => {
 describe('initTheme', () => {
   // A fresh module per test: initTheme registers its listeners only once.
   let freshInitTheme
+  const storageListeners = []
   beforeEach(() => {
     jest.isolateModules(() => {
       freshInitTheme = require('./theme').initTheme
     })
+    const addEventListener = window.addEventListener.bind(window)
+    jest.spyOn(window, 'addEventListener').mockImplementation((type, fn) => {
+      if (type === 'storage') storageListeners.push(fn)
+      addEventListener(type, fn)
+    })
+  })
+  afterEach(() => {
+    window.addEventListener.mockRestore()
+    storageListeners
+      .splice(0)
+      .forEach((fn) => window.removeEventListener('storage', fn))
   })
 
   test('tracks the operating system while the preference is system', () => {
@@ -110,12 +128,44 @@ describe('initTheme', () => {
 })
 
 describe('head boot script', () => {
+  const bootScript = readFileSync(
+    resolve(__dirname, '../../../lib/View/templates/theme-boot.html'),
+    'utf8',
+  ).match(/<script metal:define-macro="THEME_BOOT"[^>]*>([^]*?)<\/script>/)[1]
+
   const runBootScript = () => {
     delete document.documentElement.dataset.theme
     // eslint-disable-next-line no-new-func
-    new Function(THEME_BOOT_SCRIPT)()
+    new Function(bootScript)()
     return currentTheme()
   }
+
+  // PHPTAL escapes '&' in a <script> body and rejects a bare '<': either would
+  // break the script in the rendered page.
+  test('survives PHPTAL rendering of the page template', () => {
+    expect(bootScript).not.toMatch(/[&<]/)
+  })
+
+  // Redirect handlers paint nothing, so they do not need it.
+  test('runs in every page template', () => {
+    const dir = resolve(__dirname, '../../../lib/View/templates')
+    const missing = readdirSync(dir)
+      .filter((name) => /^_.*\.html$/.test(name))
+      .filter(
+        (name) =>
+          ![
+            '_oauth_response_handler.html',
+            '_redirectSuccessPage.html',
+          ].includes(name),
+      )
+      .filter(
+        (name) =>
+          !readFileSync(resolve(dir, name), 'utf8').includes(
+            'metal:use-macro="templates/theme-boot.html/THEME_BOOT"',
+          ),
+      )
+    expect(missing).toEqual([])
+  })
 
   test.each([
     [null, false],

@@ -4,7 +4,6 @@ import {readFileSync, writeFileSync, existsSync} from 'node:fs'
 import {resolve, join} from 'node:path'
 import {createRequire} from 'node:module'
 import {globSync} from 'glob'
-import {THEME_BOOT_SCRIPT} from './public/js/utils/themeBoot.mjs'
 
 const require = createRequire(import.meta.url)
 const ini = require('ini')
@@ -178,13 +177,6 @@ function htmlTemplatePlugin() {
 
         const headTags = tags.filter((t) => t.includes('rel="stylesheet"'))
         const bodyTags = tags.filter((t) => !t.includes('rel="stylesheet"'))
-
-        // Apply the stored colour theme before the first paint (see
-        // public/js/utils/theme.js). Only templates that already carry the
-        // PHPTAL nonce get it: the CSP blocks an inline script without one.
-        if (!isPhp) {
-          headTags.unshift(`    <script${nonce}>${THEME_BOOT_SCRIPT}</script>`)
-        }
 
         html = html.replace('</head>', headTags.join('\n') + '\n</head>')
         html = html.replace('</body>', bodyTags.join('\n') + '\n</body>')
