@@ -29,7 +29,11 @@
   }
 
   &.badge-full {
-    background-color: color-mix(in srgb, colors.$black 72%, transparent);
+    background-color: color-mix(
+      in srgb,
+      colors.$surface-inverse 72%,
+      transparent
+    );
   }
 
   &.badge-outline {
@@ -47,7 +51,7 @@
 
   &.badge-full {
     background-color: color-mix(in srgb, colors.$blue500 72%, transparent);
-    color: colors.$white;
+    color: colors.$on-accent;
   }
 
   &.badge-outline {
@@ -65,7 +69,7 @@
 
   &.badge-full {
     background-color: color-mix(in srgb, colors.$green800 72%, transparent);
-    color: colors.$white;
+    color: colors.$on-accent;
   }
 
   &.badge-outline {
@@ -83,7 +87,7 @@
 
   &.badge-full {
     background-color: color-mix(in srgb, colors.$orange200 72%, transparent);
-    color: colors.$white;
+    color: colors.$on-accent;
   }
 
   &.badge-outline {
@@ -101,7 +105,7 @@
 
   &.badge-full {
     background-color: color-mix(in srgb, colors.$blue700 72%, transparent);
-    color: colors.$white;
+    color: colors.$on-accent;
   }
 
   &.badge-outline {
@@ -119,7 +123,7 @@
 
   &.badge-full {
     background-color: color-mix(in srgb, colors.$red500 72%, transparent);
-    color: colors.$white;
+    color: colors.$on-accent;
   }
 
   &.badge-outline {
@@ -137,7 +141,7 @@
 
   &.badge-full {
     background-color: color-mix(in srgb, colors.$purple500 72%, transparent);
-    color: colors.$white;
+    color: colors.$on-accent;
   }
 
   &.badge-outline {
@@ -155,7 +159,7 @@
 
   &.badge-full {
     background-color: color-mix(in srgb, colors.$orange600 72%, transparent);
-    color: colors.$white;
+    color: colors.$on-accent;
   }
 
   &.badge-outline {
@@ -173,7 +177,7 @@
 
   &.badge-full {
     background-color: color-mix(in srgb, colors.$grey500 72%, transparent);
-    color: colors.$white;
+    color: colors.$on-accent;
   }
 
   &.badge-outline {

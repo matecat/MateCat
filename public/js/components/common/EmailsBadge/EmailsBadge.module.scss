@@ -28,7 +28,7 @@
   cursor: text;
   overflow-y: auto;
   border: 1px solid colors.$grey200;
-  background-color: white;
+  background-color: colors.$white;
 
   &:hover {
     border-color: colors.$grey400;
@@ -51,7 +51,7 @@
     padding: 0;
     outline: none;
     background: transparent;
-    color: black;
+    color: colors.$black;
     overflow: hidden;
     text-overflow: ellipsis;
     line-height: 1.5;
@@ -89,15 +89,15 @@
 
   &.default {
     background-color: colors.$grey400;
-    color: white;
+    color: colors.$on-accent;
   }
   &.selected {
     background-color: colors.$blue500;
-    color: colors.$white;
+    color: colors.$on-accent;
   }
   &.invalid {
     background-color: colors.$red500;
-    color: colors.$white;
+    color: colors.$on-accent;
   }
 }
 

@@ -100,7 +100,7 @@ body.analyze {
             width: 20px;
             height: 20px;
             margin-right: 5px;
-            border: 2px solid rgba(0, 0, 0, 0.1);
+            border: 2px solid color-mix(in srgb, colors.$black 10%, transparent);
             border-top-color: colors.$grey700;
             border-radius: 50%;
             animation: inline-loader-spin 0.6s linear infinite;
@@ -216,7 +216,7 @@ body.analyze {
       }
 
       .saving-count {
-        background-color: white;
+        background-color: colors.$white;
         position: relative;
         top: 10px;
         margin-bottom: 15px;

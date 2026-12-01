@@ -38,7 +38,7 @@
     line-height: 13px !important;
   }
   .error-count.current {
-    color: black !important;
+    color: colors.$black !important;
   }
   .splitbtn-cont {
     overflow: hidden;
@@ -154,7 +154,7 @@
     line-height: 13px;
     font-weight: bold;
     span {
-      color: black;
+      color: colors.$black;
     }
   }
 

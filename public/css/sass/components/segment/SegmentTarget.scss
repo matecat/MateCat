@@ -25,7 +25,7 @@
 
   &.micSpeechReceiving {
     svg g {
-      fill: colors.$white;
+      fill: colors.$on-accent;
     }
   }
 
@@ -46,7 +46,7 @@
     @include mixins.animation-direction(alternate);
 
     svg g {
-      fill: colors.$white;
+      fill: colors.$on-accent;
     }
   }
 

@@ -16,7 +16,7 @@
     opacity: 0;
     transition: opacity 0.2s linear;
     border-radius: variables.$border-radius-default;
-    box-shadow: 0 0 24px color-mix(in srgb, colors.$black 15%, transparent);
+    box-shadow: 0 0 24px color-mix(in srgb, colors.$shadow 15%, transparent);
     background-color: colors.$white;
     border: 1px solid colors.$grey100;
 
@@ -71,7 +71,7 @@
 
   .trigger-button {
     border-radius: 20px;
-    background-color: white !important;
+    background-color: colors.$white !important;
 
     > svg {
       transition: transform 0.2s ease-in-out;

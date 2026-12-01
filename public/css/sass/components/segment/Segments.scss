@@ -204,7 +204,7 @@ strong:first-child {
 }
 
 section.editor .sid {
-  color: black;
+  color: colors.$black;
   left: -4.9%;
 }
 .splitStart .sid {
@@ -357,7 +357,7 @@ body.cattool .pointer-first-segment {
   }
   .icon-warning-sign.qa-icon {
     background-color: colors.$red400;
-    color: colors.$white;
+    color: colors.$on-accent;
     display: flex;
     padding: 4px;
     justify-content: center;
@@ -380,12 +380,12 @@ body.cattool .pointer-first-segment {
     position: absolute;
     right: -8px;
     top: -8px;
-    color: colors.$white;
+    color: colors.$on-accent;
     font-size: 12px;
     font-weight: bold;
     line-height: 12px;
     &.badge-red {
-      color: colors.$white;
+      color: colors.$on-accent;
       background-color: colors.$red400;
     }
     &.badge-orange {
@@ -393,7 +393,7 @@ body.cattool .pointer-first-segment {
       background-color: colors.$orange600;
     }
     &.badge-blue {
-      color: colors.$white;
+      color: colors.$on-accent;
       background-color: colors.$blue400;
     }
   }

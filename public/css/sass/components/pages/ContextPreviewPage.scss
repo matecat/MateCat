@@ -312,7 +312,7 @@
     display: block;
     max-width: none;
     border: 1px solid colors.$grey100;
-    box-shadow: 0 2px 8px color-mix(in srgb, colors.$black 10%, transparent);
+    box-shadow: 0 2px 8px color-mix(in srgb, colors.$shadow 10%, transparent);
   }
 }
 

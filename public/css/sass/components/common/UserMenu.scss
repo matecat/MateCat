@@ -3,12 +3,12 @@
 .header-buttons {
   display: flex;
   gap: 20px;
-  border-left: 1px solid rgba(255, 255, 255, 0.24);
+  border-left: 1px solid color-mix(in srgb, colors.$white 24%, transparent);
   padding-left: 25px;
   grid-column: 5;
   margin-left: 22px;
   .header-button-signin {
-    color: colors.$white !important;
+    color: colors.$on-accent !important;
   }
   .header-button-signup {
     color: colors.$blue900 !important;
@@ -58,7 +58,7 @@
     > :first-child {
       font-size: variables.$font-size-base;
       font-weight: bold;
-      color: black;
+      color: colors.$black;
     }
   }
 

@@ -67,14 +67,14 @@
 
     &:hover {
       border-color: colors.$grey400;
-      background-color: white;
+      background-color: colors.$white;
     }
 
     &:focus-within,
     &:active {
       border-color: colors.$grey400;
       box-shadow: inset 0 0 0 1px colors.$grey400;
-      background-color: white;
+      background-color: colors.$white;
     }
 
     > svg {
@@ -207,7 +207,7 @@
   padding: 0 10px;
   border: 1px solid colors.$grey200;
   border-radius: variables.$border-radius-default;
-  background-color: white;
+  background-color: colors.$white;
 
   &:focus {
     outline: none;

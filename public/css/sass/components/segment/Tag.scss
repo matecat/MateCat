@@ -25,7 +25,7 @@
   background: colors.$blue900;
   font-size: 13px;
   line-height: 1.3;
-  color: colors.$white;
+  color: colors.$on-accent;
   vertical-align: middle;
   word-break: break-all;
   //max-width: 11px;
@@ -52,7 +52,7 @@
 
   span {
     &::selection {
-      color: colors.$white;
+      color: colors.$on-accent;
       background: transparent;
     }
   }
@@ -423,7 +423,7 @@
         position: absolute;
         font-size: 18px;
         margin-top: -14px;
-        background-color: white;
+        background-color: colors.$white;
         width: 18px;
         height: 18px;
         border-radius: 4px;
@@ -590,7 +590,7 @@ body.tags-compressed {
       }
     }
     &:not(:first-child) {
-      border-top: 1px solid rgba(255, 255, 255, 0.36);
+      border-top: 1px solid color-mix(in srgb, colors.$white 36%, transparent);
     }
   }
 }
@@ -613,12 +613,12 @@ body.tags-compressed {
       /*background: #002b5c*/
     }
     &::-webkit-scrollbar-track-piece:end {
-      background: rgba(0, 0, 0, 0.1);
+      background: color-mix(in srgb, colors.$black 10%, transparent);
       margin-bottom: 8px;
       border-radius: 10px;
     }
     &::-webkit-scrollbar-track-piece:start {
-      background: rgba(0, 0, 0, 0.1);
+      background: color-mix(in srgb, colors.$black 10%, transparent);
       margin-top: 44px;
       border-radius: 10px;
     }

@@ -63,7 +63,7 @@ $padding-top-and-bottom: 8px;
     pointer-events: none;
   }
   input:not(:placeholder-shown) + svg {
-    color: colors.$white;
+    color: colors.$on-accent;
   }
 }
 
@@ -85,7 +85,7 @@ $padding-top-and-bottom: 8px;
   }
 }
 .dropdown__search-bar button {
-  color: colors.$white;
+  color: colors.$on-accent;
 }
 
 .dropdown__search-bar-input::placeholder {
@@ -222,12 +222,12 @@ $padding-top-and-bottom: 8px;
     background-color: colors.$grey400;
     border-radius: 4px;
     padding: 2px 4px;
-    color: colors.$white;
+    color: colors.$on-accent;
     font-size: variables.$font-size-xsmall;
     white-space: nowrap;
     font-weight: normal !important;
     a {
-      color: colors.$white;
+      color: colors.$on-accent;
     }
   }
 }

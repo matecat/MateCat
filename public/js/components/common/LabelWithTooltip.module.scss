@@ -12,7 +12,7 @@
     margin-left: -4px;
     border-left: 4px solid transparent;
     border-right: 4px solid transparent;
-    border-top: 6px solid white;
+    border-top: 6px solid colors.$white;
     content: '';
   }
 }
@@ -25,7 +25,7 @@
     margin-left: -4px;
     border-left: 4px solid transparent;
     border-right: 4px solid transparent;
-    border-bottom: 6px solid white;
+    border-bottom: 6px solid colors.$white;
     content: '';
   }
 
@@ -38,7 +38,7 @@
   border-radius: 4px;
   padding: 4px 8px;
   background-color: colors.$white;
-  box-shadow: 0 0 16px color-mix(in srgb, colors.$black 25%, transparent);
+  box-shadow: 0 0 16px color-mix(in srgb, colors.$shadow 25%, transparent);
   color: colors.$grey700;
   white-space: normal;
   font-size: 14px;

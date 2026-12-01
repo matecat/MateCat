@@ -443,7 +443,7 @@ a {
     flex-direction: column;
 
     > :first-child {
-      color: black;
+      color: colors.$black;
       max-width: 260px;
     }
 
@@ -573,7 +573,11 @@ a {
   }
   .item {
     &.active {
-      background-color: rgba(0, 0, 0, 0.03) !important;
+      background-color: color-mix(
+        in srgb,
+        colors.$black 3%,
+        transparent
+      ) !important;
     }
   }
   .text .multiple-tm {

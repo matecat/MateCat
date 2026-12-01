@@ -10,7 +10,7 @@
 
 .comment-balloon-inner {
   background: colors.$white;
-  box-shadow: 0 1px 2px 0px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 1px 2px 0px color-mix(in srgb, colors.$shadow 30%, transparent);
 }
 
 /*
@@ -326,7 +326,7 @@ a.comment-view-link:visited {
   border-radius: variables.$border-radius-default;
   width: 24px;
   height: 24px;
-  color: black;
+  color: colors.$black;
 }
 
 /*
@@ -427,8 +427,12 @@ article .comment-balloon-outer {
 .comment-triangle-top {
   border-right: 14px solid colors.$grey50; /* #f7f77f */
   border-top: 14px solid transparent;
-  -webkit-filter: drop-shadow(-3px -1px 2px rgba(0, 0, 0, 0.1));
-  filter: drop-shadow(-3px -1px 2px rgba(0, 0, 0, 0.1));
+  -webkit-filter: drop-shadow(
+    -3px -1px 2px color-mix(in srgb, colors.$shadow 10%, transparent)
+  );
+  filter: drop-shadow(
+    -3px -1px 2px color-mix(in srgb, colors.$shadow 10%, transparent)
+  );
   float: right;
   margin-right: 20px;
   margin-top: -24px;
@@ -440,8 +444,12 @@ article .comment-balloon-outer {
 .comment-triangle-topleft {
   border-top: 12px solid colors.$white;
   border-left: 14px solid transparent;
-  -webkit-filter: drop-shadow(-1px 0px 0px rgba(0, 0, 0, 0.2));
-  filter: drop-shadow(-1px 0px 0px rgba(0, 0, 0, 0.2));
+  -webkit-filter: drop-shadow(
+    -1px 0px 0px color-mix(in srgb, colors.$black 20%, transparent)
+  );
+  filter: drop-shadow(
+    -1px 0px 0px color-mix(in srgb, colors.$black 20%, transparent)
+  );
   margin-left: -12px;
   float: left;
   top: 15px;
@@ -454,8 +462,12 @@ section.editor .comment-triangle.comment-triangle-topleft {
 .comment-open-view {
   border-top: 12px solid colors.$white;
   border-left: 14px solid transparent;
-  -webkit-filter: drop-shadow(-1px 0px 0px rgba(0, 0, 0, 0.2));
-  filter: drop-shadow(-2px 0px 1px rgba(0, 0, 0, 0.2));
+  -webkit-filter: drop-shadow(
+    -1px 0px 0px color-mix(in srgb, colors.$black 20%, transparent)
+  );
+  filter: drop-shadow(
+    -2px 0px 1px color-mix(in srgb, colors.$shadow 20%, transparent)
+  );
   margin-left: -14px;
   position: absolute;
 }
@@ -466,7 +478,9 @@ section.editor .comment-triangle.comment-triangle-topleft {
   border-left: unset;
   border-top: 12px solid colors.$white;
   border-left: 14px solid transparent;
-  filter: drop-shadow(-1px 2px 1px rgba(0, 0, 0, 0.2));
+  filter: drop-shadow(
+    -1px 2px 1px color-mix(in srgb, colors.$shadow 20%, transparent)
+  );
 }
 
 /*

@@ -1,5 +1,6 @@
 @use './variables';
 
+@use 'tokens/colors';
 h1 {
   margin: 0;
   font: variables.$font-style-heading1;
@@ -58,20 +59,20 @@ body ::-webkit-scrollbar {
 }
 
 body ::-webkit-scrollbar-track {
-  background: rgba(0, 0, 0, 0.1);
+  background: color-mix(in srgb, colors.$black 10%, transparent);
   border-radius: 0;
 }
 
 body ::-webkit-scrollbar-thumb {
   cursor: pointer;
   border-radius: 5px;
-  background: rgba(0, 0, 0, 0.25);
+  background: color-mix(in srgb, colors.$black 25%, transparent);
   -webkit-transition: color 0.2s ease;
   transition: color 0.2s ease;
 }
 
 body ::-webkit-scrollbar-thumb:window-inactive {
-  background: rgba(0, 0, 0, 0.15);
+  background: color-mix(in srgb, colors.$black 15%, transparent);
 }
 
 body ::-webkit-scrollbar-thumb:hover {

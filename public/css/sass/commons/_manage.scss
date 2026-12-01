@@ -282,7 +282,7 @@ div#manage-container {
                     line-height: 0;
                     right: 3px;
                     font-size: 15px;
-                    color: colors.$white;
+                    color: colors.$on-accent;
                   }
                   &:hover .cancel-label {
                     background-color: colors.$grey200 !important;
@@ -322,8 +322,8 @@ div#manage-container {
                 &:hover {
                   box-shadow:
                     0 0 0 colors.$grey200,
-                    0 0 2px rgba(0, 0, 0, 0.12),
-                    0 2px 4px rgba(0, 0, 0, 0.24) !important;
+                    0 0 2px color-mix(in srgb, colors.$shadow 12%, transparent),
+                    0 2px 4px color-mix(in srgb, colors.$shadow 24%, transparent) !important;
                 }
                 &:active {
                   box-shadow: none !important;
@@ -392,8 +392,8 @@ div#manage-container {
                 &:hover {
                   box-shadow:
                     0 0 0 colors.$grey200,
-                    0 0 2px rgba(0, 0, 0, 0.12),
-                    0 2px 4px rgba(0, 0, 0, 0.24) !important;
+                    0 0 2px color-mix(in srgb, colors.$shadow 12%, transparent),
+                    0 2px 4px color-mix(in srgb, colors.$shadow 24%, transparent) !important;
                 }
                 &:focus {
                   box-shadow: none !important;
@@ -423,7 +423,7 @@ div#manage-container {
                   left: 0;
                   right: 0;
                   bottom: 0;
-                  background: colors.$black;
+                  background: colors.$scrim;
                   border-radius: 0.28571429rem;
                   -webkit-animation: progress-active 1s ease infinite;
                   animation: progress-active 1s ease infinite;

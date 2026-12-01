@@ -16,7 +16,7 @@
   background-color: transparent;
   text-decoration: none;
   white-space: nowrap;
-  color: colors.$white;
+  color: colors.$on-accent;
   cursor: pointer;
 
   &:focus {
@@ -33,7 +33,7 @@
   z-index: 4;
   width: max-content;
   border-radius: variables.$border-radius-default;
-  box-shadow: 0 0 24px color-mix(in srgb, colors.$black 15%, transparent);
+  box-shadow: 0 0 24px color-mix(in srgb, colors.$shadow 15%, transparent);
   overflow: hidden;
   background-color: colors.$white;
   border: 1px solid colors.$grey100;

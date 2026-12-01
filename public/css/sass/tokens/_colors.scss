@@ -92,6 +92,14 @@
 
   // --- 2. Semantic Aliases --------------------------------------------------
 
+  // Theme-fixed roles: the neutral palette above is mirrored by a dark theme,
+  // these are not. Use them where the colour must keep its value whatever
+  // the surface does.
+  --color-on-accent: #fff; //       text and icons on a coloured or dark fill
+  --color-shadow: #000; //          box-shadow, text-shadow, drop-shadow
+  --color-scrim: #000; //           backdrops dimming the page behind a layer
+  --color-surface-inverse: #000; // dark chips and banners carrying on-accent text
+
   // Translation status
   --color-translated: var(--color-blue-500);
   --color-translated-hover: var(--color-blue-600);
@@ -140,6 +148,13 @@
 // `color-mix(in srgb, $var 50%, transparent)` instead.
 
 $white: var(--color-white);
+
+// Theme-fixed roles (see :root). $white and $black mirror in a dark theme;
+// these keep their value.
+$on-accent: var(--color-on-accent);
+$shadow: var(--color-shadow);
+$scrim: var(--color-scrim);
+$surface-inverse: var(--color-surface-inverse);
 
 $black: var(--color-black);
 $black100: var(--color-black-100);

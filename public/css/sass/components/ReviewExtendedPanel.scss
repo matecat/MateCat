@@ -26,17 +26,17 @@ input {
 
 .review-balloon-container .re-wrapper .re-warning-not-added-issue p {
   background: variables.$notification-error;
-  color: colors.$white;
+  color: colors.$on-accent;
   padding: 5px 10px;
 }
 
 .review-balloon-container .re-wrapper .re-warning-not-added-issue p a {
-  color: colors.$white;
+  color: colors.$on-accent;
   font-weight: bolder;
   cursor: pointer;
 
   &:hover {
-    color: colors.$white;
+    color: colors.$on-accent;
     text-decoration: underline;
   }
 }
@@ -281,7 +281,7 @@ input {
   border-right: none;
   border-radius: 0;
   background: colors.$white;
-  color: rgba(0, 0, 0, 0.6);
+  color: color-mix(in srgb, colors.$black 60%, transparent);
   outline: none;
   font-weight: bold;
 }
@@ -563,7 +563,9 @@ article {
   top: 0px;
   border-top: 12px solid colors.$white;
   border-left: 14px solid transparent;
-  filter: drop-shadow(-1px 0px 1px rgba(0, 0, 0, 0.2));
+  filter: drop-shadow(
+    -1px 0px 1px color-mix(in srgb, colors.$shadow 20%, transparent)
+  );
   margin-left: -14px;
   position: absolute;
 
@@ -699,7 +701,7 @@ section .revise-button-2 {
 //Download Button
 .downloadtr-button.approved-2ndpass {
   background: colors.$purple500;
-  color: colors.$white !important;
+  color: colors.$on-accent !important;
 }
 
 .severities-dropdown-trigger {

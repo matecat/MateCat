@@ -272,8 +272,8 @@ a.button-component-container {
   --btnBgColorOutline: #{color-mix(in srgb, colors.$white 50%, transparent)};
 }
 .primary {
-  --btnTextColor: #{colors.$white};
-  --btnTextColorDisabled: #{colors.$white};
+  --btnTextColor: #{colors.$on-accent};
+  --btnTextColorDisabled: #{colors.$on-accent};
   --btnAltTextColor: #{colors.$blue500};
   --btnAltTextColorHover: #{colors.$blue600};
   --btnAltTextColorDisabled: #{color-mix(in srgb, colors.$blue500 24%, transparent)};
@@ -290,8 +290,8 @@ a.button-component-container {
   --btnBgColorOutline: #{color-mix(in srgb, colors.$blue500 50%, transparent)};
 }
 .info {
-  --btnTextColor: #{colors.$white};
-  --btnTextColorDisabled: #{colors.$white};
+  --btnTextColor: #{colors.$on-accent};
+  --btnTextColorDisabled: #{colors.$on-accent};
   --btnAltTextColor: #{colors.$blue700};
   --btnAltTextColorHover: #{colors.$blue400};
   --btnAltTextColorDisabled: #{color-mix(in srgb, colors.$blue700 24%, transparent)};
@@ -308,8 +308,8 @@ a.button-component-container {
   --btnBgColorOutline: #{color-mix(in srgb, colors.$blue700 50%, transparent)};
 }
 .success {
-  --btnTextColor: #{colors.$white};
-  --btnTextColorDisabled: #{colors.$white};
+  --btnTextColor: #{colors.$on-accent};
+  --btnTextColorDisabled: #{colors.$on-accent};
   --btnAltTextColor: #{colors.$green800};
   --btnAltTextColorHover: #{colors.$green600};
   --btnAltTextColorDisabled: #{color-mix(in srgb, colors.$green200 24%, transparent)};
@@ -326,8 +326,8 @@ a.button-component-container {
   --btnBgColorOutline: #{color-mix(in srgb, colors.$green800 50%, transparent)};
 }
 .warning {
-  --btnTextColor: #{colors.$white};
-  --btnTextColorDisabled: #{colors.$white};
+  --btnTextColor: #{colors.$on-accent};
+  --btnTextColorDisabled: #{colors.$on-accent};
   --btnAltTextColor: #{colors.$orange700};
   --btnAltTextColorHover: #{colors.$orange800};
   --btnAltTextColorDisabled: #{color-mix(in srgb, colors.$orange700 24%, transparent)};
@@ -344,8 +344,8 @@ a.button-component-container {
   --btnBgColorOutline: #{color-mix(in srgb, colors.$orange700 50%, transparent)};
 }
 .critical {
-  --btnTextColor: #{colors.$white};
-  --btnTextColorDisabled: #{colors.$white};
+  --btnTextColor: #{colors.$on-accent};
+  --btnTextColorDisabled: #{colors.$on-accent};
   --btnAltTextColor: #{colors.$red500};
   --btnAltTextColorHover: #{colors.$red600};
   --btnAltTextColorDisabled: #{color-mix(in srgb, colors.$red500 24%, transparent)};
@@ -362,8 +362,8 @@ a.button-component-container {
   --btnBgColorOutline: #{color-mix(in srgb, colors.$red500 50%, transparent)};
 }
 .purple {
-  --btnTextColor: #{colors.$white};
-  --btnTextColorDisabled: #{colors.$white};
+  --btnTextColor: #{colors.$on-accent};
+  --btnTextColorDisabled: #{colors.$on-accent};
   --btnAltTextColor: #{colors.$purple500};
   --btnAltTextColorHover: #{colors.$purple1000};
   --btnAltTextColorDisabled: #{color-mix(in srgb, colors.$purple500 24%, transparent)};

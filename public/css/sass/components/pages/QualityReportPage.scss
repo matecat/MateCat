@@ -44,7 +44,7 @@ header .nav-bar .logo {
 header .nav-bar .header-project-container-info {
   width: 75%;
   /*background: #00123a;*/
-  color: colors.$white;
+  color: colors.$on-accent;
   margin-top: 9px;
   height: 47px;
 }
@@ -157,7 +157,7 @@ header
   justify-content: center;
   align-items: center;
   background: transparent;
-  color: colors.$white;
+  color: colors.$on-accent;
 }
 
 header
@@ -1980,8 +1980,8 @@ header
   color: colors.$grey600;
   box-shadow:
     0 0 0 colors.$grey200,
-    0 0 2px rgba(0, 0, 0, 0.12),
-    0 2px 4px rgba(0, 0, 0, 0.24) !important;
+    0 0 2px color-mix(in srgb, colors.$shadow 12%, transparent),
+    0 2px 4px color-mix(in srgb, colors.$shadow 24%, transparent) !important;
   max-height: 300px;
   min-width: 200px;
   overflow: auto !important;
@@ -2831,17 +2831,17 @@ header
 
 .per-orange {
   background: colors.$orange600 !important;
-  color: colors.$white !important;
+  color: colors.$on-accent !important;
 }
 
 .per-blue {
   background: colors.$blue500 !important;
-  color: colors.$white !important;
+  color: colors.$on-accent !important;
 }
 
 .per-green {
   background: colors.$green800 !important;
-  color: colors.$white !important;
+  color: colors.$on-accent !important;
 }
 
 .per-yellow {
@@ -2851,7 +2851,7 @@ header
 
 .per-red {
   background: colors.$red500 !important;
-  color: colors.$white !important;
+  color: colors.$on-accent !important;
 }
 
 .per-gray {

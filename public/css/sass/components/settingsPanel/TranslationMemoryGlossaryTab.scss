@@ -193,7 +193,7 @@
 .translation-memory-glossary-tab {
   .settings-panel-table {
     .settings-panel-table-rows-container {
-      background-color: white;
+      background-color: colors.$white;
     }
   }
 
@@ -300,7 +300,7 @@
 
   &:focus,
   &:hover {
-    background-color: white;
+    background-color: colors.$white;
   }
 
   &:disabled {
@@ -412,7 +412,7 @@
     }
 
     input[type='file']::file-selector-button {
-      color: #000;
+      color: colors.$black;
       background: colors.$grey100;
       padding: 4px 8px;
       text-align: center;

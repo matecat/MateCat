@@ -15,7 +15,7 @@
   animation: 0.3s cubic-bezier(0.77, 0, 0.175, 1) forwards dropdownmenu-fadeIn;
   z-index: 7;
   border-radius: variables.$border-radius-default;
-  box-shadow: 0 0 24px color-mix(in srgb, colors.$black 15%, transparent);
+  box-shadow: 0 0 24px color-mix(in srgb, colors.$shadow 15%, transparent);
   background-color: colors.$white;
   border: 1px solid colors.$grey100;
 
@@ -97,7 +97,7 @@
     &[data-highlighted]:not([data-disabled]),
     &[data-state='open'] {
       background-color: color-mix(in srgb, colors.$grey400 6%, transparent);
-      color: black;
+      color: colors.$black;
     }
   }
 }

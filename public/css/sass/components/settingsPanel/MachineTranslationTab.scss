@@ -97,7 +97,7 @@
 
   .green-button {
     background-color: colors.$green800 !important;
-    color: white !important;
+    color: colors.$on-accent !important;
 
     &:hover {
       background-color: color-mix(in srgb, colors.$green800 90%, transparent) !important;
@@ -280,7 +280,7 @@
   .settings-panel-table {
     .settings-panel-table-rowHeading {
       background-color: unset;
-      color: black;
+      color: colors.$black;
 
       & > :first-child {
         text-align: left;
@@ -364,12 +364,12 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   overflow: hidden;
-  background-color: rgba(white, 0.8);
+  background-color: color-mix(in srgb, colors.$white 80%, transparent);
 
   &.active,
   &:focus,
   &:hover {
-    background-color: white;
+    background-color: colors.$white;
   }
 
   &.error {

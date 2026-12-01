@@ -291,17 +291,17 @@ ul.suggestion-item.graysmall:last-child {
 
 .per-orange {
   background: colors.$orange600 !important;
-  color: colors.$white !important;
+  color: colors.$on-accent !important;
 }
 
 .per-blue {
   background: colors.$blue500 !important;
-  color: colors.$white !important;
+  color: colors.$on-accent !important;
 }
 
 .per-green {
   background: colors.$green800 !important;
-  color: colors.$white !important;
+  color: colors.$on-accent !important;
 }
 
 .per-yellow {
@@ -312,15 +312,15 @@ ul.suggestion-item.graysmall:last-child {
 // The palette renumbering made $orange600 orange; the old #ebbf47 is now $orange300.
 .per-yellow-variant {
   background: colors.$orange300 !important;
-  color: colors.$white !important;
+  color: colors.$on-accent !important;
 }
 .per-grey {
   background: #b6b8bb !important;
-  color: colors.$white !important;
+  color: colors.$on-accent !important;
 }
 .per-red {
   background: colors.$red500 !important;
-  color: colors.$white !important;
+  color: colors.$on-accent !important;
 }
 
 .per-gray {
