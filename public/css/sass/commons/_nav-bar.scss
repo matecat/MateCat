@@ -348,3 +348,13 @@ header {
   justify-content: end;
   gap: 16px;
 }
+
+// Dark theme: the Aligner pill sits on the navy header; translucent white
+// instead of the page surface, which reads as black there.
+:root[data-theme='dark'] #menu-site li a.bigblue {
+  background-color: color-mix(in srgb, colors.$on-accent 12%, transparent);
+
+  &:hover {
+    background-color: color-mix(in srgb, colors.$on-accent 20%, transparent);
+  }
+}

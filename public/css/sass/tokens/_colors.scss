@@ -122,6 +122,12 @@
   // Raised layers (modal bodies): the grey-50 fill in light, lighter than the
   // page in dark, where elevation reads as a lighter surface.
   --color-surface-raised: var(--color-grey-50);
+  // Floating panels (dropdown menus, popovers): white in light; in dark a
+  // surface lifted above the cards they open over, with a faint light edge.
+  --color-surface-overlay: var(--color-white);
+  --color-edge-overlay: var(--color-grey-100);
+  // Hovered or highlighted item inside a floating panel.
+  --color-overlay-hover: var(--color-grey-50);
   // Page background behind cards (analysis, manage): grey-100 in light,
   // darker than the cards in dark, where the mirror would make it lighter.
   --color-surface-sunken: var(--color-grey-100);
@@ -260,6 +266,9 @@
   --color-chip-brand: #3a6ca8;
   --color-surface-raised: #2b2f36;
   --color-surface-sunken: #1b1e22;
+  --color-surface-overlay: #30343b;
+  --color-edge-overlay: rgba(255, 255, 255, 0.12);
+  --color-overlay-hover: rgba(255, 255, 255, 0.07);
   --color-edge-raised: rgba(255, 255, 255, 0.16);
   // Backdrops dim less: the page behind is already dark.
   --color-scrim: rgba(0, 0, 0, 0.85);
@@ -314,6 +323,9 @@ $on-inverse-subtle: var(--color-on-inverse-subtle);
 $chip-brand: var(--color-chip-brand);
 $surface-raised: var(--color-surface-raised);
 $surface-sunken: var(--color-surface-sunken);
+$surface-overlay: var(--color-surface-overlay);
+$edge-overlay: var(--color-edge-overlay);
+$overlay-hover: var(--color-overlay-hover);
 $edge-raised: var(--color-edge-raised);
 $border-grey500: var(--color-border-grey-500);
 $border-grey600: var(--color-border-grey-600);

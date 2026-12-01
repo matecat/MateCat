@@ -755,3 +755,9 @@ a {
     max-width: 350px;
   }
 }
+
+// Dark theme: the project name field has no fill of its own, so the browser
+// painted its default dark grey; give it the field surface of the selects.
+:root[data-theme='dark'] .translate-box.project-name .upload-input {
+  background-color: colors.$white;
+}

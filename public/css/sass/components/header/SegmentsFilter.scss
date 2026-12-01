@@ -390,3 +390,10 @@ section.muted .segment-side-buttons {
     width: max-content;
   }
 }
+
+// Dark theme: with nothing selected, the filter selects show their placeholder,
+// which is the control's label here. The placeholder grey reads as disabled on
+// the dark bar, so the label takes the text colour of a filled select.
+:root[data-theme='dark'] #header-bars-wrapper .select.select--is-placeholder {
+  color: colors.$grey1300;
+}

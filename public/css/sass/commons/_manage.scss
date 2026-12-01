@@ -683,3 +683,19 @@ ul {
     }
   }
 }
+
+// Dark theme: on the navy header a field reads as a translucent white layer,
+// not as the page surface (which would look black against the navy).
+:root[data-theme='dark'] .filter-projects-container {
+  input {
+    background-color: color-mix(in srgb, colors.$on-accent 12%, transparent);
+    border-color: transparent;
+    color: colors.$on-accent;
+  }
+
+  .filter-project-status-dropdown-trigger {
+    --btnBgColor: #{color-mix(in srgb, colors.$on-accent 12%, transparent)};
+    --btnBgColorAlt: #{color-mix(in srgb, colors.$on-accent 20%, transparent)};
+    --btnTextColor: #{colors.$on-accent};
+  }
+}
