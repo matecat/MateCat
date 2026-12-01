@@ -136,7 +136,7 @@
 }
 
 .comment-textarea:hover {
-  border-color: rgba(34, 36, 38, 0.35);
+  border-color: color-mix(in srgb, colors.$black 30.1%, transparent);
   box-shadow: none;
 }
 .comment-textarea:focus {
@@ -342,6 +342,7 @@ a.comment-view-link:visited {
  */
 .comment-highlight {
   background: colors.$orange200;
+  color: colors.$highlight-text;
 }
 
 /*

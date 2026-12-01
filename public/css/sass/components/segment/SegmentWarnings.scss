@@ -52,9 +52,10 @@ section.opened .warnings {
 }
 section .text .warning {
   background: colors.$orange200;
+  color: colors.$highlight-text;
   padding: 2px 7px;
   text-align: center;
-  border: 1px solid colors.$grey1300;
+  border: 1px solid colors.$on-highlight;
   -moz-border-radius: 2px;
   border-radius: 2px;
   -moz-box-shadow: 0 1px 3px colors.$grey300;

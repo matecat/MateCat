@@ -109,7 +109,7 @@
 
       &.active {
         background-color: colors.$selectedBlueTransparent;
-        color: colors.$darkBlue;
+        color: colors.$text-brand;
       }
 
       &:not(.members-filter-item-filter) {

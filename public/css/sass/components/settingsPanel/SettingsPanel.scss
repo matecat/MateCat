@@ -97,7 +97,7 @@
 }
 
 .settings-panel-tab-active {
-  background-color: color-mix(in srgb, colors.$grey150 24%, transparent);
+  background-color: color-mix(in srgb, colors.$on-brand-tint 24%, transparent);
   opacity: 1;
 }
 
@@ -423,7 +423,7 @@
   &:focus {
     background-color: unset !important;
     box-shadow: inset 0 0 0 1px
-      color-mix(in srgb, colors.$white 60%, transparent) !important;
+      color-mix(in srgb, colors.$on-accent 60%, transparent) !important;
     color: color-mix(in srgb, colors.$on-accent 60%, transparent) !important;
   }
 }

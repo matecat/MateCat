@@ -9,7 +9,7 @@ $padding-top-and-bottom: 8px;
   position: relative;
   margin-top: $dropdown-top-bottom-margin;
   border-radius: variables.$border-radius-default;
-  box-shadow: 0 5px 20px rgba(102, 102, 102, 0.4);
+  box-shadow: 0 5px 20px color-mix(in srgb, colors.$shadow 24%, transparent);
   width: 100%;
   height: auto;
   padding: $padding-top-and-bottom 0;
@@ -34,7 +34,7 @@ $padding-top-and-bottom: 8px;
   margin-top: calc(
     ($dropdown-top-bottom-margin + $padding-top-and-bottom) * -1
   );
-  box-shadow: 0 -5px 20px rgba(102, 102, 102, 0.4);
+  box-shadow: 0 -5px 20px color-mix(in srgb, colors.$shadow 24%, transparent);
 }
 
 .select__dropdown--is-reversed .custom-dropdown::before {
@@ -219,7 +219,7 @@ $padding-top-and-bottom: 8px;
   .code-badge {
     display: block;
     text-align: center;
-    background-color: colors.$grey400;
+    background-color: colors.$chip-grey400;
     border-radius: 4px;
     padding: 2px 4px;
     color: colors.$on-accent;

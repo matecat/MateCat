@@ -43,7 +43,7 @@ input {
 
 .review-balloon-container .re-wrapper .re-warning-selected-text-issue p {
   background: colors.$orange200;
-  color: colors.$black;
+  color: colors.$on-highlight;
   padding: 5px 10px;
 }
 
@@ -254,7 +254,7 @@ input {
   .re-comment-list
   .re-highlighted {
   padding: 10px;
-  border-bottom: 1px solid colors.$grey600;
+  border-bottom: 1px solid colors.$border-grey600;
 }
 
 .review-balloon-container
@@ -277,7 +277,7 @@ input {
   button {
   cursor: pointer;
   font-size: 12px;
-  border: 1px solid rgba(34, 36, 38, 0.15);
+  border: 1px solid color-mix(in srgb, colors.$black 12.9%, transparent);
   border-right: none;
   border-radius: 0;
   background: colors.$white;
@@ -303,7 +303,7 @@ input {
   .re-item
   .re-severities-buttons
   button:last-child {
-  border-right: 1px solid rgba(34, 36, 38, 0.15);
+  border-right: 1px solid color-mix(in srgb, colors.$black 12.9%, transparent);
   border-radius: 0 4px 4px 0;
 }
 
@@ -627,6 +627,7 @@ section .errorTaggingArea .highlight {
 
 section .errorTaggingArea::selection {
   background-color: colors.$orange200;
+  color: colors.$highlight-text;
 }
 
 section .translation-issues-button {

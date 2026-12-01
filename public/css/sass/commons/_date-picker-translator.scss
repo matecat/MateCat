@@ -50,7 +50,7 @@
   background: colors.$blue500;
   color: colors.$on-accent;
   font-family: Calibri;
-  border: 1px solid colors.$grey600 !important;
+  border: 1px solid colors.$border-grey600 !important;
   padding: 4px;
 }
 
@@ -59,5 +59,5 @@
   box-shadow: 0 0 0 colors.$grey200, 0 0 2px color-mix(in srgb, colors.$shadow 12%, transparent),
     0 2px 4px color-mix(in srgb, colors.$shadow 24%, transparent) !important;
   color: colors.$on-accent;
-  border: 1px solid colors.$grey600 !important;
+  border: 1px solid colors.$border-grey600 !important;
 }

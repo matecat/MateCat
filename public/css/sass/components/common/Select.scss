@@ -203,7 +203,7 @@ $select-height: 40px;
 .select,
 .select__dropdown-wrapper {
   .new-color {
-    box-shadow: 0px 0px 0px 1px rgba(34, 36, 38, 0.25) inset;
+    box-shadow: 0px 0px 0px 1px color-mix(in srgb, colors.$black 21.5%, transparent) inset;
     background: colors.$white;
   }
   .draft-color {

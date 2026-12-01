@@ -80,7 +80,7 @@
   min-height: 50px;
   height: 100%;
   /*color: #000;*/
-  background-color: colors.$grey50;
+  background-color: colors.$surface-raised;
   border-radius: 0 0 16px 16px;
   margin: 0 auto;
   overflow: hidden;
@@ -115,6 +115,7 @@
   max-width: 640px;
   min-width: 400px;
   z-index: 2;
+  box-shadow: 0 0 0 1px colors.$edge-raised;
 }
 
 .matecat-modal .matecat-modal-content .half-form-left,
@@ -157,7 +158,7 @@
   width: 340px;
   min-width: unset;
   box-shadow:
-    0 0 0 colors.$grey200,
+    0 0 0 1px colors.$edge-raised,
     0 0 2px color-mix(in srgb, colors.$shadow 12%, transparent),
     0 2px 4px color-mix(in srgb, colors.$shadow 24%, transparent) !important;
 }
@@ -209,7 +210,7 @@
   cursor: default;
   -moz-box-shadow: none;
   -webkit-box-shadow: none;
-  border: 1px solid colors.$grey700;
+  border: 1px solid colors.$border-grey700;
 }
 
 .matecat-modal-content .disabled,

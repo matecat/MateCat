@@ -63,7 +63,7 @@ body {
   display: grid;
   align-items: center;
   justify-content: center;
-  color: colors.$blue900;
+  color: colors.$text-brand;
   min-width: 992px;
   /*margin: -3px 0 10px 0;*/
   height: 175px;
@@ -320,7 +320,7 @@ a {
   align-items: center;
   justify-content: center;
   padding: 80px 20px;
-  color: colors.$blue900;
+  color: colors.$text-brand;
   div.buttons {
     padding-top: 20px;
   }

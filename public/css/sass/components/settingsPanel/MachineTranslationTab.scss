@@ -136,10 +136,10 @@
     font-size: variables.$font-size-small !important;
     -moz-border-radius: 2px;
     border-radius: variables.$border-radius-default;
-    border: 1px solid rgba(34, 36, 38, 0.15);
+    border: 1px solid color-mix(in srgb, colors.$black 12.9%, transparent);
     height: 37px;
     &:hover {
-      border-color: rgba(34, 36, 38, 0.35);
+      border-color: color-mix(in srgb, colors.$black 30.1%, transparent);
     }
   }
   .field-error {

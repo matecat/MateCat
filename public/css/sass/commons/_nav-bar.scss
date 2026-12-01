@@ -277,7 +277,7 @@ header {
     margin-left: 5px;
     padding: 4px 18px;
     font-weight: 700;
-    color: #002b5a !important;
+    color: colors.$text-brand !important;
     border: none !important;
     font-size: 17px !important;
   }
@@ -296,7 +296,7 @@ header {
 
 #menu-site .btn {
   background: colors.$white;
-  color: colors.$blue900;
+  color: colors.$text-brand;
   font-size: variables.$font-size-small;
   width: 140px;
   text-align: center;

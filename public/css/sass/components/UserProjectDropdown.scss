@@ -47,7 +47,7 @@
   height: 24px;
   justify-content: center;
   align-items: center;
-  background-color: color-mix(in srgb, colors.$grey400 50%, transparent);
+  background-color: color-mix(in srgb, colors.$chip-grey400 50%, transparent);
   border-radius: 50%;
   color: colors.$on-accent;
   transition: opacity 0.2s ease-in-out;
@@ -64,7 +64,8 @@
   min-width: 250px;
   max-height: 450px;
   overflow: auto;
-  box-shadow: 0px 2px 3px 0px rgba(34, 36, 38, 0.15);
+  box-shadow: 0px 2px 3px 0px
+    color-mix(in srgb, colors.$shadow 12.9%, transparent);
 
   ul {
     padding: 0;

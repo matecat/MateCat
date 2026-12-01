@@ -176,7 +176,7 @@
   }
 
   &.badge-full {
-    background-color: color-mix(in srgb, colors.$grey500 72%, transparent);
+    background-color: color-mix(in srgb, colors.$chip-grey500 72%, transparent);
     color: colors.$on-accent;
   }
 

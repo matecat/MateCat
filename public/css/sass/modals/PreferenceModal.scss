@@ -228,7 +228,7 @@
   font-size: 21px;
   color: colors.$on-accent;
   padding: 0;
-  background: colors.$grey400;
+  background: colors.$chip-grey400;
   border: 1px solid colors.$grey200;
   -moz-border-radius: 50px;
   -webkit-border-radius: 50px;
@@ -255,7 +255,7 @@
   .button {
     font-family: Calibri, Arial, Helvetica, sans-serif;
     vertical-align: top;
-    border: 1px solid colors.$grey600;
+    border: 1px solid colors.$border-grey600;
     border-radius: 2px;
     font-size: variables.$font-size-small;
     margin-bottom: 15px;
@@ -343,7 +343,7 @@
   border: 1px solid colors.$grey200;
   line-height: 20px;
   padding: 10px 15px;
-  background: rgb(195, 224, 195);
+  background: colors.$green50;
   /*margin-top: 20px;*/
   margin-bottom: 10px;
 }

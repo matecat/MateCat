@@ -24,7 +24,7 @@
   gap: 8px;
   padding: 4px;
   background-color: colors.$grey50;
-  border: 1px solid rgba(13, 13, 28, 0.07);
+  border: 1px solid color-mix(in srgb, colors.$black 6.5%, transparent);
   border-radius: 12px;
 
   &__button,
@@ -61,7 +61,7 @@
   }
 
   &__reset {
-    border: 1px solid rgba(1, 1, 24, 0.13);
+    border: 1px solid color-mix(in srgb, colors.$black 12.6%, transparent);
     border-radius: 8px;
     padding: 2px 8px;
     font-size: variables.$font-size-xsmall;
@@ -246,7 +246,7 @@
   gap: 8px;
   padding: 4px;
   background-color: colors.$grey50;
-  border: 1px solid rgba(13, 13, 28, 0.07);
+  border: 1px solid color-mix(in srgb, colors.$black 6.5%, transparent);
   border-radius: 12px;
   font-family: Calibri, Arial, Helvetica, sans-serif;
 }

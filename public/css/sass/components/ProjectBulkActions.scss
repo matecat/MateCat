@@ -32,7 +32,7 @@
       width: 25px;
       height: 25px;
       font-size: 12px;
-      background-color: colors.$grey700;
+      background-color: colors.$chip-grey700;
       border-radius: 50%;
       display: flex;
       align-items: center;
@@ -43,6 +43,7 @@
 
     .jobs-selected-reached-limit {
       background-color: colors.$orange400;
+      color: colors.$highlight-text;
     }
 
     > span:not(:first-of-type) {

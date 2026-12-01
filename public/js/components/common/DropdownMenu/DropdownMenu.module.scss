@@ -68,11 +68,11 @@
   &[data-highlighted]:not([data-disabled]),
   &[data-state='checked']:not([data-disabled]) {
     background-color: colors.$grey50 !important;
-    color: colors.$blue900 !important;
+    color: colors.$text-brand !important;
   }
   &:not([data-disabled]).selected {
     background-color: colors.$selectedBlueTransparent !important;
-    color: colors.$darkBlue !important;
+    color: colors.$text-brand !important;
   }
   // Declared after the generic hover/highlight rules, which use !important:
   // without matching !important here a hovered critical item turns dark blue.

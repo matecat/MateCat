@@ -306,7 +306,7 @@ ul.suggestion-item.graysmall:last-child {
 
 .per-yellow {
   background: colors.$orange200 !important;
-  color: colors.$grey1300 !important;
+  color: colors.$on-highlight !important;
 }
 // Different language variant (e.g. "en-GB > fr-FR (-1%)"): yellow, as in production.
 // The palette renumbering made $orange600 orange; the old #ebbf47 is now $orange300.
