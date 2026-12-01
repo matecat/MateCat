@@ -22,22 +22,7 @@ import {getUserData} from '../../api/getUserData'
 import {ApplicationWrapperContext} from '../common/ApplicationWrapper/ApplicationWrapperContext'
 import ModalsActions from '../../actions/ModalsActions'
 import CommonUtils from '../../utils/commonUtils'
-import {SegmentedControl} from '../common/SegmentedControl'
-import {getThemePreference, setThemePreference} from '../../utils/theme'
-
-// SegmentedControl uses the option id as the input id, so it carries a prefix
-// to stay unique in the page.
-const THEME_ID_PREFIX = 'theme-'
-const THEME_OPTIONS = [
-  {id: 'theme-light', name: 'Light'},
-  {id: 'theme-dark', name: 'Dark'},
-  {id: 'theme-system', name: 'System'},
-]
-const THEME_HINTS = {
-  light: 'Matecat stays light.',
-  dark: 'Matecat stays dark.',
-  system: 'Matecat follows the light or dark setting of your device.',
-}
+import {ThemeControl} from '../common/ThemeControl/ThemeControl'
 
 const PreferencesModal = (props) => {
   const {userInfo, setUserInfo, logout} = useContext(ApplicationWrapperContext)
@@ -52,7 +37,6 @@ const PreferencesModal = (props) => {
   )
   const [credentialsCreated, setCredentialsCreated] = useState(false)
   const [credentialsCopied, setCredentialsCopied] = useState(false)
-  const [theme, setTheme] = useState(getThemePreference)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [modifyUser, setModifyUser] = useState(false)
   const [firstName, setFirstName] = useState(user.first_name)
@@ -396,27 +380,14 @@ const PreferencesModal = (props) => {
   const themeSection = (
     <div>
       <h4 id="user-theme-heading">Theme</h4>
-      <div
+      <ThemeControl
+        name="theme"
+        labelledBy="user-theme-heading"
+        showHint
         className="user-theme"
-        role="radiogroup"
-        aria-labelledby="user-theme-heading"
-      >
-        <SegmentedControl
-          name="theme"
-          options={THEME_OPTIONS}
-          selectedId={`${THEME_ID_PREFIX}${theme}`}
-          onChange={(id) => {
-            const preference = id.slice(THEME_ID_PREFIX.length)
-            setThemePreference(preference)
-            setTheme(preference)
-          }}
-          className="user-theme-control"
-          compact
-        />
-        <span className="user-theme-hint" aria-live="polite">
-          {THEME_HINTS[theme]}
-        </span>
-      </div>
+        switchClassName="user-theme-control"
+        hintClassName="user-theme-hint"
+      />
     </div>
   )
   useEffect(() => {

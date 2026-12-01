@@ -95,3 +95,21 @@
     }
   }
 }
+
+// Light / Dark / System switch at the top of the user menu.
+.user-menu-theme {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+
+  > span {
+    font-size: variables.$font-size-small;
+    color: colors.$grey500;
+  }
+
+  > div {
+    flex: 0 0 210px;
+  }
+}

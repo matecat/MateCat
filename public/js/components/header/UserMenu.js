@@ -13,6 +13,7 @@ import {
 } from '../common/Button/Button'
 import CommonUtils from '../../utils/commonUtils'
 import ModalsActions from '../../actions/ModalsActions'
+import {ThemeControl} from '../common/ThemeControl/ThemeControl'
 
 export const UserMenu = () => {
   const {isUserLogged, userInfo, logout} = useContext(ApplicationWrapperContext)
@@ -78,6 +79,13 @@ export const UserMenu = () => {
             </div>
           </div>
           <hr />
+          <div className="user-menu-theme">
+            <span id="user-menu-theme-label">Theme</span>
+            <ThemeControl
+              name="user-menu-theme"
+              labelledBy="user-menu-theme-label"
+            />
+          </div>
           <ul>
             <li>
               <a className="item" href="/manage">
