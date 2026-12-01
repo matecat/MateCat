@@ -1,10 +1,5 @@
 import React from 'react'
-import {
-  Button,
-  BUTTON_MODE,
-  BUTTON_SIZE,
-  BUTTON_TYPE,
-} from '../common/Button/Button'
+import {Button, BUTTON_MODE, BUTTON_TYPE} from '../common/Button/Button'
 import ModalsActions from '../../actions/ModalsActions'
 
 export const DownloadAlertModal = ({
@@ -49,7 +44,6 @@ export const DownloadAlertModal = ({
             <Button
               type={BUTTON_TYPE.DEFAULT}
               mode={BUTTON_MODE.OUTLINE}
-              size={BUTTON_SIZE.MEDIUM}
               onClick={() => {
                 ModalsActions.onCloseModal()
                 cancelCallback()
@@ -61,7 +55,6 @@ export const DownloadAlertModal = ({
               {config.ownerIsMe && (
                 <Button
                   type={BUTTON_TYPE.PRIMARY}
-                  size={BUTTON_SIZE.MEDIUM}
                   onClick={() => {
                     ModalsActions.onCloseModal()
                     successCallbackWithoutErrors()
@@ -73,7 +66,6 @@ export const DownloadAlertModal = ({
 
               <Button
                 type={BUTTON_TYPE.PRIMARY}
-                size={BUTTON_SIZE.MEDIUM}
                 onClick={() => {
                   ModalsActions.onCloseModal()
                   successCallback()
