@@ -83,7 +83,7 @@ export const UserProjectDropdown = ({
                   className="button-remove-assignee"
                   onClick={removeAssignee}
                 >
-                  <IconClose />
+                  <IconClose size={16} />
                 </div>
               )}
             </>
