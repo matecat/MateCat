@@ -256,7 +256,8 @@ jobs:
             -e npm_config_cache=/ci-cache/npm \
             test-node /var/www/matecat/.github/ci/js-tests.sh
 
-      # The ESLint workflow reads this cache too, for its own yarn install.
+      # The ESLint and Stylelint colours workflows read this cache too, for
+      # their own yarn install.
       - name: Save the yarn and npm caches
         if: github.event_name == 'push' && github.ref_type == 'branch' && steps.deps_cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6

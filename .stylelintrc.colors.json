@@ -15,7 +15,7 @@
       }
     ],
     "function-disallowed-list": [
-      ["rgb", "rgba", "hsl", "hsla", "hwb", "lab", "lch", "oklab", "oklch"],
+      ["rgb", "rgba", "hsl", "hsla", "hwb", "lab", "lch", "oklab", "oklch", "color", "light-dark"],
       {
         "message": "Use a colour token from tokens/_colors.scss (with color-mix() for transparency) instead of a colour function"
       }
