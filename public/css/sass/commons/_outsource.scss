@@ -299,7 +299,7 @@
     .or {
       width: 25px;
       height: 25px;
-      background-color: grey;
+      background-color: colors.$chip-grey500;
       text-align: center;
       line-height: 25px;
       border-radius: 50%;
@@ -574,7 +574,7 @@
           }
 
           &.generic-error {
-            color: red;
+            color: colors.$red500;
           }
         }
       }

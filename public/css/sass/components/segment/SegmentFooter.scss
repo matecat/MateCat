@@ -260,7 +260,7 @@ section.loaded .submenu {
 }
 
 .submenu li.modified a {
-  color: red;
+  color: colors.$red500;
 }
 
 .sub-editor {
@@ -334,7 +334,7 @@ section.loaded .submenu {
 .alternatives .deleted,
 .suggestion_source .deleted,
 .suggestion_source del {
-  background: rgba(255, 46, 0, 0.3);
+  background: color-mix(in srgb, colors.$red500 30%, transparent);
   color: colors.$red600;
   text-decoration: line-through;
 }

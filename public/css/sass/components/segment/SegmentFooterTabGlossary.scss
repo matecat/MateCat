@@ -471,6 +471,7 @@ span {
   padding-top: 10px;
 }
 
+// stylelint-disable function-disallowed-list -- --highlightColor holds an r, g, b list for this pulse
 @keyframes pulse {
   20% {
     background-color: rgba(var(--highlightColor), 0.4);
@@ -482,6 +483,7 @@ span {
     background-color: rgba(var(--highlightColor), 0);
   }
 }
+// stylelint-enable function-disallowed-list
 
 .tab.glossary .glossary_add-container {
   padding: 24px;
@@ -627,11 +629,11 @@ span {
 }
 
 .tab.glossary .select_highlight_mandatory .select-with-icon__wrapper .select {
-  border: 1px solid red;
+  border: 1px solid colors.$red500;
 }
 
 .tab.glossary .highlight_mandatory {
-  border: 1px solid red !important;
+  border: 1px solid colors.$red500 !important;
 }
 
 .tab.glossary .loader.loader_on {

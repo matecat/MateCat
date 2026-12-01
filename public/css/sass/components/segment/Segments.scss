@@ -307,11 +307,11 @@ section mark {
 }
 
 section .graysmall mark {
-  background: yellow !important;
+  background: colors.$highlight-search !important;
 }
 
 section mark.searchMarker {
-  background: yellow;
+  background: colors.$highlight-search;
 }
 
 section mark.searchMarker.currSearchItem {

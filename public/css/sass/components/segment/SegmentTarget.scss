@@ -19,7 +19,7 @@
 
   &.micSpeechActive {
     svg g {
-      fill: red;
+      fill: colors.$red500;
     }
   }
 
@@ -30,7 +30,7 @@
   }
 
   &.micSpeechReceiving .micBg {
-    background: red;
+    background: colors.$red500;
     -webkit-border-radius: 60px;
     -moz-border-radius: 60px;
     border-radius: 60px;

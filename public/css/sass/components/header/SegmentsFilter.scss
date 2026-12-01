@@ -151,7 +151,7 @@ section.muted .segment-side-buttons {
 #header-bars-wrapper .clear-filter button,
 #header-bars-wrapper .select-all-filter button {
   background: none;
-  color: grey;
+  color: colors.$grey500;
   text-decoration: underline;
   cursor: pointer;
   border: none;
@@ -237,7 +237,7 @@ section.muted .segment-side-buttons {
 .data-sample-dropdown-container .dropdown .divider {
   width: 90%;
   position: absolute;
-  background-color: lightgray;
+  background-color: colors.$grey200;
   height: 1px;
   bottom: 0;
 }

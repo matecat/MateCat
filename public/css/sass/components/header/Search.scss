@@ -240,7 +240,7 @@
   .find-element
   .find-clear
   button {
-  color: grey;
+  color: colors.$grey500;
   text-decoration: underline;
   border: none;
   background: none;
@@ -311,7 +311,7 @@
 .search-form .find-wrapper .find-container .search-display .found span .param {
   font-weight: 700;
   color: colors.$on-highlight;
-  background: yellow;
+  background: colors.$highlight-search;
   margin: 0 3px;
   padding: 3px 3px;
   border-radius: 2px;

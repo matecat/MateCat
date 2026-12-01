@@ -112,17 +112,17 @@
   transform: translateX(-50%);
   font-family: Calibri, Arial, Helvetica, sans-serif;
   font-size: variables.$font-size-xsmall;
-  color: #e05c00;
+  color: colors.$orange800;
   white-space: nowrap;
   user-select: none;
   pointer-events: none;
   padding: 2px 8px;
   border-radius: 4px;
-  background: rgba(224, 92, 0, 0.08);
+  background: color-mix(in srgb, colors.$orange800 8%, transparent);
 
   &--info {
-    color: #1a6bb5;
-    background: rgba(26, 107, 181, 0.08);
+    color: colors.$blue800;
+    background: color-mix(in srgb, colors.$blue800 8%, transparent);
   }
 }
 

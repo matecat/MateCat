@@ -101,6 +101,10 @@
   --color-scrim: #000; //           backdrops dimming the page behind a layer
   --color-surface-inverse: #000; // dark chips and banners carrying on-accent text
   --color-on-highlight: #29292d; //  text on yellow highlight and warning fills
+  // Search hit fills: the same bright yellows in both themes, read with
+  // on-highlight text.
+  --color-highlight-search: #ffff00;
+  --color-highlight-search-current: #ffd20e;
   // Text on a highlight fill that inherits its colour in light: dark ink in dark only.
   --color-highlight-text: currentcolor;
 
@@ -267,6 +271,8 @@ $scrim: var(--color-scrim);
 $surface-inverse: var(--color-surface-inverse);
 $on-highlight: var(--color-on-highlight);
 $highlight-text: var(--color-highlight-text);
+$highlight-search: var(--color-highlight-search);
+$highlight-search-current: var(--color-highlight-search-current);
 $text-brand: var(--color-text-brand);
 $on-brand-tint: var(--color-on-brand-tint);
 $chip-brand: var(--color-chip-brand);

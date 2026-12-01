@@ -76,7 +76,7 @@ body ::-webkit-scrollbar-thumb:window-inactive {
 }
 
 body ::-webkit-scrollbar-thumb:hover {
-  background: rgba(128, 135, 139, 0.8);
+  background: color-mix(in srgb, colors.$grey500 80%, transparent);
 }
 
 input,

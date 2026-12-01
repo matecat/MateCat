@@ -12,10 +12,12 @@
 @use '../../commons/variables';
 @use '../../commons/aria-label-tooltip';
 
+// stylelint-disable color-no-hex -- chart series colours, the same in both themes
 $color-red: #fb2a0d;
 $color-orange: #fbaa0d;
 $color-green: #83fd97;
 $color-yellow: #ffe600;
+// stylelint-enable color-no-hex
 
 body {
   font-family: Calibri, Arial, Helvetica, sans-serif;
@@ -339,7 +341,7 @@ header
   .qr-to
   i {
   font-size: 0.8em;
-  color: gray;
+  color: colors.$grey500;
   margin: 0 3px;
 }
 
@@ -861,9 +863,9 @@ header
   .qr-production-quality
   .qr-quality
   .total-severity.job-not-passed {
-  background-color: rgba(255, 123, 35, 0.31);
+  background-color: color-mix(in srgb, colors.$orange600 31%, transparent);
   text-align: center;
-  border-left: 1px solid rgba(255, 123, 35, 0.31);
+  border-left: 1px solid color-mix(in srgb, colors.$orange600 31%, transparent);
 }
 
 .qr-wrapper
@@ -874,9 +876,9 @@ header
   .qr-production-quality
   .qr-quality
   .total-severity.job-passed {
-  background-color: rgba(0, 255, 0, 0.23);
+  background-color: color-mix(in srgb, colors.$green400 23%, transparent);
   text-align: center;
-  border-left: 1px solid rgba(0, 255, 0, 0.23);
+  border-left: 1px solid color-mix(in srgb, colors.$green400 23%, transparent);
 }
 
 .qr-wrapper
@@ -1599,7 +1601,7 @@ header
   button
   i {
   font-size: 0.9em;
-  color: gray;
+  color: colors.$grey500;
   margin: 0;
 }
 
@@ -2550,7 +2552,7 @@ header
   .qr-single-segment
   .qr-segment-body
   .added {
-  background: rgba(18, 230, 130, 0.12);
+  background: color-mix(in srgb, colors.$green400 12%, transparent);
   color: colors.$green1000;
 }
 
@@ -2566,7 +2568,7 @@ header
   .qr-single-segment
   .qr-segment-body
   .deleted {
-  background: rgba(255, 46, 0, 0.3);
+  background: color-mix(in srgb, colors.$red500 30%, transparent);
   color: colors.$red600;
   text-decoration: line-through;
 }
@@ -2806,7 +2808,7 @@ header
 .qr-filter-list .clear-filter-element .clear-filter button,
 .qr-filter-list .clear-filter-element .select-all-filter button {
   background: none;
-  color: grey;
+  color: colors.$grey500;
   text-decoration: underline;
   cursor: pointer;
   border: none;

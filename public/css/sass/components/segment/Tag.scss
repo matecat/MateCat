@@ -438,6 +438,7 @@
   .index-counter {
     margin-left: 2px;
     margin-right: 2px;
+    // stylelint-disable-next-line color-no-hex -- fixed dark counter chip under on-accent text, the same in both themes
     background-color: #444c54;
     border-radius: 10px;
     padding-left: 5px;
@@ -726,11 +727,11 @@ body.tags-compressed {
 
 // A search hit inside a tag label in the CodeMirror editors: the label is marked.
 .tag.tag-search-match .tag-text {
-  background-color: rgb(255 255 0);
+  background-color: colors.$highlight-search;
   color: colors.$highlight-text;
 }
 .tag.tag-search-match.tag-search-current .tag-text {
-  background-color: rgb(255 210 14);
+  background-color: colors.$highlight-search-current;
   color: colors.$highlight-text;
 }
 // With the tags compressed, a chip holding a hit shows its label again, or the hit (and the current one) could not be
