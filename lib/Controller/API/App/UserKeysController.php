@@ -285,7 +285,7 @@ class UserKeysController extends KleinController
 
                     // If metadata exists, attempt to delete the memory key from the engine.
                     if (!empty($ownerEngineMetaData) && is_numeric($ownerEngineMetaData->value)) {
-                        $engine = EnginesFactory::getInstance((int)$ownerEngineMetaData->value, $this->getDatabase(), AbstractEngine::class);
+                        $engine = EnginesFactory::getInstanceByIdAndUser((int)$ownerEngineMetaData->value, $uid, $this->getDatabase(), AbstractEngine::class);
                         $engineKey = $engine->getMemoryIfMine($memoryKey);
                         if ($engineKey) {
                             $engine->deleteMemory($engineKey);

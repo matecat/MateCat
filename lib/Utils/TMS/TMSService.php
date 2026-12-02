@@ -222,7 +222,7 @@ class TMSService
                             $this->logger->debug("Invalid engine ID value for user $user->uid: " . print_r($engineId, true));
                             continue;
                         }
-                        $engine = EnginesFactory::getInstance((int)$engineId, $this->database, AbstractEngine::class);
+                        $engine = EnginesFactory::getInstanceByIdAndUser((int)$engineId, $uid, $this->database, AbstractEngine::class);
                         $userAdaptiveEngines[] = $engine;
                         $this->logger->debug("User [$user->uid, '$user->email'] found adaptive engine: {$engine->getEngineRecord()->class_load}");
                     }
