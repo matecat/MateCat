@@ -4,7 +4,6 @@ namespace Model\Users;
 
 use Exception;
 use Model\DataAccess\AbstractDao;
-use Model\DataAccess\Database;
 use Model\DataAccess\IDaoStruct;
 use Model\DataAccess\InvalidatesUserProfileCache;
 use PDO;
@@ -195,34 +194,6 @@ class UserDao extends AbstractDao
     }
 
     /**
-     * Signup and OAuth create their row through here, so this is where a new account gets its
-     * communication address.
-     *
-     * @param IDaoStruct $struct
-     * @param array{ignore?: bool, no_nulls?: bool, on_duplicate_update?: array<string, string>}|null $options
-     *
-     * @return int|false
-     * @throws Exception
-     */
-    public function insertStruct(IDaoStruct $struct, ?array $options = []): int|false
-    {
-        if ($struct instanceof UserStruct) {
-            self::defaultCommunicationEmail($struct);
-        }
-
-        return parent::insertStruct($struct, $options);
-    }
-
-    /**
-     * A new account starts with its communication address equal to the login one; the user can
-     * change or clear it later from the profile.
-     */
-    private static function defaultCommunicationEmail(UserStruct $user): void
-    {
-        $user->communication_email ??= $user->email;
-    }
-
-    /**
      * @param UserStruct $obj
      *
      * @return UserStruct|null
@@ -239,15 +210,14 @@ class UserDao extends AbstractDao
             $obj->create_date = date('Y-m-d H:i:s');
             $stmt = $conn->prepare(
                 "INSERT INTO users " .
-                " ( uid, email, salt, pass, create_date, first_name, last_name, confirmation_token, communication_email ) " .
+                " ( uid, email, salt, pass, create_date, first_name, last_name, confirmation_token ) " .
                 " VALUES " .
                 " ( " .
                 " :uid, :email, :salt, :pass, :create_date, " .
-                " :first_name, :last_name, :confirmation_token, :communication_email " .
+                " :first_name, :last_name, :confirmation_token " .
                 " )"
             );
 
-            self::defaultCommunicationEmail($obj);
             $stmt->execute($obj->toArray([
                 'uid',
                 'email',
@@ -256,8 +226,7 @@ class UserDao extends AbstractDao
                 'create_date',
                 'first_name',
                 'last_name',
-                'confirmation_token',
-                'communication_email'
+                'confirmation_token'
             ])
             );
 

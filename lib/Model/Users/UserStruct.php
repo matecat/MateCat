@@ -47,9 +47,8 @@ class UserStruct extends AbstractDaoSilentStruct implements IDaoStruct
     public ?string $confirmation_token_created_at = null;
 
     /**
-     * A second address the user picks for communications, distinct from the login `email`, which
-     * stays the unique identity. Copied from `email` when the account is created; null once the
-     * user clears it.
+     * An address the user picks for communications, distinct from the login `email`, which stays
+     * the unique identity. Null until the user sets one; read it through getCommunicationEmail().
      */
     public ?string $communication_email = null;
 
@@ -194,6 +193,16 @@ class UserStruct extends AbstractDaoSilentStruct implements IDaoStruct
     public function getEmail(): ?string
     {
         return $this->email;
+    }
+
+    /**
+     * The address communications go to: the one the user set, or the login email when none is set.
+     *
+     * Example: a user with email `login@example.com` and no communication email gets `login@example.com`.
+     */
+    public function getCommunicationEmail(): ?string
+    {
+        return $this->communication_email ?? $this->email;
     }
 
     /**

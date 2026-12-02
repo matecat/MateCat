@@ -24,6 +24,7 @@ import ModalsActions from '../../actions/ModalsActions'
 import CommonUtils from '../../utils/commonUtils'
 import {updateCommunicationEmail} from '../../api/updateCommunicationEmail'
 import {Input, INPUT_TYPE} from '../common/Input/Input'
+import {validEmail} from '../common/errorMessages'
 
 const PreferencesModal = (props) => {
   const {userInfo, setUserInfo, logout} = useContext(ApplicationWrapperContext)
@@ -59,6 +60,9 @@ const PreferencesModal = (props) => {
   const isCommunicationEmailValid =
     trimmedCommunicationEmail === '' ||
     CommonUtils.checkEmail(trimmedCommunicationEmail)
+  const communicationEmailInputError =
+    communicationEmailError ??
+    (isCommunicationEmailValid ? undefined : {message: validEmail()})
 
   useEffect(() => {
     getUserApiKey()
@@ -208,14 +212,9 @@ const PreferencesModal = (props) => {
             ref={inputCommunicationEmail}
             name="communication_email"
             type={INPUT_TYPE.EMAIL}
-            placeholder="name@example.com"
+            placeholder={user.email}
             value={communicationEmail}
-            error={
-              communicationEmailError ??
-              (isCommunicationEmailValid
-                ? undefined
-                : {message: 'Insert a valid email address'})
-            }
+            error={communicationEmailInputError}
             onKeyUp={(e) => e.key === 'Enter' && saveCommunicationEmail()}
             onChange={(e) => {
               setCommunicationEmail(e.target.value)
@@ -245,15 +244,13 @@ const PreferencesModal = (props) => {
         </div>
       ) : (
         <div className="user-info-details">
-          {user.communication_email ? (
-            <span data-testid="communication-email-value">
-              {user.communication_email}
-            </span>
-          ) : (
-            <span className="grey-txt" data-testid="communication-email-value">
-              Not set
-            </span>
-          )}
+          {/* Until the user sets one, communications go to the login email, shown in grey. */}
+          <span
+            className={user.communication_email ? undefined : 'grey-txt'}
+            data-testid="communication-email-value"
+          >
+            {user.communication_email ?? user.email}
+          </span>
           <div
             className="user-info-icon-update"
             data-testid="communication-email-edit"

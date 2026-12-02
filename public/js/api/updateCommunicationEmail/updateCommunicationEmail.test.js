@@ -81,4 +81,10 @@ describe('updateCommunicationEmail', () => {
       DEFAULT_ERROR_MESSAGE,
     )
   })
+
+  test('rejects when a success body is not JSON, instead of reporting a cleared address', async () => {
+    mswServer.use(http.put(url, () => new HttpResponse('oops', {status: 200})))
+
+    await expect(updateCommunicationEmail('a@b.co')).rejects.toThrow()
+  })
 })

@@ -1451,7 +1451,7 @@ VALUES (1, 1);
 /*!40000 ALTER TABLE `users`
     DISABLE KEYS */;
 INSERT INTO `users`
-VALUES (1886428310, 'domenico@translated.net', 'foobar', '1234abcd', '2024-01-01 00:00:00', 'Domenico', 'Lupinetti', NULL, NULL, NULL, NULL, '2024-01-01 00:00:00', 'domenico@translated.net');
+VALUES (1886428310, 'domenico@translated.net', 'foobar', '1234abcd', '2024-01-01 00:00:00', 'Domenico', 'Lupinetti', NULL, NULL, NULL, NULL, '2024-01-01 00:00:00', NULL);
 /*!40000 ALTER TABLE `users`
     ENABLE KEYS */;
 

@@ -101,6 +101,6 @@ class CreateUserTest extends AbstractTest
         $this->assertEquals("Edoardo", $result['first_name']);
         $this->assertEquals("BarAndFoo", $result['last_name']);
         $this->assertNull($result['oauth_access_token']);
-        $this->assertEquals("barandfoo@translated.net", $result['communication_email']);
+        $this->assertNull($result['communication_email']);
     }
 }

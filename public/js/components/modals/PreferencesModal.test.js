@@ -335,24 +335,50 @@ describe('communication email', () => {
     expect(screen.getByText('Communication email')).toBeInTheDocument()
   })
 
-  test('shows "Not set" when the address is null', async () => {
+  test('falls back to the login email, in grey, when the address is null', async () => {
     renderModal({userInfo: withCommunicationEmail(null)})
-    await waitFor(() =>
-      expect(screen.getByTestId('communication-email-value')).toHaveTextContent(
-        'Not set',
-      ),
-    )
+    const value = await screen.findByTestId('communication-email-value')
+
+    expect(value).toHaveTextContent('john@doe.com')
+    expect(value).toHaveClass('grey-txt')
   })
 
-  test('shows "Not set" when the profile predates the field', async () => {
+  test('falls back to the login email when the profile predates the field', async () => {
     const userInfo = baseUserInfo()
     delete userInfo.user.communication_email
     renderModal({userInfo})
-    await waitFor(() =>
-      expect(screen.getByTestId('communication-email-value')).toHaveTextContent(
-        'Not set',
-      ),
-    )
+
+    expect(
+      await screen.findByTestId('communication-email-value'),
+    ).toHaveTextContent('john@doe.com')
+  })
+
+  test('a chosen address is not greyed out', async () => {
+    renderModal()
+
+    expect(
+      await screen.findByTestId('communication-email-value'),
+    ).not.toHaveClass('grey-txt')
+  })
+
+  test('the editor shows the login email as placeholder when nothing is set', async () => {
+    renderModal({userInfo: withCommunicationEmail(null)})
+    const input = await openEditor()
+
+    expect(input).toHaveValue('')
+    expect(input).toHaveAttribute('placeholder', 'john@doe.com')
+  })
+
+  test('confirm is disabled while the save is in flight', async () => {
+    updateCommunicationEmail.mockReturnValue(new Promise(() => {}))
+    renderModal()
+    await openEditor()
+
+    fireEvent.click(screen.getByText('Confirm'))
+
+    await waitFor(() => expect(screen.getByText('Confirm')).toBeDisabled())
+    fireEvent.click(screen.getByText('Confirm'))
+    expect(updateCommunicationEmail).toHaveBeenCalledTimes(1)
   })
 
   test('the edit icon opens an email input pre-filled and focused', async () => {

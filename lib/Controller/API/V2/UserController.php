@@ -18,11 +18,10 @@ use Utils\Tools\CatUtils;
 class UserController extends AbstractStatefulKleinController
 {
     /**
-     * RFC 5321 caps a mailbox at 254 characters, and FILTER_VALIDATE_EMAIL refuses anything longer,
-     * so this is the real limit; the column (255) holds it with room to spare. Checked first so a
-     * long address is told why rather than called invalid.
+     * RFC 5321 caps a mailbox at 254 characters, and FILTER_VALIDATE_EMAIL refuses anything longer.
+     * Checked first so a long address is told why rather than called invalid.
      */
-    public const int COMMUNICATION_EMAIL_MAX_LENGTH = 254;
+    private const int COMMUNICATION_EMAIL_MAX_LENGTH = 254;
 
     protected function registerValidators(): void
     {
@@ -101,7 +100,8 @@ class UserController extends AbstractStatefulKleinController
     /**
      * Set or clear the user's communication email.
      *
-     * Body: `{"communication_email": "name@example.com"}`. An empty string or null clears it.
+     * Body: `{"communication_email": "name@example.com"}`. An empty string or null clears it, and
+     * the login email is used again.
      *
      * @throws LockedResponseException
      * @throws ResponseAlreadySentException
@@ -111,38 +111,41 @@ class UserController extends AbstractStatefulKleinController
      */
     public function editCommunicationEmail(): void
     {
-        $json = json_decode($this->request->body() ?? '', true);
-
         try {
-            $communicationEmail = self::validateCommunicationEmail($json);
-
+            $communicationEmail = self::validateCommunicationEmail(json_decode($this->request->body() ?? '', true));
             $uid = $this->user->uid ?? throw new InvalidArgumentException('User not authenticated', 403);
-            $user = (new UserDao($this->getDatabase()))->updateCommunicationEmail($uid, $communicationEmail);
-
-            $this->response->json([
-                'uid' => $user->uid,
-                'email' => $user->email,
-                'communication_email' => $user->communication_email,
-            ]);
         } catch (InvalidArgumentException $exception) {
-            $this->response->code($exception->getCode() > 0 ? $exception->getCode() : 400);
+            $this->response->code($exception->getCode());
             $this->response->json([
                 'error' => $exception->getMessage()
             ]);
+
+            return;
         }
+
+        $user = (new UserDao($this->getDatabase()))->updateCommunicationEmail($uid, $communicationEmail);
+
+        $this->response->json([
+            'uid' => $user->uid,
+            'email' => $user->email,
+            'communication_email' => $user->communication_email,
+        ]);
     }
 
     /**
      * Returns the normalized address, or null when the request clears it.
      *
      * FILTER_VALIDATE_EMAIL without FILTER_FLAG_EMAIL_UNICODE accepts ASCII only, so no address
-     * that passes can carry a character the column could fail to store.
+     * that passes can carry a character the column could fail to store. The address will be used
+     * for emails, so three forms the filter accepts are refused too: a quoted local part, which is
+     * the only place control characters can hide (`"a\r\nBcc:x@evil.com"@example.com`); an IP
+     * literal (`a@[127.0.0.1]`); and `/ ? #`, which make it read as a link, as in TeamModel.
      *
      * @param mixed $json the decoded request body
      *
      * @throws InvalidArgumentException
      */
-    public static function validateCommunicationEmail(mixed $json): ?string
+    private static function validateCommunicationEmail(mixed $json): ?string
     {
         if (!is_array($json) || !array_key_exists('communication_email', $json)) {
             throw new InvalidArgumentException('Communication email is required', 400);
@@ -164,14 +167,14 @@ class UserController extends AbstractStatefulKleinController
             return null;
         }
 
-        if (strlen($value) > self::COMMUNICATION_EMAIL_MAX_LENGTH) {
+        if (mb_strlen($value) > self::COMMUNICATION_EMAIL_MAX_LENGTH) {
             throw new InvalidArgumentException(
                 'Communication email must be at most ' . self::COMMUNICATION_EMAIL_MAX_LENGTH . ' characters',
                 400
             );
         }
 
-        if (filter_var($value, FILTER_VALIDATE_EMAIL) === false) {
+        if (filter_var($value, FILTER_VALIDATE_EMAIL) === false || strpbrk($value, '"[/?#') !== false) {
             throw new InvalidArgumentException('Invalid communication email', 400);
         }
 

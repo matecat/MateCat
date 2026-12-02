@@ -277,38 +277,11 @@ class UserDaoRealSqlTest extends AbstractTest
         $this->assertSame('Renamed', $reloaded->first_name);
     }
 
-    public function testCreateUserCopiesTheEmailIntoCommunicationEmail(): void
-    {
-        $struct = new UserStruct();
-        $struct->email = 'rsq_ce_create_' . bin2hex(random_bytes(6)) . '@example.test';
-        $struct->first_name = 'Create';
-        $struct->last_name = 'Copy';
-
-        $created = $this->dao->createUser($struct);
-        $this->fixtures->trackExisting('users', ['uid' => (int)$created->uid]);
-
-        $this->assertSame($struct->email, $created->communication_email);
-    }
-
-    public function testCreateUserKeepsAnExplicitCommunicationEmail(): void
-    {
-        $struct = new UserStruct();
-        $struct->email = 'rsq_ce_explicit_' . bin2hex(random_bytes(6)) . '@example.test';
-        $struct->communication_email = 'chosen@example.test';
-        $struct->first_name = 'Create';
-        $struct->last_name = 'Explicit';
-
-        $created = $this->dao->createUser($struct);
-        $this->fixtures->trackExisting('users', ['uid' => (int)$created->uid]);
-
-        $this->assertSame('chosen@example.test', $created->communication_email);
-    }
-
     /**
-     * Signup and OAuth create their user through insertStruct(), not createUser(): this is the
-     * path a real new account takes.
+     * Signup and OAuth create their user through insertStruct(): a new account has no
+     * communication email, and the login email is used until the user sets one.
      */
-    public function testInsertStructCopiesTheEmailIntoCommunicationEmail(): void
+    public function testInsertStructLeavesCommunicationEmailNull(): void
     {
         $struct = new UserStruct();
         $struct->email = 'rsq_ce_insert_' . bin2hex(random_bytes(6)) . '@example.test';
@@ -321,7 +294,8 @@ class UserDaoRealSqlTest extends AbstractTest
 
         $this->flushDaoCache();
         $reloaded = $this->dao->getByUid((int)$uid);
-        $this->assertSame($struct->email, $reloaded->communication_email);
+        $this->assertNull($reloaded->communication_email);
+        $this->assertSame($struct->email, $reloaded->getCommunicationEmail());
     }
 
     public function testUpdateCommunicationEmailPersistsTheNewAddress(): void

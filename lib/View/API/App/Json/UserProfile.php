@@ -10,6 +10,7 @@
 namespace View\API\App\Json;
 
 use Defuse\Crypto\Exception\EnvironmentIsBrokenException;
+use Exception;
 use Model\ConnectedServices\ConnectedServiceStruct;
 use Model\Teams\TeamStruct;
 use Model\Users\UserDao;
@@ -35,7 +36,7 @@ class UserProfile
      * @return array<string, mixed>
      * @throws ReflectionException
      * @throws EnvironmentIsBrokenException
-     * @throws \Exception
+     * @throws Exception
      * @throws TypeError
      */
     public function renderItem(
@@ -48,7 +49,8 @@ class UserProfile
     ): array {
         return [
             // communication_email is added here and not in User::renderItem(), which also renders
-            // team members and job translators: the address is visible only to its owner.
+            // team members and job translators: the address is visible only to its owner. It is
+            // sent as stored, null included, so the modal can tell "not set" from a chosen address.
             'user' => User::renderItem($user) + ['communication_email' => $user->communication_email],
             'connected_services' => (new ConnectedService($servicesStruct ?? []))->render(),
             'teams' => (new Team($userDao, $redis))->render($teams),

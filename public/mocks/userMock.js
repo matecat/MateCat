@@ -4,7 +4,7 @@ export default {
     first_name: 'Fede',
     last_name: 'Ricco',
     email: 'fede@translated.net',
-    communication_email: 'fede@translated.net',
+    communication_email: null,
     has_password: true,
   },
   connected_services: [

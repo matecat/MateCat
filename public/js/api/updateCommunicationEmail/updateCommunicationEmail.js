@@ -22,11 +22,10 @@ export const updateCommunicationEmail = async (communicationEmail) => {
     },
   )
 
-  const data = await response.json().catch(() => ({}))
-
   if (!response.ok) {
+    const data = await response.json().catch(() => ({}))
     return Promise.reject(new Error(data?.error || DEFAULT_ERROR_MESSAGE))
   }
 
-  return data
+  return response.json()
 }

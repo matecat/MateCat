@@ -5,12 +5,12 @@ namespace Matecat\Core\Controllers;
 use Utils\Session\ArraySessionStore;
 
 use Controller\API\V2\UserController;
+use Exception;
 use InvalidArgumentException;
 use Klein\Request;
 use Klein\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Matecat\TestHelpers\ControllerSeedFragments;
-use Model\DataAccess\Database;
 use Model\FeaturesBase\FeatureSet;
 use Model\Users\MetadataStruct;
 use Model\Users\UserStruct;
@@ -62,7 +62,7 @@ class UserV2ControllerTest extends AbstractTest
 
     /**
      * @throws ReflectionException
-     * @throws \Exception
+     * @throws Exception
      * @throws TypeError
      * @throws PHPUnitException
      * @throws MockObjectException
@@ -295,6 +295,16 @@ class UserV2ControllerTest extends AbstractTest
             'a number' => ['{"communication_email":42}', 'Invalid communication email'],
             'an array' => ['{"communication_email":["a@b.org"]}', 'Invalid communication email'],
             'non-ascii' => ['{"communication_email":"jos\u00e9@example.org"}', 'Invalid communication email'],
+            'quoted local part with CRLF' => [
+                '{"communication_email":"\"a\\\\\r\\\\\nBcc:x@evil.com\"@example.com"}',
+                'Invalid communication email',
+            ],
+            'ip literal' => ['{"communication_email":"a@[127.0.0.1]"}', 'Invalid communication email'],
+            'link look-alike' => [
+                '{"communication_email":"victim+matecat-support.com/reset?u=victim@gmail.com"}',
+                'Invalid communication email',
+            ],
+            'hash' => ['{"communication_email":"a#b@example.org"}', 'Invalid communication email'],
             'too long' => [
                 '{"communication_email":"' . self::addressOfLength(255) . '"}',
                 'Communication email must be at most 254 characters',
@@ -345,13 +355,44 @@ class UserV2ControllerTest extends AbstractTest
         return str_repeat('a', 64) . '@' . implode('.', $labels) . '.org';
     }
 
+    /**
+     * @throws ReflectionException
+     * @throws TypeError
+     * @throws PHPUnitException
+     */
     #[Test]
-    public function validateCommunicationEmail_accepts_exactly_254_characters(): void
+    public function editCommunicationEmail_accepts_exactly_254_characters(): void
     {
         $address = self::addressOfLength(254);
         $this->assertSame(254, strlen($address));
+        $this->setBody(['communication_email' => $address]);
 
-        $this->assertSame($address, UserController::validateCommunicationEmail(['communication_email' => $address]));
+        $this->responseMock->expects($this->never())->method('code');
+
+        $this->controller->editCommunicationEmail();
+
+        $this->assertSame($address, $this->storedCommunicationEmail());
+    }
+
+    /**
+     * @throws ReflectionException
+     * @throws TypeError
+     * @throws PHPUnitException
+     */
+    #[Test]
+    public function editCommunicationEmail_returns_403_when_user_not_authenticated(): void
+    {
+        $user = new UserStruct();
+        $user->uid = null;
+        $this->setProp('user', $user);
+        $this->setBody(['communication_email' => 'news@example.org']);
+
+        $this->responseMock->expects($this->once())->method('code')->with(403);
+        $this->responseMock->expects($this->once())
+            ->method('json')
+            ->with(['error' => 'User not authenticated']);
+
+        $this->controller->editCommunicationEmail();
     }
 
     // ─── setMetadata() ───
