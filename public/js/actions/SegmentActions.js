@@ -65,6 +65,9 @@ import {TAB} from '../constants/SegmentTabConstants'
 // How long a segment waits for its SSE glossary result before it can be
 // requested again. Under load the queue is slow, not empty: a short timeout
 // re-enqueues the same segment and adds to the load.
+// Keep it equal to WorkerClient::USER_REQUEST_TTL_SECONDS: the backend drops a
+// request not started within that time. One started just before can still
+// answer after the segment was requested again.
 export const GLOSSARY_PENDING_TIMEOUT_MS = 60000
 
 /**

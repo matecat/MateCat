@@ -475,6 +475,13 @@ class GlossaryController extends KleinController
      */
     protected function enqueueWorker(string $queue, array $params): void
     {
+        // A read is only useful while the user is on the segment; a write must never be lost
+        if ($queue === self::GLOSSARY_READ) {
+            WorkerClient::enqueueExpiring($queue, GlossaryWorker::class, $params);
+
+            return;
+        }
+
         WorkerClient::enqueue($queue, GlossaryWorker::class, $params, ['persistent' => WorkerClient::$_HANDLER->persistent]);
     }
 }
