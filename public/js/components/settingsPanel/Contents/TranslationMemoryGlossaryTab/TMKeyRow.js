@@ -14,7 +14,7 @@ import {
   getTmDataStructureToSendServer,
   isOwnerOfKey,
   orderTmKeys,
-} from './ResourceManagement'
+} from './TranslationMemoryGlossaryTabUtils'
 import {
   getSavedTemplateTm,
   toTemplateTmEntry,
