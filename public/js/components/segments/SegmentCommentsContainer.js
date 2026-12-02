@@ -17,6 +17,7 @@ import {Checkbox, CHECKBOX_STATE} from '../common/Checkbox'
 import Trash from '../../../img/icons/Trash'
 import Check from '../../../img/icons/Check'
 import commonUtils from '../../utils/commonUtils'
+import {escapeHtml} from '../../utils/escapeHtml'
 import IconClose from '../../../img/icons/IconClose'
 
 const MESSAGE_TYPE = {resolve: 2, comment: 1}
@@ -188,7 +189,9 @@ const SegmentCommentsContainer = () => {
       const id = rawId === 'team' ? rawId : parseInt(rawId)
       const user = findUser(id)
       if (!user) return match
-      return `<span contenteditable="false" class="tagging-item" data-id="${id}">${user.first_name} ${user.last_name}</span>`
+      // Names are stored as typed, so they must be escaped before they enter
+      // markup rendered with dangerouslySetInnerHTML.
+      return `<span contenteditable="false" class="tagging-item" data-id="${escapeHtml(id)}">${escapeHtml(user.first_name)} ${escapeHtml(user.last_name)}</span>`
     })
   }
 
