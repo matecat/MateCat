@@ -4,7 +4,7 @@
 $arrow-size: 12px;
 
 .panel {
-  --issues-accent: #{colors.$white};
+  --side-panel-accent: #{colors.$white};
 
   position: relative;
   display: flex;
@@ -20,6 +20,11 @@ $arrow-size: 12px;
   font-family: variables.$font-family;
   font-size: variables.$font-size-xsmall;
   color: colors.$black;
+  cursor: auto;
+
+  * {
+    box-sizing: border-box;
+  }
 
   // Arrow pointing at the segment
   &::before {
@@ -29,17 +34,17 @@ $arrow-size: 12px;
     left: -$arrow-size;
     border-top: $arrow-size solid transparent;
     border-bottom: $arrow-size solid transparent;
-    border-right: $arrow-size solid var(--issues-accent);
+    border-right: $arrow-size solid var(--side-panel-accent);
     filter: drop-shadow(-1px 0 1px rgba(0, 0, 0, 0.15));
   }
 }
 
-.panelError {
-  --issues-accent: #{variables.$notification-error};
+.accentError {
+  --side-panel-accent: #{variables.$notification-error};
 }
 
-.panelWarning {
-  --issues-accent: #{colors.$orange200};
+.accentWarning {
+  --side-panel-accent: #{colors.$orange200};
 }
 
 .header {
@@ -67,45 +72,7 @@ $arrow-size: 12px;
   text-align: center;
 }
 
-.banner {
-  padding: 8px 12px;
-  border-radius: variables.$border-radius-default;
-
-  p {
-    margin: 0;
-  }
-
-  p + p {
-    margin-top: 4px;
-  }
-
-  a {
-    color: inherit;
-    font-weight: variables.$font-weight-bold;
-    cursor: pointer;
-
-    &:hover {
-      color: inherit;
-      text-decoration: underline;
-    }
-  }
-}
-
-.bannerError {
-  background-color: variables.$notification-error;
-  color: colors.$white;
-}
-
-.bannerWarning {
-  background-color: colors.$orange200;
-  color: colors.$black;
-}
-
-.bannerNote {
-  font-style: italic;
-}
-
-.newIssue {
+.section {
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -114,7 +81,10 @@ $arrow-size: 12px;
 .sectionTitle {
   margin: 0;
   padding-bottom: 6px;
-  border-bottom: 1px solid colors.$grey100;
   font-size: variables.$font-size-xsmall;
   font-weight: variables.$font-weight-bold;
+}
+
+.sectionTitleDivider {
+  border-bottom: 1px solid colors.$grey100;
 }

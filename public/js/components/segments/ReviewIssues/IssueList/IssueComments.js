@@ -3,7 +3,7 @@ import PropTypes from 'prop-types'
 import SegmentActions from '../../../../actions/SegmentActions'
 import CommonUtils from '../../../../utils/commonUtils'
 import {Input, INPUT_SIZE} from '../../../common/Input/Input'
-import {formatCommentDate} from '../issueUtils'
+import {formatPanelDate} from '../../SegmentSidePanel'
 import styles from './IssueList.module.scss'
 
 // source_page of a comment: the phase its author wrote it from
@@ -56,7 +56,7 @@ export const IssueComments = ({sid, issue, autoFocus = false}) => {
               <li key={comment.id} className={styles.comment}>
                 <span className={author.className}>{author.label}</span>{' '}
                 <span className={styles.commentDate}>
-                  ({formatCommentDate(comment.create_date)}):
+                  ({formatPanelDate(comment.create_date)}):
                 </span>{' '}
                 {comment.comment}
               </li>

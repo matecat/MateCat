@@ -169,20 +169,3 @@ export const canUserManageIssue = (issue, userInfo) =>
     userInfo?.teams?.some(({id}) => id === config.id_team) ||
     (userInfo?.user && userInfo.user.uid === issue.uid),
   )
-
-const commentDateFormat = new Intl.DateTimeFormat(undefined, {
-  dateStyle: 'medium',
-  timeStyle: 'short',
-})
-
-/**
- * Date of an issue comment as the reader's locale writes it. The server sends
- * `YYYY-MM-DD HH:mm:ss`, which not every engine parses with the space.
- */
-export const formatCommentDate = (value) => {
-  if (!value) return ''
-  const date = new Date(String(value).replace(' ', 'T'))
-  return Number.isNaN(date.getTime())
-    ? String(value)
-    : commentDateFormat.format(date)
-}

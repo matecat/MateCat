@@ -3,7 +3,6 @@ import {
   canUserManageIssue,
   collectIssues,
   cycleIndex,
-  formatCommentDate,
   getInitialRevisionTab,
   getIssueSelection,
   getLatestVersionNumber,
@@ -251,10 +250,4 @@ describe('canUserManageIssue', () => {
     global.config.ownerIsMe = true
     expect(canUserManageIssue(issue, {})).toBe(true)
   })
-})
-
-test('formatCommentDate parses the server format and passes through junk', () => {
-  expect(formatCommentDate('2026-01-02 10:30:00')).toMatch(/2026/)
-  expect(formatCommentDate('not a date')).toBe('not a date')
-  expect(formatCommentDate(undefined)).toBe('')
 })

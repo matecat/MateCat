@@ -11,12 +11,10 @@ import CatToolActions from '../../../actions/CatToolActions'
 import SegmentUtils from '../../../utils/segmentUtils'
 import {SegmentContext} from '../SegmentContext'
 import {
-  Button,
-  BUTTON_MODE,
-  BUTTON_SIZE,
-  BUTTON_TYPE,
-} from '../../common/Button/Button'
-import IconClose from '../../../../img/icons/IconClose'
+  SegmentSidePanel,
+  SIDE_PANEL_ACCENT,
+  SidePanelSection,
+} from '../SegmentSidePanel'
 import {ReviewIssuesContext} from './ReviewIssuesContext'
 import {useIssueCategories} from './hooks/useIssueCategories'
 import {ISSUE_MESSAGE, useIssueMessage} from './hooks/useIssueMessage'
@@ -25,7 +23,6 @@ import {collectIssues, getLatestVersionNumber} from './issueUtils'
 import {IssueBanner} from './IssueBanner'
 import {IssueList} from './IssueList/IssueList'
 import {IssueForm} from './IssueForm/IssueForm'
-import styles from './ReviewIssuesPanel.module.scss'
 
 /**
  * Side panel of a segment in revise: the issues already filed on it and the
@@ -91,61 +88,37 @@ export const ReviewIssuesPanel = ({segment, isReview, selection = null}) => {
     deleteIssue,
   }
 
-  // Plain divs on purpose: the cattool styles the header and section tags
-  // globally (the nav bar and the segments), and those rules would leak in.
+  const accent =
+    message === ISSUE_MESSAGE.MANDATORY
+      ? SIDE_PANEL_ACCENT.ERROR
+      : message === ISSUE_MESSAGE.SELECTION
+        ? SIDE_PANEL_ACCENT.WARNING
+        : SIDE_PANEL_ACCENT.DEFAULT
+
   return (
     <ReviewIssuesContext.Provider value={contextValue}>
-      <div
-        role="complementary"
-        className={[
-          styles.panel,
-          message === ISSUE_MESSAGE.MANDATORY && styles.panelError,
-          message === ISSUE_MESSAGE.SELECTION && styles.panelWarning,
-        ]
-          .filter(Boolean)
-          .join(' ')}
+      <SegmentSidePanel
+        title="Issues"
+        count={issues.length}
+        accent={accent}
+        onClose={() => SegmentActions.closeSegmentIssuePanel(segment.sid)}
       >
-        <div className={styles.header}>
-          <h4 className={styles.title}>
-            Issues
-            {issues.length > 0 && (
-              <span className={styles.count}>{issues.length}</span>
-            )}
-          </h4>
-          <Button
-            type={BUTTON_TYPE.ICON}
-            mode={BUTTON_MODE.GHOST}
-            size={BUTTON_SIZE.ICON_XSMALL}
-            onClick={() => SegmentActions.closeSegmentIssuePanel(segment.sid)}
-            title="Close"
-          >
-            <IconClose />
-          </Button>
-        </div>
-
         <IssueBanner message={message} />
 
         {issues.length > 0 && <IssueList issues={issues} />}
 
         {isReview && canAct && (
-          <div
-            role="region"
-            className={styles.newIssue}
-            aria-labelledby={`new-issue-title-${segment.sid}`}
+          <SidePanelSection
+            id={`new-issue-title-${segment.sid}`}
+            title="New issue"
           >
-            <h5
-              id={`new-issue-title-${segment.sid}`}
-              className={styles.sectionTitle}
-            >
-              New issue
-            </h5>
             <IssueForm
               keyboardEnabled={editingIssueId === undefined}
               onSuccess={onIssueFiled}
             />
-          </div>
+          </SidePanelSection>
         )}
-      </div>
+      </SegmentSidePanel>
     </ReviewIssuesContext.Provider>
   )
 }

@@ -4,7 +4,7 @@ import ModalsActions from '../../../actions/ModalsActions'
 import ShortCutsModal from '../../modals/ShortCutsModal'
 import {Shortcuts} from '../../../utils/shortcuts'
 import {ISSUE_MESSAGE} from './hooks/useIssueMessage'
-import styles from './ReviewIssuesPanel.module.scss'
+import styles from './IssueBanner.module.scss'
 
 const openShortcutsModal = (event) => {
   event.preventDefault()
