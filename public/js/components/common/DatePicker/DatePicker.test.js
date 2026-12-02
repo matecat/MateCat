@@ -3,7 +3,7 @@ import {fireEvent, render, screen} from '@testing-library/react'
 import {DatePicker} from './DatePicker'
 
 const monthLabel = (date) =>
-  date.toLocaleDateString(undefined, {month: 'long', year: 'numeric'})
+  date.toLocaleDateString('en-US', {month: 'long', year: 'numeric'})
 
 const openCalendar = () => fireEvent.click(screen.getByRole('textbox'))
 
