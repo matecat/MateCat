@@ -31,7 +31,7 @@
       }
     }
     &:not(:first-child) {
-      border-top: 1px solid rgba(255, 255, 255, 0.36);
+      border-top: 1px solid color-mix(in srgb, colors.$white 36%, transparent);
     }
   }
   .tooltip-suggestion-container {
@@ -45,11 +45,12 @@
     line-height: 22px;
   }
   .tooltip-suggestion-container ul > li:hover {
-    color: #4184c4;
+    color: colors.$blue700;
   }
 }
 
 .lexiqahighlight {
   display: inline-block;
   position: relative;
+  color: colors.$highlight-text;
 }

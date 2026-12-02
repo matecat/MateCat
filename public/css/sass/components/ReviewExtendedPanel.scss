@@ -26,24 +26,24 @@ input {
 
 .review-balloon-container .re-wrapper .re-warning-not-added-issue p {
   background: variables.$notification-error;
-  color: colors.$white;
+  color: colors.$on-accent;
   padding: 5px 10px;
 }
 
 .review-balloon-container .re-wrapper .re-warning-not-added-issue p a {
-  color: colors.$white;
+  color: colors.$on-accent;
   font-weight: bolder;
   cursor: pointer;
 
   &:hover {
-    color: colors.$white;
+    color: colors.$on-accent;
     text-decoration: underline;
   }
 }
 
 .review-balloon-container .re-wrapper .re-warning-selected-text-issue p {
   background: colors.$orange200;
-  color: colors.$black;
+  color: colors.$on-highlight;
   padding: 5px 10px;
 }
 
@@ -230,7 +230,7 @@ input {
   .re-comment-list
   .re-comment
   .re-comment-date {
-  color: lightslategray;
+  color: colors.$grey500;
 }
 
 .review-balloon-container
@@ -254,7 +254,7 @@ input {
   .re-comment-list
   .re-highlighted {
   padding: 10px;
-  border-bottom: 1px solid colors.$grey600;
+  border-bottom: 1px solid colors.$border-grey600;
 }
 
 .review-balloon-container
@@ -277,11 +277,11 @@ input {
   button {
   cursor: pointer;
   font-size: 12px;
-  border: 1px solid rgba(34, 36, 38, 0.15);
+  border: 1px solid color-mix(in srgb, colors.$black 12.9%, transparent);
   border-right: none;
   border-radius: 0;
   background: colors.$white;
-  color: rgba(0, 0, 0, 0.6);
+  color: color-mix(in srgb, colors.$black 60%, transparent);
   outline: none;
   font-weight: bold;
 }
@@ -303,7 +303,7 @@ input {
   .re-item
   .re-severities-buttons
   button:last-child {
-  border-right: 1px solid rgba(34, 36, 38, 0.15);
+  border-right: 1px solid color-mix(in srgb, colors.$black 12.9%, transparent);
   border-radius: 0 4px 4px 0;
 }
 
@@ -563,7 +563,9 @@ article {
   top: 0px;
   border-top: 12px solid colors.$white;
   border-left: 14px solid transparent;
-  filter: drop-shadow(-1px 0px 1px rgba(0, 0, 0, 0.2));
+  filter: drop-shadow(
+    -1px 0px 1px color-mix(in srgb, colors.$shadow 20%, transparent)
+  );
   margin-left: -14px;
   position: absolute;
 
@@ -625,6 +627,7 @@ section .errorTaggingArea .highlight {
 
 section .errorTaggingArea::selection {
   background-color: colors.$orange200;
+  color: colors.$highlight-text;
 }
 
 section .translation-issues-button {
@@ -699,7 +702,7 @@ section .revise-button-2 {
 //Download Button
 .downloadtr-button.approved-2ndpass {
   background: colors.$purple500;
-  color: colors.$white !important;
+  color: colors.$on-accent !important;
 }
 
 .severities-dropdown-trigger {

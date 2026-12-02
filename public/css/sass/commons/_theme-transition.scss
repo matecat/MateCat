@@ -1,0 +1,15 @@
+// Cross-fade when the colour theme is switched (see setThemePreference in
+// public/js/utils/theme.js, which wraps the change in a view transition).
+// Only the root snapshot animates: one GPU layer, whatever the page size.
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 300ms;
+  animation-timing-function: ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+}

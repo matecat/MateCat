@@ -163,6 +163,11 @@
 
   img {
     width: 100px;
+
+    // Black artwork: drawn in white on the dark surface.
+    :root[data-theme='dark'] & {
+      filter: brightness(0) invert(1);
+    }
   }
 }
 

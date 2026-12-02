@@ -88,7 +88,7 @@ header {
     visibility: hidden;
 
     &:hover {
-      background: rgba(0, 0, 0, 0.03);
+      background: color-mix(in srgb, colors.$black 3%, transparent);
       border-radius: 50px;
     }
   }
@@ -102,13 +102,13 @@ header {
   }
 
   .nav-bar .dropdown.select-org .item.selected .item-info {
-    color: colors.$white;
+    color: colors.$on-accent;
     border-radius: 2px;
     background: colors.$blue900;
   }
 
   .nav-bar .dropdown.select-org .item.selected .item-info a svg path {
-    fill: colors.$white;
+    fill: colors.$on-accent;
   }
 
   .nav-bar .dropdown.select-org .item.selected .item-info a:hover svg path {
@@ -220,7 +220,7 @@ header {
   padding-right: 24px;
 
   .organization-name {
-    color: colors.$white;
+    color: colors.$on-accent;
     font-size: 15px;
     font-family: 'Calibri', 'Helvetica Neue', Arial, Helvetica, sans-serif;
     font-weight: 600;
@@ -263,7 +263,7 @@ header {
 }
 
 #menu-site li a {
-  color: colors.$white;
+  color: colors.$on-accent;
   text-decoration: none;
   -webkit-font-smoothing: antialiased;
   line-height: 22px;
@@ -271,13 +271,13 @@ header {
   font-weight: 200;
   font-size: variables.$font-size-base;
   &.bigblue {
-    background-color: #fff;
+    background-color: colors.$white;
     border-radius: 18px;
     margin-top: 6px;
     margin-left: 5px;
     padding: 4px 18px;
     font-weight: 700;
-    color: #002b5a !important;
+    color: colors.$text-brand !important;
     border: none !important;
     font-size: 17px !important;
   }
@@ -296,7 +296,7 @@ header {
 
 #menu-site .btn {
   background: colors.$white;
-  color: colors.$blue900;
+  color: colors.$text-brand;
   font-size: variables.$font-size-small;
   width: 140px;
   text-align: center;
@@ -347,4 +347,14 @@ header {
   flex-grow: 1;
   justify-content: end;
   gap: 16px;
+}
+
+// Dark theme: the Aligner pill sits on the navy header; translucent white
+// instead of the page surface, which reads as black there.
+:root[data-theme='dark'] #menu-site li a.bigblue {
+  background-color: color-mix(in srgb, colors.$on-accent 12%, transparent);
+
+  &:hover {
+    background-color: color-mix(in srgb, colors.$on-accent 20%, transparent);
+  }
 }

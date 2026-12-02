@@ -97,10 +97,14 @@
 
   .green-button {
     background-color: colors.$green800 !important;
-    color: white !important;
+    color: colors.$on-accent !important;
 
     &:hover {
-      background-color: rgba($color: colors.$green800, $alpha: 0.9) !important;
+      background-color: color-mix(
+        in srgb,
+        colors.$green800 90%,
+        transparent
+      ) !important;
     }
   }
 }
@@ -136,10 +140,10 @@
     font-size: variables.$font-size-small !important;
     -moz-border-radius: 2px;
     border-radius: variables.$border-radius-default;
-    border: 1px solid rgba(34, 36, 38, 0.15);
+    border: 1px solid color-mix(in srgb, colors.$black 12.9%, transparent);
     height: 37px;
     &:hover {
-      border-color: rgba(34, 36, 38, 0.35);
+      border-color: color-mix(in srgb, colors.$black 30.1%, transparent);
     }
   }
   .field-error {
@@ -280,7 +284,7 @@
   .settings-panel-table {
     .settings-panel-table-rowHeading {
       background-color: unset;
-      color: black;
+      color: colors.$black;
 
       & > :first-child {
         text-align: left;
@@ -364,12 +368,12 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   overflow: hidden;
-  background-color: rgba(white, 0.8);
+  background-color: color-mix(in srgb, colors.$white 80%, transparent);
 
   &.active,
   &:focus,
   &:hover {
-    background-color: white;
+    background-color: colors.$white;
   }
 
   &.error {
@@ -700,9 +704,9 @@
       margin-top: 5px;
       background: linear-gradient(
         90deg,
-        rgba(colors.$grey200, 0.6) 0%,
-        rgba(colors.$grey200, 0.6) 75%,
-        rgba(colors.$grey200, 0) 100%
+        color-mix(in srgb, colors.$grey200 60%, transparent) 0%,
+        color-mix(in srgb, colors.$grey200 60%, transparent) 75%,
+        color-mix(in srgb, colors.$grey200 0%, transparent) 100%
       );
     }
   }

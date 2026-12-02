@@ -7,7 +7,7 @@
   $medium-blue: colors.$blue700;
   $dark-blue: colors.$blue900;
 
-  $placeholder-gray: #cdd4de;
+  $placeholder-gray: colors.$placeholder;
 
   $medium-gray: colors.$grey300;
   $dark-gray: colors.$grey500;
@@ -66,7 +66,7 @@
       }
       .language-name {
         display: block;
-        color: white;
+        color: colors.$on-accent;
         font-size: variables.$font-size-xsmall;
         white-space: nowrap;
         overflow: hidden;
@@ -160,9 +160,9 @@
       }
       &.highlightDelete {
         background: $light-blue;
-        color: colors.$white;
+        color: colors.$on-accent;
         .language-search-tag-remove {
-          color: colors.$white;
+          color: colors.$on-accent;
         }
       }
     }
@@ -219,7 +219,7 @@
         background: colors.$blue500;
         border-radius: 25px;
         font-size: 0.9rem;
-        color: colors.$white;
+        color: colors.$on-accent;
         line-height: 1;
       }
 
@@ -260,7 +260,7 @@
 
         &.selected {
           background: $dark-blue;
-          color: colors.$white;
+          color: colors.$on-accent;
         }
         &:not(.selected) .check {
           display: none;
@@ -268,7 +268,7 @@
 
         &:hover,
         &.hover {
-          color: white;
+          color: colors.$on-accent;
           // padding-left: 26px;
 
           /* &:before {
@@ -295,7 +295,7 @@
       }
       li.lang-item .language-dropdown-item-container .code-badge-selected {
         background-color: colors.$white;
-        color: colors.$blue900;
+        color: colors.$text-brand;
       }
     }
   }

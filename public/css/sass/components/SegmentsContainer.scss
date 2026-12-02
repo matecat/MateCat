@@ -151,7 +151,7 @@
     left: -8px;
     border-top-left-radius: variables.$border-radius-default;
     border-bottom-left-radius: variables.$border-radius-default;
-    background-color: rgba(42, 140, 252, 0.4);
+    background-color: color-mix(in srgb, colors.$blue400 40%, transparent);
   }
 }
 
@@ -170,7 +170,7 @@
   }
 
   50% {
-    background-color: rgba(42, 140, 252, 0.4);
+    background-color: color-mix(in srgb, colors.$blue400 40%, transparent);
     color: colors.$grey700;
   }
 

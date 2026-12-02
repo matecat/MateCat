@@ -22,6 +22,7 @@ import {getUserData} from '../../api/getUserData'
 import {ApplicationWrapperContext} from '../common/ApplicationWrapper/ApplicationWrapperContext'
 import ModalsActions from '../../actions/ModalsActions'
 import CommonUtils from '../../utils/commonUtils'
+import {ThemeControl} from '../common/ThemeControl/ThemeControl'
 
 const PreferencesModal = (props) => {
   const {userInfo, setUserInfo, logout} = useContext(ApplicationWrapperContext)
@@ -376,6 +377,19 @@ const PreferencesModal = (props) => {
       </div>
     )
   }
+  const themeSection = (
+    <div>
+      <h4 id="user-theme-heading">Theme</h4>
+      <ThemeControl
+        name="theme"
+        labelledBy="user-theme-heading"
+        showHint
+        className="user-theme"
+        switchClassName="user-theme-control"
+        hintClassName="user-theme-hint"
+      />
+    </div>
+  )
   useEffect(() => {
     modifyUser && inputName.current.focus()
   }, [modifyUser])
@@ -451,6 +465,7 @@ const PreferencesModal = (props) => {
         <div className="user-reset-password">{gdriveMessage}</div>
         {getApiKeyHtml()}
         {googleDrive}
+        {themeSection}
       </div>
     </div>
   )

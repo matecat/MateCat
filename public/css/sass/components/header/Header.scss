@@ -12,7 +12,7 @@ header {
     font-weight: bold;
     font-size: variables.$font-size-small;
     line-height: 23px;
-    color: white;
+    color: colors.$on-accent;
     text-align: center;
     border-radius: 4px;
     border: 1px solid colors.$white;
@@ -74,15 +74,15 @@ header {
     justify-content: right;
     column-gap: 12px;
     z-index: 4;
-    color: colors.$white;
+    color: colors.$on-accent;
     margin-right: 16px;
     button.qaButton,
     .markAsCompleteButton,
     > button {
-      color: colors.$white !important;
+      color: colors.$on-accent !important;
 
       &:disabled {
-        color: #{rgba(colors.$white, 0.5)} !important;
+        color: #{color-mix(in srgb, colors.$on-accent 50%, transparent)} !important;
       }
     }
 
@@ -97,7 +97,7 @@ header {
       position: absolute;
       right: -6px;
       top: -4px;
-      background-color: white;
+      background-color: colors.$white;
       border-radius: 999px;
       font-size: 12px;
       line-height: 14px;
@@ -109,22 +109,22 @@ header {
 
       &.button-badge-warning {
         background-color: colors.$orange200;
-        color: colors.$white;
+        color: colors.$on-accent;
       }
 
       &.button-badge-info {
         background-color: colors.$blue500;
-        color: colors.$white;
+        color: colors.$on-accent;
       }
 
       &.button-badge-error {
         background-color: colors.$red500;
-        color: colors.$white;
+        color: colors.$on-accent;
       }
 
       &.button-badge-success {
         background-color: colors.$green800;
-        color: colors.$white;
+        color: colors.$on-accent;
       }
     }
 
@@ -134,7 +134,7 @@ header {
         opacity: 1;
 
         #filter {
-          fill: colors.$white;
+          fill: colors.$on-accent;
         }
       }
     }
@@ -155,11 +155,19 @@ header {
         gap: 8px;
         padding: 8px;
         border-radius: variables.$border-radius-default;
-        background-color: #{rgba(colors.$grey75, 0.5)};
+        background-color: #{color-mix(in srgb, colors.$grey75 50%, transparent)};
         &.resolved {
-          background-color: #{rgba(colors.$green300, 0.15)};
+          background-color: #{color-mix(
+              in srgb,
+              colors.$green300 15%,
+              transparent
+            )};
           &:hover {
-            background-color: #{rgba(colors.$green300, 0.25)};
+            background-color: #{color-mix(
+                in srgb,
+                colors.$green300 25%,
+                transparent
+              )};
           }
         }
         &:hover {

@@ -116,7 +116,7 @@
   }
 
   .confirm-delivery-box {
-    background: #d1e0d1;
+    background: colors.$green50;
     padding: 8px;
     line-height: 20px;
     border-radius: 8px;
@@ -299,11 +299,11 @@
     .or {
       width: 25px;
       height: 25px;
-      background-color: grey;
+      background-color: colors.$chip-grey500;
       text-align: center;
       line-height: 25px;
       border-radius: 50%;
-      color: colors.$white;
+      color: colors.$on-accent;
       position: absolute;
       top: -14px;
       left: 90px;
@@ -574,7 +574,7 @@
           }
 
           &.generic-error {
-            color: red;
+            color: colors.$red500;
           }
         }
       }
@@ -673,7 +673,7 @@
       align-items: flex-start;
       gap: 8px;
       border-radius: variables.$border-radius-big;
-      background-color: rgba(colors.$green800, 0.08);
+      background-color: color-mix(in srgb, colors.$green800 8%, transparent);
 
       #accept-outsource-quote {
         width: 100%;
@@ -918,4 +918,9 @@
     width: max-content;
     max-width: 350px;
   }
+}
+
+// Dark theme: the Translated loader artwork is black; show its white copy.
+:root[data-theme='dark'] .translated-loader img {
+  content: url(/public/img/loader-matecat-translated-outsource-white.gif);
 }

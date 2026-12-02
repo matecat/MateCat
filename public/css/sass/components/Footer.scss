@@ -22,6 +22,13 @@
         display: flex;
         align-items: center;
       }
+      // The logo artwork is near-black; on the dark footer it is drawn in
+      // white, like logo_matecat_small_white.svg.
+      .image img {
+        :root[data-theme='dark'] & {
+          filter: brightness(0) invert(1);
+        }
+      }
       .logo {
         background-position: center;
         background-size: cover;
@@ -59,8 +66,8 @@
         display: flex;
         align-items: center;
         &.email-link {
-          color: colors.$white;
-          background-color: colors.$grey500;
+          color: colors.$on-accent;
+          background-color: colors.$chip-grey500;
           padding: 6px 24px;
           border-radius: 8px;
           cursor: pointer;
@@ -77,6 +84,11 @@
     a {
       display: flex;
       align-items: center;
+    }
+    img {
+      :root[data-theme='dark'] & {
+        filter: brightness(0) invert(1);
+      }
     }
   }
 }

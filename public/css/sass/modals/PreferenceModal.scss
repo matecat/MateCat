@@ -5,7 +5,7 @@
   font-size: variables.$font-size-base;
   line-height: 30px;
   margin-bottom: 30px;
-  background-color: white;
+  background-color: colors.$white;
   //border-bottom: 1px solid #ccc;
   padding: 35px 20px 20px 50px;
 }
@@ -26,7 +26,7 @@
 .preferences-modal .user-gdrive {
   //border: 1px solid #ccc;
   padding: 10px;
-  background: white;
+  background: colors.$white;
   min-height: 50px;
   margin-bottom: 25px;
   margin-top: 10px;
@@ -42,7 +42,7 @@
 
 .preferences-modal .user-api {
   border-radius: 4px;
-  background: white;
+  background: colors.$white;
   width: 100%;
   min-height: 54px;
   margin-bottom: 25px;
@@ -226,9 +226,9 @@
   line-height: 50px;
   text-align: center;
   font-size: 21px;
-  color: colors.$white;
+  color: colors.$on-accent;
   padding: 0;
-  background: colors.$grey400;
+  background: colors.$chip-grey400;
   border: 1px solid colors.$grey200;
   -moz-border-radius: 50px;
   -webkit-border-radius: 50px;
@@ -255,14 +255,14 @@
   .button {
     font-family: Calibri, Arial, Helvetica, sans-serif;
     vertical-align: top;
-    border: 1px solid colors.$grey600;
+    border: 1px solid colors.$border-grey600;
     border-radius: 2px;
     font-size: variables.$font-size-small;
     margin-bottom: 15px;
     margin-left: 80%;
     background-color: colors.$blue500;
     transition: 0.3s ease;
-    color: colors.$white;
+    color: colors.$on-accent;
     text-shadow: none;
     background-image: none;
     cursor: pointer;
@@ -280,8 +280,8 @@
       background-color: colors.$blue200;
       box-shadow:
         0 0 0 colors.$grey200,
-        0 0 2px rgba(0, 0, 0, 0.12),
-        0 2px 4px rgba(0, 0, 0, 0.24) !important;
+        0 0 2px color-mix(in srgb, colors.$shadow 12%, transparent),
+        0 2px 4px color-mix(in srgb, colors.$shadow 24%, transparent) !important;
     }
   }
 }
@@ -343,7 +343,7 @@
   border: 1px solid colors.$grey200;
   line-height: 20px;
   padding: 10px 15px;
-  background: rgb(195, 224, 195);
+  background: colors.$green50;
   /*margin-top: 20px;*/
   margin-bottom: 10px;
 }
@@ -357,4 +357,22 @@
   margin-top: 12px;
   display: flex;
   gap: 16px;
+}
+
+.preferences-modal .user-theme {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 10px 0 25px;
+  padding: 10px;
+  background: colors.$white;
+}
+
+.preferences-modal .user-theme-control {
+  flex: 0 0 300px;
+}
+
+.preferences-modal .user-theme-hint {
+  color: colors.$grey500;
+  font-size: variables.$font-size-xsmall;
 }

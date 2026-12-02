@@ -44,7 +44,11 @@ $select-height: 40px;
 @supports (-webkit-overflow-scrolling: touch) {
   .select-with-label__wrapper {
     cursor: pointer;
-    -webkit-tap-highlight-color: rgba(colors.$black, 0);
+    -webkit-tap-highlight-color: color-mix(
+      in srgb,
+      colors.$black 0%,
+      transparent
+    );
   }
 }
 
@@ -137,7 +141,8 @@ $select-height: 40px;
 
 .input--invisible,
 .select--invisible {
-  background: rgba(colors.$black, 0) none repeat scroll 0px center;
+  background: color-mix(in srgb, colors.$black 0%, transparent) none repeat
+    scroll 0px center;
   border: 0px none !important;
   font-size: inherit;
   outline: currentcolor none 0px;
@@ -174,7 +179,7 @@ $select-height: 40px;
   inset: 0;
   z-index: 10;
   padding: 40px;
-  background-color: rgba(colors.$grey600, 0.6);
+  background-color: color-mix(in srgb, colors.$grey600 60%, transparent);
 }
 
 // Disabled state
@@ -203,7 +208,8 @@ $select-height: 40px;
 .select,
 .select__dropdown-wrapper {
   .new-color {
-    box-shadow: 0px 0px 0px 1px rgba(34, 36, 38, 0.25) inset;
+    box-shadow: 0px 0px 0px 1px
+      color-mix(in srgb, colors.$black 21.5%, transparent) inset;
     background: colors.$white;
   }
   .draft-color {

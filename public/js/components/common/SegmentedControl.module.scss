@@ -22,7 +22,7 @@
 .wrapper {
   --sc-bg: #{colors.$grey50};
   --sc-cursor-bg: #{colors.$blue500};
-  --sc-checked-color: white;
+  --sc-checked-color: #{colors.$on-accent};
   --sc-label-line-height: 48px;
   --sc-compact-line-height: 40px;
   --sc-cursor-padding: 4px;

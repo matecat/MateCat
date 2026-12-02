@@ -15,15 +15,15 @@
   animation: 0.3s cubic-bezier(0.77, 0, 0.175, 1) forwards dropdownmenu-fadeIn;
   z-index: 7;
   border-radius: variables.$border-radius-default;
-  box-shadow: 0 0 24px rgba(colors.$black, 0.15);
-  background-color: colors.$white;
-  border: 1px solid colors.$grey100;
+  box-shadow: 0 0 24px color-mix(in srgb, colors.$shadow 15%, transparent);
+  background-color: colors.$surface-overlay;
+  border: 1px solid colors.$edge-overlay;
 
   &.subDropdown {
-    background-color: colors.$white;
+    background-color: colors.$surface-overlay;
   }
   .dropdownMenuArrow {
-    fill: colors.$white;
+    fill: colors.$surface-overlay;
   }
 }
 
@@ -67,12 +67,12 @@
   &:not([data-disabled]):hover,
   &[data-highlighted]:not([data-disabled]),
   &[data-state='checked']:not([data-disabled]) {
-    background-color: colors.$grey50 !important;
-    color: colors.$blue900 !important;
+    background-color: colors.$overlay-hover !important;
+    color: colors.$text-brand !important;
   }
   &:not([data-disabled]).selected {
     background-color: colors.$selectedBlueTransparent !important;
-    color: colors.$darkBlue !important;
+    color: colors.$text-brand !important;
   }
   // Declared after the generic hover/highlight rules, which use !important:
   // without matching !important here a hovered critical item turns dark blue.
@@ -81,7 +81,11 @@
 
     &:hover,
     &[data-highlighted] {
-      background-color: rgba(colors.$redDefaultHover, 0.24) !important;
+      background-color: color-mix(
+        in srgb,
+        colors.$redDefaultHover 24%,
+        transparent
+      ) !important;
       color: colors.$redDefault !important;
     }
   }
@@ -96,8 +100,8 @@
     &:not([data-disabled]):hover,
     &[data-highlighted]:not([data-disabled]),
     &[data-state='open'] {
-      background-color: rgba(colors.$grey400, 0.06);
-      color: black;
+      background-color: color-mix(in srgb, colors.$grey400 6%, transparent);
+      color: colors.$black;
     }
   }
 }

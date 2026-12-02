@@ -24,7 +24,7 @@
   gap: 8px;
   padding: 4px;
   background-color: colors.$grey50;
-  border: 1px solid rgba(13, 13, 28, 0.07);
+  border: 1px solid color-mix(in srgb, colors.$black 6.5%, transparent);
   border-radius: 12px;
 
   &__button,
@@ -61,7 +61,7 @@
   }
 
   &__reset {
-    border: 1px solid rgba(1, 1, 24, 0.13);
+    border: 1px solid color-mix(in srgb, colors.$black 12.6%, transparent);
     border-radius: 8px;
     padding: 2px 8px;
     font-size: variables.$font-size-xsmall;
@@ -112,17 +112,17 @@
   transform: translateX(-50%);
   font-family: Calibri, Arial, Helvetica, sans-serif;
   font-size: variables.$font-size-xsmall;
-  color: #e05c00;
+  color: colors.$orange800;
   white-space: nowrap;
   user-select: none;
   pointer-events: none;
   padding: 2px 8px;
   border-radius: 4px;
-  background: rgba(224, 92, 0, 0.08);
+  background: color-mix(in srgb, colors.$orange800 8%, transparent);
 
   &--info {
-    color: #1a6bb5;
-    background: rgba(26, 107, 181, 0.08);
+    color: colors.$blue800;
+    background: color-mix(in srgb, colors.$blue800 8%, transparent);
   }
 }
 
@@ -161,6 +161,10 @@
   flex: 1;
   overflow: auto;
   cursor: default;
+  // The document keeps the page's light background and text in both themes
+  // (.theme-light on the element).
+  background-color: colors.$white;
+  color: colors.$black;
   transform: translateZ(0);
 
   &__scaler {
@@ -181,7 +185,7 @@
     transition: background-color 0.15s ease;
 
     &:hover {
-      background-color: rgba(colors.$blue800, 0.08);
+      background-color: color-mix(in srgb, colors.$blue800 8%, transparent);
       border-radius: 2px;
     }
   }
@@ -246,7 +250,7 @@
   gap: 8px;
   padding: 4px;
   background-color: colors.$grey50;
-  border: 1px solid rgba(13, 13, 28, 0.07);
+  border: 1px solid color-mix(in srgb, colors.$black 6.5%, transparent);
   border-radius: 12px;
   font-family: Calibri, Arial, Helvetica, sans-serif;
 }
@@ -312,7 +316,7 @@
     display: block;
     max-width: none;
     border: 1px solid colors.$grey100;
-    box-shadow: 0 2px 8px rgba(colors.$black, 0.1);
+    box-shadow: 0 2px 8px color-mix(in srgb, colors.$shadow 10%, transparent);
   }
 }
 

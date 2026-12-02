@@ -172,3 +172,24 @@
 .project-language-pairs {
   margin-left: 6px;
 }
+
+// Dark theme: the team and assignee dropdowns of a project get a raised fill
+// and an edge, instead of a half-transparent fill that disappears on the dark
+// card header.
+:root[data-theme='dark'] .project-container-header {
+  // UserProjectDropdown.scss sets the chip's fill and border with !important.
+  // A disabled chip (no right to reassign) keeps its muted look.
+  .project-team-dropdown,
+  .user-project-dropdown-trigger:not(:disabled) {
+    --btnBgColor: #{colors.$surface-raised};
+    --btnBgColorAlt: #{colors.$overlay-hover};
+    --btnTextColor: #{colors.$black};
+    background-color: colors.$surface-raised !important;
+    border-color: transparent !important;
+    box-shadow: inset 0 0 0 1px colors.$border-grey500;
+
+    &:hover {
+      background-color: colors.$surface-overlay !important;
+    }
+  }
+}

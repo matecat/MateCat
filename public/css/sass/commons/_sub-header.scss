@@ -1,7 +1,7 @@
 @use '../tokens/colors';
 @use '../commons/variables';
 .sub-head {
-  color: white;
+  color: colors.$on-accent;
   .projects-state {
     width: 40px !important;
   }
@@ -29,7 +29,7 @@
       height: 40px;
       border-radius: variables.$border-radius-default;
       background-color: colors.$white;
-      color: colors.$blue900;
+      color: colors.$text-brand;
       transition: 0.2s ease-in;
       font-size: variables.$font-size-xsmall;
       max-width: 320px;
@@ -38,7 +38,7 @@
       box-shadow: none;
       border: none;
       &::placeholder {
-        color: colors.$blue900;
+        color: colors.$text-brand;
       }
 
       &:focus {
@@ -62,7 +62,7 @@
   .dropdownmenu-item {
     &:not([data-disabled]).selected {
       background-color: colors.$blue950 !important;
-      color: white !important;
+      color: colors.$on-accent !important;
     }
   }
 }

@@ -3,7 +3,7 @@
 .qaCheckGlossaryItem {
   display: inline-block;
   position: relative;
-  background: rgba(255, 169, 2, 0.24);
+  background: color-mix(in srgb, colors.$term-check 24%, transparent);
   border-bottom: 2px solid colors.$orange400;
   cursor: pointer;
 }
@@ -16,7 +16,7 @@
 }
 
 .blacklistItem {
-  background: rgba(255, 47, 34, 0.24);
+  background: color-mix(in srgb, colors.$term-blacklist 24%, transparent);
   border-bottom: 2px solid colors.$red500;
   display: inline-block;
   position: relative;

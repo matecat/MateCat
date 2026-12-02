@@ -12,10 +12,12 @@
 @use '../../commons/variables';
 @use '../../commons/aria-label-tooltip';
 
+// stylelint-disable color-no-hex -- chart series colours, the same in both themes
 $color-red: #fb2a0d;
 $color-orange: #fbaa0d;
 $color-green: #83fd97;
 $color-yellow: #ffe600;
+// stylelint-enable color-no-hex
 
 body {
   font-family: Calibri, Arial, Helvetica, sans-serif;
@@ -44,7 +46,7 @@ header .nav-bar .logo {
 header .nav-bar .header-project-container-info {
   width: 75%;
   /*background: #00123a;*/
-  color: colors.$white;
+  color: colors.$on-accent;
   margin-top: 9px;
   height: 47px;
 }
@@ -100,7 +102,7 @@ header
   .header-team-assignee-icon
   .header-assignee {
   margin-left: 20px;
-  border: 1px solid colors.$grey700;
+  border: 1px solid colors.$border-grey700;
   padding: 1px 12px 1px 3px;
   border-radius: 20px;
   background: colors.$grey700;
@@ -157,7 +159,7 @@ header
   justify-content: center;
   align-items: center;
   background: transparent;
-  color: colors.$white;
+  color: colors.$on-accent;
 }
 
 header
@@ -339,7 +341,7 @@ header
   .qr-to
   i {
   font-size: 0.8em;
-  color: gray;
+  color: colors.$grey500;
   margin: 0 3px;
 }
 
@@ -529,7 +531,7 @@ header
   .layout__container
   .qr-production-quality
   .qr-effort.qr-score.qr-pass {
-  background: #{rgba(colors.$green500, 0.2)};
+  background: #{color-mix(in srgb, colors.$green500 20%, transparent)};
 }
 
 .qr-wrapper
@@ -551,7 +553,7 @@ header
   .layout__container
   .qr-production-quality
   .qr-effort.qr-score.qr-fail {
-  background: #{rgba(colors.$red500, 0.2)};
+  background: #{color-mix(in srgb, colors.$red500 20%, transparent)};
 }
 
 .qr-wrapper
@@ -861,9 +863,9 @@ header
   .qr-production-quality
   .qr-quality
   .total-severity.job-not-passed {
-  background-color: rgba(255, 123, 35, 0.31);
+  background-color: color-mix(in srgb, colors.$orange600 31%, transparent);
   text-align: center;
-  border-left: 1px solid rgba(255, 123, 35, 0.31);
+  border-left: 1px solid color-mix(in srgb, colors.$orange600 31%, transparent);
 }
 
 .qr-wrapper
@@ -874,9 +876,9 @@ header
   .qr-production-quality
   .qr-quality
   .total-severity.job-passed {
-  background-color: rgba(0, 255, 0, 0.23);
+  background-color: color-mix(in srgb, colors.$green400 23%, transparent);
   text-align: center;
-  border-left: 1px solid rgba(0, 255, 0, 0.23);
+  border-left: 1px solid color-mix(in srgb, colors.$green400 23%, transparent);
 }
 
 .qr-wrapper
@@ -1599,7 +1601,7 @@ header
   button
   i {
   font-size: 0.9em;
-  color: gray;
+  color: colors.$grey500;
   margin: 0;
 }
 
@@ -1980,8 +1982,8 @@ header
   color: colors.$grey600;
   box-shadow:
     0 0 0 colors.$grey200,
-    0 0 2px rgba(0, 0, 0, 0.12),
-    0 2px 4px rgba(0, 0, 0, 0.24) !important;
+    0 0 2px color-mix(in srgb, colors.$shadow 12%, transparent),
+    0 2px 4px color-mix(in srgb, colors.$shadow 24%, transparent) !important;
   max-height: 300px;
   min-width: 200px;
   overflow: auto !important;
@@ -2550,7 +2552,7 @@ header
   .qr-single-segment
   .qr-segment-body
   .added {
-  background: rgba(18, 230, 130, 0.12);
+  background: color-mix(in srgb, colors.$green400 12%, transparent);
   color: colors.$green1000;
 }
 
@@ -2566,7 +2568,7 @@ header
   .qr-single-segment
   .qr-segment-body
   .deleted {
-  background: rgba(255, 46, 0, 0.3);
+  background: color-mix(in srgb, colors.$red500 30%, transparent);
   color: colors.$red600;
   text-decoration: line-through;
 }
@@ -2629,7 +2631,8 @@ header
 .filter-reviewType {
   .status-dot {
     &.new-color {
-      box-shadow: 0px 0px 0px 1px rgba(34, 36, 38, 0.25) inset;
+      box-shadow: 0px 0px 0px 1px
+        color-mix(in srgb, colors.$black 21.5%, transparent) inset;
       background: colors.$white;
     }
     &.draft-color {
@@ -2727,7 +2730,8 @@ header
 }
 
 .qr-filter-list .filter-dropdown .filter-toggle .checkbox label:after {
-  box-shadow: inset 0 0 0 1px rgba(34, 36, 38, 0.25);
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, colors.$black 21.5%, transparent);
   background: colors.$white;
 }
 
@@ -2804,7 +2808,7 @@ header
 .qr-filter-list .clear-filter-element .clear-filter button,
 .qr-filter-list .clear-filter-element .select-all-filter button {
   background: none;
-  color: grey;
+  color: colors.$grey500;
   text-decoration: underline;
   cursor: pointer;
   border: none;
@@ -2831,27 +2835,27 @@ header
 
 .per-orange {
   background: colors.$orange600 !important;
-  color: colors.$white !important;
+  color: colors.$on-accent !important;
 }
 
 .per-blue {
   background: colors.$blue500 !important;
-  color: colors.$white !important;
+  color: colors.$on-accent !important;
 }
 
 .per-green {
   background: colors.$green800 !important;
-  color: colors.$white !important;
+  color: colors.$on-accent !important;
 }
 
 .per-yellow {
   background: colors.$orange200 !important;
-  color: colors.$grey1300 !important;
+  color: colors.$on-highlight !important;
 }
 
 .per-red {
   background: colors.$red500 !important;
-  color: colors.$white !important;
+  color: colors.$on-accent !important;
 }
 
 .per-gray {

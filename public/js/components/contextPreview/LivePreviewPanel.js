@@ -90,7 +90,7 @@ export const LivePreviewPanel = memo(({panelRef, scrollRef, title, zoomLevel, la
           </span>
         </div>
       )}
-      <div className="context-preview-content" ref={scrollRef}>
+      <div className="context-preview-content theme-light" ref={scrollRef}>
         <div
           ref={hostRef}
           className="context-preview-content__scaler"

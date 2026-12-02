@@ -101,7 +101,8 @@
 .find-element.find-dropdown-status .find-dropdown {
   .status-dot {
     &.new-color {
-      box-shadow: 0px 0px 0px 1px rgba(34, 36, 38, 0.25) inset;
+      box-shadow: 0px 0px 0px 1px
+        color-mix(in srgb, colors.$black 21.5%, transparent) inset;
       background: colors.$white;
     }
     &.draft-color {
@@ -239,7 +240,7 @@
   .find-element
   .find-clear
   button {
-  color: grey;
+  color: colors.$grey500;
   text-decoration: underline;
   border: none;
   background: none;
@@ -309,8 +310,8 @@
 
 .search-form .find-wrapper .find-container .search-display .found span .param {
   font-weight: 700;
-  color: colors.$black;
-  background: yellow;
+  color: colors.$on-highlight;
+  background: colors.$highlight-search;
   margin: 0 3px;
   padding: 3px 3px;
   border-radius: 2px;

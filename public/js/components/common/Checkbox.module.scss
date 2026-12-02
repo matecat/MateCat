@@ -65,13 +65,13 @@
   input[type='checkbox']:not(:disabled):checked,
   input[type='checkbox']:not(:disabled):indeterminate {
     & + svg {
-      color: colors.$white;
+      color: colors.$on-accent;
     }
   }
 
   input[type='checkbox']:disabled {
     & + svg {
-      color: colors.$white;
+      color: colors.$on-accent;
     }
   }
 }

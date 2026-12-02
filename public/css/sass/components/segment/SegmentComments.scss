@@ -10,7 +10,7 @@
 
 .comment-balloon-inner {
   background: colors.$white;
-  box-shadow: 0 1px 2px 0px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 1px 2px 0px color-mix(in srgb, colors.$shadow 30%, transparent);
 }
 
 /*
@@ -64,7 +64,7 @@
   }
 }
 .comments-wrap .comment-thread-resolved .comment-item:not(:last-of-type) {
-  background-color: rgba(colors.$green300, 0.2);
+  background-color: color-mix(in srgb, colors.$green300 20%, transparent);
   border-radius: 4px;
 }
 
@@ -136,7 +136,7 @@
 }
 
 .comment-textarea:hover {
-  border-color: rgba(34, 36, 38, 0.35);
+  border-color: color-mix(in srgb, colors.$black 30.1%, transparent);
   box-shadow: none;
 }
 .comment-textarea:focus {
@@ -169,7 +169,7 @@
 }
 
 .comment-input__suggestions__item--focused {
-  background-color: rgba(colors.$grey75, 0.6);
+  background-color: color-mix(in srgb, colors.$grey75 60%, transparent);
   color: colors.$blue500;
 }
 
@@ -178,7 +178,7 @@
 }
 
 .tagging-item-textarea {
-  background-color: rgba(colors.$blue500, 0.3);
+  background-color: color-mix(in srgb, colors.$blue500 30%, transparent);
   border-radius: 10px;
   padding: 2px 0;
 }
@@ -326,7 +326,7 @@ a.comment-view-link:visited {
   border-radius: variables.$border-radius-default;
   width: 24px;
   height: 24px;
-  color: black;
+  color: colors.$black;
 }
 
 /*
@@ -342,6 +342,7 @@ a.comment-view-link:visited {
  */
 .comment-highlight {
   background: colors.$orange200;
+  color: colors.$highlight-text;
 }
 
 /*
@@ -427,8 +428,12 @@ article .comment-balloon-outer {
 .comment-triangle-top {
   border-right: 14px solid colors.$grey50; /* #f7f77f */
   border-top: 14px solid transparent;
-  -webkit-filter: drop-shadow(-3px -1px 2px rgba(0, 0, 0, 0.1));
-  filter: drop-shadow(-3px -1px 2px rgba(0, 0, 0, 0.1));
+  -webkit-filter: drop-shadow(
+    -3px -1px 2px color-mix(in srgb, colors.$shadow 10%, transparent)
+  );
+  filter: drop-shadow(
+    -3px -1px 2px color-mix(in srgb, colors.$shadow 10%, transparent)
+  );
   float: right;
   margin-right: 20px;
   margin-top: -24px;
@@ -440,8 +445,12 @@ article .comment-balloon-outer {
 .comment-triangle-topleft {
   border-top: 12px solid colors.$white;
   border-left: 14px solid transparent;
-  -webkit-filter: drop-shadow(-1px 0px 0px rgba(0, 0, 0, 0.2));
-  filter: drop-shadow(-1px 0px 0px rgba(0, 0, 0, 0.2));
+  -webkit-filter: drop-shadow(
+    -1px 0px 0px color-mix(in srgb, colors.$black 20%, transparent)
+  );
+  filter: drop-shadow(
+    -1px 0px 0px color-mix(in srgb, colors.$black 20%, transparent)
+  );
   margin-left: -12px;
   float: left;
   top: 15px;
@@ -454,8 +463,12 @@ section.editor .comment-triangle.comment-triangle-topleft {
 .comment-open-view {
   border-top: 12px solid colors.$white;
   border-left: 14px solid transparent;
-  -webkit-filter: drop-shadow(-1px 0px 0px rgba(0, 0, 0, 0.2));
-  filter: drop-shadow(-2px 0px 1px rgba(0, 0, 0, 0.2));
+  -webkit-filter: drop-shadow(
+    -1px 0px 0px color-mix(in srgb, colors.$black 20%, transparent)
+  );
+  filter: drop-shadow(
+    -2px 0px 1px color-mix(in srgb, colors.$shadow 20%, transparent)
+  );
   margin-left: -14px;
   position: absolute;
 }
@@ -466,7 +479,9 @@ section.editor .comment-triangle.comment-triangle-topleft {
   border-left: unset;
   border-top: 12px solid colors.$white;
   border-left: 14px solid transparent;
-  filter: drop-shadow(-1px 2px 1px rgba(0, 0, 0, 0.2));
+  filter: drop-shadow(
+    -1px 2px 1px color-mix(in srgb, colors.$shadow 20%, transparent)
+  );
 }
 
 /*

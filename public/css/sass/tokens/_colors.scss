@@ -15,13 +15,15 @@
 
 // --- 1. Primitive Palette ---------------------------------------------------
 
-:root {
+:root,
+.theme-light {
   // White / Black
   --color-white: #fff;
   --color-black: #000;
   --color-black-100: rgba(26, 26, 41, 0.07);
 
   // Grey scale (lightest → darkest)
+  --color-grey-25: #fafafa;
   --color-grey-50: #f5f6f7;
   --color-grey-75: #f3f3f3;
   --color-grey-100: #eaebee;
@@ -48,6 +50,7 @@
   --color-orange-900: #e9511f;
 
   // Red scale (lightest → darkest)
+  --color-red-50: #fdeae2;
   --color-red-100: #ffc8ca;
   --color-red-400: #ef4740;
   --color-red-500: #e02020;
@@ -62,8 +65,10 @@
   --color-blue-600: #0889b3;
   --color-blue-700: #4184c4;
   --color-blue-800: #3174b4;
+  --color-blue-850: #0055b8;
   --color-blue-900: #002b5a;
   --color-blue-950: #00254f;
+  --color-blue-selected: #086de7;
 
   // Purple scale (lightest → darkest)
   --color-purple-200: #b58dd2;
@@ -81,7 +86,83 @@
   --color-green-800: #22c55e;
   --color-green-1000: #15803d;
 
+  // Notifications
+  --color-notification-success: #11c38f;
+  --color-notification-error: #ed655c;
+  --color-notification-warning: #d9943e;
+  --color-notification-info: #60a9f6;
+
   // --- 2. Semantic Aliases --------------------------------------------------
+
+  // Role tokens: the neutral palette above is mirrored by a dark theme, these
+  // are not. on-accent, shadow, surface-inverse, on-highlight and the search
+  // fills keep their value in every theme; the others are given their own dark
+  // value in section 3 rather than the mirrored one. Use a role where the
+  // colour must not simply follow the surface.
+  --color-on-accent: #fff; //       text and icons on a coloured or dark fill
+  --color-shadow: #000; //          box-shadow, text-shadow, drop-shadow
+  --color-scrim: #000; //           backdrops dimming the page behind a layer
+  --color-surface-inverse: #000; // dark chips and banners carrying on-accent text
+  --color-on-highlight: #29292d; //  text on yellow highlight and warning fills
+  // Search hit fills: the same bright yellows in both themes, read with
+  // on-highlight text.
+  --color-highlight-search: #ffff00;
+  --color-highlight-search-current: #ffd20e;
+  // Text on a highlight fill that inherits its colour in light: dark ink in dark only.
+  --color-highlight-text: currentcolor;
+
+  // Grey fills that carry on-accent text (badges, table headings): they match
+  // the grey scale in light and stay dark in a dark theme.
+  --color-chip-grey-300: var(--color-grey-300);
+  --color-chip-grey-400: var(--color-grey-400);
+  --color-chip-grey-500: var(--color-grey-500);
+  --color-chip-grey-600: var(--color-grey-600);
+  --color-chip-grey-700: var(--color-grey-700);
+
+  // Raised layers (modal bodies): the grey-50 fill in light, lighter than the
+  // page in dark, where elevation reads as a lighter surface.
+  --color-surface-raised: var(--color-grey-50);
+  // Floating panels (dropdown menus, popovers): white in light; in dark a
+  // surface lifted above the cards they open over, with a faint light edge.
+  --color-surface-overlay: var(--color-white);
+  --color-edge-overlay: var(--color-grey-100);
+  // Hovered or highlighted item inside a floating panel.
+  --color-overlay-hover: var(--color-grey-50);
+  // Page background behind cards (analysis, manage): grey-100 in light,
+  // darker than the cards in dark, where the mirror would make it lighter.
+  --color-surface-sunken: var(--color-grey-100);
+  // Hairline edge around a raised layer: invisible in light, where the
+  // shadow does the job, and a faint light ring in dark.
+  --color-edge-raised: transparent;
+
+  // Solid frame borders drawn in a dark grey (modal boxes, pickers, table
+  // outlines): the grey itself in light, a muted line in dark rather than the
+  // bright text grey the mirror would give.
+  --color-border-grey-500: var(--color-grey-500);
+  --color-border-grey-600: var(--color-grey-600);
+  --color-border-grey-700: var(--color-grey-700);
+
+  // Tag chips in the editors: brand navy in light, a lighter blue in dark so
+  // the chip stands clear of the dark editor surface.
+  --color-chip-brand: #002b5a;
+
+  // Light tint laid over the brand navy (selected tab on a navy header).
+  --color-on-brand-tint: #d9e0e8;
+
+  // Term highlights (glossary check and blacklist), laid over text as
+  // translucent tints: the same amber and red in every theme.
+  --color-term-check: #ffa902;
+  --color-term-blacklist: #ff2f22;
+  // Dark counter chip under on-accent text (tag count), in every theme.
+  --color-chip-counter: #444c54;
+  // Placeholder text that reads on both a light and a dark input.
+  --color-placeholder: #cdd4de;
+  // Text on a surface-inverse banner (cookie consent).
+  --color-on-inverse: #dddddd;
+  --color-on-inverse-subtle: #aaaaaa;
+
+  // Brand navy as a text colour; as a fill it stays --color-blue-900.
+  --color-text-brand: var(--color-blue-900);
 
   // Translation status
   --color-translated: var(--color-blue-500);
@@ -123,107 +204,236 @@
   --color-green-default-transparent: var(--color-green-300);
 }
 
+// --- 3. Dark theme ------------------------------------------------------------
+// The neutral scale is mirrored: page and panel fills turn dark, text and
+// borders turn light, and elevation is kept (panels sit lighter than the
+// page). Light tints used as fills become deep tints; saturated accents keep
+// their hue and are lifted only where they read too dim on a dark surface.
+// The role tokens of section 2 are not mirrored: on-accent, shadow,
+// surface-inverse, on-highlight and the search fills are not redefined here,
+// the others get a dark value of their own below.
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-white: #22252a;
+  --color-black: #f1f2f4;
+  --color-black-100: rgba(255, 255, 255, 0.07);
+
+  --color-grey-25: #1f2226;
+  --color-grey-50: #1b1e22;
+  --color-grey-75: #191c20;
+  --color-grey-100: #30343a;
+  --color-grey-150: #393e45;
+  --color-grey-200: #3f444c;
+  --color-grey-300: #58616d;
+  --color-grey-400: #9097a1;
+  --color-grey-500: #a1a9b5;
+  --color-grey-600: #adadb3;
+  --color-grey-700: #c2c4c9;
+  --color-grey-800: #9a9aa2;
+  --color-grey-1300: #e4e5e8;
+
+  --color-orange-50: #3a3718;
+  --color-orange-100: #5c4f14;
+
+  --color-red-50: #3f2521;
+  --color-red-100: #5a2b2e;
+  --color-red-400: #f87171;
+  --color-red-500: #ef4444;
+  --color-red-600: #f26565;
+
+  --color-blue-50: #16303f;
+  --color-blue-200: #2b6c86;
+  --color-blue-300: #4f6f8f;
+  --color-blue-600: #22a3cf;
+  --color-blue-700: #6aa6e0;
+  --color-blue-800: #85b7e8;
+  --color-blue-850: #7fb0ec;
+  --color-blue-selected: #3b8cf0;
+
+  --color-purple-200: #5b3f75;
+  --color-purple-500: #a46fd0;
+  --color-purple-1000: #9b4fe0;
+
+  --color-green-50: #1e3324;
+  --color-green-200: #1f5a3e;
+  --color-green-300: #3c7a38;
+  --color-green-600: #2fbf7c;
+  --color-green-1000: #3fbf6d;
+
+  --color-text-brand: #9cc3ee;
+  --color-chip-brand: #3a6ca8;
+  --color-surface-raised: #2b2f36;
+  --color-surface-sunken: #1b1e22;
+  --color-surface-overlay: #30343b;
+  --color-edge-overlay: rgba(255, 255, 255, 0.12);
+  --color-overlay-hover: rgba(255, 255, 255, 0.07);
+  --color-edge-raised: rgba(255, 255, 255, 0.16);
+  // Backdrops dim less: the page behind is already dark.
+  --color-scrim: rgba(0, 0, 0, 0.85);
+  --color-border-grey-500: #4f5661;
+  --color-border-grey-600: #535962;
+  --color-border-grey-700: #575d66;
+  --color-chip-grey-300: #4f5864;
+  --color-chip-grey-400: #5b616b;
+  --color-chip-grey-500: #5f6875;
+  --color-chip-grey-600: #5a5a60;
+  --color-chip-grey-700: #55575c;
+  --color-highlight-text: #29292d;
+}
+
+// A light island inside the dark theme, for content that is not ours to
+// recolour: the customer document and screenshot of the context preview. The
+// light palette above is declared on it again, so every token resolves light.
+.theme-light {
+  color-scheme: light;
+}
+
 // --- SCSS Variable Aliases (backward compatibility) -------------------------
 // Existing code using `colors.$approvedGreen` continues to compile unchanged.
-// These map 1:1 to the legacy _colors.scss variables.
+// Every alias resolves to a custom property above, so a theme that redefines
+// the properties recolours legacy code too. Never pass these to a Sass colour
+// function: `rgba($var, a)` compiles to invalid CSS — use
+// `color-mix(in srgb, $var 50%, transparent)` instead.
+// Odd percentages such as `$shadow 10.3%` come from the old grey-ink overlays
+// (rgba(34, 36, 38, .12)): each was converted to black at the alpha that gives
+// the same colour on white.
 
-$white: white;
+$white: var(--color-white);
 
-$black: #000;
-$black100: rgba(#1a1a29, 0.07);
+// Role tokens (see :root, section 2). $white and $black mirror in a dark
+// theme; these do not.
+$on-accent: var(--color-on-accent);
+$shadow: var(--color-shadow);
+$scrim: var(--color-scrim);
+$surface-inverse: var(--color-surface-inverse);
+$on-highlight: var(--color-on-highlight);
+$highlight-text: var(--color-highlight-text);
+$highlight-search: var(--color-highlight-search);
+$highlight-search-current: var(--color-highlight-search-current);
+$text-brand: var(--color-text-brand);
+$on-brand-tint: var(--color-on-brand-tint);
+$term-check: var(--color-term-check);
+$term-blacklist: var(--color-term-blacklist);
+$chip-counter: var(--color-chip-counter);
+$placeholder: var(--color-placeholder);
+$on-inverse: var(--color-on-inverse);
+$on-inverse-subtle: var(--color-on-inverse-subtle);
+$chip-brand: var(--color-chip-brand);
+$surface-raised: var(--color-surface-raised);
+$surface-sunken: var(--color-surface-sunken);
+$surface-overlay: var(--color-surface-overlay);
+$edge-overlay: var(--color-edge-overlay);
+$overlay-hover: var(--color-overlay-hover);
+$edge-raised: var(--color-edge-raised);
+$border-grey500: var(--color-border-grey-500);
+$border-grey600: var(--color-border-grey-600);
+$border-grey700: var(--color-border-grey-700);
+$chip-grey300: var(--color-chip-grey-300);
+$chip-grey400: var(--color-chip-grey-400);
+$chip-grey500: var(--color-chip-grey-500);
+$chip-grey600: var(--color-chip-grey-600);
+$chip-grey700: var(--color-chip-grey-700);
+
+$black: var(--color-black);
+$black100: var(--color-black-100);
 
 // Grey scale
-$grey25: #fafafa;
-$grey50: #f5f6f7;
-$grey75: #f3f3f3;
-$grey100: #eaebee;
-$grey150: #d9e0e8;
-$grey200: #d7d8db;
-$grey300: #aebdcd;
-$grey400: #9e9e9e;
-$grey500: #788190;
-$grey600: #6f6f6f;
-$grey700: #666666;
-$grey800: #84848c;
-$grey1300: #29292d;
+$grey25: var(--color-grey-25);
+$grey50: var(--color-grey-50);
+$grey75: var(--color-grey-75);
+$grey100: var(--color-grey-100);
+$grey150: var(--color-grey-150);
+$grey200: var(--color-grey-200);
+$grey300: var(--color-grey-300);
+$grey400: var(--color-grey-400);
+$grey500: var(--color-grey-500);
+$grey600: var(--color-grey-600);
+$grey700: var(--color-grey-700);
+$grey800: var(--color-grey-800);
+$grey1300: var(--color-grey-1300);
 
 // Orange scale
-$orange50: #fffed8;
-$orange100: #fee47a;
-$orange200: #ffcc01;
-$orange300: #ebbf47;
-$orange400: #efbf00;
-$orange500: #ffaa8e;
-$orange600: #ff8734;
-$orange700: #f2711c;
-$orange800: #df681a;
-$orange900: #e9511f;
+$orange50: var(--color-orange-50);
+$orange100: var(--color-orange-100);
+$orange200: var(--color-orange-200);
+$orange300: var(--color-orange-300);
+$orange400: var(--color-orange-400);
+$orange500: var(--color-orange-500);
+$orange600: var(--color-orange-600);
+$orange700: var(--color-orange-700);
+$orange800: var(--color-orange-800);
+$orange900: var(--color-orange-900);
 
 // Red scale
-$red50: #fdeae2;
-$red100: #ffc8ca;
-$red400: #ef4740;
-$red500: #e02020;
-$red600: #d31d1d;
+$red50: var(--color-red-50);
+$red100: var(--color-red-100);
+$red400: var(--color-red-400);
+$red500: var(--color-red-500);
+$red600: var(--color-red-600);
 
 // Blue scale
-$blue50: #e4f2fb;
-$blue200: #63c3e3;
-$blue300: #86aacd;
-$blue400: #2a8cfc;
-$blue500: #0099cc;
-$blue600: #0889b3;
-$blue700: #4184c4;
-$blue800: #3174b4;
-$blue900: #002b5a;
-$blue950: #00254f;
+$blue50: var(--color-blue-50);
+$blue200: var(--color-blue-200);
+$blue300: var(--color-blue-300);
+$blue400: var(--color-blue-400);
+$blue500: var(--color-blue-500);
+$blue600: var(--color-blue-600);
+$blue700: var(--color-blue-700);
+$blue800: var(--color-blue-800);
+$blue850: var(--color-blue-850);
+$blue900: var(--color-blue-900);
+$blue950: var(--color-blue-950);
 
 // Purple scale
-$purple200: #b58dd2;
-$purple500: #9352c1;
-$purple1000: #7e22ce;
+$purple200: var(--color-purple-200);
+$purple500: var(--color-purple-500);
+$purple1000: var(--color-purple-1000);
 
 // Green scale
-$green50: #d1e0d1;
-$green200: #80d5af;
-$green300: #7cc576;
-$green400: #4ade80;
-$green500: #1fbd1f;
-$green600: #1c9f64;
-$green700: #1ba61b;
-$green800: #22c55e;
-$green1000: #15803d;
+$green50: var(--color-green-50);
+$green200: var(--color-green-200);
+$green300: var(--color-green-300);
+$green400: var(--color-green-400);
+$green500: var(--color-green-500);
+$green600: var(--color-green-600);
+$green700: var(--color-green-700);
+$green800: var(--color-green-800);
+$green1000: var(--color-green-1000);
 
 // Semantic aliases (legacy variable names)
-$transparentBlue: $blue50;
-$translatedBlueTransparent: $blue200;
-$linkBlueTransparent: $blue300;
-$translatedBlue: $blue500;
-$translatedBlueHover: $blue600;
-$linkBlue: $blue700;
-$linkBlueHover: $blue800;
-$darkBlue: $blue900;
-$darkBlueHover: $blue950;
+$transparentBlue: var(--color-translated-bg);
+$translatedBlueTransparent: var(--color-translated-transparent);
+$linkBlueTransparent: var(--color-link-transparent);
+$translatedBlue: var(--color-translated);
+$translatedBlueHover: var(--color-translated-hover);
+$linkBlue: var(--color-link);
+$linkBlueHover: var(--color-link-hover);
+$darkBlue: var(--color-dark);
+$darkBlueHover: var(--color-dark-hover);
 
-$selectedBlue: #086de7;
-$selectedBlueTransparent: rgba($selectedBlue, 0.13);
+$selectedBlue: var(--color-blue-selected);
+$selectedBlueTransparent: color-mix(in srgb, $selectedBlue 13%, transparent);
 
+// greenDefault and redDefault colour generic buttons and errors, not only
+// review states, so they stay on the primitive palette.
 $greenDefaultTransparent2: $green50;
-$approvedGreenTransparent: $green200;
-$greenDefaultTransparent: $green300;
-$approvedGreen: $green800;
-$greenDefault: $green500;
-$approvedGreenHover: $green600;
-$greenDefaultHover: $green700;
+$approvedGreenTransparent: var(--color-approved-transparent);
+$greenDefaultTransparent: var(--color-green-default-transparent);
+$approvedGreen: var(--color-approved);
+$greenDefault: var(--color-green-default);
+$approvedGreenHover: var(--color-approved-hover);
+$greenDefaultHover: var(--color-green-default-hover);
 
-$approved2GreenTransparent: $purple200;
-$approved2Green: $purple500;
-$approved2GreenHover: $purple1000;
+$approved2GreenTransparent: var(--color-approved2-transparent);
+$approved2Green: var(--color-approved2);
+$approved2GreenHover: var(--color-approved2-hover);
 
-$warning: $orange700;
-$warningHover: $orange800;
-$rebuttedRedTransparent: $orange500;
-$rebuttedRed: $orange600;
+$warning: var(--color-warning);
+$warningHover: var(--color-warning-hover);
+$rebuttedRedTransparent: var(--color-rebutted-transparent);
+$rebuttedRed: var(--color-rebutted);
 
 $redDefaultTransparent: $red100;
 $redDefault: $red500;

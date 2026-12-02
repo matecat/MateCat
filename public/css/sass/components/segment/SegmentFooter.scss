@@ -194,7 +194,7 @@ section.loaded .submenu {
 }
 
 .submenu li.active {
-  border-bottom: 1px solid white;
+  border-bottom: 1px solid colors.$white;
   background-color: colors.$white;
 }
 
@@ -260,7 +260,7 @@ section.loaded .submenu {
 }
 
 .submenu li.modified a {
-  color: red;
+  color: colors.$red500;
 }
 
 .sub-editor {
@@ -291,9 +291,9 @@ section.loaded .submenu {
 .concordances .more {
   display: inline-block;
   text-decoration: none;
-  color: colors.$white;
+  color: colors.$on-accent;
   padding: 0 10px;
-  background: colors.$grey400;
+  background: colors.$chip-grey400;
   font-size: variables.$font-size-xsmall;
   border-top-left-radius: 6px;
   border-top-right-radius: 6px;
@@ -323,6 +323,7 @@ section.loaded .submenu {
 .footer-message {
   margin-left: 20px;
   background: colors.$orange200 !important;
+  color: colors.$highlight-text;
   padding: 2px 10px;
 }
 
@@ -333,7 +334,7 @@ section.loaded .submenu {
 .alternatives .deleted,
 .suggestion_source .deleted,
 .suggestion_source del {
-  background: rgba(255, 46, 0, 0.3);
+  background: color-mix(in srgb, colors.$red500 30%, transparent);
   color: colors.$red600;
   text-decoration: line-through;
 }
@@ -341,6 +342,6 @@ section.loaded .submenu {
 .alternatives .added,
 .suggestion_source .added,
 .suggestion_source ins {
-  background: rgba(colors.$green400, 0.45);
+  background: color-mix(in srgb, colors.$green400 45%, transparent);
   color: colors.$green1000;
 }

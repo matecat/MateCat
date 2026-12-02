@@ -10,7 +10,7 @@
   padding-left: 4px !important;
   padding-right: 5px !important;
   font-size: variables.$font-size-xsmall !important;
-  color: black !important;
+  color: colors.$black !important;
 
   &:disabled {
     box-shadow: unset !important;
@@ -50,7 +50,7 @@
   gap: 5px;
   cursor: pointer;
   padding: 10px;
-  color: black;
+  color: colors.$black;
 
   > :first-child {
     font-size: 12px;
@@ -85,7 +85,7 @@
   max-height: 450px;
   overflow: auto;
   border-radius: variables.$border-radius-default;
-  box-shadow: 0 0 24px rgba(colors.$black, 0.15);
+  box-shadow: 0 0 24px color-mix(in srgb, colors.$shadow 15%, transparent);
   background-color: colors.$white;
   border: 1px solid colors.$grey100;
 
@@ -109,7 +109,7 @@
 
       &.active {
         background-color: colors.$selectedBlueTransparent;
-        color: colors.$darkBlue;
+        color: colors.$text-brand;
       }
 
       &:not(.members-filter-item-filter) {

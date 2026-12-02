@@ -6,6 +6,7 @@
     "format": "prettier --write .",
     "lint": "eslint --ignore-path .gitignore .",
     "lint:css": "node --experimental-vm-modules node_modules/stylelint/bin/stylelint.mjs \"public/css/sass/**/*.scss\" --ignore-pattern \"**/vendor_mc/**\" --max-warnings 1005",
+    "lint:css:colors": "node --experimental-vm-modules node_modules/stylelint/bin/stylelint.mjs --config .stylelintrc.colors.json \"public/css/sass/**/*.scss\" \"public/js/**/*.scss\" --ignore-pattern \"**/vendor_mc/**\"",
     "test": "jest --watchAll",
     "test:editor-e2e": "playwright test --config public/js/components/editor/e2e/playwright.config.js",
     "coverage": "jest --silent --coverage",

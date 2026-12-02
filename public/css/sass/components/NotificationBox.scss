@@ -19,7 +19,7 @@
   border-radius: 12px;
   background-color: colors.$white;
   padding: 16px;
-  box-shadow: 0 1px 20px rgba(colors.$grey700, 0.3);
+  box-shadow: 0 1px 20px color-mix(in srgb, colors.$grey700 30%, transparent);
   opacity: 0;
   @include variables.transition(0.3s ease-in-out);
   text-align: left;
@@ -90,7 +90,11 @@
 
 .notification-type-success {
   .notification-item-icon {
-    background-color: rgba(variables.$notification-success, 0.1);
+    background-color: color-mix(
+      in srgb,
+      variables.$notification-success 10%,
+      transparent
+    );
 
     svg {
       color: variables.$notification-success;
@@ -100,7 +104,11 @@
 
 .notification-type-error {
   .notification-item-icon {
-    background-color: rgba(variables.$notification-error, 0.1);
+    background-color: color-mix(
+      in srgb,
+      variables.$notification-error 10%,
+      transparent
+    );
 
     svg {
       color: variables.$notification-error;
@@ -115,7 +123,11 @@
 
 .notification-type-warning {
   .notification-item-icon {
-    background-color: rgba(variables.$notification-warning, 0.1);
+    background-color: color-mix(
+      in srgb,
+      variables.$notification-warning 10%,
+      transparent
+    );
 
     svg {
       color: variables.$notification-warning;
@@ -126,7 +138,11 @@
 
 .notification-type-info {
   .notification-item-icon {
-    background-color: rgba(variables.$notification-info, 0.1);
+    background-color: color-mix(
+      in srgb,
+      variables.$notification-info 10%,
+      transparent
+    );
 
     svg {
       color: variables.$notification-info;

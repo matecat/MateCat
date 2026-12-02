@@ -91,7 +91,7 @@
         background-color: colors.$green800;
       }
       .progress-wrapper {
-        background-color: rgba(colors.$green800, 0.24);
+        background-color: color-mix(in srgb, colors.$green800 24%, transparent);
       }
     }
   }

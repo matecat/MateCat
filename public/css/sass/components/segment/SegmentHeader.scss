@@ -12,7 +12,7 @@ section .header {
     position: relative;
     display: none;
     width: 45px;
-    color: colors.$white;
+    color: colors.$on-accent;
     font-size: 12px;
     text-decoration: none;
     font-weight: 100;
@@ -36,9 +36,9 @@ section .header {
   .repetition {
     margin: 0 auto;
     text-transform: uppercase;
-    color: colors.$white;
+    color: colors.$on-accent;
     font-size: 12px;
-    background: colors.$grey300;
+    background: colors.$chip-grey300;
     padding: 4px 8px;
     position: relative;
     z-index: 12;
@@ -99,7 +99,11 @@ section .header {
   &.segment-counter-limit-error {
     .segment-counter-current {
       color: variables.$notification-error;
-      background-color: rgba(variables.$notification-error, 0.2);
+      background-color: color-mix(
+        in srgb,
+        variables.$notification-error 20%,
+        transparent
+      );
       border-radius: 4px;
       padding: 2px;
     }

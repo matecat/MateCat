@@ -37,7 +37,11 @@ const FilterProjectsStatus = ({filterFunction}) => {
         testId: 'status-filter-trigger',
         children: (
           <>
-            <IconFilter width={36} height={36} color={'#002b5c'} />
+            <IconFilter
+              width={36}
+              height={36}
+              color={'var(--color-text-brand)'}
+            />
             {STATES.find(({value}) => value === currentState)?.label}
           </>
         ),

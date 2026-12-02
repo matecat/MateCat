@@ -1,0 +1,38 @@
+{
+  "customSyntax": "postcss-scss",
+  "reportDescriptionlessDisables": true,
+  "rules": {
+    "color-no-hex": [
+      true,
+      {
+        "message": "Use a colour token from tokens/_colors.scss instead of a hex value, so the colour follows the theme"
+      }
+    ],
+    "color-named": [
+      "never",
+      {
+        "message": "Use a colour token from tokens/_colors.scss instead of a named colour, so the colour follows the theme"
+      }
+    ],
+    "function-disallowed-list": [
+      ["rgb", "rgba", "hsl", "hsla", "hwb", "lab", "lch", "oklab", "oklch", "color", "light-dark"],
+      {
+        "message": "Use a colour token from tokens/_colors.scss (with color-mix() for transparency) instead of a colour function"
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": [
+        "public/css/sass/tokens/_colors.scss",
+        "public/css/sass/components/pages/ApiDocPage.scss",
+        "public/css/sass/vendor_mc/**"
+      ],
+      "rules": {
+        "color-no-hex": null,
+        "color-named": null,
+        "function-disallowed-list": null
+      }
+    }
+  ]
+}

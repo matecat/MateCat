@@ -51,12 +51,12 @@
   cursor: pointer;
 
   &:hover {
-    color: colors.$blue900;
+    color: colors.$text-brand;
   }
 }
 
 .translation-memory-glossary-subtab-active {
-  color: colors.$blue900;
+  color: colors.$text-brand;
   border-bottom-color: colors.$blue500;
 }
 
@@ -135,7 +135,7 @@
     gap: 8px;
     font-size: variables.$font-size-small;
     line-height: 24px;
-    color: #2d2d30;
+    color: colors.$grey1300;
     cursor: pointer;
   }
 
@@ -145,18 +145,22 @@
     width: 20px;
     height: 20px;
     margin: 0;
-    border: 1px solid rgba(1, 1, 24, 0.26);
+    border: 1px solid color-mix(in srgb, colors.$black 25.1%, transparent);
     border-radius: 50%;
-    background: rgba(56, 56, 56, 0.04);
+    background: color-mix(in srgb, colors.$black 3.1%, transparent);
     cursor: pointer;
 
     &:checked {
-      border-color: #2985ec;
-      background: radial-gradient(circle, colors.$white 0 5px, #2985ec 5px);
+      border-color: colors.$blue400;
+      background: radial-gradient(
+        circle,
+        colors.$white 0 5px,
+        colors.$blue400 5px
+      );
     }
 
     &:focus-visible {
-      outline: 2px solid #2985ec;
+      outline: 2px solid colors.$blue400;
       outline-offset: 2px;
     }
   }
@@ -193,7 +197,7 @@
 .translation-memory-glossary-tab {
   .settings-panel-table {
     .settings-panel-table-rows-container {
-      background-color: white;
+      background-color: colors.$white;
     }
   }
 
@@ -300,7 +304,7 @@
 
   &:focus,
   &:hover {
-    background-color: white;
+    background-color: colors.$white;
   }
 
   &:disabled {
@@ -412,7 +416,7 @@
     }
 
     input[type='file']::file-selector-button {
-      color: #000;
+      color: colors.$black;
       background: colors.$grey100;
       padding: 4px 8px;
       text-align: center;

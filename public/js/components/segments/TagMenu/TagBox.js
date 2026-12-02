@@ -116,8 +116,8 @@ const styles = {
   popoverOpen: {
     position: 'absolute',
     maxHeight: '240px',
-    background: '#fff',
-    border: '1px solid #dadada',
+    background: 'var(--color-white)',
+    border: '1px solid var(--color-grey-200)',
     cursor: 'pointer',
     zIndex: 1,
     borderRadius: '5px',

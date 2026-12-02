@@ -47,24 +47,25 @@
   height: 24px;
   justify-content: center;
   align-items: center;
-  background-color: rgba(colors.$grey400, 0.5);
+  background-color: color-mix(in srgb, colors.$chip-grey400 50%, transparent);
   border-radius: 50%;
-  color: colors.$white;
+  color: colors.$on-accent;
   transition: opacity 0.2s ease-in-out;
   opacity: 0;
 
   &:hover {
-    background-color: rgba(colors.$grey400, 0.7);
+    background-color: color-mix(in srgb, colors.$grey400 70%, transparent);
   }
 }
 
 .user-project-dropdown-content {
-  background-color: white;
+  background-color: colors.$white;
   padding: 5px;
   min-width: 250px;
   max-height: 450px;
   overflow: auto;
-  box-shadow: 0px 2px 3px 0px rgba(34, 36, 38, 0.15);
+  box-shadow: 0px 2px 3px 0px
+    color-mix(in srgb, colors.$shadow 12.9%, transparent);
 
   ul {
     padding: 0;
@@ -86,7 +87,7 @@
 
       &.active {
         background-color: colors.$blue950;
-        color: colors.$white;
+        color: colors.$on-accent;
       }
     }
   }

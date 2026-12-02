@@ -16,7 +16,7 @@
   background: colors.$white;
   border: 1px solid colors.$grey200;
   border-radius: variables.$border-radius-big;
-  box-shadow: 0 2px 8px rgba(colors.$black, 0.06);
+  box-shadow: 0 2px 8px color-mix(in srgb, colors.$shadow 6%, transparent);
 }
 
 .status-page__logo {
@@ -24,6 +24,10 @@
   width: 180px;
   height: 40px;
   background: url(/public/img/logo_matecat_big.svg) no-repeat center / contain;
+
+  :root[data-theme='dark'] & {
+    background-image: url(/public/img/logo_matecat_big_white.svg);
+  }
 }
 
 .status-page__title {
