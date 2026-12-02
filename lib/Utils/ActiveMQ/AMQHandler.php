@@ -62,6 +62,39 @@ class AMQHandler
     public string $persistent = 'true';
 
     /**
+     * Custom header with the expiry a message had when it was first sent, in epoch milliseconds.
+     * The broker scheduler moves "expires" forward by the requeue delay, but leaves this one alone.
+     */
+    public const string ORIGINAL_EXPIRES_HEADER = 'matecat_original_expires';
+
+    /**
+     * The current time in epoch milliseconds, the unit of every expiry header.
+     */
+    public static function nowMs(): int
+    {
+        return (int)(microtime(true) * 1000);
+    }
+
+    /**
+     * The headers of a message that must be dropped at $expiresMs (epoch milliseconds).
+     *
+     * The message is not persistent: the broker discards an expired non-persistent message,
+     * but moves a persistent one to the dead letter queue.
+     * Example: expiringHeaders(1764590460000) gives
+     * ['persistent' => 'false', 'expires' => '1764590460000', 'matecat_original_expires' => '1764590460000'].
+     *
+     * @return array<string, string>
+     */
+    public static function expiringHeaders(int $expiresMs): array
+    {
+        return [
+            'persistent'                  => 'false',
+            'expires'                     => (string)$expiresMs,
+            self::ORIGINAL_EXPIRES_HEADER => (string)$expiresMs,
+        ];
+    }
+
+    /**
      * Handle a string for the queue name
      * @var string|null
      *
@@ -318,18 +351,29 @@ class AMQHandler
     }
 
     /**
+     * Publish a failed message again, after a delay that grows with each requeue.
+     *
+     * An expiring message keeps the expiry it was first sent with, so a requeue never extends its life.
+     * Example: a match request sent at 12:00:00 with a 60 s TTL is dropped at 12:01:00, however often it is requeued.
+     *
+     * @param int $expiresMs Original expiry in epoch milliseconds; 0 when the message never expires
+     *
      * @throws Exception
      */
-    public function reQueue(QueueElement $failed_segment, Context $queueInfo, MatecatLogger $logger): void
+    public function reQueue(QueueElement $failed_segment, Context $queueInfo, MatecatLogger $logger, int $expiresMs = 0): void
     {
         $delay = self::reQueueDelayMs($failed_segment->reQueueNum);
         $logger->debug("Message ReQueue. Failed. Delayed by $delay ms.", $failed_segment->toArray());
-        $this->publishToQueues($queueInfo->queue_name, new Message(strval($failed_segment), [
+
+        // The expiry headers come first, so their "persistent" wins over the handler's
+        $headers = ($expiresMs > 0 ? self::expiringHeaders($expiresMs) : []) + [
             'persistent' => $this->persistent,
             // Needs schedulerSupport="true" on the broker; without it the header is ignored
             // and the message is delivered at once
             'AMQ_SCHEDULED_DELAY' => (string)$delay,
-        ]));
+        ];
+
+        $this->publishToQueues($queueInfo->queue_name, new Message(strval($failed_segment), $headers));
     }
 
     /**

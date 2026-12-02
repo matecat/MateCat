@@ -81,7 +81,7 @@
     "eslint-plugin-react-hooks": "^5.0.0",
     "eslint-plugin-testing-library": "^7.0.0",
     "fs-extra": "^11.1.1",
-    "glob": "^11.1.0",
+    "glob": "^14.0.0",
     "husky": ">=6",
     "ini": "^5.0.0",
     "jest": "^30.0.0",
@@ -104,5 +104,5 @@
     "draft-js/immutable": "^3.8.4",
     "wrap-ansi": "^7.0.0"
   },
-  "version": "5.0.10"
+  "version": "5.0.14"
 }

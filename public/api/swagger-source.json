@@ -5413,6 +5413,15 @@
                 "type": "string"
               },
               "default": []
+            },
+            "inner_content_type": {
+              "type": "string",
+              "description": "How the translatable text of a cell is read. text/plain (or null) is the default and is not forwarded to Filters.",
+              "enum": [
+                "text/plain",
+                "text/html"
+              ],
+              "x-nullable": true
             }
           },
           "additionalProperties": false
@@ -6999,6 +7008,10 @@
         },
         "suggestion_match": {
           "type": "string"
+        },
+        "suggestion_ice": {
+          "type": "boolean",
+          "description": "The suggestion the translation started from was an in-context (101%) match. When the translator picked a suggestion in the editor, this describes that suggestion; otherwise it follows match_type."
         },
         "suggestion_source": {
           "type": "string"

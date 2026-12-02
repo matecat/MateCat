@@ -200,6 +200,58 @@ class UtilsActiveMQAMQHandlerTest extends AbstractTest
         $this->assertSame('4000', $sent->getHeaders()['AMQ_SCHEDULED_DELAY']);
     }
 
+    /**
+     * A requeue keeps the original expiry, also in the header the broker scheduler does not rewrite,
+     * and is not persistent, so the broker discards it on expiry instead of moving it to the DLQ.
+     */
+    #[Test]
+    public function reQueueKeepsTheOriginalExpiryAndIsNotPersistent(): void
+    {
+        $sent = $this->reQueueAndCaptureMessage(1_764_590_460_000);
+
+        $headers = $sent->getHeaders();
+        $this->assertSame('1764590460000', $headers['expires']);
+        $this->assertSame('1764590460000', $headers[AMQHandler::ORIGINAL_EXPIRES_HEADER]);
+        $this->assertSame('false', $headers['persistent']);
+    }
+
+    /**
+     * A message that never expires is requeued as before: no expiry headers, the handler's persistence.
+     */
+    #[Test]
+    public function reQueueWithoutExpirySendsNoExpiryHeaders(): void
+    {
+        $sent = $this->reQueueAndCaptureMessage(0);
+
+        $headers = $sent->getHeaders();
+        $this->assertArrayNotHasKey('expires', $headers);
+        $this->assertArrayNotHasKey(AMQHandler::ORIGINAL_EXPIRES_HEADER, $headers);
+        $this->assertSame('true', $headers['persistent']);
+    }
+
+    private function reQueueAndCaptureMessage(int $expiresMs): Message
+    {
+        $sent = null;
+        $stomp = $this->createMock(StatefulStomp::class);
+        $stomp->method('getClient')->willReturn($this->clientStub);
+        $stomp->expects($this->once())->method('send')
+            ->willReturnCallback(function (string $destination, Message $message) use (&$sent): bool {
+                $sent = $message;
+
+                return true;
+            });
+        $handler = new AMQHandler(preconfiguredStomp: $stomp);
+
+        $queueInfo = $this->createStub(Context::class);
+        $queueInfo->queue_name = 'test-queue';
+
+        $handler->reQueue(new QueueElement(), $queueInfo, $this->createStub(MatecatLogger::class), $expiresMs);
+
+        $this->assertInstanceOf(Message::class, $sent);
+
+        return $sent;
+    }
+
     #[Test]
     public function reQueueDelayGrowsExponentiallyUpToTheCap(): void
     {

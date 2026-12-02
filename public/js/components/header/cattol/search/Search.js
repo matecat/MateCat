@@ -508,7 +508,7 @@ const Search = (props) => {
             <div className="search-result-buttons">
               <p>{segmentIndex + 1 + ' of ' + totalResults + ' segments'}</p>
               <Button
-                size={BUTTON_SIZE.ICON_STANDARD}
+                size={BUTTON_SIZE.ICON_SMALL}
                 mode={BUTTON_MODE.OUTLINE}
                 onClick={goToPrev}
                 tooltip={'Find Previous (Shift + F3)'}
@@ -518,7 +518,7 @@ const Search = (props) => {
               <Button
                 onClick={goToNext}
                 mode={BUTTON_MODE.OUTLINE}
-                size={BUTTON_SIZE.ICON_STANDARD}
+                size={BUTTON_SIZE.ICON_SMALL}
                 tooltip={'Find Next (F3)'}
               >
                 <ChevronRight />
