@@ -1,5 +1,5 @@
 import React from 'react'
-import {render, act} from '@testing-library/react'
+import {render, act, screen} from '@testing-library/react'
 import '@testing-library/jest-dom'
 
 import SegmentTarget from './SegmentTarget'
@@ -224,21 +224,19 @@ describe('SegmentTarget', () => {
     })
 
     test('does not render the target toolbar on a locked segment', () => {
-      const {container} = renderTarget({
+      renderTarget({
         segment: buildSegment({locked: true}),
       })
       expect(
-        container.querySelector('[data-testid="segment-target-toolbar"]'),
+        screen.queryByTestId('segment-target-toolbar'),
       ).not.toBeInTheDocument()
     })
 
     test('renders the target toolbar on a locked segment the user unlocked', () => {
-      const {container} = renderTarget({
+      renderTarget({
         segment: buildSegment({locked: true, unlocked: true}),
       })
-      expect(
-        container.querySelector('[data-testid="segment-target-toolbar"]'),
-      ).toBeInTheDocument()
+      expect(screen.getByTestId('segment-target-toolbar')).toBeInTheDocument()
     })
 
     test('passes a well-formed qrLink and issue count to the toolbar', () => {
