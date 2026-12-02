@@ -42,6 +42,9 @@
       color: colors.$grey400;
       font-weight: bold;
       font-size: variables.$font-size-xsmall;
+      width: 32px;
+      height: 32px;
+      line-height: 32px;
     }
   }
 
@@ -59,7 +62,14 @@
 
   .datepicker-month {
     text-transform: capitalize;
-    font-size: variables.$font-size-base;
+    font-size: variables.$font-size-small;
+  }
+
+  .react-datepicker__day {
+    width: 32px;
+    height: 32px;
+    font-size: variables.$font-size-xsmall;
+    line-height: 32px;
   }
 
   .react-datepicker__day--selected {
@@ -103,12 +113,12 @@
     content: '';
     display: block !important;
     position: absolute;
-    width: 20px;
+    width: 22px;
     height: 4px;
     background-color: colors.$blue500;
     opacity: 1 !important;
-    top: 22px !important;
-    left: 4px !important;
+    top: 24px !important;
+    left: 6px !important;
     transform: none !important;
     padding: 0 !important;
     border-radius: 4px !important;
