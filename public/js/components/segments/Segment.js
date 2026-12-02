@@ -802,7 +802,7 @@ const SegmentComponent = ({
           segment.opened &&
           (config.isReview || (!config.isReview && segmentHasIssues)) ? (
             <div className="review-balloon-container">
-              {!segment.versions ? null : (
+              {Array.isArray(segment.versions) && (
                 <ReviewIssuesPanel
                   segment={segment}
                   isReview={config.isReview}
