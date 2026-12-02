@@ -3,6 +3,7 @@ import {render, screen, fireEvent, act} from '@testing-library/react'
 // Side-effect import: initializes window.eventHandler, required by Popover.
 import '../../common/ApplicationWrapper/ApplicationWrapperContext'
 import {CommentsButton} from './CommentsButton'
+import {formatPanelDate} from '../../segments/SegmentSidePanel'
 import CommentsActions from '../../../actions/CommentsActions'
 import {getComments} from '../../../api/getComments'
 import CommentsStore from '../../../stores/CommentsStore'
@@ -104,6 +105,8 @@ test('lists comments and opens the related segment when a thread is selected', a
       {
         id_segment: 42,
         full_name: 'Jane Doe',
+        source_page: 2,
+        is_anonymous: 0,
         message: 'please review',
         thread_id: null,
         timestamp: 1,
@@ -120,7 +123,8 @@ test('lists comments and opens the related segment when a thread is selected', a
   fireEvent.click(screen.getByRole('button'))
 
   expect(screen.getByText('Segment 42')).toBeInTheDocument()
-  expect(screen.getByText('Jane Doe')).toBeInTheDocument()
+  expect(screen.getByText(/Jane Doe/)).toHaveTextContent('Jane Doe (revisor)')
+  expect(screen.getByText(formatPanelDate(1))).toBeInTheDocument()
 
   fireEvent.click(screen.getByText('View thread'))
   expect(SegmentActions.scrollToSegment).toHaveBeenCalledWith(

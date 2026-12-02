@@ -15,6 +15,14 @@ import {
   BUTTON_SIZE,
   BUTTON_TYPE,
 } from '../../common/Button/Button'
+import {formatPanelDate} from '../../segments/SegmentSidePanel'
+
+// source_page of a comment: the phase its author wrote it from
+const ROLE_BY_SOURCE_PAGE = {
+  1: '(translator)',
+  2: '(revisor)',
+  3: '(2nd pass revisor)',
+}
 
 export const CommentsButton = () => {
   const [teamUsers, setTeamUsers] = useState([])
@@ -73,12 +81,28 @@ export const CommentsButton = () => {
               <span className={'popover-comments-item-name'}>
                 Segment {comment.id_segment}
               </span>
-              <span>{comment.full_name}</span>
+              <span className={'popover-comments-item-author'}>
+                {comment.full_name}
+                {comment.is_anonymous !== 1 &&
+                  ROLE_BY_SOURCE_PAGE[comment.source_page] && (
+                    <span className={'popover-comments-item-role'}>
+                      {' '}
+                      {ROLE_BY_SOURCE_PAGE[comment.source_page]}
+                    </span>
+                  )}
+              </span>
+              <span className={'popover-comments-item-date'}>
+                {formatPanelDate(
+                  comment.timestamp
+                    ? Number(comment.timestamp)
+                    : comment.create_date,
+                )}
+              </span>
             </div>
             <div className={'popover-comments-item-text'}>
               <p dangerouslySetInnerHTML={{__html: message}} />
             </div>
-            <div>
+            <div className={'popover-comments-item-footer'}>
               <Button
                 mode={BUTTON_MODE.OUTLINE}
                 type={
