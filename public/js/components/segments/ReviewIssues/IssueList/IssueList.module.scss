@@ -1,0 +1,126 @@
+@use 'tokens/colors';
+@use 'commons/variables';
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  background-color: colors.$grey50;
+  border-radius: variables.$border-radius-default;
+}
+
+.tabs {
+  --sc-label-font-size: 13px;
+  --sc-compact-line-height: 30px;
+}
+
+.scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.empty {
+  margin: 0;
+  padding: 8px;
+  color: colors.$grey600;
+  font-style: italic;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.groupLabel {
+  padding: 4px 4px 0;
+  font-size: 12px;
+  font-weight: variables.$font-weight-bold;
+  color: colors.$grey600;
+  text-transform: uppercase;
+}
+
+.card {
+  background-color: colors.$white;
+  border: 1px solid colors.$grey100;
+  border-radius: 6px;
+  transition: border-color 0.2s ease;
+}
+
+.cardExpanded {
+  border-color: colors.$grey300;
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 2px 4px 2px 8px;
+}
+
+.cardCategory {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cardActions {
+  display: flex;
+  gap: 2px;
+  margin-left: auto;
+}
+
+.editForm {
+  padding: 4px;
+  border-top: 1px solid colors.$grey100;
+}
+
+.comments {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border-top: 1px solid colors.$grey100;
+}
+
+.selectedText {
+  padding-bottom: 6px;
+  border-bottom: 1px solid colors.$grey100;
+}
+
+.commentList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.comment + .comment {
+  margin-top: 4px;
+}
+
+.commentDate {
+  color: colors.$grey600;
+  font-style: italic;
+}
+
+.authorTranslator {
+  color: colors.$blue500;
+  font-weight: variables.$font-weight-bold;
+}
+
+.authorReviewer {
+  color: colors.$green800;
+  font-weight: variables.$font-weight-bold;
+}
+
+.authorReviewer2 {
+  color: colors.$purple500;
+  font-weight: variables.$font-weight-bold;
+}
