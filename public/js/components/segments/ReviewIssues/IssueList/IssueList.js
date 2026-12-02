@@ -81,7 +81,9 @@ export const IssueList = ({issues}) => {
     <div className={styles.list}>
       <SegmentedControl
         name={`issues-revision-${segment.sid}`}
-        className={styles.tabs}
+        className={`${styles.tabs} ${
+          selectedTab === REVISION_TAB.R2 ? styles.tabsR2 : styles.tabsR1
+        }`}
         compact
         selectedId={toOptionId(selectedTab)}
         onChange={(optionId) =>

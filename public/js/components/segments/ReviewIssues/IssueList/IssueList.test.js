@@ -91,3 +91,15 @@ describe('with a second revision', () => {
     expect(screen.getByLabelText('R2 issues (0)')).toBeChecked()
   })
 })
+
+test('colours the active tab after its revision', () => {
+  setConfig({secondRevisionsCount: 1, revisionNumber: 1})
+  const {container} = renderList([makeIssue()])
+  // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
+  const tabs = container.querySelector('.tabs')
+  expect(tabs).toHaveClass('tabsR1')
+  expect(tabs).not.toHaveClass('tabsR2')
+
+  fireEvent.click(screen.getByLabelText('R2 issues (0)'))
+  expect(tabs).toHaveClass('tabsR2')
+})

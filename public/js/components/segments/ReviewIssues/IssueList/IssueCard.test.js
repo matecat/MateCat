@@ -189,3 +189,20 @@ test('keeps the comments closed for an issue just filed on the whole segment', (
     screen.queryByPlaceholderText('Add a comment + press Enter'),
   ).not.toBeInTheDocument()
 })
+
+test('marks the button of the open comments or edit form as active', () => {
+  const {value, rerender} = renderCard()
+  expect(screen.getByTitle('Comments')).not.toHaveClass('actionActive')
+
+  fireEvent.click(screen.getByTitle('Comments'))
+  expect(screen.getByTitle('Comments')).toHaveClass('actionActive')
+
+  rerender(
+    <ApplicationWrapperContext.Provider value={{userInfo}}>
+      <ReviewIssuesContext.Provider value={{...value, editingIssueId: 1}}>
+        <IssueCard issue={makeIssue()} />
+      </ReviewIssuesContext.Provider>
+    </ApplicationWrapperContext.Provider>,
+  )
+  expect(screen.getByTitle('Edit issue')).toHaveClass('actionActive')
+})

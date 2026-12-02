@@ -91,10 +91,11 @@ export const IssueCard = ({issue}) => {
           <div className={styles.cardActions}>
             <Button
               type={BUTTON_TYPE.ICON}
-              mode={BUTTON_MODE.GHOST}
+              mode={BUTTON_MODE.BASIC}
               size={BUTTON_SIZE.ICON_SMALL}
               onClick={toggleComments}
               active={comments.open}
+              className={comments.open ? styles.actionActive : undefined}
               title="Comments"
             >
               {hasComments ? (
@@ -107,17 +108,18 @@ export const IssueCard = ({issue}) => {
               <>
                 <Button
                   type={BUTTON_TYPE.ICON}
-                  mode={BUTTON_MODE.GHOST}
+                  mode={BUTTON_MODE.BASIC}
                   size={BUTTON_SIZE.ICON_SMALL}
                   onClick={toggleEdit}
                   active={isEditing}
+                  className={isEditing ? styles.actionActive : undefined}
                   title="Edit issue"
                 >
                   <IconEdit size={18} />
                 </Button>
                 <Button
                   type={BUTTON_TYPE.ICON}
-                  mode={BUTTON_MODE.GHOST}
+                  mode={BUTTON_MODE.BASIC}
                   size={BUTTON_SIZE.ICON_SMALL}
                   onClick={() => deleteIssue(issue)}
                   title="Delete issue"
