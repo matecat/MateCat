@@ -15,9 +15,9 @@ const HINTS = {
   system: 'Matecat follows the light or dark setting of your device.',
 }
 
-// Light / Dark / System switch, used in the user menu and in the profile
-// modal. SegmentedControl uses the option id as the input id, so the ids
-// carry `name` to stay unique when both controls are in the page.
+// Light / Dark / System switch of the profile modal. SegmentedControl uses the
+// option id as the input id, so the ids carry `name` to stay unique in the
+// page.
 export const ThemeControl = ({
   name,
   labelledBy,
