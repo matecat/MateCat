@@ -35,7 +35,7 @@ export const DatePicker = ({selected, onChange}) => {
           </Button>
 
           <span className="datepicker-month">
-            {date.toLocaleDateString(undefined, {
+            {date.toLocaleDateString('en-US', {
               month: 'long',
               year: 'numeric',
             })}
