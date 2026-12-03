@@ -1,0 +1,44 @@
+// Building blocks shared by the side panels of a segment (issues, comments).
+// Mixins only: @use-ing this file emits no CSS of its own.
+@use 'tokens/colors';
+@use 'commons/variables';
+
+// Grey well that holds the cards
+@mixin list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  background-color: colors.$grey50;
+  border-radius: variables.$border-radius-default;
+}
+
+// Scrolling part of a list
+@mixin scroll($max-height: 300px) {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: $max-height;
+  overflow-y: auto;
+}
+
+// White card inside a list
+@mixin card {
+  background-color: colors.$white;
+  border: 1px solid colors.$grey100;
+  border-radius: 6px;
+  transition: border-color 0.2s ease;
+}
+
+// Small uppercase label above a group of cards or rows
+@mixin group-label {
+  padding: 4px 4px 0;
+  font-size: 12px;
+  font-weight: variables.$font-weight-bold;
+  color: colors.$grey600;
+  text-transform: uppercase;
+}
+
+@mixin muted {
+  color: colors.$grey600;
+}

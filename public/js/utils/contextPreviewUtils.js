@@ -4,12 +4,18 @@ import {
 } from '../components/segments/utils/DraftMatecatUtils/tagUtils'
 import {Base64} from 'js-base64'
 import {findElementByMetadata} from './contextPreviewLookup'
+import {
+  BLOCK_SELECTOR,
+  SEGMENT_SIDS_ATTR,
+  findElementByTextMatch,
+} from './contextPreviewTextMatch'
+
+export {findElementByTextMatch}
 
 const containerMaps = new WeakMap()
 
 const HIGHLIGHT_CLASS = 'context-preview-highlight'
 const HIGHLIGHT_ACTIVE_CLASS = 'context-preview-highlight--active'
-const SEGMENT_SIDS_ATTR = 'data-context-sids'
 
 /**
  * Returns the list of SIDs associated with an element, or [] if none.
@@ -321,19 +327,6 @@ export const setActiveHighlight = (container, activeIndex) => {
 }
 
 /**
- * Selector for block-level elements that correspond to XLIFF trans-units.
- * Okapi treats these as segment boundaries; inline elements (a, span,
- * strong, etc.) become <g> tags *inside* a trans-unit and must NOT appear
- * here.
- *
- * `div` is included because Okapi extracts text from <div> elements that
- * contain only inline content (e.g. `<div><a>Surfing</a></div>`).
- * Outer wrapper <div> elements are not a problem because we skip elements
- * that already contain tagged descendants (longest-first processing).
- */
-const BLOCK_SELECTOR = 'p, h1, h2, h3, h4, h5, h6, li, td, th, div, title'
-
-/**
  * Tags for elements that represent meaningful content blocks in the document.
  * Used to resolve clicks to segment-level granularity.
  */
@@ -601,19 +594,6 @@ export const getSegmentNodeMap = (container) =>
  * @param {Object}  [options]
  * @param {boolean} [options.replaceWithTarget=false] - Substitute matched text with target
  */
-export const findElementByTextMatch = (container, searchText, {allowTagged = false} = {}) => {
-  if (!container || !searchText) return null
-  const needle = searchText.replace(/\s+/g, ' ').trim().toLowerCase()
-  if (!needle) return null
-  for (const el of container.querySelectorAll(BLOCK_SELECTOR)) {
-    if (!allowTagged && el.hasAttribute(SEGMENT_SIDS_ATTR)) continue
-    if (el.querySelector(`[${SEGMENT_SIDS_ATTR}]`)) continue
-    const text = el.textContent.replace(/\s+/g, ' ').trim().toLowerCase()
-    if (text === needle) return el
-  }
-  return null
-}
-
 export const tagSegments = (
   container,
   segments,

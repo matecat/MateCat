@@ -13,13 +13,52 @@ import {
   BUTTON_SIZE,
   BUTTON_TYPE,
 } from '../common/Button/Button'
-import {Checkbox, CHECKBOX_STATE} from '../common/Checkbox'
+import {Checkbox, CHECKBOX_SIZE, CHECKBOX_STATE} from '../common/Checkbox'
 import Trash from '../../../img/icons/Trash'
 import Check from '../../../img/icons/Check'
 import commonUtils from '../../utils/commonUtils'
-import IconClose from '../../../img/icons/IconClose'
+import {
+  formatPanelDate,
+  SegmentSidePanel,
+  SidePanelSection,
+} from './SegmentSidePanel'
+import styles from './SegmentCommentsContainer.module.scss'
+import {escapeHtml} from '../../utils/escapeHtml'
 
 const MESSAGE_TYPE = {resolve: 2, comment: 1}
+
+// source_page of a comment: the phase its author wrote it from
+const ROLE_BY_SOURCE_PAGE = {
+  1: '(translator)',
+  2: '(revisor)',
+  3: '(2nd pass revisor)',
+}
+
+/**
+ * Comments split into threads: a thread runs while the comments share a
+ * thread_id, and is resolved when its last message resolves it.
+ */
+const groupIntoThreads = (comments) =>
+  comments
+    .reduce((threads, comment) => {
+      const current = threads[threads.length - 1]
+      if (current && current.id === comment.thread_id) {
+        current.comments.push(comment)
+      } else {
+        threads.push({
+          id: comment.thread_id,
+          key: `thread-${comment.thread_id ?? 'open'}-${comment.id}`,
+          comments: [comment],
+        })
+      }
+      return threads
+    }, [])
+    .map((thread) => ({
+      ...thread,
+      resolved:
+        Number(thread.comments[thread.comments.length - 1].message_type) ===
+        MESSAGE_TYPE.resolve,
+    }))
 
 const nl2br = (str) =>
   (str + '').replace(/([^>\r\n]?)(\r\n|\n\r|\r|\n)/g, '$1<br />$2')
@@ -121,8 +160,8 @@ const SegmentCommentsContainer = () => {
   })
 
   const closeComments = (e) => {
-    e.preventDefault()
-    e.stopPropagation()
+    e?.preventDefault()
+    e?.stopPropagation()
     SegmentActions.closeSegmentComment(sid)
   }
 
@@ -188,158 +227,80 @@ const SegmentCommentsContainer = () => {
       const id = rawId === 'team' ? rawId : parseInt(rawId)
       const user = findUser(id)
       if (!user) return match
-      return `<span contenteditable="false" class="tagging-item" data-id="${id}">${user.first_name} ${user.last_name}</span>`
+      // Names are stored as typed, so they must be escaped before they enter
+      // markup rendered with dangerouslySetInnerHTML.
+      return `<span contenteditable="false" class="tagging-item" data-id="${escapeHtml(id)}">${escapeHtml(user.first_name)} ${escapeHtml(user.last_name)}</span>`
     })
   }
 
-  let htmlComments
-  if (comments.length > 0) {
-    let threadWrap = [],
-      threadId = 0,
-      count = 0,
-      threadClass
-    const commentsHtml = []
-    let deleteButton, resolveButton
+  const threads = groupIntoThreads(comments)
+  const lastComment = comments[comments.length - 1]
+  const isLastThreadOpen =
+    lastComment && Number(lastComment.message_type) !== MESSAGE_TYPE.resolve
+  const commentCount = comments.filter(
+    ({message_type}) => Number(message_type) === MESSAGE_TYPE.comment,
+  ).length
 
-    comments.forEach((comment, i) => {
-      if (comment.thread_id !== threadId) {
-        // start a new thread
-        if (threadWrap.length > 0) {
-          commentsHtml.push(
-            <div
-              key={'thread-' + i}
-              className={'comment-thread comment-clearfix ' + threadClass}
-              data-count={count}
-            >
-              {threadWrap}
-            </div>,
-          )
-          count = 0
-        }
-        threadWrap = []
-      }
-      if (Number(comment.message_type) === MESSAGE_TYPE.comment) count++
-
-      if (Number(comment.message_type) === MESSAGE_TYPE.resolve) {
-        threadClass = 'comment-thread-resolved'
-        threadWrap.push(
-          <div className="comment-resolved" key={'comment-' + i}>
-            <span className="comment-resolved-label">
-              {comment.is_anonymous === 0 && (
-                <span className="comment-username comment-resolvedby">
-                  {comment.full_name}
-                </span>
-              )}
-              <span className="">
-                {' '}
-                {comment.is_anonymous === 0 ? 'm' : 'M'}arked as resolved
-              </span>
+  const renderComment = (comment, index) => {
+    const key = comment.id ?? `comment-${index}`
+    if (Number(comment.message_type) === MESSAGE_TYPE.resolve) {
+      return (
+        <div className={styles.resolved} key={key}>
+          <Check size={14} />
+          {comment.is_anonymous === 0 ? (
+            <span>
+              <b>{comment.full_name}</b> marked as resolved
             </span>
-          </div>,
-        )
-      } else {
-        threadClass = 'comment-thread-active'
-        const text = parseCommentHtml(nl2br(comment.message))
-        const formattedDate = new Date(
-          comment.timestamp ? comment.timestamp * 1000 : comment.create_date,
-        )
-          .toString()
-          .split('(')[0]
-          .trim()
-        const isAuthorOfLastComment =
-          comments[comments.length - 1].id === comment.id &&
-          comment.uid === userInfo?.user.uid &&
-          comment.source_page == config.revisionNumber + 1
-        deleteButton = isAuthorOfLastComment ? (
-          <Button
-            type={BUTTON_TYPE.DEFAULT}
-            mode={BUTTON_MODE.GHOST}
-            size={BUTTON_SIZE.ICON_XSMALL}
-            onClick={deleteComment}
-          >
-            <Trash size={20} />
-          </Button>
-        ) : (
-          ''
-        )
-        threadWrap.push(
-          <div className="comment-item comment-clearfix" key={'comment-' + i}>
-            <div className="bc-show-comment-top">
-              {comment.is_anonymous === 1 ? (
-                <div className="comment-label comment-username comment-username-label comment-truncate">
-                  {comment.full_name}
-                </div>
-              ) : (
-                <div className="comment-label comment-username comment-username-label comment-truncate">
-                  {comment.full_name}
-                  <span>
-                    {' '}
-                    {comment.source_page === 1
-                      ? '(translator)'
-                      : comment.source_page === 2
-                        ? '(revisor)'
-                        : '(2nd pass revisor)'}
-                  </span>
-                </div>
-              )}
-              {deleteButton}
-            </div>
-            <div className="comment-info-wrap comment-clearfix">
-              <span className="comment-info comment-time pull-left">
-                {formattedDate}
-              </span>
-            </div>
-            <p
-              className="comment-body"
-              dangerouslySetInnerHTML={{__html: text}}
-            />
-          </div>,
-        )
-      }
-
-      threadId = comment.thread_id
-    })
-
-    // Thread is not resolved
-    if (
-      !isUndefined(comments.length - 1) &&
-      !(
-        parseInt(comments[comments.length - 1].message_type) ===
-        MESSAGE_TYPE.resolve
-      )
-    ) {
-      resolveButton = (
-        <Button
-          type={BUTTON_TYPE.DEFAULT}
-          mode={BUTTON_MODE.OUTLINE}
-          size={BUTTON_SIZE.SMALL}
-          onClick={resolveThread}
-        >
-          <Check size={16} /> Resolve
-        </Button>
-      )
-    }
-    if (threadWrap.length > 0) {
-      commentsHtml.push(
-        <div
-          key={'thread-' + 900}
-          className={'comment-thread comment-clearfix ' + threadClass}
-          data-count={count}
-        >
-          {threadWrap}
-          <div className={'comment-thread-footer'}>
-            {resolveButton && resolveThreadError ? (
-              <span className="comment-warnings">
-                Oops, the thread could not be resolved. Please try again later.
-              </span>
-            ) : null}
-            {resolveButton}
-          </div>
-        </div>,
+          ) : (
+            <span>Marked as resolved</span>
+          )}
+        </div>
       )
     }
 
-    htmlComments = commentsHtml
+    const canDelete =
+      lastComment.id === comment.id &&
+      comment.uid === userInfo?.user.uid &&
+      comment.source_page == config.revisionNumber + 1
+
+    return (
+      <div className={styles.card} key={key} data-testid="comment-card">
+        <div className={styles.cardHeader}>
+          <span className={styles.author} title={comment.full_name}>
+            {comment.full_name}
+            {comment.is_anonymous !== 1 && (
+              <span className={styles.role}>
+                {' '}
+                {ROLE_BY_SOURCE_PAGE[comment.source_page] ??
+                  ROLE_BY_SOURCE_PAGE[3]}
+              </span>
+            )}
+          </span>
+          {canDelete && (
+            <Button
+              type={BUTTON_TYPE.ICON}
+              mode={BUTTON_MODE.GHOST}
+              size={BUTTON_SIZE.ICON_SMALL}
+              onClick={deleteComment}
+              title="Delete comment"
+            >
+              <Trash size={18} />
+            </Button>
+          )}
+        </div>
+        <span className={styles.date}>
+          {formatPanelDate(
+            comment.timestamp ? Number(comment.timestamp) : comment.create_date,
+          )}
+        </span>
+        <p
+          className={styles.body}
+          dangerouslySetInnerHTML={{
+            __html: parseCommentHtml(nl2br(comment.message)),
+          }}
+        />
+      </div>
+    )
   }
 
   const userMentionData =
@@ -358,89 +319,115 @@ const SegmentCommentsContainer = () => {
 
   return (
     <div className="comment-balloon-outer">
-      <div className="comment-balloon-inner">
-        <div className="comment-triangle comment-open-view comment-re-messages" />
-        <Button
-          type={BUTTON_TYPE.ICON}
-          size={BUTTON_SIZE.ICON_XSMALL}
-          className="comment-close-btn"
-          onClick={closeComments}
-        >
-          <IconClose size={16} />
-        </Button>
-        {comments.length > 0 && (
-          <div className="comments-wrap-container">
-            <div className="comments-wrap" ref={wrapRef}>
-              {htmlComments}
+      <SegmentSidePanel
+        title="Comments"
+        count={commentCount}
+        onClose={closeComments}
+      >
+        {threads.length > 0 && (
+          <div className={styles.list}>
+            <div className={styles.scroll} ref={wrapRef}>
+              {threads.map((thread, index) => {
+                const isLast = index === threads.length - 1
+                return (
+                  <div
+                    key={thread.key}
+                    className={[
+                      styles.thread,
+                      thread.resolved && styles.threadResolved,
+                    ]
+                      .filter(Boolean)
+                      .join(' ')}
+                    data-testid={
+                      thread.resolved ? 'thread-resolved' : 'thread-open'
+                    }
+                  >
+                    {thread.comments.map(renderComment)}
+                    {isLast && isLastThreadOpen && (
+                      <div className={styles.threadFooter}>
+                        {resolveThreadError && (
+                          <span className={styles.error}>
+                            Oops, the thread could not be resolved. Please try
+                            again later.
+                          </span>
+                        )}
+                        <Button
+                          type={BUTTON_TYPE.DEFAULT}
+                          mode={BUTTON_MODE.OUTLINE}
+                          size={BUTTON_SIZE.SMALL}
+                          onClick={resolveThread}
+                        >
+                          <Check size={16} /> Resolve
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                )
+              })}
             </div>
           </div>
         )}
 
-        <div className="comment-thread comment-post-wrap comment-clearfix comment-first-input">
-          <div className="comment-post">
-            <span className="comment-label comment-username comment-username-label comment-truncate comment-anonymous-label">
-              {authorLabel}
-            </span>
-            <MentionsInput
-              inputRef={commentInputRef}
-              value={mentionsInputValue}
-              onKeyDown={onKeyDown}
-              onChange={handleChangeMentionsInputValue}
-              placeholder="Write a comment..."
-              className="comment-input comment-textarea"
-              suggestionsPortalHost={document.body}
+        <SidePanelSection
+          id={`comment-author-${sid}`}
+          title={authorLabel}
+          divider={false}
+        >
+          <MentionsInput
+            inputRef={commentInputRef}
+            value={mentionsInputValue}
+            onKeyDown={onKeyDown}
+            onChange={handleChangeMentionsInputValue}
+            placeholder="Write a comment..."
+            className="comment-input comment-textarea"
+            suggestionsPortalHost={document.body}
+          >
+            <Mention
+              type="user"
+              trigger="@"
+              data={userMentionData}
+              className="tagging-item-textarea"
+              markup="{@__id__||__display__@}"
+              displayTransform={function (id, display) {
+                return display || id
+              }}
+              onAdd={() => saveDraft()}
+              onRemove={() => null}
+              isLoading={false}
+              appendSpaceOnAdd={false}
+            />
+          </MentionsInput>
+          <div className={styles.composerFooter}>
+            <Checkbox
+              className={styles.anonymous}
+              size={CHECKBOX_SIZE.SMALL}
+              onChange={(value) => {
+                setAnonymousComments(value)
+                commonUtils.addInStorage(localStorageKey, value)
+              }}
+              label={'Post your comment anonymously'}
+              value={
+                anonymousComments
+                  ? CHECKBOX_STATE.CHECKED
+                  : CHECKBOX_STATE.UNCHECKED
+              }
+            />
+            <Button
+              type={BUTTON_TYPE.PRIMARY}
+              size={BUTTON_SIZE.SMALL}
+              onClick={sendComment}
+              disabled={!mentionsInputValue}
             >
-              <Mention
-                type="user"
-                trigger="@"
-                data={userMentionData}
-                className="tagging-item-textarea"
-                markup="{@__id__||__display__@}"
-                displayTransform={function (id, display) {
-                  return display || id
-                }}
-                onAdd={() => saveDraft()}
-                onRemove={() => null}
-                isLoading={false}
-                appendSpaceOnAdd={false}
-              />
-            </MentionsInput>
-            <div className="comment-bottom">
-              <div>
-                <Checkbox
-                  onChange={(value) => {
-                    setAnonymousComments(value)
-                    commonUtils.addInStorage(localStorageKey, value)
-                  }}
-                  label={'Post your comment anonymously'}
-                  value={
-                    anonymousComments
-                      ? CHECKBOX_STATE.CHECKED
-                      : CHECKBOX_STATE.UNCHECKED
-                  }
-                />
-              </div>
-              <Button
-                type={BUTTON_TYPE.PRIMARY}
-                size={BUTTON_SIZE.STANDARD}
-                onClick={sendComment}
-                disabled={!mentionsInputValue}
-              >
-                Comment
-              </Button>
-            </div>
-            {sendCommentError ? (
-              <div className="comment-ajax-wrap">
-                <span className="comment-warnings">
-                  Oops, something went wrong. Please try again later.
-                </span>
-              </div>
-            ) : null}
-
-            <div></div>
+              Comment
+            </Button>
           </div>
-        </div>
-      </div>
+          {sendCommentError && (
+            <span className={styles.error}>
+              Oops, something went wrong. Please try again later.
+            </span>
+          )}
+        </SidePanelSection>
+      </SegmentSidePanel>
     </div>
   )
 }

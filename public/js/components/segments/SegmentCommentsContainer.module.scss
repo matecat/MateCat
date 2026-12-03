@@ -1,0 +1,103 @@
+@use 'tokens/colors';
+@use 'commons/variables';
+@use 'SegmentSidePanel/sidePanel';
+
+.list {
+  @include sidePanel.list;
+}
+
+.scroll {
+  @include sidePanel.scroll(260px);
+  gap: 8px;
+}
+
+.thread {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  & + & {
+    padding-top: 8px;
+    border-top: 1px solid colors.$grey100;
+  }
+}
+
+.threadResolved .card {
+  background-color: rgba(colors.$green300, 0.15);
+  border-color: colors.$green200;
+}
+
+.card {
+  @include sidePanel.card;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 8px 8px;
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 28px;
+}
+
+.author {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: variables.$font-weight-bold;
+}
+
+.role {
+  @include sidePanel.muted;
+  font-weight: variables.$font-weight-regular;
+}
+
+.date {
+  @include sidePanel.muted;
+  font-size: 12px;
+  font-style: italic;
+}
+
+.body {
+  margin: 4px 0 0;
+  color: colors.$grey1300;
+  word-wrap: break-word;
+}
+
+.resolved {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 4px;
+  color: colors.$green800;
+  font-size: 12px;
+}
+
+.threadFooter {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.composerFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.anonymous {
+  color: colors.$grey600;
+  font-size: variables.$font-size-xsmall;
+}
+
+.error {
+  color: colors.$red400;
+  font-size: variables.$font-size-xsmall;
+}
