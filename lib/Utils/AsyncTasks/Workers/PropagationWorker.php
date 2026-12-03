@@ -14,6 +14,8 @@ use Plugins\Features\TranslationVersions\Model\TranslationVersionDao;
 use ReflectionException;
 use Utils\ActiveMQ\AMQHandler;
 use Utils\ActiveMQ\BulkActionCompletedMessage;
+use Utils\ActiveMQ\NotificationContext;
+use Utils\ActiveMQ\SegmentsUpdatedMessage;
 use Utils\Logger\MatecatLogger;
 use Utils\TaskRunner\Commons\AbstractElement;
 use Utils\TaskRunner\Commons\AbstractWorker;
@@ -173,13 +175,22 @@ class PropagationWorker extends AbstractWorker
 
             // Only this branch writes, so only this branch notifies: every other run of the worker
             // would announce a propagation that changed nothing, once per saved translation.
+            $propagatedIds = array_map(
+                static fn($segment): int => (int)$segment['id_segment'],
+                $propagationTotalStruct->getAllToPropagate()
+            );
+
+            $this->createSegmentsUpdatedNotifier()->notify(
+                (int)$propagatorSegment['id_job'],
+                SegmentsUpdatedMessage::ACTION_PROPAGATION,
+                $propagatedIds,
+                ($structures['notification'] ?? null) instanceof NotificationContext ? $structures['notification'] : new NotificationContext(),
+            );
+
             $this->publishCompletion(BulkActionCompletedMessage::build(
                 $structures['job'],
                 BulkActionCompletedMessage::ACTION_PROPAGATION,
-                array_map(
-                    static fn($segment): int => (int)$segment['id_segment'],
-                    $propagationTotalStruct->getAllToPropagate()
-                ),
+                $propagatedIds,
                 $propagatorSegment['status'],
             ));
         }
@@ -200,7 +211,8 @@ class PropagationWorker extends AbstractWorker
             'job' => new JobStruct($paramsArray['job']),
             'project' => new ProjectStruct($paramsArray['project']),
             'propagationAnalysis' => new PropagationTotalStruct($paramsArray['propagationAnalysis']),
-            'execute_update' => $params->execute_update
+            'execute_update' => $params->execute_update,
+            'notification' => NotificationContext::fromArray($paramsArray['notification'] ?? null),
         ];
     }
 

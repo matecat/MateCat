@@ -5,7 +5,7 @@ namespace Controller\API\App;
 use Controller\Abstracts\AbstractStatefulKleinController;
 use Controller\API\Commons\Validators\ChunkPasswordValidator;
 use Controller\API\Commons\Validators\LoginValidator;
-use Controller\Traits\PublishesBulkActionCompletedTrait;
+use Controller\Traits\PublishesSocketNotificationsTrait;
 use DomainException;
 use Exception;
 use InvalidArgumentException;
@@ -41,7 +41,7 @@ use Utils\Tools\Utils;
 
 class GetSearchController extends AbstractStatefulKleinController
 {
-    use PublishesBulkActionCompletedTrait;
+    use PublishesSocketNotificationsTrait;
 
     private JobStruct $chunk;
 
@@ -131,12 +131,9 @@ class GetSearchController extends AbstractStatefulKleinController
         ));
 
         // Every segment's scope has committed by now. `segments` lists every search hit, skipped
-        // ones included, so the message names only the committed ones.
-        $this->publishBulkActionCompleted(
-            $this->chunk,
-            BulkActionCompletedMessage::ACTION_REPLACE_ALL,
-            array_map(static fn(SegmentTranslationStruct $translation): int => (int)$translation->id_segment, $committed)
-        );
+        // ones included, so the messages name only the committed ones.
+        $committedIds = array_map(static fn(SegmentTranslationStruct $translation): int => (int)$translation->id_segment, $committed);
+        $this->publishBulkWrite($this->chunk, BulkActionCompletedMessage::ACTION_REPLACE_ALL, $committedIds);
 
         $this->response->json([
             "errors" => [],
@@ -157,14 +154,13 @@ class GetSearchController extends AbstractStatefulKleinController
         $request = $this->validateTheRequest();
         $shr = $this->getReplaceHistory((int)$this->chunk->id);
         $search_results = $this->getSegmentForUndoReplaceAll($shr);
-        $this->undoSegments($search_results, (int)$this->chunk->id, $request['queryParams'], true);
+        $committed = $this->undoSegments($search_results, (int)$this->chunk->id, $request['queryParams'], true);
         $shr->undo();
 
-        $this->publishBulkActionCompleted(
-            $this->chunk,
-            BulkActionCompletedMessage::ACTION_UNDO_REPLACE_ALL,
-            array_map(static fn(array $row): int => (int)$row['id_segment'], $search_results)
-        );
+        // A history row whose segment is gone or belongs to another job is skipped by the undo, so
+        // the messages name only what it wrote.
+        $committedIds = array_map(static fn(SegmentTranslationStruct $translation): int => (int)$translation->id_segment, $committed);
+        $this->publishBulkWrite($this->chunk, BulkActionCompletedMessage::ACTION_UNDO_REPLACE_ALL, $committedIds);
 
         $this->response->json([
             'success' => true
@@ -587,17 +583,20 @@ class GetSearchController extends AbstractStatefulKleinController
      * @param int $id_job
      * @param SearchQueryParamsStruct $queryParams
      * @param bool $isHistoryReplay
+     *
+     * @return array<int, SegmentTranslationStruct> the rows the undo committed
      * @throws NotFoundException
      * @throws ReflectionException
      * @throws TypeError
      * @throws Exception
+     * @throws Throwable see updateSegments()
      */
     private function undoSegments(
         array $search_results,
         int $id_job,
         SearchQueryParamsStruct $queryParams,
         bool $isHistoryReplay = false
-    ): void {
+    ): array {
         // One read per job instead of one per row. The rows carry their own id_job — a replace
         // event records the job it was applied to — so they are grouped by job and each group read
         // with its own id list. Indexing on the PAIR keeps a segment id that appears under a
@@ -636,7 +635,7 @@ class GetSearchController extends AbstractStatefulKleinController
                 )
             );
         }
-        $this->updateSegments($result, $id_job, $queryParams, $isHistoryReplay);
+        return $this->updateSegments($result, $id_job, $queryParams, $isHistoryReplay);
     }
 
     /**

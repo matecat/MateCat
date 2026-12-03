@@ -9,6 +9,7 @@ use Controller\API\V2\SegmentTranslationIssueController;
 use Klein\Request;
 use Klein\Response;
 use Matecat\TestHelpers\AbstractTest;
+use Matecat\TestHelpers\RecordingSegmentIssuesUpdatedPublisher;
 use Model\DataAccess\Database;
 use Model\Exceptions\NotFoundException;
 use Model\Jobs\JobDao;
@@ -23,6 +24,8 @@ use PHPUnit\Framework\MockObject\MockObject;
 use Plugins\Features\ReviewExtended\TranslationIssueModel;
 use ReflectionClass;
 use RuntimeException;
+use Utils\ActiveMQ\SegmentIssuesUpdatedMessage;
+use Utils\ActiveMQ\SegmentIssuesUpdatedPublisher;
 use Utils\Constants\SourcePages;
 use Utils\Logger\MatecatLogger;
 
@@ -33,8 +36,15 @@ class TestableSegmentTranslationIssueController extends SegmentTranslationIssueC
 
     public ?EntryStruct $capturedIssue = null;
 
+    public ?RecordingSegmentIssuesUpdatedPublisher $issuesPublisher = null;
+
     public function __construct()
     {
+    }
+
+    protected function createSegmentIssuesUpdatedPublisher(): SegmentIssuesUpdatedPublisher
+    {
+        return $this->issuesPublisher ?? parent::createSegmentIssuesUpdatedPublisher();
     }
 
     protected function _getSegmentTranslationIssueModel(int $id_job, string $password, EntryStruct $issue): TranslationIssueModel
@@ -104,6 +114,8 @@ class SegmentTranslationIssueControllerTest extends AbstractTest
         $this->reflector->getProperty('response')->setValue($this->controller, $this->responseMock);
         $this->reflector->getProperty('database')->setValue($this->controller, obtainTestDatabase());
         $this->reflector->getProperty('logger')->setValue($this->controller, $loggerMock);
+
+        $this->controller->issuesPublisher = new RecordingSegmentIssuesUpdatedPublisher(obtainTestDatabase(), $loggerMock);
 
         $this->seedFixtures();
         $this->setControllerUser(self::USER_UID);
@@ -429,6 +441,14 @@ class SegmentTranslationIssueControllerTest extends AbstractTest
             ->with(200);
 
         $this->controller->delete();
+
+        $calls = $this->controller->issuesPublisher->calls;
+        $this->assertCount(1, $calls, 'every tab on the chunk hears about the deleted issue');
+        $this->assertSame(SegmentIssuesUpdatedMessage::ACTION_DELETE, $calls[0]['action']);
+        $this->assertSame(1, $calls[0]['id_segment']);
+        $this->assertSame([990030], $calls[0]['id_issues']);
+        $this->assertNull($calls[0]['issue']);
+        $this->assertSame(self::USER_UID, $calls[0]['actor']?->uid);
     }
 
     // ─── update() ────────────────────────────────────────────────
@@ -663,6 +683,12 @@ class SegmentTranslationIssueControllerTest extends AbstractTest
             }));
 
         $this->controller->createComment();
+
+        $calls = $this->controller->issuesPublisher->calls;
+        $this->assertCount(1, $calls);
+        $this->assertSame(SegmentIssuesUpdatedMessage::ACTION_COMMENT, $calls[0]['action']);
+        $this->assertSame([990030], $calls[0]['id_issues']);
+        $this->assertIsArray($calls[0]['issue']);
     }
 
     // ─── getVersionNumber() ──────────────────────────────────────
@@ -716,6 +742,7 @@ class SegmentTranslationIssueControllerTest extends AbstractTest
             'comment' => 'test issue',
             'password' => self::REVIEW_PASSWORD,
             'revision_number' => 1,
+            'client_id' => 'tab-1',
         ]);
 
         $savedStruct = new EntryStruct();
@@ -749,6 +776,15 @@ class SegmentTranslationIssueControllerTest extends AbstractTest
             }));
 
         $this->controller->create();
+
+        $calls = $this->controller->issuesPublisher->calls;
+        $this->assertCount(1, $calls, 'every tab on the chunk hears about the new issue');
+        $this->assertSame(SegmentIssuesUpdatedMessage::ACTION_ADD, $calls[0]['action']);
+        $this->assertSame(1, $calls[0]['id_segment']);
+        $this->assertSame([990099], $calls[0]['id_issues']);
+        $this->assertSame('tab-1', $calls[0]['client_id']);
+        $this->assertSame(self::JOB_PASSWORD, $calls[0]['chunk']->password, 'The room is the chunk, never the review password');
+        $this->assertSame(990099, (int)$calls[0]['issue']['id']);
     }
 
     #[Test]

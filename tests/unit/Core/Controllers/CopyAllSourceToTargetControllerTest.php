@@ -31,6 +31,7 @@ use ReflectionException;
 use TypeError;
 use Utils\ActiveMQ\AMQHandler;
 use Utils\ActiveMQ\BulkActionCompletedMessage;
+use Utils\ActiveMQ\SegmentsUpdatedMessage;
 use Utils\Constants\SourcePages;
 use Utils\Registry\AppConfig;
 use Utils\Logger\MatecatLogger;
@@ -112,6 +113,7 @@ class CopyAllSourceToTargetControllerTest extends AbstractTest
         $user->uid   = $this->userId(self::BASE);
         $user->email = $this->ownerEmail(self::BASE);
         $this->setProp('user', $user);
+        $this->setProp('userIsLogged', true);
 
         $this->setProp('logger', $this->createMock(MatecatLogger::class));
         $this->setProp('featureSet', new FeatureSet($this->createStub(\Model\DataAccess\IDatabase::class)));
@@ -193,6 +195,11 @@ class CopyAllSourceToTargetControllerTest extends AbstractTest
         $this->seedConnection()->exec(
             "DELETE FROM project_metadata WHERE id_project = " . $this->projectId(self::BASE)
         );
+        // The socket notification reads the project's metadata after the commit, so it is cached:
+        // the raw DELETE above must not leave a feature enabled by an earlier test readable.
+        $metadataDao = new MetadataDao(obtainTestDatabase());
+        $metadataDao->destroyMetadataCache($this->projectId(self::BASE));
+        $metadataDao->destroyMetadataCache($this->projectId(self::BASE), 'features');
         // The shared fragment cleaner removes only the single reserved segment id. The
         // multi-segment characterisation below seeds extras against the same reserved file, so
         // they are cleaned by file - still only rows this block owns.
@@ -697,11 +704,14 @@ class CopyAllSourceToTargetControllerTest extends AbstractTest
 
         $this->controller->copy();
 
-        $this->assertCount(1, $this->stomp->sentMessages);
-        $this->assertSame(AppConfig::$SOCKET_NOTIFICATIONS_QUEUE_NAME, $this->stomp->sentMessages[0][0]);
+        $this->assertSame(
+            [AppConfig::$SOCKET_NOTIFICATIONS_QUEUE_NAME],
+            array_values(array_unique(array_column($this->stomp->sentMessages, 0)))
+        );
 
-        $message = $this->stomp->decodedBodies()[0];
-        $this->assertSame(BulkActionCompletedMessage::TYPE, $message['_type']);
+        $bulk = $this->stomp->bodiesOfType(BulkActionCompletedMessage::TYPE);
+        $this->assertCount(1, $bulk);
+        $message = $bulk[0];
         $this->assertSame($this->jobId(self::BASE), $message['data']['id_job']);
         $this->assertSame(BulkActionCompletedMessage::ACTION_COPY_SOURCE_TO_TARGET, $message['data']['payload']['action']);
         $this->assertSame(self::JOB_PASSWORD, $message['data']['payload']['password']);
@@ -727,9 +737,49 @@ class CopyAllSourceToTargetControllerTest extends AbstractTest
 
         $this->controller->copy();
 
-        $message = $this->stomp->decodedBodies()[0];
+        $message = $this->stomp->bodiesOfType(BulkActionCompletedMessage::TYPE)[0];
         $this->assertSame([], $message['data']['payload']['segment_ids']);
         $this->assertNull($message['data']['payload']['origin']);
+        $this->assertSame([], $this->stomp->bodiesOfType(SegmentsUpdatedMessage::TYPE), 'No segment changed, no segment to send');
+    }
+
+    /**
+     * Every other tab on the chunk gets the promoted segments as get-segments renders them, read
+     * back from the database after the commit.
+     *
+     * @throws ReflectionException
+     * @throws Exception
+     * @throws TypeError
+     */
+    #[Test]
+    public function copy_sends_the_committed_state_of_the_promoted_segments_to_the_chunk_room(): void
+    {
+        $promoted = $this->seedExtraSegments([
+            ['source' => 'New one', 'status' => 'NEW'],
+            ['source' => 'Already done', 'status' => 'TRANSLATED', 'translation' => 'Fatto'],
+        ])[0];
+        $this->setRequestParams(['client_id' => 'tab-1']);
+
+        $this->controller->copy();
+
+        $updates = $this->stomp->bodiesOfType(SegmentsUpdatedMessage::TYPE);
+        $this->assertCount(1, $updates);
+        $data = $updates[0]['data'];
+        $this->assertSame($this->jobId(self::BASE), $data['id_job']);
+        $this->assertStringStartsWith('chunk:' . $this->jobId(self::BASE) . ':', $data['room']);
+
+        $payload = $data['payload'];
+        $this->assertSame(SegmentsUpdatedMessage::ACTION_COPY_SOURCE_TO_TARGET, $payload['action']);
+        $this->assertSame(self::JOB_PASSWORD, $payload['password']);
+        $this->assertSame(hash('sha256', 'tab-1'), $payload['origin']);
+        $this->assertSame($this->userId(self::BASE), $payload['actor']['uid']);
+        $this->assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{6}$/', $payload['as_of']);
+
+        $bySid = array_column($payload['segments'], null, 'sid');
+        ksort($bySid);
+        $this->assertSame([$this->segmentId(self::BASE), $promoted], array_keys($bySid));
+        $this->assertSame('DRAFT', $bySid[$promoted]['status']);
+        $this->assertSame('New one', $bySid[$promoted]['translation']);
     }
 
     /**

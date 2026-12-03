@@ -3,9 +3,11 @@
 namespace Matecat\Core\Features\ReviewExtended;
 
 use Matecat\TestHelpers\AbstractTest;
+use Matecat\TestHelpers\RecordingSegmentIssuesUpdatedPublisher;
 use Model\DataAccess\IDatabase;
 use Model\Jobs\JobStruct;
 use Model\LQA\ChunkReviewStruct;
+use Model\LQA\EntryStruct;
 use Model\LQA\EntryWithCategoryStruct;
 use Model\Projects\ProjectStruct;
 use Model\Segments\SegmentStruct;
@@ -18,6 +20,22 @@ use Plugins\Features\TranslationEvents\Model\TranslationEvent;
 use Plugins\Features\TranslationEvents\Model\TranslationEventStruct;
 use ReflectionProperty;
 use RuntimeException;
+use Utils\ActiveMQ\SegmentIssuesUpdatedMessage;
+use Utils\ActiveMQ\SegmentIssuesUpdatedPublisher;
+use Utils\Logger\MatecatLogger;
+
+/**
+ * Records the issue notifications instead of sending them.
+ */
+class RecordingReviewedWordCountModel extends ReviewedWordCountModel
+{
+    public ?RecordingSegmentIssuesUpdatedPublisher $publisher = null;
+
+    protected function createIssuesPublisher(): SegmentIssuesUpdatedPublisher
+    {
+        return $this->publisher ?? throw new RuntimeException('no publisher');
+    }
+}
 
 class ReviewedWordCountModelTest extends AbstractTest
 {
@@ -164,6 +182,33 @@ class ReviewedWordCountModelTest extends AbstractTest
 
         $model->deleteIssues();
         $this->assertTrue(true);
+    }
+
+    /**
+     * The tabs on the chunk drop the issues a status change removed. The publisher waits for the
+     * commit itself (SegmentIssuesUpdatedPublisherTest), so the model only asks.
+     */
+    #[Test]
+    public function deleteIssues_tellsTheChunkWhichIssuesItRemoved(): void
+    {
+        $first = new EntryStruct(['id' => 7, 'id_segment' => 42]);
+        $second = new EntryStruct(['id' => 8, 'id_segment' => 42]);
+        $event = $this->createStub(TranslationEvent::class);
+        $event->method('getIssuesToDelete')->willReturn([$first, $second]);
+
+        $model = $this->buildModel(event: $event, modelClass: RecordingReviewedWordCountModel::class);
+        $this->assertInstanceOf(RecordingReviewedWordCountModel::class, $model);
+        $model->publisher = new RecordingSegmentIssuesUpdatedPublisher($this->dbStub, $this->createStub(MatecatLogger::class));
+
+        $model->deleteIssues();
+
+        $this->assertCount(1, $model->publisher->calls);
+        $call = $model->publisher->calls[0];
+        $this->assertSame(SegmentIssuesUpdatedMessage::ACTION_DELETED_BY_STATUS, $call['action']);
+        $this->assertSame(42, $call['id_segment']);
+        $this->assertSame([7, 8], $call['id_issues']);
+        $this->assertSame(99, $call['chunk']->id);
+        $this->assertNull($call['client_id']);
     }
 
     // ─────────────────────────────────────────────────────────────────
@@ -640,6 +685,7 @@ class ReviewedWordCountModelTest extends AbstractTest
         ?SegmentTranslationStruct $wantedTranslation = null,
         ?array $chunkReviews = null,
         ?array $sourcePagesWithFinalRevisions = null,
+        string $modelClass = ReviewedWordCountModel::class,
     ): ReviewedWordCountModel {
         $project = $this->createStub(ProjectStruct::class);
         $project->name = 'Test Project';
@@ -705,7 +751,7 @@ class ReviewedWordCountModelTest extends AbstractTest
             $chunkReviews = [$chunkReview];
         }
 
-        $model = new ReviewedWordCountModel(
+        $model = new $modelClass(
             $event,
             $counterModel ?? $this->createStub(CounterModel::class),
             $chunkReviews,

@@ -34,6 +34,7 @@ use Utils\ActiveMQ\WorkerClient;
 use Utils\Constants\EngineConstants;
 use Utils\Constants\SourcePages;
 use Utils\Constants\TranslationStatus;
+use Utils\ActiveMQ\NotificationContext;
 use Utils\Logger\LoggerFactory;
 use Utils\LQA\QA;
 use Utils\Registry\AppConfig;
@@ -2210,7 +2211,7 @@ class SetTranslationControllerTest extends AbstractTest
             {
             }
 
-            public function propagateTranslation(SegmentTranslationStruct $translationStruct): PropagationResult
+            public function propagateTranslation(SegmentTranslationStruct $translationStruct, NotificationContext $notificationContext = new NotificationContext()): PropagationResult
             {
                 return PropagationResult::empty();
             }
@@ -2319,12 +2320,14 @@ class SetTranslationControllerTest extends AbstractTest
             {
             }
 
-            public function propagateTranslation(SegmentTranslationStruct $translationStruct): PropagationResult
+            public function propagateTranslation(SegmentTranslationStruct $translationStruct, NotificationContext $notificationContext = new NotificationContext()): PropagationResult
             {
                 return $this->propagation;
             }
         };
         $this->setNamedProperty($controller, 'VersionsHandler', $versionsHandler);
+        $this->setNamedProperty($controller, 'request', new Request([], [], [], [], [], null));
+        $this->setNamedProperty($controller, 'userIsLogged', false);
 
         $featureSet = $this->createStub(FeatureSet::class);
         $this->setNamedProperty($controller, 'featureSet', $featureSet);
@@ -2789,7 +2792,7 @@ class SetTranslationControllerTest extends AbstractTest
             {
             }
 
-            public function propagateTranslation(SegmentTranslationStruct $translationStruct): PropagationResult
+            public function propagateTranslation(SegmentTranslationStruct $translationStruct, NotificationContext $notificationContext = new NotificationContext()): PropagationResult
             {
                 return PropagationResult::empty();
             }
@@ -3041,6 +3044,10 @@ class SetTranslationControllerTest extends AbstractTest
             '});',
             'buildResult',
             'finalizeTranslation',
+            // The other tabs hear about the save only once it is committed, and before the response.
+            'publishSegmentsUpdated(',
+            'SegmentsUpdatedMessage::ACTION_SET_TRANSLATION',
+            '$this->response->json(',
         ];
         $lastPos = 0;
         foreach ($expectedCalls as $call) {

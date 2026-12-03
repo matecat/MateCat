@@ -31,6 +31,13 @@ use Plugins\Features\TranslationEvents\Model\TranslationEventStruct;
 use ReflectionException;
 use RuntimeException;
 use TypeError;
+use Utils\ActiveMQ\AMQHandler;
+use Utils\ActiveMQ\SegmentIssuesUpdatedMessage;
+use Utils\ActiveMQ\NotificationContext;
+use Utils\ActiveMQ\SegmentIssuesUpdatedPublisher;
+use Utils\ActiveMQ\SocketActor;
+use Utils\ActiveMQ\SocketQueue;
+use Utils\Logger\LoggerFactory;
 use Utils\Tools\Utils;
 use Utils\Url\CanonicalRoutes;
 
@@ -281,16 +288,50 @@ class ReviewedWordCountModel implements IReviewedWordCountModel
      *
      * @throws PDOException
      * @throws RuntimeException
+     * @throws Exception
      */
     public function deleteIssues(): void
     {
+        $deleted = [];
         foreach ($this->_event->getIssuesToDelete() as $issue) {
             $issue->addComments((new EntryCommentStruct())->getEntriesById(
                 new EntryCommentDao($this->_database),
                 $issue->id ?? throw new RuntimeException('Issue id is required for comment retrieval')
             ));
             (new EntryDao($this->_database))->deleteEntry($issue);
+            $deleted[] = (int)$issue->id;
         }
+
+        if ($deleted === []) {
+            return;
+        }
+
+        // The deletion belongs to whichever write changed the status: a save, a bulk change, a copy
+        // or a replace all, each in its own transaction. The publisher waits for that commit, so the
+        // tabs never drop issues a rollback restores.
+        $this->createIssuesPublisher()->publish(
+            $this->_chunk,
+            SegmentIssuesUpdatedMessage::ACTION_DELETED_BY_STATUS,
+            (int)$this->_segment->id,
+            $deleted,
+            new NotificationContext(null, SocketActor::fromUser($this->_event->getUser())),
+        );
+    }
+
+    /**
+     * Override in tests to record the notifications.
+     */
+    protected function createIssuesPublisher(): SegmentIssuesUpdatedPublisher
+    {
+        $handler = null;
+
+        return new SegmentIssuesUpdatedPublisher(
+            $this->_database,
+            static function (array $message) use (&$handler): void {
+                SocketQueue::publish($handler ??= new AMQHandler(), $message);
+            },
+            LoggerFactory::getLogger('feature_set')
+        );
     }
 
     /**

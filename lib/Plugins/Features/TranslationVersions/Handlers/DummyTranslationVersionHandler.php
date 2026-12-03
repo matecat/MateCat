@@ -14,6 +14,7 @@ use Model\Propagation\PropagationResult;
 use Model\Translations\SegmentTranslationStruct;
 use Plugins\Features\TranslationVersions\StoreTranslationEventParams;
 use Plugins\Features\TranslationVersions\VersionHandlerInterface;
+use Utils\ActiveMQ\NotificationContext;
 
 class DummyTranslationVersionHandler implements VersionHandlerInterface
 {
@@ -42,7 +43,7 @@ class DummyTranslationVersionHandler implements VersionHandlerInterface
      * This handler propagates nothing, so it returns the empty result rather than an empty array.
      * The distinction is the point of the type: callers read `propagatedIds` unconditionally.
      */
-    public function propagateTranslation(SegmentTranslationStruct $translationStruct): PropagationResult
+    public function propagateTranslation(SegmentTranslationStruct $translationStruct, NotificationContext $notificationContext = new NotificationContext()): PropagationResult
     {
         return PropagationResult::empty();
     }

@@ -6,6 +6,7 @@ use Controller\Abstracts\AbstractStatefulKleinController;
 use Controller\API\Commons\Exceptions\AuthenticationError;
 use Controller\API\Commons\Validators\ChunkPasswordValidator;
 use Controller\API\Commons\Validators\LoginValidator;
+use Controller\Traits\PublishesSocketNotificationsTrait;
 use DivisionByZeroError;
 use DomainException;
 use Exception;
@@ -53,6 +54,8 @@ use ReflectionException;
 use RuntimeException;
 use Throwable;
 use TypeError;
+use Utils\ActiveMQ\NotificationContext;
+use Utils\ActiveMQ\SegmentsUpdatedMessage;
 use Utils\Constants\EngineConstants;
 use Utils\Constants\JobStatus;
 use Utils\Constants\ProjectStatus;
@@ -71,6 +74,8 @@ use Utils\Tools\Utils;
 
 class SetTranslationController extends AbstractStatefulKleinController
 {
+    use PublishesSocketNotificationsTrait;
+
     /**
      * Whether the stored source of this segment is valid ICU. Decided in validateTheRequest()
      * and read by setSubFilteringBehavior() and setQaChecks(), which run later in the same
@@ -212,6 +217,14 @@ class SetTranslationController extends AbstractStatefulKleinController
         $result = $this->buildResult($new_translation, $old_translation, $propagationTotal, $check);
 
         $this->finalizeTranslation($new_translation, $old_translation, $propagationTotal, $result);
+
+        // Every other tab on the chunk shows the saved segment. The propagated repetitions follow in
+        // their own message, once the propagation worker has written them.
+        $this->publishSegmentsUpdated(
+            $this->chunk,
+            SegmentsUpdatedMessage::ACTION_SET_TRANSLATION,
+            [(int)$new_translation->id_segment]
+        );
 
         $this->response->json($result);
     }
@@ -449,7 +462,10 @@ class SetTranslationController extends AbstractStatefulKleinController
             $TPropagation['match_type'] = $oldTranslation['match_type'];
             $TPropagation['locked'] = $oldTranslation['locked'];
 
-            $propagationTotal = $versionsHandler->propagateTranslation($TPropagation);
+            $propagationTotal = $versionsHandler->propagateTranslation(
+                $TPropagation,
+                $this->requestNotificationContext()
+            );
         }
 
         if ($this->isSplittedSegment()) {

@@ -4,6 +4,7 @@ namespace Matecat\Core\Workers\TMAnalysisV2;
 
 use Exception;
 use Matecat\TestHelpers\AbstractTest;
+use Matecat\TestHelpers\RecordingSegmentsUpdatedNotifier;
 use Model\Analysis\Constants\InternalMatchesConstants;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Stub;
@@ -11,12 +12,15 @@ use ReflectionClass;
 use ReflectionParameter;
 use ReflectionProperty;
 use Utils\ActiveMQ\AMQHandler;
+use Utils\ActiveMQ\SegmentsUpdatedMessage;
+use Utils\ActiveMQ\SegmentsUpdatedNotifier;
 use Utils\AsyncTasks\Workers\Analysis\TMAnalysis\Service\AnalysisRedisService;
 use Utils\AsyncTasks\Workers\Analysis\TMAnalysis\Service\EngineService;
 use Utils\AsyncTasks\Workers\Analysis\TMAnalysis\Service\MatchProcessorService;
 use Utils\AsyncTasks\Workers\Analysis\TMAnalysis\Service\ProjectCompletionService;
 use Utils\AsyncTasks\Workers\Analysis\TMAnalysis\Service\SegmentUpdaterService;
 use Utils\AsyncTasks\Workers\Analysis\TMAnalysisWorker;
+use Utils\Logger\MatecatLogger;
 use Utils\TaskRunner\Commons\AbstractWorker;
 use Utils\TaskRunner\Commons\Context;
 use Utils\TaskRunner\Commons\Params;
@@ -34,9 +38,16 @@ class TestableTMAnalysisWorker extends TMAnalysisWorker
 {
     public array $fixedConfig = [];
 
+    public RecordingSegmentsUpdatedNotifier $notifier;
+
     protected function buildEngineConfig(QueueElement $queueElement): array
     {
         return $this->fixedConfig;
+    }
+
+    protected function createSegmentsUpdatedNotifier(): SegmentsUpdatedNotifier
+    {
+        return $this->notifier;
     }
 }
 
@@ -179,6 +190,7 @@ class TMAnalysisWorkerTest extends AbstractTest
         ]));
 
         $worker->fixedConfig = ['pid' => 100, 'segment' => 'Hello world'];
+        $worker->notifier = new RecordingSegmentsUpdatedNotifier(obtainTestDatabase(), $this->createStub(MatecatLogger::class));
 
         return $worker;
     }
@@ -617,6 +629,73 @@ class TMAnalysisWorkerTest extends AbstractTest
         $worker->process($this->makeQueueElement(['mt_qe_workflow_enabled' => false]));
 
         $this->assertSame(InternalMatchesConstants::MT, $captured['match_type']);
+    }
+
+    /**
+     * Runs one analysis whose match pre-translates the segment when $status is given, and returns
+     * the notifications the worker asked for.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function notificationsForAnalysis(?string $status, int $updateRes): array
+    {
+        $redis     = $this->createStub(AnalysisRedisService::class);
+        $engine    = $this->createStub(EngineService::class);
+        $processor = $this->createStub(MatchProcessorService::class);
+        $updater   = $this->createStub(SegmentUpdaterService::class);
+
+        $this->stubLockLoserInit($redis);
+        $redis->method('getWorkingProjects')->willReturn([]);
+
+        $engine->method('getTMMatches')->willReturn([]);
+        $engine->method('getMTTranslation')->willReturn([]);
+        $processor->method('sortMatches')->willReturn([['match' => '100%', 'created_by' => 'TM', 'memory_key' => '', 'score' => 1]]);
+        $processor->method('calculateWordDiscount')->willReturn([InternalMatchesConstants::TM_100, 0.0, 2.0]);
+        $processor->method('postProcessMatch')->willReturn([
+            'suggestion' => 'tradotto', 'warning' => 0, 'serialized_errors_list' => '',
+        ]);
+        $processor->method('determinePreTranslateStatus')
+            ->willReturnCallback(static fn(array $d): array => $status === null ? $d : $d + ['status' => $status]);
+        $updater->method('setAnalysisValue')->willReturn($updateRes);
+
+        $worker = $this->buildWorker(redis: $redis, updater: $updater, engine: $engine, processor: $processor);
+        $worker->process($this->makeQueueElement());
+
+        return $worker->notifier->calls;
+    }
+
+    /**
+     * A pre-translation changes what every open tab shows, so it is sent, by nobody.
+     */
+    #[Test]
+    public function process_sends_a_pre_translated_segment_to_the_open_tabs(): void
+    {
+        $calls = $this->notificationsForAnalysis('APPROVED', 1);
+
+        $this->assertSame([[
+            'id_job' => 2,
+            'action' => SegmentsUpdatedMessage::ACTION_TM_ANALYSIS,
+            'segment_ids' => [1],
+            'client_id' => null,
+            'actor' => null,
+        ]], $calls);
+    }
+
+    /**
+     * Without a status the segment stays NEW and the editor shows an empty target: one message per
+     * segment of the project would tell the tabs nothing.
+     */
+    #[Test]
+    public function process_sends_nothing_for_a_suggestion_only_update(): void
+    {
+        $this->assertSame([], $this->notificationsForAnalysis(null, 1));
+    }
+
+    #[Test]
+    public function process_sends_nothing_when_the_row_was_not_updated(): void
+    {
+        $this->assertSame([], $this->notificationsForAnalysis('APPROVED', 0));
+        $this->assertSame([], $this->notificationsForAnalysis('APPROVED', -1));
     }
 
     #[Test]

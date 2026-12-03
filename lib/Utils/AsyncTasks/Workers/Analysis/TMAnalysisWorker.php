@@ -16,6 +16,7 @@ use Predis\Connection\ConnectionException as PredisConnectionException;
 use Predis\Response\ServerException as PredisServerException;
 use Random\RandomException;
 use ReflectionException;
+use Utils\ActiveMQ\SegmentsUpdatedMessage;
 use Utils\ActiveMQ\AMQHandler;
 use Utils\AsyncTasks\Workers\Analysis\TMAnalysis\Service\AnalysisRedisService;
 use Utils\AsyncTasks\Workers\Analysis\TMAnalysis\Service\EngineService;
@@ -256,6 +257,17 @@ class TMAnalysisWorker extends AbstractWorker
                 $eqWords,
                 $standardWords
             );
+
+            // Only a pre-translation (100%, ICE, MT-QE) changes what the editor shows: the other
+            // updates fill a NEW segment's suggestion, which the editor renders as an empty target.
+            // A notification for each of those would be one message per segment of the project.
+            if ($updateRes > 0 && isset($tmData['status'])) {
+                $this->createSegmentsUpdatedNotifier()->notify(
+                    (int)$params->id_job,
+                    SegmentsUpdatedMessage::ACTION_TM_ANALYSIS,
+                    [(int)$params->id_segment],
+                );
+            }
 
             $this->logger->debug("--- (Worker $this->_workerPid) : Segment $params->id_segment - Job $params->id_job acknowledged.");
         } catch (ReQueueException $e) {

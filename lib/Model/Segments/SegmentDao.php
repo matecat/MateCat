@@ -795,6 +795,62 @@ class SegmentDao extends AbstractDao
     }
 
     /**
+     * Reads the given segments of a chunk in the shape get-segments reads them, for a live
+     * notification of their committed state. Ids outside the chunk are left out.
+     *
+     * Never cached: it runs right after a write, and a cached copy would predate it. Call it inside
+     * a transaction, so the read goes to the primary and not to a replica that may lag the commit.
+     *
+     * @param JobStruct $chunk
+     * @param list<int> $segmentIds
+     *
+     * @return list<SegmentUIStruct>
+     * @throws Exception
+     * @throws PDOException
+     * @throws ReflectionException
+     */
+    public function getForNotification(JobStruct $chunk, array $segmentIds): array
+    {
+        if (empty($segmentIds)) {
+            return [];
+        }
+
+        $placeholders = implode(',', array_fill(0, count($segmentIds), '?'));
+
+        $query = "SELECT
+                s.id AS sid,
+                s.segment,
+                IF ( st.status='NEW', NULL, st.translation ) AS translation,
+                COALESCE( st.locked, 0 ) AS locked,
+                st.status,
+                st.warning,
+                st.version_number,
+                sts.source_chunk_lengths,
+                sts.target_chunk_lengths,
+                sod.map AS data_ref_map,
+                COALESCE( st.autopropagated_from, 0 ) AS autopropagated_from
+            FROM segments s
+            JOIN segment_translations st ON st.id_segment = s.id
+            JOIN jobs j ON j.id = st.id_job
+            LEFT JOIN segment_translations_splits sts ON sts.id_segment = s.id AND sts.id_job = j.id
+            LEFT JOIN segment_original_data sod ON sod.id_segment = s.id
+            WHERE j.id = ?
+              AND j.password = ?
+              AND s.id BETWEEN j.job_first_segment AND j.job_last_segment
+              AND s.show_in_cattool = 1
+              AND s.id IN ( $placeholders )
+            ORDER BY s.id";
+
+        $stm = $this->getDatabaseHandler()->getConnection()->prepare($query);
+
+        return array_values($this->_fetchObjectMap(
+            $stm,
+            SegmentUIStruct::class,
+            array_merge([$chunk->id, $chunk->password], array_map('intval', $segmentIds))
+        ));
+    }
+
+    /**
      * @param JobStruct $jStruct
      * @param int $id_file
      *

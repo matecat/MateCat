@@ -5,6 +5,7 @@ namespace Matecat\Core\Workers;
 use ArrayObject;
 use Exception;
 use Matecat\TestHelpers\AbstractTest;
+use Matecat\TestHelpers\RecordingSegmentsUpdatedNotifier;
 use Model\DataAccess\AbstractDaoObjectStruct;
 use Model\DataAccess\Database;
 use Model\DataAccess\IDatabase;
@@ -23,8 +24,11 @@ use Plugins\Features\TranslationEvents\TranslationEventsHandler;
 use Stomp\Exception\ConnectionException;
 use Utils\ActiveMQ\AMQHandler;
 use Utils\ActiveMQ\BulkActionCompletedMessage;
+use Utils\ActiveMQ\SegmentsUpdatedMessage;
+use Utils\ActiveMQ\SocketActor;
 use Utils\AsyncTasks\Workers\BulkSegmentStatusChangeWorker;
 use Utils\Constants\SourcePages;
+use Utils\Logger\MatecatLogger;
 use Utils\Registry\AppConfig;
 use Utils\TaskRunner\Commons\Params;
 use Utils\TaskRunner\Commons\QueueElement;
@@ -35,6 +39,7 @@ class BulkSegmentStatusChangeWorkerTest extends AbstractTest
 {
     private \PDO $pdoStub;
     private \PDOStatement $stmtStub;
+    private RecordingSegmentsUpdatedNotifier $notifier;
 
     protected function setUp(): void
     {
@@ -71,7 +76,7 @@ class BulkSegmentStatusChangeWorkerTest extends AbstractTest
     ): BulkSegmentStatusChangeWorker {
         $amq = $this->createStub(AMQHandler::class);
         $userDao = $this->createStub(UserDao::class);
-        $userDao->method('getByUid')->willReturn($userResolves ? new UserStruct() : null);
+        $userDao->method('getByUid')->willReturn($userResolves ? new UserStruct(['uid' => 5, 'first_name' => 'Mario', 'last_name' => 'Rossi']) : null);
 
         $dbMock = $this->createStub(IDatabase::class);
         $dbMock->method('getConnection')->willReturn($this->pdoStub);
@@ -88,9 +93,12 @@ class BulkSegmentStatusChangeWorkerTest extends AbstractTest
             ->onlyMethods([
                 '_checkDatabaseConnection', 'publishToNodeJsClients',
                 'createJobStruct', 'createTranslationEventsHandler',
-                'createTranslationEvent'
+                'createTranslationEvent', 'createSegmentsUpdatedNotifier'
             ])
             ->getMock();
+
+        $this->notifier = new RecordingSegmentsUpdatedNotifier($dbMock, $this->createStub(MatecatLogger::class));
+        $worker->method('createSegmentsUpdatedNotifier')->willReturn($this->notifier);
 
         $worker->method('createJobStruct')->willReturn($chunk);
         $worker->method('createTranslationEventsHandler')->willReturn($eventsHandler);
@@ -212,6 +220,49 @@ class BulkSegmentStatusChangeWorkerTest extends AbstractTest
         $this->assertSame('bulk_segment_status_change', $legacy['_type']);
         $this->assertSame('client1', $legacy['data']['id_client']);
         $this->assertSame(['segment_ids' => [10, 20, 30], 'status' => 'TRANSLATED'], $legacy['data']['payload']);
+    }
+
+    /**
+     * A bulk approve is N saves to every other tab: the segments it changed go out with who did it.
+     */
+    #[Test]
+    public function processSendsTheChangedSegmentsToTheOtherTabs(): void
+    {
+        $seg = new SegmentTranslationStruct();
+        $seg->id_segment = 10;
+        $seg->id_job = 1;
+        $seg->status = 'DRAFT';
+        $seg->segment_hash = 'abc';
+
+        $this->stmtStub->method('fetchAll')->willReturn([$seg]);
+        $this->stmtStub->method('execute')->willReturn(true);
+        $this->stmtStub->method('rowCount')->willReturn(1);
+
+        $worker = $this->createWorker();
+        $this->recordPublishes($worker);
+
+        $worker->process($this->createQueueElement());
+
+        $this->assertCount(1, $this->notifier->calls);
+        $call = $this->notifier->calls[0];
+        $this->assertSame(1, $call['id_job']);
+        $this->assertSame(SegmentsUpdatedMessage::ACTION_BULK_STATUS_CHANGE, $call['action']);
+        $this->assertSame([10, 20, 30], $call['segment_ids']);
+        $this->assertSame('client1', $call['client_id']);
+        $this->assertEquals(new SocketActor(5, 'Mario Rossi'), $call['actor']);
+    }
+
+    #[Test]
+    public function processSendsNoSegmentsWhenNothingChanged(): void
+    {
+        $this->stmtStub->method('fetchAll')->willReturn([]);
+
+        $worker = $this->createWorker();
+        $this->recordPublishes($worker);
+
+        $worker->process($this->createQueueElement());
+
+        $this->assertSame([], $this->notifier->calls);
     }
 
     #[Test]
