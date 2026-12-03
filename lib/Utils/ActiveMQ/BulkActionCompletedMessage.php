@@ -14,7 +14,8 @@ use Model\Jobs\JobStruct;
  *
  * The message goes to the `id_job` room, so every tab open on the job is told, not only the one
  * that started the action. A split job shares that room across its chunks, so the payload carries
- * the chunk password for the browser to filter on.
+ * the chunk password for the browser to filter on. The tab that started the action is named by
+ * `origin`, a hash of its id (see ClientOrigin), never by the id itself.
  */
 final class BulkActionCompletedMessage
 {
@@ -46,7 +47,7 @@ final class BulkActionCompletedMessage
                     'action' => $action,
                     'id_job' => $chunk->id,
                     'password' => $chunk->password,
-                    'id_client' => ($idClient === null || $idClient === '') ? null : $idClient,
+                    'origin' => ClientOrigin::fromClientId($idClient),
                     'segment_ids' => array_values(array_map('intval', $segmentIds)),
                     'status' => $status,
                 ],

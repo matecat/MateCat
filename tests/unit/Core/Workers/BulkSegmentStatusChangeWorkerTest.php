@@ -201,7 +201,7 @@ class BulkSegmentStatusChangeWorkerTest extends AbstractTest
                     'action' => BulkActionCompletedMessage::ACTION_BULK_STATUS_CHANGE,
                     'id_job' => 1,
                     'password' => 'abc',
-                    'id_client' => 'client1',
+                    'origin' => hash('sha256', 'client1'),
                     'segment_ids' => [10, 20, 30],
                     'status' => 'TRANSLATED',
                 ],
@@ -234,7 +234,7 @@ class BulkSegmentStatusChangeWorkerTest extends AbstractTest
 
         $this->assertCount(1, $published);
         $this->assertSame(BulkActionCompletedMessage::TYPE, $published[0]['_type']);
-        $this->assertNull($published[0]['data']['payload']['id_client']);
+        $this->assertNull($published[0]['data']['payload']['origin']);
         $this->assertSame([10, 20, 30], $published[0]['data']['payload']['segment_ids']);
     }
 

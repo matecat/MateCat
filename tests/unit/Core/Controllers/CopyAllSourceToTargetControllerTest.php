@@ -705,7 +705,7 @@ class CopyAllSourceToTargetControllerTest extends AbstractTest
         $this->assertSame($this->jobId(self::BASE), $message['data']['id_job']);
         $this->assertSame(BulkActionCompletedMessage::ACTION_COPY_SOURCE_TO_TARGET, $message['data']['payload']['action']);
         $this->assertSame(self::JOB_PASSWORD, $message['data']['payload']['password']);
-        $this->assertSame('tab-1', $message['data']['payload']['id_client']);
+        $this->assertSame(hash('sha256', 'tab-1'), $message['data']['payload']['origin']);
         $this->assertNull($message['data']['payload']['status']);
 
         $segmentIds = $message['data']['payload']['segment_ids'];
@@ -729,7 +729,7 @@ class CopyAllSourceToTargetControllerTest extends AbstractTest
 
         $message = $this->stomp->decodedBodies()[0];
         $this->assertSame([], $message['data']['payload']['segment_ids']);
-        $this->assertNull($message['data']['payload']['id_client']);
+        $this->assertNull($message['data']['payload']['origin']);
     }
 
     /**

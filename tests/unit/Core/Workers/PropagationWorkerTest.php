@@ -146,7 +146,7 @@ class PropagationWorkerTest extends AbstractTest
                     'action' => BulkActionCompletedMessage::ACTION_PROPAGATION,
                     'id_job' => 1,
                     'password' => 'abc',
-                    'id_client' => null,
+                    'origin' => null,
                     'segment_ids' => [200, 300],
                     'status' => 'TRANSLATED',
                 ],

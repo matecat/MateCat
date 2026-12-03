@@ -278,13 +278,13 @@ class GetSearchControllerReplaceUndoIntegrationTest extends AbstractTest
         $this->assertSame(self::TEST_JOB_ID, $replace['data']['id_job']);
         $this->assertSame(BulkActionCompletedMessage::ACTION_REPLACE_ALL, $replace['data']['payload']['action']);
         $this->assertSame(self::TEST_JOB_PASSWORD, $replace['data']['payload']['password']);
-        $this->assertSame('tab-1', $replace['data']['payload']['id_client']);
+        $this->assertSame(hash('sha256', 'tab-1'), $replace['data']['payload']['origin']);
         // Only the committed segment: segment 2 is no search hit, so nothing was written to it.
         $this->assertSame([self::TEST_SEGMENT_1], $replace['data']['payload']['segment_ids']);
 
         $this->assertSame(BulkActionCompletedMessage::ACTION_UNDO_REPLACE_ALL, $undo['data']['payload']['action']);
         $this->assertSame([self::TEST_SEGMENT_1], $undo['data']['payload']['segment_ids']);
-        $this->assertNull($undo['data']['payload']['id_client']);
+        $this->assertNull($undo['data']['payload']['origin']);
     }
 
     /**

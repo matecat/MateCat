@@ -40,7 +40,7 @@ class BulkActionCompletedMessageTest extends AbstractTest
                     'action' => 'bulk_status_change',
                     'id_job' => 42,
                     'password' => 'chunkpw',
-                    'id_client' => 'tab-1',
+                    'origin' => hash('sha256', 'tab-1'),
                     'segment_ids' => [3, 1, 2],
                     'status' => 'APPROVED',
                 ],
@@ -58,7 +58,7 @@ class BulkActionCompletedMessageTest extends AbstractTest
         )['data']['payload'];
 
         $this->assertNull($payload['status']);
-        $this->assertNull($payload['id_client']);
+        $this->assertNull($payload['origin']);
         $this->assertSame([], $payload['segment_ids']);
     }
 
@@ -77,7 +77,29 @@ class BulkActionCompletedMessageTest extends AbstractTest
             '',
         )['data']['payload'];
 
-        $this->assertNull($payload['id_client']);
+        $this->assertNull($payload['origin']);
+    }
+
+    /**
+     * The tab id is the name of that tab's private socket room. The job room reaches every tab on
+     * the job, so the id must not appear in the message at all, only its hash.
+     */
+    #[Test]
+    public function neverCarriesTheRawClientId(): void
+    {
+        $message = BulkActionCompletedMessage::build(
+            $this->chunk(),
+            BulkActionCompletedMessage::ACTION_REPLACE_ALL,
+            [1],
+            null,
+            'tab-1',
+        );
+
+        $this->assertArrayNotHasKey('id_client', $message['data']);
+        $this->assertArrayNotHasKey('id_client', $message['data']['payload']);
+        $this->assertStringNotContainsString('tab-1', (string)json_encode($message));
+        // The value a browser gets from SubtleCrypto.digest('SHA-256', 'tab-1'), hex-encoded.
+        $this->assertSame('2cc6c3ae66b2bf5c9bd0dd2b453b7628cbf527d174c84033e2963c584cfd605d', $message['data']['payload']['origin']);
     }
 
     /**
