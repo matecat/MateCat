@@ -717,6 +717,31 @@ class MMT extends AbstractEngine
     }
 
     /**
+     * Scores a translation made by another engine with ModernMT quality estimation, using the
+     * given Purfect model version. Returns null when ModernMT answers without a score.
+     *
+     * Example: $mmt->getQualityEstimation('en-US', 'it-IT', 'Hello', 'Ciao', '3') returns 0.83.
+     *
+     * @throws MMTServiceApiException
+     * @throws RuntimeException
+     * @throws Exception
+     */
+    public function getQualityEstimation(
+        string $source,
+        string $target,
+        string $sentence,
+        string $translation,
+        string $mt_qe_engine_id = '2'
+    ): ?float {
+        $qualityEstimation = $this->_getClient()->qualityEstimation($source, $target, $sentence, $translation, $mt_qe_engine_id);
+        if ($qualityEstimation === null || !isset($qualityEstimation['score'])) {
+            return null;
+        }
+
+        return (float)$qualityEstimation['score'];
+    }
+
+    /**
      * ModernMT computes the quality estimation score itself inside its translate call.
      */
     public function hasBuiltInQualityEstimation(): bool

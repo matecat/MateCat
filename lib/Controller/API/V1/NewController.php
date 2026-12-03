@@ -730,7 +730,7 @@ class NewController extends KleinController
     /**
      * Refuses MT evaluation, which the QE workflow turns on too, when nothing can score the MT
      * matches: the engine computes no score of its own and its owner has no active Lara engine.
-     * An active Lara MT engine scores with its own license.
+     * A Lara MT engine scores with ModernMT quality estimation, through its MMT license or DEFAULT_MMT_KEY.
      *
      * Example: $this->validateMtEvaluationLicense($engineStruct); // throws for a DeepL engine of a user without Lara
      *

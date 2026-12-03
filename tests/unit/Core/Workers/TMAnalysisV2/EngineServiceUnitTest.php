@@ -4,12 +4,18 @@ namespace Matecat\Core\Workers\TMAnalysisV2;
 
 use Exception;
 use Matecat\TestHelpers\AbstractTest;
+use Model\Engines\Structs\EngineStruct;
 use Model\FeaturesBase\FeatureSet;
 use PHPUnit\Framework\Attributes\Test;
+use Psr\Log\LoggerInterface;
 use Utils\AsyncTasks\Workers\Analysis\TMAnalysis\Service\EngineService;
+use Utils\Constants\EngineConstants;
 use Utils\Engines\AbstractEngine;
+use Utils\Engines\Lara;
+use Utils\Engines\Lara\LaraClient;
 use Utils\Engines\Lara\LaraQualityEstimator;
 use Utils\Engines\Results\MyMemory\GetMemoryResponse;
+use Utils\Engines\Results\MyMemory\Matches;
 use Utils\TaskRunner\Commons\Params;
 use Utils\TaskRunner\Commons\QueueElement;
 use Utils\TaskRunner\Exceptions\NotSupportedMTException;
@@ -239,6 +245,74 @@ class EngineServiceUnitTest extends AbstractTest
 
         $this->assertSame('Ciao mondo', $result['translation']);
         $this->assertSame(0.92, $result['score']);
+    }
+
+    /**
+     * A Lara match already carries the ModernMT Purfect score: the real Lara quality estimator
+     * must keep it and must not look up a Lara engine to score it again.
+     *
+     * @throws Exception
+     */
+    #[Test]
+    public function getMTTranslationKeepsTheModernMtScoreOfALaraMatch(): void
+    {
+        $struct = EngineStruct::getStruct();
+        $struct->class_load = Lara::class;
+        $struct->name = 'Lara';
+        $struct->type = EngineConstants::MT;
+        $struct->extra_parameters = ['Lara-AccessKeyId' => 'id', 'Lara-AccessKeySecret' => 'secret'];
+
+        $laraEngine = new class ($struct, obtainTestDatabase()) extends Lara {
+            /** @var array<string, mixed> */
+            public array $receivedConfig = [];
+
+            public function getLaraClient(): LaraClient
+            {
+                throw new \LogicException('a Lara match must not be scored again by Lara');
+            }
+
+            public function get(array $_config): GetMemoryResponse
+            {
+                $this->receivedConfig = $_config;
+                $featureSet = new FeatureSet(obtainTestDatabase());
+                $response = new GetMemoryResponse(null);
+                $response->featureSet($featureSet);
+                $match = new Matches([
+                    'source' => 'en-US',
+                    'target' => 'it-IT',
+                    'raw_segment' => 'Hello',
+                    'raw_translation' => 'Ciao mondo',
+                    'match' => '85%',
+                    'created-by' => 'MT-Lara',
+                    'score' => 0.88,
+                ]);
+                $match->featureSet($featureSet);
+                $response->matches = [$match];
+
+                return $response;
+            }
+        };
+
+        // The estimator swallows every failure into a warning, so a warning means it tried to score again.
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects($this->never())->method('warning');
+
+        $estimator = new class (obtainTestDatabase(), $logger) extends LaraQualityEstimator {
+            protected function findOwnerLaraEngine(?int $uid): ?Lara
+            {
+                throw new \LogicException('a Lara match must not be scored again by Lara');
+            }
+        };
+
+        $queueElement = $this->makeQueueElement();
+        $queueElement->params->mt_evaluation = true;
+
+        $service = $this->makeEngineService($this->createStub(AbstractEngine::class), $laraEngine, $estimator);
+        $result = $service->getMTTranslation($this->makeMtConfig(), $this->makeFeatureSet(), null, $queueElement);
+
+        $this->assertTrue($laraEngine->receivedConfig['include_score']);
+        $this->assertSame('Ciao mondo', $result['translation']);
+        $this->assertSame(0.88, $result['score']);
     }
 
     #[Test]

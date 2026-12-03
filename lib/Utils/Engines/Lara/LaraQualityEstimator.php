@@ -33,8 +33,8 @@ class LaraQualityEstimator
     }
 
     /**
-     * Sets the Lara score on the first match, unless the engine computes its own score.
-     * An active Lara engine scores with its own client, the one that just translated; any other
+     * Sets the Lara score on the first match, unless the engine computes its own score: ModernMT and
+     * Lara do, Lara through ModernMT quality estimation with the requested Purfect model. Any other
      * engine is scored with its owner's active Lara engine. Without one, or when the lookup or Lara
      * fails, the score stays null and a warning is logged: this method never throws, so a failed
      * score never loses the translation.

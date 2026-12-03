@@ -58,25 +58,14 @@ class LaraQualityEstimatorTest extends AbstractTest
     }
 
     #[Test]
-    public function scoreIfRequestedScoresAnActiveLaraEngineWithItsOwnClient(): void
+    public function scoreIfRequestedSkipsLaraEnginesBecauseModernMtScoresThem(): void
     {
-        $estimator = $this->estimator($this->laraEngine(null), $this->createStub(LoggerInterface::class));
-        $estimator->scoreIfRequested($this->laraMtEngine($this->scoringClient()), $this->response, $this->config);
+        $lara = $this->laraMtEngine(null);
+        $lara->method('hasBuiltInQualityEstimation')->willReturn(true);
 
-        self::assertSame(0.83, $this->response->matches[0]->score);
-        self::assertSame([], $estimator->lookedUpOwners);
-    }
+        $this->assertSkipped($lara);
 
-    #[Test]
-    public function scoreIfRequestedScoresADisabledLaraEngineWithTheOwnerActiveLaraEngine(): void
-    {
-        $this->record->active = false;
-
-        $estimator = $this->estimator($this->laraEngine($this->scoringClient()), $this->createStub(LoggerInterface::class));
-        $estimator->scoreIfRequested($this->laraMtEngine(null), $this->response, $this->config);
-
-        self::assertSame(0.83, $this->response->matches[0]->score);
-        self::assertSame([42], $estimator->lookedUpOwners);
+        self::assertNull($this->response->matches[0]->score);
     }
 
     #[Test]

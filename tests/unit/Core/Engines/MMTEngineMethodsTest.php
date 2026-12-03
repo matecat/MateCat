@@ -589,6 +589,25 @@ class MMTEngineMethodsTest extends AbstractTest
     }
 
     #[Test]
+    public function getQualityEstimationHandlesSuccessAndNullCases(): void
+    {
+        $client = $this->createMock(MMTServiceApi::class);
+        $client->expects(self::exactly(3))
+            ->method('qualityEstimation')
+            ->with('en-US', 'it-IT', 's', 't', '3')
+            ->willReturnOnConsecutiveCalls(
+                ['score' => 0.77],
+                null,
+                ['foo' => 'bar']
+            );
+
+        $engine = $this->createEngineWithClient($client);
+        self::assertSame(0.77, $engine->getQualityEstimation('en-US', 'it-IT', 's', 't', '3'));
+        self::assertNull($engine->getQualityEstimation('en-US', 'it-IT', 's', 't', '3'));
+        self::assertNull($engine->getQualityEstimation('en-US', 'it-IT', 's', 't', '3'));
+    }
+
+    #[Test]
     public function getAvailableLanguagesDelegatesToClient(): void
     {
         $client = $this->createMock(MMTServiceApi::class);

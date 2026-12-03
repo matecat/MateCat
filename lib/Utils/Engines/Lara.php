@@ -78,6 +78,16 @@ class Lara extends AbstractEngine
     private ?MMTEngine $mmt_SET_PrivateLicense = null;
 
     /**
+     * The ModernMT engine that scores Lara translations, built on first use.
+     */
+    private ?MMTEngine $mmt_QualityEstimation = null;
+
+    /**
+     * Whether the missing ModernMT license was already logged, so an analysis logs it once, not once per segment.
+     */
+    private bool $mmtLicenseMissingLogged = false;
+
+    /**
      * @var bool
      */
     protected bool $_skipAnalysis = false;
@@ -413,7 +423,7 @@ class Lara extends AbstractEngine
                     $this->logger->error(["Lara API Exception.", $t->getMessage(), $t->getCode(), $t->getTrace()]);
                 }
 
-                return $this->GoogleTranslateFallback($_config);
+                return $this->addQualityEstimationScore($_config, $this->GoogleTranslateFallback($_config));
             }
         } else {
             $reasoning = !is_bool($_config['reasoning']) || $_config['reasoning'];
@@ -447,7 +457,133 @@ class Lara extends AbstractEngine
         $response = new GetMemoryResponse(null);
         $response->matches = [$match];
 
+        return $this->addQualityEstimationScore($_config, $response);
+    }
+
+    /**
+     * Lara translations are scored with ModernMT quality estimation inside the translate call,
+     * with the Purfect model the project asks for, so the Lara quality estimator must not score them.
+     */
+    public function hasBuiltInQualityEstimation(): bool
+    {
+        return true;
+    }
+
+    /**
+     * Sets the ModernMT quality estimation score on the first match when the config asks for it
+     * with include_score. The Purfect model is mt_qe_engine_id, '2' when the config has none.
+     *
+     * Example: with ['include_score' => true, 'mt_qe_engine_id' => 3], a match "Ciao" for "Hello"
+     * gets score 0.83.
+     *
+     * @param array<string, mixed> $_config
+     */
+    private function addQualityEstimationScore(array $_config, GetMemoryResponse $response): GetMemoryResponse
+    {
+        $match = $response->matches[0] ?? null;
+
+        if (empty($_config['include_score'])
+            || $response->responseStatus >= 400
+            || !$match instanceof Matches
+            || $match->raw_translation === ''
+        ) {
+            return $response;
+        }
+
+        $match->score = $this->getQualityEstimation(
+            (string)$_config['source'],
+            (string)$_config['target'],
+            (string)$_config['segment'],
+            $match->raw_translation,
+            (string)($_config['mt_qe_engine_id'] ?? '2')
+        );
+
         return $response;
+    }
+
+    /**
+     * Scores a translation with ModernMT quality estimation and the given Purfect model.
+     * Never throws: without a ModernMT license, or when ModernMT fails, it returns null and logs,
+     * so a failed score never loses the translation.
+     *
+     * Example: $lara->getQualityEstimation('en-US', 'it-IT', 'Hello', 'Ciao', '3') returns 0.83.
+     */
+    public function getQualityEstimation(
+        string $source,
+        string $target,
+        string $sentence,
+        string $translation,
+        string $mt_qe_engine_id = '2'
+    ): ?float {
+        $score = null;
+
+        try {
+            $mmtEngine = $this->getQualityEstimationEngine();
+
+            if ($mmtEngine === null) {
+                if (!$this->mmtLicenseMissingLogged) {
+                    $this->mmtLicenseMissingLogged = true;
+                    $this->logger->warning([
+                        'MMT QUALITY ESTIMATION SKIPPED' => 'no ModernMT license on the Lara engine and no DEFAULT_MMT_KEY',
+                        'engine_id' => $this->getEngineRecord()->id,
+                    ]);
+                }
+
+                return null;
+            }
+
+            $score = $mmtEngine->getQualityEstimation($source, $target, $sentence, $translation, $mt_qe_engine_id);
+
+            $this->logger->debug([
+                'MMT QUALITY ESTIMATION' => 'GET https://api.modernmt.com/translate/qe',
+                'source' => $source,
+                'target' => $target,
+                'segment' => $sentence,
+                'translation' => $translation,
+                'score' => $score,
+                'purfect_version' => $mt_qe_engine_id
+            ]);
+        } catch (Throwable $exception) {
+            $this->logger->warning([
+                'MMT QUALITY ESTIMATION ERROR' => 'GET https://api.modernmt.com/translate/qe',
+                'error' => $exception->getMessage(),
+                'code' => $exception->getCode(),
+            ]);
+        }
+
+        return $score;
+    }
+
+    /**
+     * Returns the ModernMT engine that scores Lara translations: it uses the MMT license of the Lara
+     * engine record, or AppConfig::$DEFAULT_MMT_KEY when the record has none. Returns null when both are empty.
+     *
+     * @throws Exception
+     */
+    protected function getQualityEstimationEngine(): ?MMTEngine
+    {
+        if ($this->mmt_QualityEstimation !== null) {
+            return $this->mmt_QualityEstimation;
+        }
+
+        $extraParams = $this->getEngineRecord()->getExtraParamsAsArray();
+        $license = !empty($extraParams['MMT-License']) ? $extraParams['MMT-License'] : AppConfig::$DEFAULT_MMT_KEY;
+
+        if (empty($license)) {
+            return null;
+        }
+
+        $mmtStruct = MMTStruct::getStruct();
+        $mmtStruct->type = EngineConstants::MT;
+        $mmtStruct->extra_parameters = [
+            'MMT-License' => $license,
+        ];
+
+        /** @var MMTEngine $engine */
+        $engine = EnginesFactory::createTempInstance($mmtStruct, $this->database);
+        $this->mmt_QualityEstimation = $engine;
+
+        return $this->mmt_QualityEstimation;
     }
 
     /**

@@ -249,6 +249,12 @@ class AppConfig
     public static string $DEFAULT_TM_KEY = '';
 
     /**
+     * @var string The default ModernMT license that scores Lara translations with ModernMT quality estimation
+     *             when the Lara engine record has no MMT license of its own.
+     */
+    public static string $DEFAULT_MMT_KEY = '';
+
+    /**
      * Holds the value of the LARA pre-shared key.
      *
      * This property stores the actual pre-shared key used for LARA authentication.

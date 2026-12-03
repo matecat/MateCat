@@ -22,20 +22,26 @@ use Model\TmKeyManagement\MemoryKeyStruct;
 use Model\Users\UserStruct;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionProperty;
+use ReflectionMethod;
 use RuntimeException;
 use stdClass;
 use Throwable;
 use Utils\Constants\Constants;
 use Utils\Constants\EngineConstants;
+use Utils\Engines\AbstractEngine;
 use Utils\Engines\Lara;
 use Utils\Engines\Lara\HeaderField;
 use Utils\Engines\Lara\Headers;
 use Utils\Engines\Lara\HttpClientInterface;
 use Utils\Engines\Lara\LaraClient;
 use Utils\Engines\MMT;
+use Utils\Registry\AppConfig;
+use Utils\Engines\Results\MyMemory\Matches;
+use Utils\Engines\MMT\MMTServiceApiException;
 use Utils\Engines\Results\MyMemory\GetMemoryResponse;
 use Model\Projects\MetadataDao;
 use Model\Projects\ProjectsMetadataMarshaller;
+use Utils\Logger\MatecatLogger;
 use Utils\Redis\RedisHandler;
 use Utils\TmKeyManagement\TmKeyStruct;
 
@@ -334,6 +340,12 @@ class LaraEngineTest extends AbstractTest
                 new TextBlock('advanced translation', true),
             ]));
         $this->engine->setMockClient($client);
+        $mmt = $this->createMock(MMT::class);
+        $mmt->expects(self::once())
+            ->method('getQualityEstimation')
+            ->with('en-US', 'it-IT', 'source segment', 'advanced translation', '2')
+            ->willReturn(0.88);
+        $this->engine->qualityEstimationEngine = $mmt;
         $response = $this->engine->get([
             'segment' => 'source segment',
             'source' => 'en-US',
@@ -348,7 +360,7 @@ class LaraEngineTest extends AbstractTest
         ]);
         self::assertSame(200, $response->responseStatus);
         self::assertSame('advanced translation', $response->matches[0]->raw_translation);
-        self::assertNull($response->matches[0]->score);
+        self::assertSame(0.88, $response->matches[0]->score);
         self::assertSame('ext_my_k1', $httpClient->capturedHeaders[Headers::LARA_MEMORIES_IDS] ?? null);
     }
     /**
@@ -1171,9 +1183,244 @@ class LaraEngineTest extends AbstractTest
     }
 
     #[Test]
-    public function hasBuiltInQualityEstimationIsFalse(): void
+    public function hasBuiltInQualityEstimationIsTrue(): void
     {
-        self::assertFalse($this->engine->hasBuiltInQualityEstimation());
+        self::assertTrue($this->engine->hasBuiltInQualityEstimation());
+    }
+
+    #[Test]
+    public function getQualityEstimationSuccessReturnsFloat(): void
+    {
+        $mmt = $this->createMock(MMT::class);
+        $mmt->expects(self::once())
+            ->method('getQualityEstimation')
+            ->with('en-US', 'it-IT', 'source', 'translation', '2')
+            ->willReturn(0.91);
+        $this->engine->qualityEstimationEngine = $mmt;
+
+        self::assertSame(0.91, $this->engine->getQualityEstimation('en-US', 'it-IT', 'source', 'translation'));
+    }
+
+    #[Test]
+    public function getQualityEstimationErrorReturnsNull(): void
+    {
+        $mmt = $this->createMock(MMT::class);
+        $mmt->expects(self::once())
+            ->method('getQualityEstimation')
+            ->willThrowException(new MMTServiceApiException('Error', 500, 'failed'));
+        $this->engine->qualityEstimationEngine = $mmt;
+
+        self::assertNull($this->engine->getQualityEstimation('en-US', 'it-IT', 'source', 'translation'));
+    }
+
+    #[Test]
+    public function getQualityEstimationWithoutModernMtLicenseReturnsNull(): void
+    {
+        $this->engine->qualityEstimationEngine = null;
+
+        self::assertNull($this->engine->getQualityEstimation('en-US', 'it-IT', 'source', 'translation'));
+    }
+
+    /**
+     * @throws Exception
+     */
+    #[Test]
+    public function getWithProvidedTranslationAndScoreUsesTheRequestedPurfectModel(): void
+    {
+        $mmt = $this->createMock(MMT::class);
+        $mmt->expects(self::once())
+            ->method('getQualityEstimation')
+            ->with('en-US', 'it-IT', 'source segment', 'browser translation', '3')
+            ->willReturn(0.77);
+        $this->engine->qualityEstimationEngine = $mmt;
+
+        $response = $this->engine->get([
+            'segment' => 'source segment',
+            'translation' => 'browser translation',
+            'reasoning' => false,
+            'source' => 'en-US',
+            'target' => 'it-IT',
+            'include_score' => true,
+            'mt_qe_engine_id' => 3,
+        ]);
+
+        self::assertSame(0.77, $response->matches[0]->score);
+    }
+
+    /**
+     * @throws Exception
+     */
+    #[Test]
+    public function getWithProvidedTranslationAndScoreUsesDefaultPurfectModelWhenMissing(): void
+    {
+        $mmt = $this->createMock(MMT::class);
+        $mmt->expects(self::once())
+            ->method('getQualityEstimation')
+            ->with('en-US', 'it-IT', 'source segment', 'browser translation', '2')
+            ->willReturn(0.66);
+        $this->engine->qualityEstimationEngine = $mmt;
+
+        $response = $this->engine->get([
+            'segment' => 'source segment',
+            'translation' => 'browser translation',
+            'reasoning' => false,
+            'source' => 'en-US',
+            'target' => 'it-IT',
+            'include_score' => true,
+        ]);
+
+        self::assertSame(0.66, $response->matches[0]->score);
+    }
+
+    /**
+     * @throws Exception
+     */
+    #[Test]
+    public function getWithoutIncludeScoreDoesNotCallQualityEstimation(): void
+    {
+        $mmt = $this->createMock(MMT::class);
+        $mmt->expects(self::never())->method('getQualityEstimation');
+        $this->engine->qualityEstimationEngine = $mmt;
+
+        $response = $this->engine->get([
+            'segment' => 'source segment',
+            'translation' => 'browser translation',
+            'reasoning' => false,
+            'source' => 'en-US',
+            'target' => 'it-IT',
+            'mt_qe_engine_id' => 3,
+        ]);
+
+        self::assertNull($response->matches[0]->score);
+    }
+
+    /**
+     * @throws Exception
+     */
+    #[Test]
+    public function getScoresTheGoogleFallbackTranslationWhenLaraFails(): void
+    {
+        $client = $this->createStub(LaraClient::class);
+        $client->method('getHttpClient')->willReturn(new TestHttpClient());
+        $client->method('translate')->willThrowException(new LaraException('failure', 500));
+        $this->engine->setMockClient($client);
+        $this->engine->googleFallbackResponse = new GetMemoryResponse(null);
+        $this->engine->googleFallbackResponse->matches = [
+            new Matches([
+                'source' => 'en-US',
+                'target' => 'it-IT',
+                'raw_segment' => 'source segment',
+                'raw_translation' => 'google translation',
+            ]),
+        ];
+
+        $mmt = $this->createMock(MMT::class);
+        $mmt->expects(self::once())
+            ->method('getQualityEstimation')
+            ->with('en-US', 'it-IT', 'source segment', 'google translation', '3')
+            ->willReturn(0.55);
+        $this->engine->qualityEstimationEngine = $mmt;
+
+        $response = $this->engine->get([
+            'segment' => 'source segment',
+            'source' => 'en-US',
+            'target' => 'it-IT',
+            'job_id' => 1,
+            'keys' => ['k1'],
+            'include_score' => true,
+            'mt_qe_engine_id' => 3,
+        ]);
+
+        self::assertSame(0.55, $response->matches[0]->score);
+    }
+
+    /**
+     * @throws Exception
+     */
+    #[Test]
+    public function getDoesNotScoreAFailedGoogleFallbackOrAQuotaError(): void
+    {
+        $mmt = $this->createMock(MMT::class);
+        $mmt->expects(self::never())->method('getQualityEstimation');
+        $this->engine->qualityEstimationEngine = $mmt;
+
+        $config = [
+            'segment' => 'source segment',
+            'source' => 'en-US',
+            'target' => 'it-IT',
+            'job_id' => 1,
+            'keys' => ['k1'],
+            'include_score' => true,
+            'mt_qe_engine_id' => 3,
+        ];
+
+        $failing = $this->createStub(LaraClient::class);
+        $failing->method('getHttpClient')->willReturn(new TestHttpClient());
+        $failing->method('translate')->willThrowException(new LaraException('failure', 500));
+        $this->engine->setMockClient($failing);
+        $this->engine->googleFallbackResponse = new GetMemoryResponse([
+            'responseStatus' => 500,
+            'responseDetails' => 'fallback failed',
+            'matches' => [],
+        ]);
+        self::assertSame(500, $this->engine->get($config)->responseStatus);
+
+        $quota = $this->createStub(LaraClient::class);
+        $quota->method('getHttpClient')->willReturn(new TestHttpClient());
+        $quota->method('translate')->willThrowException(new LaraException("\xB1\x31", 429));
+        $this->engine->setMockClient($quota);
+        self::assertSame([], $this->engine->get($config)->matches);
+    }
+
+    #[Test]
+    public function getQualityEstimationLogsTheMissingLicenseOnce(): void
+    {
+        $logger = $this->createMock(MatecatLogger::class);
+        $logger->expects(self::once())->method('warning');
+        $prop = new ReflectionProperty(AbstractEngine::class, 'logger');
+        $prop->setValue($this->engine, $logger);
+        $this->engine->qualityEstimationEngine = null;
+
+        self::assertNull($this->engine->getQualityEstimation('en-US', 'it-IT', 'a', 'b'));
+        self::assertNull($this->engine->getQualityEstimation('en-US', 'it-IT', 'c', 'd'));
+    }
+
+    /**
+     * @throws Exception
+     */
+    #[Test]
+    public function qualityEstimationEngineUsesTheLaraRecordLicenseOrTheDefaultKey(): void
+    {
+        $this->engine->useRealQualityEstimationEngine = true;
+        $method = new ReflectionMethod(Lara::class, 'getQualityEstimationEngine');
+
+        $engine = $method->invoke($this->engine);
+        self::assertInstanceOf(MMT::class, $engine);
+        self::assertSame('license', $engine->getEngineRecord()->getExtraParamsAsArray()['MMT-License']);
+        self::assertSame($engine, $method->invoke($this->engine), 'the engine is built once');
+
+        $struct = EngineStruct::getStruct();
+        $struct->class_load = Lara::class;
+        $struct->name = 'Lara';
+        $struct->type = EngineConstants::MT;
+        $struct->extra_parameters = ['Lara-AccessKeyId' => 'id', 'Lara-AccessKeySecret' => 'secret'];
+
+        $previousDefault = AppConfig::$DEFAULT_MMT_KEY;
+        try {
+            AppConfig::$DEFAULT_MMT_KEY = '';
+            $withoutLicense = new TestLara($struct, obtainTestDatabase());
+            $withoutLicense->useRealQualityEstimationEngine = true;
+            self::assertNull($method->invoke($withoutLicense));
+
+            AppConfig::$DEFAULT_MMT_KEY = 'default-license';
+            $withDefault = new TestLara($struct, obtainTestDatabase());
+            $withDefault->useRealQualityEstimationEngine = true;
+            $defaultEngine = $method->invoke($withDefault);
+            self::assertInstanceOf(MMT::class, $defaultEngine);
+            self::assertSame('default-license', $defaultEngine->getEngineRecord()->getExtraParamsAsArray()['MMT-License']);
+        } finally {
+            AppConfig::$DEFAULT_MMT_KEY = $previousDefault;
+        }
     }
 }
 class TestHttpClient extends HttpClient implements HttpClientInterface
@@ -1216,6 +1463,21 @@ class TestLara extends Lara
     {
         $prop = new ReflectionProperty(Lara::class, 'mmt_SET_PrivateLicense');
         $prop->setValue($this, $private);
+    }
+
+    /**
+     * The ModernMT engine that scores translations; null means no license, so no network call is made.
+     */
+    public ?MMT $qualityEstimationEngine = null;
+    public bool $useRealQualityEstimationEngine = false;
+
+    protected function getQualityEstimationEngine(): ?MMT
+    {
+        if ($this->useRealQualityEstimationEngine) {
+            return parent::getQualityEstimationEngine();
+        }
+
+        return $this->qualityEstimationEngine;
     }
     protected function _getClient(): LaraClient
     {
