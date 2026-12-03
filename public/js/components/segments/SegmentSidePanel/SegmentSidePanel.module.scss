@@ -1,0 +1,90 @@
+@use 'tokens/colors';
+@use 'commons/variables';
+
+$arrow-size: 12px;
+
+.panel {
+  --side-panel-accent: #{colors.$white};
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  background-color: colors.$white;
+  border: 1px solid colors.$grey100;
+  border-radius: variables.$border-radius-default;
+  box-shadow:
+    0 0 2px rgba(0, 0, 0, 0.12),
+    0 2px 4px rgba(0, 0, 0, 0.24);
+  font-family: variables.$font-family;
+  font-size: variables.$font-size-xsmall;
+  color: colors.$black;
+  cursor: auto;
+
+  * {
+    box-sizing: border-box;
+  }
+
+  // Arrow pointing at the segment
+  &::before {
+    content: '';
+    position: absolute;
+    top: 12px;
+    left: -$arrow-size;
+    border-top: $arrow-size solid transparent;
+    border-bottom: $arrow-size solid transparent;
+    border-right: $arrow-size solid var(--side-panel-accent);
+    filter: drop-shadow(-1px 0 1px rgba(0, 0, 0, 0.15));
+  }
+}
+
+.accentError {
+  --side-panel-accent: #{variables.$notification-error};
+}
+
+.accentWarning {
+  --side-panel-accent: #{colors.$orange200};
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: variables.$font-size-small;
+  font-weight: variables.$font-weight-bold;
+}
+
+.count {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background-color: colors.$grey100;
+  font-size: 12px;
+  line-height: 20px;
+  text-align: center;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sectionTitle {
+  margin: 0;
+  padding-bottom: 6px;
+  font-size: variables.$font-size-xsmall;
+  font-weight: variables.$font-weight-bold;
+}
+
+.sectionTitleDivider {
+  border-bottom: 1px solid colors.$grey100;
+}

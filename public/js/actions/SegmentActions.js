@@ -1390,22 +1390,6 @@ const SegmentActions = {
     }
   },
 
-  issueAdded: function (sid, issueId) {
-    AppDispatcher.dispatch({
-      actionType: SegmentConstants.ISSUE_ADDED,
-      sid: sid,
-      data: issueId,
-    })
-  },
-
-  openIssueComments: function (sid, issueId) {
-    AppDispatcher.dispatch({
-      actionType: SegmentConstants.OPEN_ISSUE_COMMENT,
-      sid: sid,
-      data: issueId,
-    })
-  },
-
   addPreloadedIssuesToSegment: function () {
     getSegmentsIssues().then((data) => {
       let versionsIssues = {}
@@ -1436,19 +1420,10 @@ const SegmentActions = {
       idIssue: issue.id,
     })
       .then(() => {
-        SegmentActions.confirmDeletedIssue(sid, issue.id)
         this.getSegmentVersionsIssues(sid)
         CatToolActions.reloadQualityReport()
       })
       .catch(() => {})
-  },
-
-  confirmDeletedIssue: function (sid, issue_id) {
-    AppDispatcher.dispatch({
-      actionType: SegmentConstants.ISSUE_DELETED,
-      sid: sid,
-      data: issue_id,
-    })
   },
 
   submitIssueComment: (id_segment, id_issue, data) => {
