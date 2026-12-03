@@ -80,6 +80,18 @@ class LaraQualityEstimatorTest extends AbstractTest
     }
 
     #[Test]
+    public function scoreIfRequestedAsksForThePurfectModelOfTheProject(): void
+    {
+        // qe_model_version is an int in MTQEWorkflowParams: Lara gets it as the header string.
+        $this->config['mt_qe_engine_id'] = 3;
+
+        $estimator = $this->estimator($this->laraEngine($this->scoringClient('3')), $this->createStub(LoggerInterface::class));
+        $estimator->scoreIfRequested($this->mtEngine(), $this->response, $this->config);
+
+        self::assertSame(0.83, $this->response->matches[0]->score);
+    }
+
+    #[Test]
     public function scoreIfRequestedSkipsWhenIncludeScoreIsOff(): void
     {
         $this->config['include_score'] = false;
@@ -247,11 +259,11 @@ class LaraQualityEstimatorTest extends AbstractTest
     /**
      * A client that must score the base case once, with 0.83.
      */
-    private function scoringClient(): LaraClient
+    private function scoringClient(string $purfectVersion = '2'): LaraClient
     {
         $client = $this->createMock(LaraClient::class);
         $client->expects($this->once())->method('qualityEstimation')
-            ->with('en-US', 'it-IT', 'source segment', 'mt translation')
+            ->with('en-US', 'it-IT', 'source segment', 'mt translation', $purfectVersion)
             ->willReturn(new QualityEstimationResult(0.83));
 
         return $client;
