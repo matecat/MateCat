@@ -51,7 +51,10 @@ class LaraQualityEstimator
             return;
         }
 
-        $result = $this->estimate($mtEngine, $match, $engineConfig);
+        // The project's Purfect model, or 2 without an MT QE workflow, as ModernMT QE used before v5.0.13.
+        $purfectVersion = (string)($engineConfig['mt_qe_engine_id'] ?? '2');
+
+        $result = $this->estimate($mtEngine, $match, $engineConfig, $purfectVersion);
         if ($result === null) {
             return;
         }
@@ -60,7 +63,7 @@ class LaraQualityEstimator
 
         $this->logger->debug('MT quality estimation score added', [
             'score' => $match->score,
-            'mt_qe_engine_id' => $engineConfig['mt_qe_engine_id'] ?? null,
+            'purfect_version' => $purfectVersion,
         ]);
     }
 
@@ -94,7 +97,7 @@ class LaraQualityEstimator
      *
      * @param array<string, mixed> $engineConfig
      */
-    private function estimate(EngineInterface $mtEngine, Matches $match, array $engineConfig): ?QualityEstimationResult
+    private function estimate(EngineInterface $mtEngine, Matches $match, array $engineConfig, string $purfectVersion): ?QualityEstimationResult
     {
         $engineRecord = $mtEngine->getEngineRecord();
 
@@ -116,7 +119,8 @@ class LaraQualityEstimator
                 $engineConfig['source'] ?? '',
                 $engineConfig['target'] ?? '',
                 $engineConfig['segment'] ?? '',
-                $match->raw_translation
+                $match->raw_translation,
+                $purfectVersion
             );
 
             return $result instanceof QualityEstimationResult ? $result : null;
