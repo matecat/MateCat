@@ -1,4 +1,4 @@
-import React, {useEffect, useRef, useState} from 'react'
+import React, {useEffect, useRef} from 'react'
 import PropTypes from 'prop-types'
 import SegmentActions from '../../../../actions/SegmentActions'
 import CommonUtils from '../../../../utils/commonUtils'
@@ -18,9 +18,10 @@ export const IssueComments = ({
   issue,
   draft,
   onDraftChange,
+  isSending,
+  onSendingChange,
   autoFocus = false,
 }) => {
-  const [isSending, setIsSending] = useState(false)
   const inputRef = useRef()
 
   useEffect(() => {
@@ -37,13 +38,16 @@ export const IssueComments = ({
     const message = draft.trim()
     if (!message || isSending) return
 
-    setIsSending(true)
+    onSendingChange(true)
     // No source_page: the server attributes the comment to the phase the
     // password resolves to.
     SegmentActions.submitIssueComment(sid, issue.id, {message})
-      .then(() => onDraftChange(''))
+      // Clear only what was sent: the reviewer may have typed on meanwhile.
+      .then(() =>
+        onDraftChange((current) => (current.trim() === message ? '' : current)),
+      )
       .catch(() => CommonUtils.genericErrorAlertMessage())
-      .finally(() => setIsSending(false))
+      .finally(() => onSendingChange(false))
   }
 
   return (
@@ -87,9 +91,13 @@ export const IssueComments = ({
 
 IssueComments.propTypes = {
   autoFocus: PropTypes.bool,
-  // The unsent comment, owned by the caller so it survives closing the comments
+  // The unsent comment and the pending send are owned by the caller, so they
+  // survive closing the comments while a send is in flight.
   draft: PropTypes.string.isRequired,
+  // Called with the new text, or with an updater of the current text
   onDraftChange: PropTypes.func.isRequired,
+  isSending: PropTypes.bool.isRequired,
+  onSendingChange: PropTypes.func.isRequired,
   sid: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
   issue: PropTypes.shape({
     id: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,

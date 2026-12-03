@@ -12,10 +12,19 @@ jest.mock('../../../../utils/commonUtils', () => ({
   genericErrorAlertMessage: jest.fn(),
 }))
 
-// Holds the draft as IssueCard does
+// Holds the draft and the pending send as IssueCard does
 const IssueComments = (props) => {
   const [draft, setDraft] = useState('')
-  return <IssueCommentsView {...props} draft={draft} onDraftChange={setDraft} />
+  const [isSending, setIsSending] = useState(false)
+  return (
+    <IssueCommentsView
+      {...props}
+      draft={draft}
+      onDraftChange={setDraft}
+      isSending={isSending}
+      onSendingChange={setIsSending}
+    />
+  )
 }
 
 const comments = [
@@ -81,6 +90,24 @@ test('sends the trimmed comment and clears the input', async () => {
     message: 'Looks wrong',
   })
   await waitFor(() => expect(input).toHaveValue(''))
+})
+
+test('keeps text typed while the previous comment was being sent', async () => {
+  let resolveSend
+  SegmentActions.submitIssueComment.mockReturnValue(
+    new Promise((resolve) => {
+      resolveSend = resolve
+    }),
+  )
+  render(<IssueComments sid="100" issue={makeIssue()} />)
+
+  const input = typeAndSubmit('First')
+  expect(input).toHaveAttribute('readonly')
+  fireEvent.change(input, {target: {value: 'Second'}})
+
+  resolveSend({})
+  await waitFor(() => expect(input).not.toHaveAttribute('readonly'))
+  expect(input).toHaveValue('Second')
 })
 
 test('does not send an empty comment', () => {

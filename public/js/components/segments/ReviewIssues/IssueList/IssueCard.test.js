@@ -174,6 +174,32 @@ test('keeps an unsent comment when the comments close and open again', () => {
   ).toHaveValue('half written')
 })
 
+test('blocks a second send of a comment in flight after the comments reopen', async () => {
+  let resolveSend
+  SegmentActions.submitIssueComment.mockReturnValue(
+    new Promise((resolve) => {
+      resolveSend = resolve
+    }),
+  )
+  renderCard()
+  fireEvent.click(screen.getByTitle('Comments'))
+  fireEvent.change(screen.getByPlaceholderText('Add a comment + press Enter'), {
+    target: {value: 'wrong term'},
+  })
+  fireEvent.submit(screen.getByTestId('issue-comment-form'))
+
+  fireEvent.click(screen.getByTitle('Comments'))
+  fireEvent.click(screen.getByTitle('Comments'))
+  const input = screen.getByPlaceholderText('Add a comment + press Enter')
+  expect(input).toHaveAttribute('readonly')
+  fireEvent.submit(screen.getByTestId('issue-comment-form'))
+  expect(SegmentActions.submitIssueComment).toHaveBeenCalledTimes(1)
+
+  resolveSend({})
+  await waitFor(() => expect(input).toHaveValue(''))
+  expect(input).not.toHaveAttribute('readonly')
+})
+
 test('does not send an empty comment, and reports a failed one', async () => {
   SegmentActions.submitIssueComment.mockRejectedValue(new Error())
   renderCard()
