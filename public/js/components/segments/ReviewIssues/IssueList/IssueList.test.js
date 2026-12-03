@@ -16,7 +16,12 @@ jest.mock('./IssueCard', () => ({
 
 const renderList = (issues, context = {}) => {
   const categories = renderHook(() => useIssueCategories()).result.current
-  const value = {segment: {sid: '100'}, categories, ...context}
+  const value = {
+    segment: {sid: '100'},
+    categories,
+    setEditingIssueId: jest.fn(),
+    ...context,
+  }
   const utils = render(
     <ReviewIssuesContext.Provider value={value}>
       <IssueList issues={issues} />
@@ -24,6 +29,7 @@ const renderList = (issues, context = {}) => {
   )
   return {
     ...utils,
+    value,
     rerenderWith: (extra) =>
       utils.rerender(
         <ReviewIssuesContext.Provider value={{...value, ...extra}}>
@@ -73,6 +79,13 @@ describe('with a second revision', () => {
 
     fireEvent.click(screen.getByLabelText('R1 issues (2)'))
     expect(shownIds()).toEqual(['2', '1'])
+  })
+
+  test('closes the open edit when the tab changes', () => {
+    setConfig({secondRevisionsCount: 1, revisionNumber: 1})
+    const {value} = renderList(issues, {editingIssueId: 1})
+    fireEvent.click(screen.getByLabelText('R2 issues (1)'))
+    expect(value.setEditingIssueId).toHaveBeenCalledWith(undefined)
   })
 
   test('says so when a tab has no issues', () => {

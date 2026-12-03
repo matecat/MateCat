@@ -33,6 +33,9 @@ export const IssueCard = ({issue}) => {
 
   const isEditing = editingIssueId === issue.id
   const [comments, setComments] = useState({open: false, autoFocus: false})
+  // Held here, not in IssueComments: closing the comments unmounts them, and
+  // an unsent comment must still be there when they open again.
+  const [commentDraft, setCommentDraft] = useState('')
 
   // A new issue on selected text opens its comments, so the reviewer can say
   // what is wrong with that text.
@@ -137,6 +140,8 @@ export const IssueCard = ({issue}) => {
           sid={segment.sid}
           issue={issue}
           autoFocus={comments.autoFocus}
+          draft={commentDraft}
+          onDraftChange={setCommentDraft}
         />
       )}
       {isEditing && (

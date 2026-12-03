@@ -75,6 +75,13 @@ test('files the picked severity with Enter and gives focus back to the editor', 
   jest.useRealTimers()
 })
 
+test('ignores the Enter that confirms an IME composition', () => {
+  const {onSubmit} = setup()
+  press('ControlLeft')
+  press('Enter', {ctrlKey: true, altKey: true, isComposing: true})
+  expect(onSubmit).not.toHaveBeenCalled()
+})
+
 test('resets when Ctrl or Alt is released', () => {
   const {result} = setup()
   press('ControlLeft')

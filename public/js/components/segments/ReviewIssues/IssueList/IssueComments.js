@@ -13,8 +13,13 @@ const AUTHOR_BY_SOURCE_PAGE = {
   3: {label: 'Reviewer', className: styles.authorReviewer2},
 }
 
-export const IssueComments = ({sid, issue, autoFocus = false}) => {
-  const [text, setText] = useState('')
+export const IssueComments = ({
+  sid,
+  issue,
+  draft,
+  onDraftChange,
+  autoFocus = false,
+}) => {
   const [isSending, setIsSending] = useState(false)
   const inputRef = useRef()
 
@@ -29,14 +34,14 @@ export const IssueComments = ({sid, issue, autoFocus = false}) => {
 
   const onSubmit = (event) => {
     event.preventDefault()
-    const message = text.trim()
+    const message = draft.trim()
     if (!message || isSending) return
 
     setIsSending(true)
     // No source_page: the server attributes the comment to the phase the
     // password resolves to.
     SegmentActions.submitIssueComment(sid, issue.id, {message})
-      .then(() => setText(''))
+      .then(() => onDraftChange(''))
       .catch(() => CommonUtils.genericErrorAlertMessage())
       .finally(() => setIsSending(false))
   }
@@ -70,10 +75,10 @@ export const IssueComments = ({sid, issue, autoFocus = false}) => {
           name={`issue-comment-${issue.id}`}
           size={INPUT_SIZE.COMPRESSED}
           autoComplete="off"
-          value={text}
+          value={draft}
           readOnly={isSending}
           placeholder="Add a comment + press Enter"
-          onChange={(event) => setText(event.target.value)}
+          onChange={(event) => onDraftChange(event.target.value)}
         />
       </form>
     </div>
@@ -82,6 +87,9 @@ export const IssueComments = ({sid, issue, autoFocus = false}) => {
 
 IssueComments.propTypes = {
   autoFocus: PropTypes.bool,
+  // The unsent comment, owned by the caller so it survives closing the comments
+  draft: PropTypes.string.isRequired,
+  onDraftChange: PropTypes.func.isRequired,
   sid: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
   issue: PropTypes.shape({
     id: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,

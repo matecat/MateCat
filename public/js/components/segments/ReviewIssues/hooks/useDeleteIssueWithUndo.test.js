@@ -67,9 +67,28 @@ test('leaving the page deletes the pending issues', () => {
   expect(SegmentActions.deleteIssue).toHaveBeenCalledTimes(1)
 })
 
-test('stops listening for page unload once unmounted', () => {
-  const {unmount} = setup()
+test('still deletes a pending issue on page unload after the panel closes', () => {
+  const {unmount, notification} = setup()
   unmount()
+
   window.dispatchEvent(new Event('beforeunload'))
-  expect(SegmentActions.deleteIssue).not.toHaveBeenCalled()
+  expect(SegmentActions.deleteIssue).toHaveBeenCalledWith(issue, '100')
+
+  notification.closeCallback()
+  expect(SegmentActions.deleteIssue).toHaveBeenCalledTimes(1)
+})
+
+test('stops listening for page unload once nothing is pending', () => {
+  const removeListener = jest.spyOn(window, 'removeEventListener')
+  const {notification} = setup()
+
+  notification.closeCallback()
+  expect(removeListener).toHaveBeenCalledWith(
+    'beforeunload',
+    expect.any(Function),
+  )
+
+  window.dispatchEvent(new Event('beforeunload'))
+  expect(SegmentActions.deleteIssue).toHaveBeenCalledTimes(1)
+  removeListener.mockRestore()
 })

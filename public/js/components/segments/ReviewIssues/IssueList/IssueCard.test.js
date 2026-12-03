@@ -156,6 +156,24 @@ test('sends a comment and clears the input', async () => {
   await waitFor(() => expect(input).toHaveValue(''))
 })
 
+test('keeps an unsent comment when the comments close and open again', () => {
+  renderCard()
+  fireEvent.click(screen.getByTitle('Comments'))
+  fireEvent.change(screen.getByPlaceholderText('Add a comment + press Enter'), {
+    target: {value: 'half written'},
+  })
+
+  fireEvent.click(screen.getByTitle('Comments'))
+  expect(
+    screen.queryByPlaceholderText('Add a comment + press Enter'),
+  ).not.toBeInTheDocument()
+
+  fireEvent.click(screen.getByTitle('Comments'))
+  expect(
+    screen.getByPlaceholderText('Add a comment + press Enter'),
+  ).toHaveValue('half written')
+})
+
 test('does not send an empty comment, and reports a failed one', async () => {
   SegmentActions.submitIssueComment.mockRejectedValue(new Error())
   renderCard()

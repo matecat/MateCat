@@ -51,7 +51,8 @@ IssueGroups.propTypes = {
  * second revision.
  */
 export const IssueList = ({issues}) => {
-  const {segment, lastAddedIssueId} = useContext(ReviewIssuesContext)
+  const {segment, lastAddedIssueId, setEditingIssueId} =
+    useContext(ReviewIssuesContext)
   const byRevision = splitByRevision(issues)
   const withTabs = isSecondRevisionEnabled()
 
@@ -86,13 +87,16 @@ export const IssueList = ({issues}) => {
         }`}
         compact
         selectedId={toOptionId(selectedTab)}
-        onChange={(optionId) =>
+        onChange={(optionId) => {
+          // The edit form of the other tab unmounts: leave no edit behind, or
+          // the new-issue form stays without keyboard navigation.
+          setEditingIssueId(undefined)
           setSelectedTab(
             Object.values(REVISION_TAB).find(
               (tab) => toOptionId(tab) === optionId,
             ),
           )
-        }
+        }}
         options={[REVISION_TAB.R1, REVISION_TAB.R2].map((tab) => ({
           id: toOptionId(tab),
           name: `${tab.toUpperCase()} issues (${byRevision[tab].length})`,

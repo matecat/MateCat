@@ -1,4 +1,4 @@
-import React, {useCallback, useEffect, useRef} from 'react'
+import React, {useCallback, useRef} from 'react'
 import CatToolActions from '../../../../actions/CatToolActions'
 import SegmentActions from '../../../../actions/SegmentActions'
 
@@ -23,29 +23,47 @@ export const useDeleteIssueWithUndo = ({sid, onHide, onRestore}) => {
   const latestRef = useRef()
   latestRef.current = {sid, onHide, onRestore}
 
-  useEffect(() => {
-    const pending = pendingRef.current
-    const flushPending = () => {
-      pending.forEach((issue) =>
-        SegmentActions.deleteIssue(issue, latestRef.current.sid),
+  // The page-exit handler lives as long as a deletion is pending, not as long
+  // as the panel: the notification outlives a closed panel, and so must the
+  // deletion behind it.
+  const flushRef = useRef()
+  if (!flushRef.current) {
+    flushRef.current = () => {
+      pendingRef.current.forEach(({issue, sid}) =>
+        SegmentActions.deleteIssue(issue, sid),
       )
-      pending.clear()
+      pendingRef.current.clear()
+      window.removeEventListener('beforeunload', flushRef.current)
     }
-    window.addEventListener('beforeunload', flushPending)
-    return () => window.removeEventListener('beforeunload', flushPending)
-  }, [])
+  }
+
+  const track = (issue) => {
+    const pending = pendingRef.current
+    if (pending.size === 0) {
+      window.addEventListener('beforeunload', flushRef.current)
+    }
+    pending.set(issue.id, {issue, sid: latestRef.current.sid})
+  }
+
+  // Returns the pending deletion of the issue, if any, and stops tracking it
+  const untrack = (issueId) => {
+    const pending = pendingRef.current
+    const entry = pending.get(issueId)
+    pending.delete(issueId)
+    if (pending.size === 0) {
+      window.removeEventListener('beforeunload', flushRef.current)
+    }
+    return entry
+  }
 
   return useCallback((issue) => {
-    const {onHide} = latestRef.current
-    const pending = pendingRef.current
-
-    onHide(issue.id)
-    pending.set(issue.id, issue)
+    latestRef.current.onHide(issue.id)
+    track(issue)
     CatToolActions.removeAllNotifications()
 
     const undo = (event) => {
       event.preventDefault()
-      pending.delete(issue.id)
+      untrack(issue.id)
       latestRef.current.onRestore(issue.id)
       CatToolActions.removeAllNotifications()
       CatToolActions.addNotification({
@@ -71,10 +89,10 @@ export const useDeleteIssueWithUndo = ({sid, onHide, onRestore}) => {
       position: 'bl',
       timer: UNDO_TIMEOUT,
       closeCallback: () => {
-        if (!pending.has(issue.id)) return
-        pending.delete(issue.id)
-        SegmentActions.deleteIssue(issue, latestRef.current.sid)
+        const entry = untrack(issue.id)
+        if (entry) SegmentActions.deleteIssue(entry.issue, entry.sid)
       },
     })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 }

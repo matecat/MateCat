@@ -67,6 +67,8 @@ export const useIssueKeyboardNavigation = ({categories, onSubmit, enabled}) => {
           })
           break
         case 'Enter': {
+          // Enter that confirms an IME composition is not a submit
+          if (event.isComposing) return
           const severity = severities[position.severityIndex]
           if (!severity) return
           event.preventDefault()

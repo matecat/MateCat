@@ -1,6 +1,6 @@
-import React from 'react'
+import React, {useState} from 'react'
 import {fireEvent, render, screen, waitFor} from '@testing-library/react'
-import {IssueComments} from './IssueComments'
+import {IssueComments as IssueCommentsView} from './IssueComments'
 import SegmentActions from '../../../../actions/SegmentActions'
 import CommonUtils from '../../../../utils/commonUtils'
 import {makeIssue} from '../../../../../mocks/reviewIssuesMock'
@@ -11,6 +11,12 @@ jest.mock('../../../../actions/SegmentActions', () => ({
 jest.mock('../../../../utils/commonUtils', () => ({
   genericErrorAlertMessage: jest.fn(),
 }))
+
+// Holds the draft as IssueCard does
+const IssueComments = (props) => {
+  const [draft, setDraft] = useState('')
+  return <IssueCommentsView {...props} draft={draft} onDraftChange={setDraft} />
+}
 
 const comments = [
   {id: 1, source_page: 1, create_date: '2026-01-01 10:00:00', comment: 'First'},
