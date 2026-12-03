@@ -58,9 +58,12 @@ export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=diff.renames GIT_CONFIG_VALUE_0=false
 # no PHP line under lib/ has nothing to mutate, so it ends here, as a success. The merge base
 # is the one Infection computes too: the base itself when there is none, as in a shallow clone.
 merge_base="$(git merge-base "$BASE" HEAD 2> /dev/null || echo "$BASE")"
-# grep reads a file, not a pipe: with pipefail, grep -q quitting at the first match could make
-# git diff fail on the closed pipe, and the check would see no change.
-if ! grep -q '^+[^+]' < <(git diff --unified=0 --no-color --diff-filter=AM "$merge_base" -- 'lib/*.php'); then
+# The diff is stored first, so a failing git diff (a base that does not exist, a broken
+# checkout) stops the script with an error instead of reading as a change with nothing to
+# mutate. grep then reads it from a string, not a pipe: with pipefail, grep -q quitting at the
+# first match could fail the command that writes to it.
+diff="$(git diff --unified=0 --no-color --diff-filter=AM "$merge_base" -- 'lib/*.php')"
+if ! grep -q '^+[^+]' <<< "$diff"; then
     echo "No PHP line under lib/ added or changed since $BASE: nothing to mutate."
     exit 0
 fi

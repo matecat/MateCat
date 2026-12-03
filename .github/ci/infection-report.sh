@@ -11,8 +11,11 @@
 set -euo pipefail
 
 DIR="${1:?usage: infection-report.sh <folder of the infection-report artifact>}"
-# The comment on the pull request must stay well below GitHub's 65536 characters.
+# The comment on the pull request must stay well below GitHub's 65536 characters: the listing
+# stops at MAX_LISTED mutants, or earlier, before the next diff would take it past
+# LISTING_BUDGET characters (one changed line can be thousands of characters long).
 MAX_LISTED=30
+LISTING_BUDGET=50000
 
 status="$(cat "$DIR/exit-code")"
 
@@ -52,18 +55,21 @@ echo "#### Escaped mutants"
 echo
 echo "No test failed when Infection made these changes: add or tighten an assertion that catches each one. A change no test can tell apart from the original (an equivalent mutant) can be skipped with an \`@infection-ignore\` annotation."
 echo
-jq -r --argjson max "$MAX_LISTED" '
-    .escaped[:$max][] |
-    "<details><summary><code>\(.mutator.originalFilePath | sub("^.*?/lib/"; "lib/")):\(.mutator.originalStartLine)</code> \(.mutator.mutatorName)</summary>",
-    "",
-    "```diff",
-    .diff,
-    "```",
-    "</details>",
-    ""' \
+# Each escaped mutant becomes one block; the reduce keeps blocks in order until the first one
+# that would break a limit, then lists no more and counts the rest.
+jq -r --argjson max "$MAX_LISTED" --argjson budget "$LISTING_BUDGET" '
+    [.escaped[] |
+        "<details><summary><code>\(.mutator.originalFilePath | sub("^.*?/lib/"; "lib/")):\(.mutator.originalStartLine)</code> \(.mutator.mutatorName)</summary>\n\n```diff\n\(.diff | rtrimstr("\n"))\n```\n</details>\n"
+    ] as $blocks |
+    reduce $blocks[] as $block ({listing: "", listed: 0, full: false};
+        if .full or .listed >= $max or (.listing | length) + ($block | length) > $budget
+        then .full = true
+        else .listing += $block + "\n" | .listed += 1
+        end
+    ) |
+    .listing,
+    if .listed < ($blocks | length)
+    then "... and \(($blocks | length) - .listed) more: see the infection-report artifact of the run, which holds every diff."
+    else empty
+    end' \
     "$DIR/infection.json"
-
-total="$(jq '.escaped | length' "$DIR/infection.json")"
-if (( total > MAX_LISTED )); then
-    echo "... and $((total - MAX_LISTED)) more: see the infection-report artifact of the run."
-fi

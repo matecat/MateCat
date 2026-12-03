@@ -154,7 +154,8 @@ jobs:
       # thresholds of infection.json5. INFECTION_BASE is the first parent of
       # the merge commit; it is empty on pushes and tags, which skip Infection.
       # The image holds no .git folder (.dockerignore), so the checkout's is
-      # mounted for the git diff Infection runs.
+      # mounted for the git diff Infection runs. Read-only: Infection only
+      # reads it, and code under test must not change the runner's checkout.
       - name: Run PHPUnit
         env:
           TEST_AWS_ACCESS_KEY_ID: ${{ vars.AWS_ACCESS_KEY_ID }}
@@ -165,7 +166,7 @@ jobs:
           docker compose -f docker/docker-compose-ci.yml run --rm -T \
             -v "$PWD/ci-out:/ci-out" \
             -v "$RUNNER_TEMP/ci-cache:/ci-cache" \
-            -v "$PWD/.git:/var/www/matecat/.git" \
+            -v "$PWD/.git:/var/www/matecat/.git:ro" \
             -e COMPOSER_CACHE_DIR=/ci-cache/composer \
             -e INFECTION_BASE \
             test-node /var/www/matecat/.github/ci/php-tests.sh
@@ -528,11 +529,14 @@ jobs:
       contents: read
       pull-requests: write
     steps:
+      # The report script comes from the pull request: the checkout keeps no
+      # token in .git, and only the comment step gets one.
       - name: Checkout the report script
         uses: actions/checkout@v7
         with:
           sparse-checkout: .github/ci
           sparse-checkout-cone-mode: false
+          persist-credentials: false
 
       - name: Download mutation testing report
         uses: actions/download-artifact@v8
@@ -550,9 +554,11 @@ jobs:
       # the report and updated in place. A pull request with nothing to mutate
       # gets no new comment, but updates an old one so it does not stay stale.
       # A pull request from a fork gets a read-only token, so it gets no
-      # comment: the report is still in the log and in the run summary.
+      # comment: the report is still in the log and in the run summary. A
+      # failed comment does not stop the job: the score check below decides.
       - name: Comment the report on the pull request
         if: github.event.pull_request.head.repo.full_name == github.repository
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
