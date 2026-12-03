@@ -83,12 +83,25 @@ class LaraQualityEstimator
         if (empty($engineConfig['include_score'])
             || $response->responseStatus >= 400
             || $match === null
-            || trim($match->raw_translation) === ''
+            || self::isBlank($match->raw_translation)
         ) {
             return null;
         }
 
         return $match;
+    }
+
+    /**
+     * Tells whether a text holds no words: empty, or only blanks. Blanks are the ASCII ones
+     * (form feed included) and every Unicode space, such as the no-break space, which trim()
+     * keeps.
+     *
+     * Example: isBlank("\u{00A0}\f ") is true; isBlank(' ciao ') is false.
+     */
+    private static function isBlank(string $text): bool
+    {
+        // Text that is not valid UTF-8 makes preg_match() return false: it is not blank.
+        return preg_match('/^[\s\p{Z}]*$/u', $text) === 1;
     }
 
     /**

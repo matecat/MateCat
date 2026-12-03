@@ -10,6 +10,7 @@ use Lara\QualityEstimationResult;
 use Matecat\TestHelpers\AbstractTest;
 use Model\DataAccess\IDatabase;
 use Model\Engines\Structs\EngineStruct;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Psr\Log\LoggerInterface;
 use TypeError;
@@ -141,10 +142,27 @@ class LaraQualityEstimatorTest extends AbstractTest
         self::assertNull($this->response->matches[0]->score);
     }
 
-    #[Test]
-    public function scoreIfRequestedSkipsATranslationOfOnlyBlanks(): void
+    /**
+     * Translations that hold no words, only blanks: ASCII ones, a form feed, and Unicode spaces
+     * trim() does not remove.
+     *
+     * @return array<string, array{string}>
+     */
+    public static function blankTranslations(): array
     {
-        $this->response->matches = [$this->match(['raw_translation' => " \t\n "])];
+        return [
+            'spaces, tab and newline' => [" \t\n "],
+            'form feed' => ["\f"],
+            'no-break space' => ["\u{00A0}"],
+            'ideographic space' => ["\u{3000}"],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('blankTranslations')]
+    public function scoreIfRequestedSkipsATranslationOfOnlyBlanks(string $translation): void
+    {
+        $this->response->matches = [$this->match(['raw_translation' => $translation])];
 
         $this->assertSkipped();
 
