@@ -7,7 +7,10 @@
 # The folder holds the infection-report artifact: exit-code always, summary.json and
 # infection.json when Infection ran.
 #
-# Example: .github/ci/infection-report.sh ./infection-report > report.md
+# REPORT_SHA, when set, is the commit the report belongs to; it is printed below the heading,
+# so a reader can tell a report from an older push.
+#
+# Example: REPORT_SHA=106162fa5c .github/ci/infection-report.sh ./infection-report > report.md
 set -euo pipefail
 
 DIR="${1:?usage: infection-report.sh <folder of the infection-report artifact>}"
@@ -23,6 +26,10 @@ status="$(cat "$DIR/exit-code")"
 echo "<!-- infection-report -->"
 echo "### Mutation testing (Infection)"
 echo
+if [[ -n "${REPORT_SHA:-}" ]]; then
+    echo "Commit \`${REPORT_SHA:0:10}\`."
+    echo
+fi
 
 if [[ ! -f "$DIR/summary.json" ]]; then
     if [[ "$status" == 0 ]]; then

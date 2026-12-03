@@ -160,7 +160,14 @@ jobs:
         env:
           TEST_AWS_ACCESS_KEY_ID: ${{ vars.AWS_ACCESS_KEY_ID }}
           TEST_AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          INFECTION_BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || '' }}
+          # Empty, so no Infection run, outside pull requests and on a pull
+          # request labelled "mutation-testing-exception": the label waives the
+          # run itself, not only the gate. Adding the label takes effect on the
+          # next push.
+          INFECTION_BASE: >-
+            ${{ github.event_name == 'pull_request' &&
+            !contains(github.event.pull_request.labels.*.name, 'mutation-testing-exception') &&
+            'HEAD^1' || '' }}
         run: |
           mkdir -p ci-out "$RUNNER_TEMP/ci-cache"
           docker compose -f docker/docker-compose-ci.yml run --rm -T \
@@ -189,7 +196,9 @@ jobs:
       # Consumed by the mutation-testing job: Infection's exit code and its
       # reports. infection.html lists every mutant and how it ended.
       - name: Upload mutation testing report
-        if: github.event_name == 'pull_request'
+        if: >-
+          github.event_name == 'pull_request' &&
+          !contains(github.event.pull_request.labels.*.name, 'mutation-testing-exception')
         uses: actions/upload-artifact@v7
         with:
           name: infection-report
@@ -545,6 +554,8 @@ jobs:
           path: infection-report
 
       - name: Write the report
+        env:
+          REPORT_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           .github/ci/infection-report.sh infection-report > report.md
           cat report.md
@@ -556,6 +567,9 @@ jobs:
       # A pull request from a fork gets a read-only token, so it gets no
       # comment: the report is still in the log and in the run summary. A
       # failed comment does not stop the job: the score check below decides.
+      # A run whose commit is no longer the head of the pull request leaves
+      # the comment alone, so an older run finishing last cannot overwrite the
+      # report of a newer one.
       - name: Comment the report on the pull request
         if: github.event.pull_request.head.repo.full_name == github.repository
         continue-on-error: true
@@ -563,7 +577,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           PR: ${{ github.event.pull_request.number }}
+          REPORT_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
+          head=$(gh api "repos/$REPO/pulls/$PR" --jq .head.sha)
+          if [ "$head" != "$REPORT_SHA" ]; then
+            echo "The pull request moved on to $head: the comment is left to the run of that commit."
+            exit 0
+          fi
           id=$(gh api "repos/$REPO/issues/$PR/comments" --paginate \
             --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- infection-report -->"))) | .id' | head -n 1)
           if [ -n "$id" ]; then
