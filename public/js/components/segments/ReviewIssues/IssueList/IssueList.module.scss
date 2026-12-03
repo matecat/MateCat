@@ -23,6 +23,13 @@
   --sc-cursor-bg: #{colors.$approved2Green};
 }
 
+// Fade the cursor colour when switching tab, in step with its slide. The
+// cursor's class is scoped to SegmentedControl, so reach it by position: it is
+// the first child of the control.
+.tabs > div > div:first-child::before {
+  transition: background-color 0.2s ease-out;
+}
+
 .scroll {
   @include sidePanel.scroll;
 }
