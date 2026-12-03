@@ -87,11 +87,16 @@ jobs:
       # Checkout the repo including all git submodules.
       # Falls back to the built-in github.token for fork PRs where
       # CI_USER_TOKEN_MATECATBOT is not available.
+      #
+      # On a pull request the checkout is the merge commit GitHub builds, and
+      # depth 2 also fetches its first parent, the tip of the base branch:
+      # Infection mutates the lines between the two (see "Run PHPUnit").
       - name: Checkout repository
         uses: actions/checkout@v7
         with:
           token: '${{ secrets.CI_USER_TOKEN_MATECATBOT || github.token }}'
           submodules: recursive
+          fetch-depth: ${{ github.event_name == 'pull_request' && 2 || 1 }}
 
       - name: Restore the composer cache
         id: deps_cache
@@ -143,16 +148,26 @@ jobs:
 
       # The AWS keys are needed by the PHP tests only, so only this job sets
       # them; docker-compose-ci.yml hands them to the container.
+      #
+      # On a pull request php-tests.sh also runs Infection (mutation testing)
+      # on the lib/ lines the pull request changes, and fails the job below the
+      # thresholds of infection.json5. INFECTION_BASE is the first parent of
+      # the merge commit; it is empty on pushes and tags, which skip Infection.
+      # The image holds no .git folder (.dockerignore), so the checkout's is
+      # mounted for the git diff Infection runs.
       - name: Run PHPUnit
         env:
           TEST_AWS_ACCESS_KEY_ID: ${{ vars.AWS_ACCESS_KEY_ID }}
           TEST_AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          INFECTION_BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || '' }}
         run: |
           mkdir -p ci-out "$RUNNER_TEMP/ci-cache"
           docker compose -f docker/docker-compose-ci.yml run --rm -T \
             -v "$PWD/ci-out:/ci-out" \
             -v "$RUNNER_TEMP/ci-cache:/ci-cache" \
+            -v "$PWD/.git:/var/www/matecat/.git" \
             -e COMPOSER_CACHE_DIR=/ci-cache/composer \
+            -e INFECTION_BASE \
             test-node /var/www/matecat/.github/ci/php-tests.sh
 
       - name: Save the composer cache
@@ -168,6 +183,19 @@ jobs:
         with:
           name: coverage-php
           path: ci-out/php-coverage.xml
+          retention-days: 7
+
+      # Consumed by the mutation-testing job: Infection's exit code, its
+      # summary, and the HTML report that lists every mutant and how it ended.
+      - name: Upload mutation testing report
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v7
+        with:
+          name: infection-report
+          path: |
+            ci-out/infection/exit-code
+            ci-out/infection/summary.json
+            ci-out/infection/infection.html
           retention-days: 7
 
   js-tests:
@@ -471,6 +499,47 @@ jobs:
               "php-sql":   {"src_pattern": "lib/**/*.php", "test_template": "tests/**/{name}RealSqlTest.php"}
             }
 
+  # ───────────────────────────────────────────────────────────────────────────
+  # JOB – mutation-testing (PR only)
+  #
+  # Fails when Infection, run by the PHP tests job on the lib/ lines the pull
+  # request changes, ended below the thresholds of infection.json5 or with an
+  # error. It is a job of its own so that a low score leaves the PHP tests job
+  # green and test-guard still runs. The escaped mutants show as annotations
+  # on the pull request; the infection-report artifact holds the full list.
+  # The label "mutation-testing-exception" skips the gate.
+  # ───────────────────────────────────────────────────────────────────────────
+  mutation-testing:
+    name: Mutation testing gate
+    runs-on: ubuntu-24.04
+    needs:
+      - php-tests
+    if: >-
+      github.event_name == 'pull_request' &&
+      !contains(github.event.pull_request.labels.*.name, 'mutation-testing-exception')
+    permissions: {}
+    steps:
+      - name: Download mutation testing report
+        uses: actions/download-artifact@v8
+        with:
+          name: infection-report
+
+      - name: Check the mutation score
+        run: |
+          if [ -f summary.json ]; then
+            jq -r '.stats | "| Mutants | Killed | Escaped | Not covered | Timed out | MSI | Covered MSI |",
+              "|---|---|---|---|---|---|---|",
+              "| \(.totalMutantsCount) | \(.killedCount) | \(.escapedCount) | \(.notCoveredCount) | \(.timeOutCount) | \(.msi)% | \(.coveredCodeMsi)% |"' \
+              summary.json >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No PHP line under lib/ changed: nothing to mutate." >> "$GITHUB_STEP_SUMMARY"
+          fi
+          status=$(cat exit-code)
+          if [ "$status" != 0 ]; then
+            echo "::error::Infection failed with exit code $status: the score is below infection.json5 or the run broke. See the PHP tests log and the infection-report artifact."
+            exit 1
+          fi
+
   slack-notification:
     name: Slack Notification
     runs-on: ubuntu-24.04
@@ -479,6 +548,7 @@ jobs:
       - js-tests
       - deploy
       - test-guard
+      - mutation-testing
     if: >-
       always() &&
       (github.event_name != 'pull_request' || !github.event.pull_request.head.repo.fork)
