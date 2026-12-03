@@ -46,7 +46,7 @@ class LaraQualityEstimator
      */
     public function scoreIfRequested(EngineInterface $mtEngine, GetMemoryResponse $response, array $engineConfig): void
     {
-        $match = $this->matchToScore($response, $engineConfig);
+        $match = $this->firstScorableMatch($response, $engineConfig);
         if ($match === null) {
             return;
         }
@@ -68,20 +68,22 @@ class LaraQualityEstimator
     }
 
     /**
-     * Returns the match to score, or null when no score is wanted or there is nothing to score.
+     * Returns the first match of the response, when it can be scored; null when no score is wanted
+     * or there is nothing to score.
      *
-     * Example: a 500 response, or a match with an empty translation, gives null.
+     * Example: a 500 response, or a match whose translation is empty or only blanks, gives null:
+     * Lara would bill a score for a translation that holds no words.
      *
      * @param array<string, mixed> $engineConfig
      */
-    private function matchToScore(GetMemoryResponse $response, array $engineConfig): ?Matches
+    private function firstScorableMatch(GetMemoryResponse $response, array $engineConfig): ?Matches
     {
         $match = $response->matches[0] ?? null;
 
         if (empty($engineConfig['include_score'])
             || $response->responseStatus >= 400
             || $match === null
-            || $match->raw_translation === ''
+            || trim($match->raw_translation) === ''
         ) {
             return null;
         }

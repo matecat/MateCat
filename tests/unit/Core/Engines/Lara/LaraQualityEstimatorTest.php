@@ -142,6 +142,33 @@ class LaraQualityEstimatorTest extends AbstractTest
     }
 
     #[Test]
+    public function scoreIfRequestedSkipsATranslationOfOnlyBlanks(): void
+    {
+        $this->response->matches = [$this->match(['raw_translation' => " \t\n "])];
+
+        $this->assertSkipped();
+
+        self::assertNull($this->response->matches[0]->score);
+    }
+
+    #[Test]
+    public function scoreIfRequestedScoresATranslationWithSurroundingBlanksAsItIs(): void
+    {
+        $this->response->matches = [$this->match(['raw_translation' => ' mt translation '])];
+
+        // The blanks only decide whether to score: Lara gets the translation unchanged.
+        $client = $this->createMock(LaraClient::class);
+        $client->expects($this->once())->method('qualityEstimation')
+            ->with('en-US', 'it-IT', 'source segment', ' mt translation ', '2')
+            ->willReturn(new QualityEstimationResult(0.83));
+
+        $estimator = $this->estimator($this->laraEngine($client), $this->createStub(LoggerInterface::class));
+        $estimator->scoreIfRequested($this->mtEngine(), $this->response, $this->config);
+
+        self::assertSame(0.83, $this->response->matches[0]->score);
+    }
+
+    #[Test]
     public function scoreIfRequestedLeavesScoreNullAndWarnsWithoutActiveLaraEngine(): void
     {
         $logger = $this->createMock(LoggerInterface::class);
