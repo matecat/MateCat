@@ -4,6 +4,10 @@ import SegmentActions from '../../../../actions/SegmentActions'
 
 const UNDO_TIMEOUT = 10000
 const RESTORED_TIMEOUT = 5000
+// Not beforeunload: the cattool asks there whether to leave, and a reviewer who
+// stays would lose an issue the Undo still offers. pagehide fires only once the
+// page is actually left.
+const PAGE_EXIT_EVENT = 'pagehide'
 
 /**
  * Deletes an issue after an undo window. The issue is hidden at once and
@@ -33,14 +37,14 @@ export const useDeleteIssueWithUndo = ({sid, onHide, onRestore}) => {
         SegmentActions.deleteIssue(issue, sid),
       )
       pendingRef.current.clear()
-      window.removeEventListener('beforeunload', flushRef.current)
+      window.removeEventListener(PAGE_EXIT_EVENT, flushRef.current)
     }
   }
 
   const track = (issue) => {
     const pending = pendingRef.current
     if (pending.size === 0) {
-      window.addEventListener('beforeunload', flushRef.current)
+      window.addEventListener(PAGE_EXIT_EVENT, flushRef.current)
     }
     pending.set(issue.id, {issue, sid: latestRef.current.sid})
   }
@@ -51,7 +55,7 @@ export const useDeleteIssueWithUndo = ({sid, onHide, onRestore}) => {
     const entry = pending.get(issueId)
     pending.delete(issueId)
     if (pending.size === 0) {
-      window.removeEventListener('beforeunload', flushRef.current)
+      window.removeEventListener(PAGE_EXIT_EVENT, flushRef.current)
     }
     return entry
   }

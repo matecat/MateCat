@@ -60,7 +60,7 @@ test('Undo restores the issue and cancels the deletion', () => {
 test('leaving the page deletes the pending issues', () => {
   const {notification} = setup()
 
-  window.dispatchEvent(new Event('beforeunload'))
+  window.dispatchEvent(new Event('pagehide'))
   expect(SegmentActions.deleteIssue).toHaveBeenCalledWith(issue, '100')
 
   notification.closeCallback()
@@ -71,11 +71,19 @@ test('still deletes a pending issue on page unload after the panel closes', () =
   const {unmount, notification} = setup()
   unmount()
 
-  window.dispatchEvent(new Event('beforeunload'))
+  window.dispatchEvent(new Event('pagehide'))
   expect(SegmentActions.deleteIssue).toHaveBeenCalledWith(issue, '100')
 
   notification.closeCallback()
   expect(SegmentActions.deleteIssue).toHaveBeenCalledTimes(1)
+})
+
+test('does not delete when the reviewer is only asked whether to leave', () => {
+  const {notification} = setup()
+  window.dispatchEvent(new Event('beforeunload'))
+  expect(SegmentActions.deleteIssue).not.toHaveBeenCalled()
+  // Let the deletion go, so its page-exit listener does not outlive the test
+  notification.closeCallback()
 })
 
 test('stops listening for page unload once nothing is pending', () => {
@@ -83,12 +91,9 @@ test('stops listening for page unload once nothing is pending', () => {
   const {notification} = setup()
 
   notification.closeCallback()
-  expect(removeListener).toHaveBeenCalledWith(
-    'beforeunload',
-    expect.any(Function),
-  )
+  expect(removeListener).toHaveBeenCalledWith('pagehide', expect.any(Function))
 
-  window.dispatchEvent(new Event('beforeunload'))
+  window.dispatchEvent(new Event('pagehide'))
   expect(SegmentActions.deleteIssue).toHaveBeenCalledTimes(1)
   removeListener.mockRestore()
 })
