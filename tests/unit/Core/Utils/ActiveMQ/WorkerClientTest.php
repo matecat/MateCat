@@ -6,6 +6,7 @@ use Exception;
 use InvalidArgumentException;
 use Matecat\TestHelpers\AbstractTest;
 use PHPUnit\Framework\Attributes\Test;
+use Stomp\Transport\Message;
 use Utils\ActiveMQ\AMQHandler;
 use Utils\ActiveMQ\WorkerClient;
 use Utils\Registry\AppConfig;
@@ -121,6 +122,53 @@ class WorkerClientTest extends AbstractTest
         WorkerClient::$_HANDLER = $mock;
 
         WorkerClient::enqueue('TEST_QUEUE', 'SomeWorker', ['data' => 1]);
+    }
+
+    /**
+     * An expiring message is not persistent and expires, in epoch milliseconds, the TTL from now.
+     */
+    #[Test]
+    public function enqueueExpiringSendsANonPersistentMessageThatExpiresAfterTheTtl(): void
+    {
+        AppConfig::$TASK_RUNNER_CONFIG = [
+            'context_definitions' => $this->getMinimalContextDefinitions(),
+        ];
+        $sent = null;
+        $handler = $this->createMock(AMQHandler::class);
+        $handler->expects($this->once())->method('publishToQueues')
+            ->willReturnCallback(function (string $destination, Message $message) use (&$sent): bool {
+                $sent = $message;
+
+                return true;
+            });
+        WorkerClient::init($handler);
+
+        $before = AMQHandler::nowMs() + 30_000;
+        WorkerClient::enqueueExpiring('PROJECT_QUEUE', 'SomeWorker', ['id' => 1], 30);
+        $after = AMQHandler::nowMs() + 30_000;
+
+        $this->assertInstanceOf(Message::class, $sent);
+        $headers = $sent->getHeaders();
+        $this->assertSame('false', $headers['persistent']);
+        $this->assertGreaterThanOrEqual($before, (int)$headers['expires']);
+        $this->assertLessThanOrEqual($after, (int)$headers['expires']);
+        $this->assertSame($headers['expires'], $headers[AMQHandler::ORIGINAL_EXPIRES_HEADER]);
+    }
+
+    /**
+     * A TTL of zero would send a message that is already expired, so it is refused before anything is sent.
+     */
+    #[Test]
+    public function enqueueExpiringRefusesATtlThatIsNotPositive(): void
+    {
+        $handler = $this->createMock(AMQHandler::class);
+        $handler->expects($this->never())->method('publishToQueues');
+        WorkerClient::$_HANDLER = $handler;
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('The TTL must be a positive number of seconds, 0 given');
+
+        WorkerClient::enqueueExpiring('PROJECT_QUEUE', 'SomeWorker', ['id' => 1], 0);
     }
 
     /**

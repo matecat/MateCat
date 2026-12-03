@@ -149,6 +149,20 @@ describe('SegmentCommentsContainer', () => {
     expect(screen.queryByTestId('comment-card')).not.toBeInTheDocument()
   })
 
+  test('a mentioned user whose name contains markup is shown as text, not run as HTML', () => {
+    CommentsStore.getTeamUsers.mockReturnValue([
+      {uid: 7, first_name: '<img src=x onerror=alert(1)>', last_name: 'Doe'},
+    ])
+    CommentsStore.getCommentsBySegment.mockReturnValue([
+      buildComment({message: 'ping {@7@}'}),
+    ])
+    renderContainer()
+    expect(screen.queryByRole('img')).not.toBeInTheDocument()
+    expect(
+      screen.getByText('<img src=x onerror=alert(1)> Doe'),
+    ).toBeInTheDocument()
+  })
+
   test('renders a regular comment with its author name and body', () => {
     CommentsStore.getCommentsBySegment.mockReturnValue([buildComment()])
     const {container} = renderContainer()

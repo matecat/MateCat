@@ -9,6 +9,7 @@ import SegmentActions from '../../../actions/SegmentActions'
 import {getTeamUsers} from '../../../api/getTeamUsers'
 import {Popover, POPOVER_ALIGN} from '../../common/Popover/Popover'
 import CommentsIcon from '../../../../img/icons/CommentsIcon'
+import {escapeHtml} from '../../../utils/escapeHtml'
 import {
   Button,
   BUTTON_MODE,
@@ -48,11 +49,13 @@ export const CommentsButton = () => {
           ? teamUsers.find((user) => user.uid === id)
           : undefined
         if (user) {
+          // Names are stored as typed, so they must be escaped before they
+          // enter markup rendered with dangerouslySetInnerHTML.
           return (
             '<span class="tagging-item">' +
-            user.first_name +
+            escapeHtml(user.first_name) +
             ' ' +
-            user.last_name +
+            escapeHtml(user.last_name) +
             '</span>'
           )
         }

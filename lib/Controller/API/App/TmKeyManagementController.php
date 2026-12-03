@@ -11,6 +11,8 @@ use Model\TmKeyManagement\MemoryKeyStruct;
 use Model\TmKeyManagement\UserKeysModel;
 use Model\Users\MetadataDao;
 use ReflectionException;
+use RuntimeException;
+use TypeError;
 use Utils\Constants\EngineConstants;
 use Utils\Engines\AbstractEngine;
 use Utils\Engines\EnginesFactory;
@@ -34,7 +36,7 @@ class TmKeyManagementController extends AbstractStatefulKleinController
      *
      * @throws ReflectionException
      * @throws Exception
-     * @throws \TypeError
+     * @throws TypeError
      */
     public function getByJob(): void
     {
@@ -133,7 +135,7 @@ class TmKeyManagementController extends AbstractStatefulKleinController
     /**
      * @throws ReflectionException
      * @throws Exception
-     * @throws \TypeError
+     * @throws TypeError
      */
     public function getByUserAndKey(): void
     {
@@ -161,7 +163,7 @@ class TmKeyManagementController extends AbstractStatefulKleinController
      *
      * @return list<string>
      * @throws Exception
-     * @throws \TypeError
+     * @throws TypeError
      */
     private function _checkForAdaptiveEngines(MemoryKeyStruct $memoryKey): array
     {
@@ -180,13 +182,13 @@ class TmKeyManagementController extends AbstractStatefulKleinController
 
                 if ($engine->isAdaptiveMT()) {
                      //retrieve OWNER EnginesFactory License
-                     $ownerMmtEngineMetaData = (new MetadataDao($this->getDatabase()))->setCacheTTL(60 * 60 * 24 * 30)->get($uid, $engine->getEngineRecord()->class_load ?? throw new \RuntimeException('Missing engine class_load')); // engine_id
+                     $ownerMmtEngineMetaData = (new MetadataDao($this->getDatabase()))->setCacheTTL(60 * 60 * 24 * 30)->get($uid, $engine->getEngineRecord()->class_load ?? throw new RuntimeException('Missing engine class_load')); // engine_id
                     if (!empty($ownerMmtEngineMetaData)) {
                         $engineId = $ownerMmtEngineMetaData->value;
                         if (!is_numeric($engineId)) {
                             continue;
                         }
-                        $engine = EnginesFactory::getInstance((int)$engineId, $this->getDatabase(), AbstractEngine::class);
+                        $engine = EnginesFactory::getInstanceByIdAndUser((int)$engineId, $uid, $this->getDatabase(), AbstractEngine::class);
                         if ($engine->getMemoryIfMine($memoryKey)) {
                             $engineType = $engine->getEngineRecord()->getEngineType();
                             if ($engineType !== null) {

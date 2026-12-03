@@ -1048,6 +1048,28 @@ describe('SegmentSource options toolbar', () => {
     expect(SegmentActions.helpAiAssistant).not.toHaveBeenCalled()
   })
 
+  test('does not show the options toolbar on a locked segment', async () => {
+    const {container} = renderSource(
+      makeSegment({segment: TAGGED_SOURCE, locked: true}),
+    )
+    await flushTimers()
+    mockGetSelectedTextWithoutEntities.mockReturnValue([{value: 'two words'}])
+    await selectTagWithMouse(container)
+
+    expect(getOptionsToolbar(container)).not.toBeInTheDocument()
+  })
+
+  test('shows the options toolbar on a locked segment the user unlocked', async () => {
+    const {container} = renderSource(
+      makeSegment({segment: TAGGED_SOURCE, locked: true, unlocked: true}),
+    )
+    await flushTimers()
+    mockGetSelectedTextWithoutEntities.mockReturnValue([{value: 'two words'}])
+    await selectTagWithMouse(container)
+
+    expect(getOptionsToolbar(container)).toBeInTheDocument()
+  })
+
   test('hides the AI assistant shortcut when the user already has the feature', async () => {
     window.config.isOpenAiEnabled = true
     const {container} = renderSource(makeSegment({segment: TAGGED_SOURCE}), {
