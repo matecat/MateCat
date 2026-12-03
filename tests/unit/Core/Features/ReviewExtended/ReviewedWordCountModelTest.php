@@ -4,6 +4,7 @@ namespace Matecat\Core\Features\ReviewExtended;
 
 use Matecat\TestHelpers\AbstractTest;
 use Matecat\TestHelpers\RecordingSegmentIssuesUpdatedPublisher;
+use Matecat\TestHelpers\RecordingStatefulStomp;
 use Model\DataAccess\IDatabase;
 use Model\Jobs\JobStruct;
 use Model\LQA\ChunkReviewStruct;
@@ -15,11 +16,13 @@ use Model\Translations\SegmentTranslationStruct;
 use Model\WordCount\CounterModel;
 use PDOStatement;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\MockObject\Stub;
 use Plugins\Features\ReviewExtended\ReviewedWordCountModel;
 use Plugins\Features\TranslationEvents\Model\TranslationEvent;
 use Plugins\Features\TranslationEvents\Model\TranslationEventStruct;
 use ReflectionProperty;
 use RuntimeException;
+use Utils\ActiveMQ\AMQHandler;
 use Utils\ActiveMQ\SegmentIssuesUpdatedMessage;
 use Utils\ActiveMQ\SegmentIssuesUpdatedPublisher;
 use Utils\Logger\MatecatLogger;
@@ -34,6 +37,19 @@ class RecordingReviewedWordCountModel extends ReviewedWordCountModel
     protected function createIssuesPublisher(): SegmentIssuesUpdatedPublisher
     {
         return $this->publisher ?? throw new RuntimeException('no publisher');
+    }
+}
+
+/**
+ * Keeps the real publisher and records what reaches the socket queue.
+ */
+class SocketRecordingReviewedWordCountModel extends ReviewedWordCountModel
+{
+    public ?AMQHandler $socketQueueHandler = null;
+
+    protected function createSocketQueueHandler(): AMQHandler
+    {
+        return $this->socketQueueHandler ?? throw new RuntimeException('no handler');
     }
 }
 
@@ -209,6 +225,36 @@ class ReviewedWordCountModelTest extends AbstractTest
         $this->assertSame([7, 8], $call['id_issues']);
         $this->assertSame(99, $call['chunk']->id);
         $this->assertNull($call['client_id']);
+    }
+
+    /**
+     * End to end through the real publisher: one socket message per removed issue, to the chunk room.
+     */
+    #[Test]
+    public function deleteIssues_sendsTheRemovedIssuesToTheSocketQueue(): void
+    {
+        $clock = $this->createStub(PDOStatement::class);
+        $clock->method('fetchColumn')->willReturn('2026-12-03 10:00:00.000001');
+        $pdo = $this->dbStub->getConnection();
+        $this->assertInstanceOf(Stub::class, $pdo);
+        $pdo->method('query')->willReturn($clock);
+
+        $event = $this->createStub(TranslationEvent::class);
+        $event->method('getIssuesToDelete')->willReturn([
+            new EntryStruct(['id' => 7, 'id_segment' => 42]),
+            new EntryStruct(['id' => 8, 'id_segment' => 42]),
+        ]);
+
+        $model = $this->buildModel(event: $event, modelClass: SocketRecordingReviewedWordCountModel::class);
+        $this->assertInstanceOf(SocketRecordingReviewedWordCountModel::class, $model);
+        [$model->socketQueueHandler, $stomp] = RecordingStatefulStomp::handler();
+
+        $model->deleteIssues();
+
+        $messages = $stomp->bodiesOfType(SegmentIssuesUpdatedMessage::TYPE);
+        $this->assertCount(2, $messages);
+        $this->assertSame('chunk:99:1', $messages[0]['data']['room']);
+        $this->assertSame([7, 8], array_column(array_column(array_column($messages, 'data'), 'payload'), 'id_issue'));
     }
 
     // ─────────────────────────────────────────────────────────────────
@@ -695,6 +741,7 @@ class ReviewedWordCountModelTest extends AbstractTest
         $chunk = $this->createStub(JobStruct::class);
         $chunk->id = 99;
         $chunk->password = 'test_password';
+        $chunk->job_first_segment = 1;
         $chunk->source = 'en-US';
         $chunk->target = 'it-IT';
         $chunk->method('getProject')->willReturn($project);

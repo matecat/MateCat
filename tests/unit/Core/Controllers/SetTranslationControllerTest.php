@@ -8,6 +8,7 @@ use InvalidArgumentException;
 use Klein\Request;
 use Matecat\SubFiltering\MateCatFilter;
 use Matecat\TestHelpers\AbstractTest;
+use Matecat\TestHelpers\RecordingSegmentsUpdatedNotifier;
 use Model\Analysis\Constants\InternalMatchesConstants;
 use Model\DataAccess\Database;
 use Model\DataAccess\ShapelessConcreteStruct;
@@ -30,6 +31,8 @@ use ReflectionMethod;
 use ReflectionProperty;
 use RuntimeException;
 use Utils\ActiveMQ\AMQHandler;
+use Utils\ActiveMQ\SegmentsUpdatedMessage;
+use Utils\ActiveMQ\SegmentsUpdatedNotifier;
 use Utils\ActiveMQ\WorkerClient;
 use Utils\Constants\EngineConstants;
 use Utils\Constants\SourcePages;
@@ -78,6 +81,24 @@ class TestableSetTranslationController extends SetTranslationController
     protected function getOldTranslation(): SegmentTranslationStruct
     {
         return $this->stubbedOldTranslation;
+    }
+}
+
+/**
+ * Records what the controller asks the notifier to send.
+ */
+class NotifyingSetTranslationController extends SetTranslationController
+{
+    public RecordingSegmentsUpdatedNotifier $notifier;
+
+    protected function createSegmentsUpdatedNotifier(): SegmentsUpdatedNotifier
+    {
+        return $this->notifier;
+    }
+
+    public function publishSaved(int $idSegment): void
+    {
+        $this->publishSavedSegment($idSegment);
     }
 }
 
@@ -228,6 +249,32 @@ class SetTranslationControllerTest extends AbstractTest
             'Vas a recibir un crédito de hasta ' . $sourceTag . '*',
             $filter->fromLayer1ToLayer0($check->getTrgNormalized())
         );
+    }
+
+    /**
+     * The other tabs on the chunk get the saved segment, tagged with the tab that saved it.
+     */
+    #[Test]
+    public function publishSavedSegmentTellsTheChunkWhichSegmentWasSaved(): void
+    {
+        $reflection = new ReflectionClass(NotifyingSetTranslationController::class);
+        $controller = $reflection->newInstanceWithoutConstructor();
+        $controller->notifier = new RecordingSegmentsUpdatedNotifier(obtainTestDatabase(), LoggerFactory::getLogger());
+        $this->setNamedProperty($controller, 'request', new Request(['client_id' => 'tab-1']));
+        $this->setNamedProperty($controller, 'userIsLogged', false);
+        $chunk = new \Model\Jobs\JobStruct();
+        $chunk->id = 881002;
+        $this->setNamedProperty($controller, 'chunk', $chunk);
+
+        $controller->publishSaved(1234);
+
+        self::assertSame([[
+            'id_job' => 881002,
+            'action' => SegmentsUpdatedMessage::ACTION_SET_TRANSLATION,
+            'segment_ids' => [1234],
+            'client_id' => 'tab-1',
+            'actor' => null,
+        ]], $controller->notifier->calls);
     }
 
     #[Test]
@@ -3045,8 +3092,7 @@ class SetTranslationControllerTest extends AbstractTest
             'buildResult',
             'finalizeTranslation',
             // The other tabs hear about the save only once it is committed, and before the response.
-            'publishSegmentsUpdated(',
-            'SegmentsUpdatedMessage::ACTION_SET_TRANSLATION',
+            'publishSavedSegment(',
             '$this->response->json(',
         ];
         $lastPos = 0;

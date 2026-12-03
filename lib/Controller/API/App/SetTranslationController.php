@@ -218,15 +218,18 @@ class SetTranslationController extends AbstractStatefulKleinController
 
         $this->finalizeTranslation($new_translation, $old_translation, $propagationTotal, $result);
 
-        // Every other tab on the chunk shows the saved segment. The propagated repetitions follow in
-        // their own message, once the propagation worker has written them.
-        $this->publishSegmentsUpdated(
-            $this->chunk,
-            SegmentsUpdatedMessage::ACTION_SET_TRANSLATION,
-            [(int)$new_translation->id_segment]
-        );
+        $this->publishSavedSegment((int)$new_translation->id_segment);
 
         $this->response->json($result);
+    }
+
+    /**
+     * Every other tab on the chunk shows the saved segment. The propagated repetitions follow in
+     * their own message, once the propagation worker has written them.
+     */
+    protected function publishSavedSegment(int $idSegment): void
+    {
+        $this->publishSegmentsUpdated($this->chunk, SegmentsUpdatedMessage::ACTION_SET_TRANSLATION, [$idSegment]);
     }
 
     /**

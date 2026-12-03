@@ -30,6 +30,7 @@ use Plugins\Features\TranslationEvents\Model\TranslationEventDao;
 use Plugins\Features\TranslationEvents\Model\TranslationEventStruct;
 use ReflectionException;
 use RuntimeException;
+use Stomp\Exception\ConnectionException;
 use TypeError;
 use Utils\ActiveMQ\AMQHandler;
 use Utils\ActiveMQ\SegmentIssuesUpdatedMessage;
@@ -327,11 +328,21 @@ class ReviewedWordCountModel implements IReviewedWordCountModel
 
         return new SegmentIssuesUpdatedPublisher(
             $this->_database,
-            static function (array $message) use (&$handler): void {
-                SocketQueue::publish($handler ??= new AMQHandler(), $message);
+            function (array $message) use (&$handler): void {
+                SocketQueue::publish($handler ??= $this->createSocketQueueHandler(), $message);
             },
             LoggerFactory::getLogger('feature_set')
         );
+    }
+
+    /**
+     * Opened only when there is something to send. Override in tests to record the messages.
+     *
+     * @throws ConnectionException
+     */
+    protected function createSocketQueueHandler(): AMQHandler
+    {
+        return new AMQHandler();
     }
 
     /**
