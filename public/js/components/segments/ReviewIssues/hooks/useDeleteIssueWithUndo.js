@@ -38,6 +38,10 @@ export const useDeleteIssueWithUndo = ({sid, onHide, onRestore}) => {
       )
       pendingRef.current.clear()
       window.removeEventListener(PAGE_EXIT_EVENT, flushRef.current)
+      // pagehide also fires when the page goes into the back/forward cache: a
+      // page restored from it must not offer an Undo for a deletion already
+      // sent.
+      CatToolActions.removeAllNotifications()
     }
   }
 

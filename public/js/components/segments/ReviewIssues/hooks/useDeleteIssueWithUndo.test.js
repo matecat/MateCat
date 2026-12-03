@@ -78,6 +78,16 @@ test('still deletes a pending issue on page unload after the panel closes', () =
   expect(SegmentActions.deleteIssue).toHaveBeenCalledTimes(1)
 })
 
+test('closes the Undo notification once the deletion is sent on page exit', () => {
+  setup()
+  CatToolActions.removeAllNotifications.mockClear()
+
+  window.dispatchEvent(new Event('pagehide'))
+
+  expect(SegmentActions.deleteIssue).toHaveBeenCalledWith(issue, '100')
+  expect(CatToolActions.removeAllNotifications).toHaveBeenCalled()
+})
+
 test('does not delete when the reviewer is only asked whether to leave', () => {
   const {notification} = setup()
   window.dispatchEvent(new Event('beforeunload'))
