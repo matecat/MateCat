@@ -172,7 +172,8 @@ INFECTION_BASE=origin/master composer infection
 
 - Infection mutates only the lib/ lines added or changed since the merge base, uncommitted changes included, and
   fails below the thresholds in `infection.json5`. CI runs the same check on every pull request ("Mutation testing
-  gate" job); the label `mutation-testing-exception` skips it.
+  gate" job), which posts its report, with each escaped mutant and its diff, as a comment on the pull request; the
+  label `mutation-testing-exception` skips it.
 - Infection is a pinned PHAR, not a composer package: it needs `symfony/console` 6.4 or later and MateCat locks 5.x.
   `dev-tools/infection/infection.sh` downloads it into `vendor/infection-phar/` and checks its SHA-256. Do not add
   `infection/infection` to `composer.json`.

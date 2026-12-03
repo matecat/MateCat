@@ -37,12 +37,17 @@ mkdir -p /ci-out/infection
 git config --global --add safe.directory /var/www/matecat
 
 # A score below the thresholds must not fail this job: test-guard needs its coverage report.
-# The exit code goes to a file instead, and the "Mutation testing gate" job fails on it.
+# The exit code goes to a file instead, and the "Mutation testing gate" job fails on it and
+# turns the JSON reports into its report (.github/ci/infection-report.sh). The group folds
+# Infection's output in the job log, below the PHPUnit run.
+echo "::group::Mutation testing (Infection)"
 status=0
 INFECTION_PHAR_DIR=/ci-cache/infection dev-tools/infection/infection.sh \
-    --coverage=/ci-out/infection --skip-initial-tests \
+    --coverage=/ci-out/infection --skip-initial-tests --no-progress \
     --logger-github=true \
-    --logger-text=php://stdout \
+    --logger-text=/ci-out/infection/infection.log \
     --logger-html=/ci-out/infection/infection.html \
+    --logger-json=/ci-out/infection/infection.json \
     --logger-summary-json=/ci-out/infection/summary.json || status=$?
 echo "$status" > /ci-out/infection/exit-code
+echo "::endgroup::"

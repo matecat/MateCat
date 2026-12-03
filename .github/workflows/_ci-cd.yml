@@ -185,8 +185,8 @@ jobs:
           path: ci-out/php-coverage.xml
           retention-days: 7
 
-      # Consumed by the mutation-testing job: Infection's exit code, its
-      # summary, and the HTML report that lists every mutant and how it ended.
+      # Consumed by the mutation-testing job: Infection's exit code and its
+      # reports. infection.html lists every mutant and how it ended.
       - name: Upload mutation testing report
         if: github.event_name == 'pull_request'
         uses: actions/upload-artifact@v7
@@ -195,6 +195,8 @@ jobs:
           path: |
             ci-out/infection/exit-code
             ci-out/infection/summary.json
+            ci-out/infection/infection.json
+            ci-out/infection/infection.log
             ci-out/infection/infection.html
           retention-days: 7
 
@@ -505,9 +507,14 @@ jobs:
   # Fails when Infection, run by the PHP tests job on the lib/ lines the pull
   # request changes, ended below the thresholds of infection.json5 or with an
   # error. It is a job of its own so that a low score leaves the PHP tests job
-  # green and test-guard still runs. The escaped mutants show as annotations
-  # on the pull request; the infection-report artifact holds the full list.
-  # The label "mutation-testing-exception" skips the gate.
+  # green and test-guard still runs. The label "mutation-testing-exception"
+  # skips the gate.
+  #
+  # The report (.github/ci/infection-report.sh: counts, verdict, each escaped
+  # mutant with its diff) goes to this job's log, to the run summary and to a
+  # comment on the pull request, updated on every push. The escaped mutants
+  # also show as annotations on the changed lines; the infection-report
+  # artifact holds the full HTML report.
   # ───────────────────────────────────────────────────────────────────────────
   mutation-testing:
     name: Mutation testing gate
@@ -517,26 +524,53 @@ jobs:
     if: >-
       github.event_name == 'pull_request' &&
       !contains(github.event.pull_request.labels.*.name, 'mutation-testing-exception')
-    permissions: {}
+    permissions:
+      contents: read
+      pull-requests: write
     steps:
+      - name: Checkout the report script
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: .github/ci
+          sparse-checkout-cone-mode: false
+
       - name: Download mutation testing report
         uses: actions/download-artifact@v8
         with:
           name: infection-report
+          path: infection-report
+
+      - name: Write the report
+        run: |
+          .github/ci/infection-report.sh infection-report > report.md
+          cat report.md
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+
+      # One comment per pull request, found by the marker on the first line of
+      # the report and updated in place. A pull request with nothing to mutate
+      # gets no new comment, but updates an old one so it does not stay stale.
+      # A pull request from a fork gets a read-only token, so it gets no
+      # comment: the report is still in the log and in the run summary.
+      - name: Comment the report on the pull request
+        if: github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          id=$(gh api "repos/$REPO/issues/$PR/comments" --paginate \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- infection-report -->"))) | .id' | head -n 1)
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$REPO/issues/comments/$id" -F body=@report.md > /dev/null
+          elif [ -f infection-report/summary.json ]; then
+            gh pr comment "$PR" -R "$REPO" --body-file report.md
+          fi
 
       - name: Check the mutation score
         run: |
-          if [ -f summary.json ]; then
-            jq -r '.stats | "| Mutants | Killed | Escaped | Not covered | Timed out | MSI | Covered MSI |",
-              "|---|---|---|---|---|---|---|",
-              "| \(.totalMutantsCount) | \(.killedCount) | \(.escapedCount) | \(.notCoveredCount) | \(.timeOutCount) | \(.msi)% | \(.coveredCodeMsi)% |"' \
-              summary.json >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "No PHP line under lib/ changed: nothing to mutate." >> "$GITHUB_STEP_SUMMARY"
-          fi
-          status=$(cat exit-code)
+          status=$(cat infection-report/exit-code)
           if [ "$status" != 0 ]; then
-            echo "::error::Infection failed with exit code $status: the score is below infection.json5 or the run broke. See the PHP tests log and the infection-report artifact."
+            echo "::error::Infection failed with exit code $status: see the report above, in the run summary or in the comment on the pull request."
             exit 1
           fi
 
