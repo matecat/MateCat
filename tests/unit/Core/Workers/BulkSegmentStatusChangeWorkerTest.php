@@ -55,6 +55,8 @@ class BulkSegmentStatusChangeWorkerTest extends AbstractTest
         $chunk = new JobStruct();
         $chunk->id = 1;
         $chunk->password = 'abc';
+        $chunk->job_first_segment = 1;
+        $chunk->job_last_segment = 100;
 
         $project = new ProjectStruct();
         $project->id = 10;
@@ -196,22 +198,23 @@ class BulkSegmentStatusChangeWorkerTest extends AbstractTest
             '_type' => BulkActionCompletedMessage::TYPE,
             'data' => [
                 'id_job' => 1,
-                'passwords' => 'abc',
                 'payload' => [
                     'action' => BulkActionCompletedMessage::ACTION_BULK_STATUS_CHANGE,
                     'id_job' => 1,
-                    'password' => 'abc',
+                    'job_first_segment' => 1,
+                    'job_last_segment' => 100,
                     'origin' => hash('sha256', 'client1'),
-                    'segment_ids' => [10, 20, 30],
+                    // 10, 20 and 30 were requested; only 10 has a row in the chunk, so only 10 was written.
+                    'segment_ids' => [10],
                     'status' => 'TRANSLATED',
                 ],
             ],
         ], $completed);
 
-        // The per-client message the editor already listens to is unchanged.
+        // The per-client message the editor already listens to keeps its shape, with the written ids.
         $this->assertSame('bulk_segment_status_change', $legacy['_type']);
         $this->assertSame('client1', $legacy['data']['id_client']);
-        $this->assertSame(['segment_ids' => [10, 20, 30], 'status' => 'TRANSLATED'], $legacy['data']['payload']);
+        $this->assertSame(['segment_ids' => [10], 'status' => 'TRANSLATED'], $legacy['data']['payload']);
     }
 
     #[Test]
@@ -235,7 +238,7 @@ class BulkSegmentStatusChangeWorkerTest extends AbstractTest
         $this->assertCount(1, $published);
         $this->assertSame(BulkActionCompletedMessage::TYPE, $published[0]['_type']);
         $this->assertNull($published[0]['data']['payload']['origin']);
-        $this->assertSame([10, 20, 30], $published[0]['data']['payload']['segment_ids']);
+        $this->assertSame([10], $published[0]['data']['payload']['segment_ids']);
     }
 
     /**

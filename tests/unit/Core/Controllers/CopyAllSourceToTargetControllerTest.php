@@ -704,7 +704,8 @@ class CopyAllSourceToTargetControllerTest extends AbstractTest
         $this->assertSame(BulkActionCompletedMessage::TYPE, $message['_type']);
         $this->assertSame($this->jobId(self::BASE), $message['data']['id_job']);
         $this->assertSame(BulkActionCompletedMessage::ACTION_COPY_SOURCE_TO_TARGET, $message['data']['payload']['action']);
-        $this->assertSame(self::JOB_PASSWORD, $message['data']['payload']['password']);
+        // The job room spans every chunk of a split job: the chunk password must not reach it.
+        $this->assertStringNotContainsString(self::JOB_PASSWORD, json_encode($message));
         $this->assertSame(hash('sha256', 'tab-1'), $message['data']['payload']['origin']);
         $this->assertNull($message['data']['payload']['status']);
 

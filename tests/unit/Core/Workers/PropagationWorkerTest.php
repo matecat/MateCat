@@ -88,7 +88,7 @@ class PropagationWorkerTest extends AbstractTest
         return [
             'translationStructTemplate' => $propagatorSegment,
             'id_segment' => 100,
-            'job' => new \Model\Jobs\JobStruct(['id' => 1, 'password' => 'abc']),
+            'job' => new \Model\Jobs\JobStruct(['id' => 1, 'password' => 'abc', 'job_first_segment' => 100, 'job_last_segment' => 400]),
             'project' => new \Model\Projects\ProjectStruct(),
             'propagationAnalysis' => $propagationTotal,
             'execute_update' => $executeUpdate,
@@ -141,11 +141,11 @@ class PropagationWorkerTest extends AbstractTest
             '_type' => BulkActionCompletedMessage::TYPE,
             'data' => [
                 'id_job' => 1,
-                'passwords' => 'abc',
                 'payload' => [
                     'action' => BulkActionCompletedMessage::ACTION_PROPAGATION,
                     'id_job' => 1,
-                    'password' => 'abc',
+                    'job_first_segment' => 100,
+                    'job_last_segment' => 400,
                     'origin' => null,
                     'segment_ids' => [200, 300],
                     'status' => 'TRANSLATED',
