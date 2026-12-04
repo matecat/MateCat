@@ -706,6 +706,9 @@ class SegmentTranslationDao extends AbstractDao
                 // immediate enqueue let the worker propagate a translation the save then rolled back,
                 // or run before the commit made it visible. Outside a transaction it runs now.
                 $persistent = WorkerClient::$_HANDLER->persistent;
+                // enqueue() falls back to the same handler's flag, so dropping the option changes
+                // nothing while the handler stays the same.
+                // @infection-ignore ArrayItemRemoval
                 $this->database->onCommit(
                     static fn() => WorkerClient::enqueue('PROPAGATION', PropagationWorker::class, $propagationObject, ['persistent' => $persistent])
                 );

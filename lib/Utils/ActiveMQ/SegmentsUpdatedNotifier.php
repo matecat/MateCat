@@ -59,7 +59,8 @@ class SegmentsUpdatedNotifier
      */
     public function notify(int $idJob, string $action, array $segmentIds, NotificationContext $context = new NotificationContext()): void
     {
-        $segmentIds = array_values(array_unique(array_map('intval', $segmentIds)));
+        // array_flip drops the duplicates; array_keys turns what is left back into a list.
+        $segmentIds = array_keys(array_flip(array_map('intval', $segmentIds)));
         if ($segmentIds === []) {
             return;
         }
@@ -84,10 +85,7 @@ class SegmentsUpdatedNotifier
                 $this->notifyChunk($chunk, $action, $actionId, $ids, $origin, $context->actor);
             }
         } catch (Throwable $e) {
-            $this->logger->error('Failed to notify the segments update: ' . $e->getMessage(), [
-                'action' => $action,
-                'id_job' => $idJob,
-            ]);
+            $this->logger->error('Failed to notify the segments update: ' . $e->getMessage(), ['action' => $action, 'id_job' => $idJob]);
         }
     }
 
@@ -123,24 +121,22 @@ class SegmentsUpdatedNotifier
                     $batch,
                 ));
             } catch (Throwable $e) {
-                $this->logger->error('Failed to publish a segments update batch: ' . $e->getMessage(), [
-                    'action' => $action,
-                    'id_job' => $chunk->id,
-                    'batch' => $i + 1,
-                ]);
+                $this->logger->error('Failed to publish a segments update batch: ' . $e->getMessage(), ['action' => $action, 'id_job' => $chunk->id, 'batch' => $i + 1]);
             }
         }
     }
 
     /**
-     * The chunks of the job, first segment first.
+     * The chunks of the job, first segment first. A test seam, overridden by
+     * InMemorySegmentsUpdatedNotifier.
      *
-     * @return list<JobStruct>
+     * @return array<JobStruct>
      * @throws Exception
+     * @infection-ignore ProtectedVisibility
      */
     protected function loadChunks(int $idJob): array
     {
-        return array_values((new JobDao($this->database))->getNotDeletedById($idJob));
+        return (new JobDao($this->database))->getNotDeletedById($idJob);
     }
 
     /**
@@ -152,6 +148,8 @@ class SegmentsUpdatedNotifier
      *
      * @return array{0: string, 1: list<SegmentUIStruct>}
      * @throws Exception
+     * A test seam, overridden by InMemorySegmentsUpdatedNotifier.
+     * @infection-ignore ProtectedVisibility
      */
     protected function readCommitted(JobStruct $chunk, array $ids): array
     {
@@ -174,17 +172,25 @@ class SegmentsUpdatedNotifier
      * keyed by the chunk's password.
      *
      * @throws Exception
+     * A test seam, overridden by InMemorySegmentsUpdatedNotifier.
+     * @infection-ignore ProtectedVisibility
      */
     protected function createRenderer(JobStruct $chunk): SegmentRenderer
     {
         $project = $chunk->getProject(new ProjectDao($this->database));
+        // A loaded project always has its id; the cast only narrows ?int.
+        // @infection-ignore CastInt
         $idProject = (int)$project->id;
 
+        // A per-project cache: computing it again gives the same values, only slower.
+        // @infection-ignore AssignCoalesce
         [$featureSet, $icuEnabled] = $this->projectSettings[$idProject] ??= [
             FeatureSet::forProject($project, $this->database),
             (new ProjectMetadataDao($this->database))->isIcuEnabled($idProject),
         ];
 
+        // A loaded chunk always has its id and password; the casts only narrow.
+        // @infection-ignore CastInt,CastString
         return new SegmentRenderer(
             $featureSet,
             $chunk,
@@ -197,7 +203,7 @@ class SegmentsUpdatedNotifier
      * Assigns every id to the chunk whose segment range holds it. A replace all on the whole job
      * and its undo write across chunks, and each chunk has its own room.
      *
-     * @param list<JobStruct> $chunks
+     * @param array<JobStruct> $chunks
      * @param list<int> $segmentIds
      *
      * @return list<array{0: JobStruct, 1: list<int>}>
@@ -229,10 +235,10 @@ class SegmentsUpdatedNotifier
             'sid' => (int)$seg->sid,
             'status' => $seg->status,
             'translation' => $seg->translation,
-            'version_number' => (int)$seg->version_number,
-            'locked' => (bool)$seg->locked,
-            'warning' => (bool)$seg->warning,
-            'autopropagated_from' => (int)$seg->autopropagated_from,
+            'version_number' => $seg->version_number,
+            'locked' => $seg->locked,
+            'warning' => $seg->warning,
+            'autopropagated_from' => $seg->autopropagated_from,
             'target_chunk_lengths' => $seg->target_chunk_lengths,
         ];
     }

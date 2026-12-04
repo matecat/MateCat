@@ -176,15 +176,27 @@ class SegmentsUpdatedNotifierTest extends AbstractTest
     }
 
     #[Test]
-    public function readsEachSegmentOnceAndSkipsAnEmptyAction(): void
+    public function readsEachSegmentOnce(): void
     {
         $notifier = $this->notifier();
 
-        $notifier->notify(42, SegmentsUpdatedMessage::ACTION_BULK_STATUS_CHANGE, []);
-        $this->assertSame([], $this->published);
-
         $notifier->notify(42, SegmentsUpdatedMessage::ACTION_BULK_STATUS_CHANGE, ['7', 7, 8]);
         $this->assertSame([[1, [7, 8]]], $notifier->reads);
+    }
+
+    /**
+     * An action that wrote nothing schedules nothing: not even a callback on the commit.
+     */
+    #[Test]
+    public function skipsAnEmptyActionWithoutSchedulingAnything(): void
+    {
+        $database = $this->createMock(IDatabase::class);
+        $database->expects($this->never())->method('onCommit');
+        $this->database = $database;
+
+        $this->notifier()->notify(42, SegmentsUpdatedMessage::ACTION_BULK_STATUS_CHANGE, []);
+
+        $this->assertSame([], $this->published);
     }
 
     /**

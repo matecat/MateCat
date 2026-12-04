@@ -132,7 +132,7 @@ class GetSearchController extends AbstractStatefulKleinController
 
         // Every segment's scope has committed by now. `segments` lists every search hit, skipped
         // ones included, so the messages name only the committed ones.
-        $committedIds = array_map(static fn(SegmentTranslationStruct $translation): int => (int)$translation->id_segment, $committed);
+        $committedIds = array_map(static fn(SegmentTranslationStruct $translation): int => $translation->id_segment, $committed);
         $this->publishBulkWrite($this->chunk, BulkActionCompletedMessage::ACTION_REPLACE_ALL, $committedIds);
 
         $this->response->json([
@@ -154,12 +154,14 @@ class GetSearchController extends AbstractStatefulKleinController
         $request = $this->validateTheRequest();
         $shr = $this->getReplaceHistory((int)$this->chunk->id);
         $search_results = $this->getSegmentForUndoReplaceAll($shr);
+        // The validated chunk always has its id; the cast only narrows ?int.
+        // @infection-ignore CastInt
         $committed = $this->undoSegments($search_results, (int)$this->chunk->id, $request['queryParams'], true);
         $shr->undo();
 
         // A history row whose segment is gone or belongs to another job is skipped by the undo, so
         // the messages name only what it wrote.
-        $committedIds = array_map(static fn(SegmentTranslationStruct $translation): int => (int)$translation->id_segment, $committed);
+        $committedIds = array_map(static fn(SegmentTranslationStruct $translation): int => $translation->id_segment, $committed);
         $this->publishBulkWrite($this->chunk, BulkActionCompletedMessage::ACTION_UNDO_REPLACE_ALL, $committedIds);
 
         $this->response->json([

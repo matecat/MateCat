@@ -61,7 +61,7 @@ class PropagationWorker extends AbstractWorker
      *
      * @throws Exception
      */
-    protected function propagateTranslation(array $structures): void
+    private function propagateTranslation(array $structures): void
     {
         $propagationTotalStruct = $structures['propagationAnalysis'];
         if (!$propagationTotalStruct instanceof PropagationTotalStruct) {
@@ -176,10 +176,12 @@ class PropagationWorker extends AbstractWorker
             // Only this branch writes, so only this branch notifies: every other run of the worker
             // would announce a propagation that changed nothing, once per saved translation.
             $propagatedIds = array_map(
-                static fn($segment): int => (int)$segment['id_segment'],
+                static fn($segment): int => $segment['id_segment'],
                 $propagationTotalStruct->getAllToPropagate()
             );
 
+            // notify() takes an int, and these files coerce scalars: the cast only documents it.
+            // @infection-ignore CastInt
             $this->createSegmentsUpdatedNotifier()->notify(
                 (int)$propagatorSegment['id_job'],
                 SegmentsUpdatedMessage::ACTION_PROPAGATION,
@@ -201,7 +203,7 @@ class PropagationWorker extends AbstractWorker
      *
      * @return array<string, mixed>
      */
-    protected function rebuildObjects(Params $params): array
+    private function rebuildObjects(Params $params): array
     {
         $paramsArray = $params->toArray();
 

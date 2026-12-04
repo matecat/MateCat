@@ -300,6 +300,8 @@ class ReviewedWordCountModel implements IReviewedWordCountModel
                 $issue->id ?? throw new RuntimeException('Issue id is required for comment retrieval')
             ));
             (new EntryDao($this->_database))->deleteEntry($issue);
+            // The id was checked just above; the cast only narrows ?int.
+            // @infection-ignore CastInt
             $deleted[] = (int)$issue->id;
         }
 
@@ -313,14 +315,17 @@ class ReviewedWordCountModel implements IReviewedWordCountModel
         $this->createIssuesPublisher()->publish(
             $this->_chunk,
             SegmentIssuesUpdatedMessage::ACTION_DELETED_BY_STATUS,
-            (int)$this->_segment->id,
+            $this->_segment->id,
             $deleted,
             new NotificationContext(null, SocketActor::fromUser($this->_event->getUser())),
         );
     }
 
     /**
-     * Override in tests to record the notifications.
+     * Override in tests to record the notifications. The tests that override it never run this
+     * body, so they cannot see it turn private.
+     *
+     * @infection-ignore ProtectedVisibility
      */
     protected function createIssuesPublisher(): SegmentIssuesUpdatedPublisher
     {

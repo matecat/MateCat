@@ -207,8 +207,10 @@ class LoginController extends AbstractStatefulKleinController
         // lose its logout and global messages with it.
         $chunk = $this->resolveSocketChunk();
         if ($chunk !== null) {
+            // A loaded chunk always has its id; the cast only narrows ?int.
+            // @infection-ignore CastInt
             $claims['id_job'] = (int)$chunk->id;
-            $claims['id_project'] = (int)$chunk->id_project;
+            $claims['id_project'] = $chunk->id_project;
             $claims['chunk_room'] = SocketRooms::chunk($chunk);
         }
 
@@ -230,7 +232,7 @@ class LoginController extends AbstractStatefulKleinController
      *
      * @throws Exception
      */
-    protected function resolveSocketChunk(): ?JobStruct
+    private function resolveSocketChunk(): ?JobStruct
     {
         $idJob = (int)$this->request->headers()->get(self::SOCKET_JOB_ID_HEADER);
         $password = (string)$this->request->headers()->get(self::SOCKET_JOB_PASSWORD_HEADER);

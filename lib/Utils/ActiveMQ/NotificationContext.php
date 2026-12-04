@@ -28,14 +28,14 @@ final readonly class NotificationContext
      */
     public static function fromArray(mixed $data): self
     {
-        if (!is_array($data)) {
-            return new self();
-        }
+        $data = is_array($data) ? $data : [];
 
         $clientId = isset($data['client_id']) && is_string($data['client_id']) && $data['client_id'] !== '' ? $data['client_id'] : null;
 
         $actor = null;
         if (isset($data['actor']['uid']) && is_array($data['actor'])) {
+            // ToArray() wrote an int and a string; the casts only narrow mixed.
+            // @infection-ignore CastInt,CastString
             $actor = new SocketActor((int)$data['actor']['uid'], (string)($data['actor']['full_name'] ?? ''));
         }
 

@@ -119,10 +119,12 @@ class SegmentTranslationIssueController extends AbstractStatefulKleinController 
         $json     = new TranslationIssueFormatter(new EntryCommentDao($this->getDatabase()));
         $rendered = $json->renderItem( $struct );
 
+        // An issue read back from the database always has its id; the cast only narrows ?int.
+        // @infection-ignore CastInt
         $this->publishSegmentIssuesUpdated(
             $this->chunk,
             SegmentIssuesUpdatedMessage::ACTION_ADD,
-            (int)$struct->id_segment,
+            $struct->id_segment,
             (int)$struct->id,
             issue: $rendered
         );
@@ -239,10 +241,12 @@ class SegmentTranslationIssueController extends AbstractStatefulKleinController 
         $json = new TranslationIssueFormatter(new EntryCommentDao($this->getDatabase()));
         $rendered = $json->renderItem( $struct );
 
+        // An issue read back from the database always has its id; the cast only narrows ?int.
+        // @infection-ignore CastInt
         $this->publishSegmentIssuesUpdated(
             $this->chunk,
             SegmentIssuesUpdatedMessage::ACTION_UPDATE,
-            (int)$struct->id_segment,
+            $struct->id_segment,
             (int)$struct->id,
             (int)$data['id_issue'],
             $rendered
@@ -280,10 +284,12 @@ class SegmentTranslationIssueController extends AbstractStatefulKleinController 
             $model->delete();
         });
 
+        // An issue read back from the database always has its id; the cast only narrows ?int.
+        // @infection-ignore CastInt
         $this->publishSegmentIssuesUpdated(
             $this->chunk,
             SegmentIssuesUpdatedMessage::ACTION_DELETE,
-            (int)$issue->id_segment,
+            $issue->id_segment,
             (int)$issue->id
         );
 
@@ -331,10 +337,12 @@ class SegmentTranslationIssueController extends AbstractStatefulKleinController 
         $json = new TranslationIssueFormatter(new EntryCommentDao($this->getDatabase()));
         $rendered = $json->renderItem( $entry );
 
+        // An issue read back from the database always has its id; the cast only narrows ?int.
+        // @infection-ignore CastInt
         $this->publishSegmentIssuesUpdated(
             $this->chunk,
             SegmentIssuesUpdatedMessage::ACTION_COMMENT,
-            (int)$entry->id_segment,
+            $entry->id_segment,
             (int)$entry->id,
             issue: $rendered
         );

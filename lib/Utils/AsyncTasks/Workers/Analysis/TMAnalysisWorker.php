@@ -261,7 +261,11 @@ class TMAnalysisWorker extends AbstractWorker
             // Only a pre-translation (100%, ICE, MT-QE) changes what the editor shows: the other
             // updates fill a NEW segment's suggestion, which the editor renders as an empty target.
             // A notification for each of those would be one message per segment of the project.
-            if ($updateRes > 0 && isset($tmData['status'])) {
+            // A 0 has already returned above, so only a skipped pre-translation (-1) is left out.
+            if ($updateRes !== -1 && isset($tmData['status'])) {
+                // notify() takes ints and intvals the ids, and these files coerce scalars: the casts
+                // only document it.
+                // @infection-ignore CastInt
                 $this->createSegmentsUpdatedNotifier()->notify(
                     (int)$params->id_job,
                     SegmentsUpdatedMessage::ACTION_TM_ANALYSIS,

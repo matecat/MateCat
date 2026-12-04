@@ -47,6 +47,7 @@ use Utils\Logger\MatecatLogger;
 class TestableCopyAllSourceToTargetController extends CopyAllSourceToTargetController
 {
     public AMQHandler $fakeQueueHandler;
+    public int $queueHandlerCalls = 0;
 
     public function __construct()
     {
@@ -54,6 +55,8 @@ class TestableCopyAllSourceToTargetController extends CopyAllSourceToTargetContr
 
     protected function getQueueHandler(): AMQHandler
     {
+        $this->queueHandlerCalls++;
+
         return $this->fakeQueueHandler;
     }
 
@@ -722,6 +725,28 @@ class CopyAllSourceToTargetControllerTest extends AbstractTest
         $segmentIds = $message['data']['payload']['segment_ids'];
         sort($segmentIds);
         $this->assertSame([$this->segmentId(self::BASE), $promoted], $segmentIds);
+
+        $this->assertCount(1, $this->stomp->bodiesOfType(SegmentsUpdatedMessage::TYPE));
+        $this->assertSame(1, $this->controller->queueHandlerCalls, 'Both messages share one broker handler');
+    }
+
+    /**
+     * A client_id that is not a string (client_id[]=x) names no tab.
+     *
+     * @throws ReflectionException
+     * @throws Exception
+     * @throws TypeError
+     */
+    #[Test]
+    public function copy_ignores_a_client_id_that_is_not_a_string(): void
+    {
+        $serverParams = ['REQUEST_URI' => '/api/app/copyAllSource2Target', 'REQUEST_METHOD' => 'POST'];
+        $this->setProp('request', new Request(['client_id' => ['tab-1']], [], [], $serverParams));
+
+        $this->controller->copy();
+
+        $message = $this->stomp->bodiesOfType(BulkActionCompletedMessage::TYPE)[0];
+        $this->assertNull($message['data']['payload']['origin']);
     }
 
     /**

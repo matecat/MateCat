@@ -24,6 +24,8 @@ final readonly class SocketActor
             return null;
         }
 
+        // The uid is checked non-empty above; the cast only narrows ?int.
+        // @infection-ignore CastInt
         return new self((int)$user->uid, $user->fullName());
     }
 

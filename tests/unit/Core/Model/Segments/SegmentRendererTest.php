@@ -80,6 +80,23 @@ class SegmentRendererTest extends AbstractTest
     }
 
     /**
+     * An XLIFF 2.0 placeholder shows the original data its dataRef points at.
+     */
+    #[Test]
+    public function rendersAPlaceholderWithTheOriginalDataItPointsAt(): void
+    {
+        $segment = 'Pay <ph id="source1" dataRef="source1"/> now';
+        $seg = $this->renderer()->render($this->row([
+            'segment' => $segment,
+            'translation' => $segment,
+            'data_ref_map' => '{"source1":"${AMOUNT}"}',
+        ]));
+
+        $this->assertStringContainsString(base64_encode('${AMOUNT}'), $seg['segment']);
+        $this->assertStringContainsString(base64_encode('${AMOUNT}'), $seg['translation']);
+    }
+
+    /**
      * A segment split in the editor is stored whole; its chunk lengths put the split marks back.
      */
     #[Test]

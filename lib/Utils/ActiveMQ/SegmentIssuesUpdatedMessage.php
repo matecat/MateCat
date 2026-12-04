@@ -41,6 +41,8 @@ final class SegmentIssuesUpdatedMessage
         ?int $oldIdIssue = null,
         ?array $issue = null,
     ): array {
+        // A chunk always has its id; the cast only narrows ?int to the documented shape.
+        // @infection-ignore CastInt
         return [
             '_type' => self::TYPE,
             'data' => [

@@ -4,6 +4,7 @@ namespace Controller\Traits;
 
 use Model\Jobs\JobStruct;
 use Stomp\Exception\ConnectionException;
+use JsonException;
 use Throwable;
 use Utils\ActiveMQ\AMQHandler;
 use Utils\ActiveMQ\BulkActionCompletedMessage;
@@ -34,7 +35,7 @@ trait PublishesSocketNotificationsTrait
      *
      * @param array<int|string> $segmentIds
      */
-    protected function publishBulkActionCompleted(JobStruct $chunk, string $action, array $segmentIds, ?string $status = null): void
+    private function publishBulkActionCompleted(JobStruct $chunk, string $action, array $segmentIds, ?string $status = null): void
     {
         $message = BulkActionCompletedMessage::build(
             $chunk,
@@ -47,10 +48,7 @@ trait PublishesSocketNotificationsTrait
         try {
             $this->publishToSocketQueue($message);
         } catch (Throwable $e) {
-            $this->logger->error(
-                'Failed to publish the bulk action completion to the socket queue: ' . $e->getMessage(),
-                ['action' => $action, 'id_job' => $chunk->id]
-            );
+            $this->logger->error('Failed to publish the bulk action completion to the socket queue: ' . $e->getMessage(), ['action' => $action, 'id_job' => $chunk->id]);
         }
     }
 
@@ -61,8 +59,10 @@ trait PublishesSocketNotificationsTrait
      * @param string $action one of the SegmentsUpdatedMessage::ACTION_* constants
      * @param array<int|string> $segmentIds the segments the request wrote
      */
-    protected function publishSegmentsUpdated(JobStruct $chunk, string $action, array $segmentIds): void
+    private function publishSegmentsUpdated(JobStruct $chunk, string $action, array $segmentIds): void
     {
+        // A chunk resolved from the request always has its id; the cast only narrows ?int.
+        // @infection-ignore CastInt
         $this->createSegmentsUpdatedNotifier()->notify((int)$chunk->id, $action, $segmentIds, $this->requestNotificationContext());
     }
 
@@ -72,14 +72,17 @@ trait PublishesSocketNotificationsTrait
      *
      * @param array<int|string> $segmentIds
      */
-    protected function publishBulkWrite(JobStruct $chunk, string $action, array $segmentIds): void
+    private function publishBulkWrite(JobStruct $chunk, string $action, array $segmentIds): void
     {
         $this->publishSegmentsUpdated($chunk, $action, $segmentIds);
         $this->publishBulkActionCompleted($chunk, $action, $segmentIds);
     }
 
     /**
-     * Test seam: a Testable subclass returns a notifier that records the calls.
+     * Test seam: a Testable subclass returns a notifier that records the calls. The tests that
+     * override it never run this body, so they cannot see it turn private.
+     *
+     * @infection-ignore ProtectedVisibility
      */
     protected function createSegmentsUpdatedNotifier(): SegmentsUpdatedNotifier
     {
@@ -93,7 +96,7 @@ trait PublishesSocketNotificationsTrait
      * @param string $action one of the SegmentIssuesUpdatedMessage::ACTION_* constants
      * @param array<string, mixed>|null $issue the rendered issue, null when it was deleted
      */
-    protected function publishSegmentIssuesUpdated(
+    private function publishSegmentIssuesUpdated(
         JobStruct $chunk,
         string $action,
         int $idSegment,
@@ -123,7 +126,7 @@ trait PublishesSocketNotificationsTrait
     /**
      * The tab and the logged-in user that made the request.
      */
-    protected function requestNotificationContext(): NotificationContext
+    private function requestNotificationContext(): NotificationContext
     {
         return new NotificationContext(
             $this->requestClientId(),
@@ -134,7 +137,7 @@ trait PublishesSocketNotificationsTrait
     /**
      * The id the editor tab sends with its request, so it can tell its own notifications apart.
      */
-    protected function requestClientId(): ?string
+    private function requestClientId(): ?string
     {
         $clientId = $this->request->param('client_id');
 
@@ -147,6 +150,7 @@ trait PublishesSocketNotificationsTrait
      * @param array<string, mixed> $message
      *
      * @throws ConnectionException
+     * @throws JsonException
      */
     private function publishToSocketQueue(array $message): void
     {

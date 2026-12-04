@@ -46,9 +46,12 @@ class RecordingReviewedWordCountModel extends ReviewedWordCountModel
 class SocketRecordingReviewedWordCountModel extends ReviewedWordCountModel
 {
     public ?AMQHandler $socketQueueHandler = null;
+    public int $socketQueueHandlerCalls = 0;
 
     protected function createSocketQueueHandler(): AMQHandler
     {
+        $this->socketQueueHandlerCalls++;
+
         return $this->socketQueueHandler ?? throw new RuntimeException('no handler');
     }
 }
@@ -194,10 +197,13 @@ class ReviewedWordCountModelTest extends AbstractTest
     #[Test]
     public function deleteIssues_withNoIssuesDoesNothing(): void
     {
-        $model = $this->buildModel();
+        $model = $this->buildModel(modelClass: RecordingReviewedWordCountModel::class);
+        $this->assertInstanceOf(RecordingReviewedWordCountModel::class, $model);
+        $model->publisher = new RecordingSegmentIssuesUpdatedPublisher($this->dbStub, $this->createStub(MatecatLogger::class));
 
         $model->deleteIssues();
-        $this->assertTrue(true);
+
+        $this->assertSame([], $model->publisher->calls);
     }
 
     /**
@@ -255,6 +261,7 @@ class ReviewedWordCountModelTest extends AbstractTest
         $this->assertCount(2, $messages);
         $this->assertSame('chunk:99:1', $messages[0]['data']['room']);
         $this->assertSame([7, 8], array_column(array_column(array_column($messages, 'data'), 'payload'), 'id_issue'));
+        $this->assertSame(1, $model->socketQueueHandlerCalls, 'Both messages share one broker handler');
     }
 
     // ─────────────────────────────────────────────────────────────────

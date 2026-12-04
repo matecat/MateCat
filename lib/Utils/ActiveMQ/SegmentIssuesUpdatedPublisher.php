@@ -87,11 +87,7 @@ class SegmentIssuesUpdatedPublisher
                 ));
             }
         } catch (Throwable $e) {
-            $this->logger->error('Failed to publish the segment issues update: ' . $e->getMessage(), [
-                'action' => $action,
-                'id_job' => $chunk->id,
-                'id_segment' => $idSegment,
-            ]);
+            $this->logger->error('Failed to publish the segment issues update: ' . $e->getMessage(), ['action' => $action, 'id_job' => $chunk->id, 'id_segment' => $idSegment]);
         }
     }
 }

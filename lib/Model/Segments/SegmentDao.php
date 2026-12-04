@@ -815,7 +815,7 @@ class SegmentDao extends AbstractDao
             return [];
         }
 
-        $placeholders = implode(',', array_fill(0, count($segmentIds), '?'));
+        $placeholders = rtrim(str_repeat('?,', count($segmentIds)), ',');
 
         $query = "SELECT
                 s.id AS sid,
@@ -843,11 +843,11 @@ class SegmentDao extends AbstractDao
 
         $stm = $this->getDatabaseHandler()->getConnection()->prepare($query);
 
-        return array_values($this->_fetchObjectMap(
+        return $this->_fetchObjectMap(
             $stm,
             SegmentUIStruct::class,
-            array_merge([$chunk->id, $chunk->password], array_map('intval', $segmentIds))
-        ));
+            array_merge([$chunk->id, $chunk->password], $segmentIds)
+        );
     }
 
     /**

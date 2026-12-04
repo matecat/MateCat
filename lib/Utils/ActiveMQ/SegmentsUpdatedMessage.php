@@ -52,6 +52,8 @@ final class SegmentsUpdatedMessage
         string $asOf,
         array $segments,
     ): array {
+        // A chunk always has its id; the cast only narrows ?int to the documented shape.
+        // @infection-ignore CastInt
         return [
             '_type' => self::TYPE,
             'data' => [

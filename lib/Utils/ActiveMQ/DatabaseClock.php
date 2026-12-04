@@ -17,7 +17,7 @@ final class DatabaseClock
     public static function now(IDatabase $database): string
     {
         $stmt = $database->getConnection()->query('SELECT NOW(6)');
-        $now = $stmt === false ? false : $stmt->fetchColumn();
+        $now = $stmt === false ? null : $stmt->fetchColumn();
         if (!is_string($now)) {
             throw new RuntimeException('Cannot read the database clock');
         }

@@ -14,6 +14,7 @@ use Matecat\TestHelpers\AbstractTest;
 use Matecat\TestHelpers\ControllerSeedFragments;
 use Model\Users\UserDao;
 use Model\Users\UserStruct;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
 use ReflectionClass;
@@ -28,6 +29,8 @@ class TestableLoginController extends LoginController
     public ?UserDao $mockUserDao = null;
     private ?RateLimiterService $injectedRateLimiter = null;
     public bool $logoutCalled = false;
+    /** @var list<array{0: mixed, 1: mixed}> the level and message of every log call */
+    public array $logged = [];
 
     public function __construct()
     {
@@ -41,7 +44,7 @@ class TestableLoginController extends LoginController
         $ref = new ReflectionClass(KleinController::class);
         $ref->getProperty('request')->setValue($this, $request);
         $ref->getProperty('response')->setValue($this, $response);
-        $ref->getProperty('logger')->setValue($this, $this->createStubLogger());
+        $ref->getProperty('logger')->setValue($this, $this->createRecordingLogger());
 
         $this->injectedRateLimiter = $rateLimiter;
     }
@@ -83,15 +86,19 @@ class TestableLoginController extends LoginController
         return (new ReflectionClass(KleinController::class))->getProperty('response')->getValue($this);
     }
 
-    private function createStubLogger(): MatecatLogger
+    private function createRecordingLogger(): MatecatLogger
     {
-        return (new class extends MatecatLogger {
-            public function __construct()
+        $logged = &$this->logged;
+
+        return (new class ($logged) extends MatecatLogger {
+            /** @param list<array{0: mixed, 1: mixed}> $logged */
+            public function __construct(private array &$logged)
             {
             }
 
             public function log(mixed $level, mixed $message, array $context = []): void
             {
+                $this->logged[] = [$level, $message];
             }
         });
     }
@@ -486,6 +493,7 @@ class LoginControllerTest extends AbstractTest
 
         $this->assertSame($idJob, $claims['id_job']);
         $this->assertSame($idProject, $claims['id_project']);
+        $this->assertSame([], $this->controller->logged);
         $this->assertSame('chunk:' . $idJob . ':' . $this->segmentId(self::BASE), $claims['chunk_room']);
     }
 
@@ -528,6 +536,40 @@ class LoginControllerTest extends AbstractTest
         $this->assertSame(42, $claims['uid']);
         $this->assertArrayNotHasKey('id_job', $claims);
         $this->assertArrayNotHasKey('chunk_room', $claims);
+        // The mismatch is logged, once: it is the trace of a rotated password or a split job.
+        $this->assertCount(1, $this->controller->logged);
+    }
+
+    /**
+     * The job id and password are both required: either one missing or malformed gives a token
+     * without rooms, and no lookup is even attempted (a lookup that failed would log it).
+     *
+     * @return array<string, array{0: ?string, 1: ?string}>
+     */
+    public static function incompleteHandshakes(): array
+    {
+        return [
+            'no password' => ['JOB', null],
+            'empty password' => ['JOB', ''],
+            'job id zero' => ['0', 'jobpw'],
+            'job id not a number' => ['abc', 'jobpw'],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('incompleteHandshakes')]
+    public function socketToken_names_no_job_rooms_for_an_incomplete_handshake(?string $idJob, ?string $password): void
+    {
+        $this->seedJobAndSendHeaders($idJob === 'JOB' ? (string)$this->jobId(self::BASE) : $idJob, $password);
+
+        try {
+            $claims = $this->mintedClaims();
+        } finally {
+            $this->cleanFragments(self::BASE);
+        }
+
+        $this->assertArrayNotHasKey('id_job', $claims);
+        $this->assertSame([], $this->controller->logged);
     }
 
     #[Test]

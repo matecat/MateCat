@@ -61,6 +61,7 @@ class SegmentIssuesUpdatedPublisherTest extends AbstractTest
         $this->assertSame('2026-12-03 10:00:00.000002', $payloads[0]['as_of']);
         $this->assertSame(hash('sha256', 'tab-1'), $payloads[0]['origin']);
         $this->assertSame('chunk:42:1000', $published[0]['data']['room']);
+        $this->assertSame(42, $published[0]['data']['id_job']);
     }
 
     /**
@@ -106,9 +107,12 @@ class SegmentIssuesUpdatedPublisherTest extends AbstractTest
     #[Test]
     public function sendsNothingWithoutIssues(): void
     {
+        $database = $this->createMock(IDatabase::class);
+        $database->expects($this->never())->method('onCommit');
+
         $published = [];
         (new SegmentIssuesUpdatedPublisher(
-            $this->database(),
+            $database,
             function (array $message) use (&$published): void {
                 $published[] = $message;
             },

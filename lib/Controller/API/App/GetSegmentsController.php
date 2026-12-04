@@ -127,6 +127,8 @@ class GetSegmentsController extends KleinController
             $segmentMetadataMap = $this->createSegmentMetadataDao()->getAllInRange($start, $stop);
         }
 
+        // The renderer takes a bool, and these files coerce scalars: the cast only documents it.
+        // @infection-ignore CastBool
         $renderer = new SegmentRenderer(
             $featureSet,
             $job,
