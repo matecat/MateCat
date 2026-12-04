@@ -128,7 +128,7 @@ class CopyAllSourceToTargetController extends KleinController
                     $updated = $segmentTranslationDao->updateTranslationAndStatusAndDate($new_translation);
                     $affected_rows += $updated;
                     if ($updated > 0) {
-                        $segment_ids[] = (int)$segment->id;
+                        $segment_ids[] = $segment->id;
                     }
                 } catch (Exception $e) {
                     // Re-thrown rather than rolled back: the scope owns the undo and re-throws this.

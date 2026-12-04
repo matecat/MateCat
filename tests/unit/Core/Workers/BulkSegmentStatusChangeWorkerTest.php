@@ -75,6 +75,7 @@ class BulkSegmentStatusChangeWorkerTest extends AbstractTest
     private function createWorker(
         ?JobStruct $chunk = null,
         bool $userResolves = true,
+        ?TranslationEventsHandler $eventsHandler = null,
     ): BulkSegmentStatusChangeWorker {
         $amq = $this->createStub(AMQHandler::class);
         $userDao = $this->createStub(UserDao::class);
@@ -88,7 +89,7 @@ class BulkSegmentStatusChangeWorkerTest extends AbstractTest
 
         $chunk = $chunk ?? $this->createChunkWithProject();
 
-        $eventsHandler = $this->createStub(TranslationEventsHandler::class);
+        $eventsHandler ??= $this->createStub(TranslationEventsHandler::class);
 
         $worker = $this->getMockBuilder(BulkSegmentStatusChangeWorker::class)
             ->setConstructorArgs([$amq, $dbMock, $userDao])
@@ -171,7 +172,11 @@ class BulkSegmentStatusChangeWorkerTest extends AbstractTest
     {
         $this->stmtStub->method('fetchAll')->willReturn([]);
 
-        $worker = $this->createWorker();
+        // Nothing to change: no translation event is saved, so no revision is booked.
+        $eventsHandler = $this->createMock(TranslationEventsHandler::class);
+        $eventsHandler->expects($this->never())->method('save');
+
+        $worker = $this->createWorker(eventsHandler: $eventsHandler);
         $published = $this->recordPublishes($worker);
 
         $worker->process($this->createQueueElement());
@@ -220,9 +225,14 @@ class BulkSegmentStatusChangeWorkerTest extends AbstractTest
         ], $completed);
 
         // The per-client message the editor already listens to keeps its shape, with the written ids.
-        $this->assertSame('bulk_segment_status_change', $legacy['_type']);
-        $this->assertSame('client1', $legacy['data']['id_client']);
-        $this->assertSame(['segment_ids' => [10], 'status' => 'TRANSLATED'], $legacy['data']['payload']);
+        $this->assertSame([
+            '_type' => 'bulk_segment_status_change',
+            'data' => [
+                'id_job' => 1,
+                'id_client' => 'client1',
+                'payload' => ['segment_ids' => [10], 'status' => 'TRANSLATED'],
+            ],
+        ], $legacy);
     }
 
     /**

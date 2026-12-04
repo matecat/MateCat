@@ -711,6 +711,10 @@ class CopyAllSourceToTargetControllerTest extends AbstractTest
             [AppConfig::$SOCKET_NOTIFICATIONS_QUEUE_NAME],
             array_values(array_unique(array_column($this->stomp->sentMessages, 0)))
         );
+        // A notification is only useful to the tabs open now: the broker must not keep it for later.
+        foreach (array_column($this->stomp->sentMessages, 1) as $sent) {
+            $this->assertSame('false', $sent->getHeaders()['persistent']);
+        }
 
         $bulk = $this->stomp->bodiesOfType(BulkActionCompletedMessage::TYPE);
         $this->assertCount(1, $bulk);
