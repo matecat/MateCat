@@ -160,6 +160,26 @@ XDEBUG_MODE=coverage vendor/bin/phpunit tests/unit/Path/To/TestFile.php --exclud
 - Plugin tests: `plugins/*/tests/`
 - Predis `Client` uses `__call` magic for Redis commands — cannot be mocked with PHPUnit `createMock()`. Extend `Client` or mock `RedisHandler` instead
 
+### Mutation testing (Infection)
+
+```bash
+# Full suite with coverage, then Infection on the lib/ lines changed since origin/develop
+composer test
+
+# Infection alone; INFECTION_BASE picks another base
+INFECTION_BASE=origin/master composer infection
+```
+
+- Infection mutates only the lib/ lines added or changed since the merge base, uncommitted changes included, and
+  fails below the thresholds in `infection.json5`. CI runs the same check on every pull request ("Mutation testing
+  gate" job), which posts its report, with each escaped mutant and its diff, as a comment on the pull request; the
+  label `mutation-testing-exception` skips it.
+- Infection is a pinned PHAR, not a composer package: it needs `symfony/console` 6.4 or later and MateCat locks 5.x.
+  `dev-tools/infection/infection.sh` downloads it into `vendor/infection-phar/` and checks its SHA-256. Do not add
+  `infection/infection` to `composer.json`.
+- An escaped mutant means no test fails when that line changes: add or tighten an assertion rather than lowering the
+  threshold.
+
 ## Static Analysis
 
 Always run the Full codebase check unless it is necessary. Always fix all the phpstan errors.

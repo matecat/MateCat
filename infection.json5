@@ -1,0 +1,45 @@
+// Infection (PHP mutation testing) configuration. Run it through `composer test` or
+// dev-tools/infection/infection.sh, never on its own: the script installs the pinned PHAR
+// and limits the run to the lines changed since the merge base.
+{
+    "$schema": "https://raw.githubusercontent.com/infection/infection/0.35.15/resources/schema.json",
+    // Same scope as the <source> element of phpunit.xml.
+    "source": {
+        "directories": ["lib"],
+        "excludes": [
+            "View/fileupload/index.php",
+            "View/APIDoc.php",
+            "View/templates/_APIDoc.php"
+        ]
+    },
+    "phpUnit": {
+        "configDir": "."
+    },
+    "tmpDir": "tmp/infection",
+    "logs": {
+        "text": "tmp/infection/infection.log",
+        "summary": "tmp/infection/summary.log"
+    },
+    // One mutant at a time. The tests share one MySQL schema and one Redis database, and
+    // Infection gives a parallel worker only a TEST_TOKEN to pick a database of its own. Two
+    // workers would collide, and a test that errors on a collision counts as a killed mutant,
+    // so the score would look better than the tests are.
+    "threads": 1,
+    // Seconds a mutant may run before it counts as timed out. A slow DB test takes about 0.1 s;
+    // the margin is for the slower CI runners.
+    "timeout": 30,
+    "mutators": {
+        "@default": true,
+        // Removing or changing a log call breaks no behaviour a test should assert, and there are
+        // hundreds of them: skip mutations on those lines, as the Infection guide suggests.
+        "global-ignoreSourceCodeByRegex": [
+            "\\$(this->)?logger->.*",
+            "LoggerFactory::.*"
+        ]
+    },
+    // Gate on the mutants of covered code only: test-guard already gates line coverage of the
+    // changed files in CI. A change with no mutable line (only deletions, comments, excluded
+    // files) passes.
+    "minCoveredMsi": 80,
+    "ignoreMsiWithNoMutations": true
+}

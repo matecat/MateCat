@@ -90,7 +90,8 @@ class BulkSegmentStatusChangeWorker extends AbstractWorker
         }
         $source_page = (int)$params['source_page'];
 
-        $changed = $this->database->transaction(function () use ($chunk, $params, $status, $user, $source_page): bool {
+        // The ids actually written: a requested id with no row in this chunk is not one of them.
+        $writtenIds = $this->database->transaction(function () use ($chunk, $params, $status, $user, $source_page): array {
             $segmentTranslationDao = new SegmentTranslationDao($this->database);
 
             $project = $chunk->getProject(new ProjectDao($this->database));
@@ -108,7 +109,7 @@ class BulkSegmentStatusChangeWorker extends AbstractWorker
                 // Nothing to change. Returning leaves an empty transaction for the scope to close;
                 // the bare return that used to sit here walked out with it still open, and a worker
                 // keeps its connection for the next message on the queue.
-                return false;
+                return [];
             }
 
             foreach ($old_translations as $old_translation) {
@@ -135,53 +136,46 @@ class BulkSegmentStatusChangeWorker extends AbstractWorker
 
             $this->logger->debug('completed');
 
-            return true;
+            return array_column($new_translations, 'id_segment');
         });
 
         $clientId = $client_id ? (string)$client_id : null;
 
-        if ($changed) {
+        if ($writtenIds !== []) {
             $this->createSegmentsUpdatedNotifier()->notify(
                 (int)$chunk->id,
                 SegmentsUpdatedMessage::ACTION_BULK_STATUS_CHANGE,
-                $params['segment_ids'],
+                $writtenIds,
                 new NotificationContext($clientId, SocketActor::fromUser($user)),
             );
         }
 
         // Sent on every completion, a no-op included, so a tab waiting for the write to land is
-        // always released. The per-client message below predates it and is kept as it was.
+        // always released. The per-client message below predates it: it keeps its shape and carries
+        // the written ids too.
         $this->publishCompletion(BulkActionCompletedMessage::build(
             $chunk,
             BulkActionCompletedMessage::ACTION_BULK_STATUS_CHANGE,
-            $changed ? $params['segment_ids'] : [],
+            $writtenIds,
             $status,
             $clientId,
         ));
 
-        if (!$changed) {
+        if ($writtenIds === [] || !$client_id) {
             return;
         }
 
-        if ($client_id) {
-            $segment_ids = $params['segment_ids'];
-            $payload = [
-                'segment_ids' => array_values($segment_ids),
-                'status' => $status
-            ];
-
-            $message = [
-                '_type' => 'bulk_segment_status_change',
-                'data' => [
-                    'id_job' => $chunk->id,
-                    'passwords' => $chunk->password,
-                    'id_client' => $client_id,
-                    'payload' => $payload,
-                ]
-            ];
-
-            $this->publishToNodeJsClients($message);
-        }
+        $this->publishToNodeJsClients([
+            '_type' => 'bulk_segment_status_change',
+            'data' => [
+                'id_job' => $chunk->id,
+                'id_client' => $client_id,
+                'payload' => [
+                    'segment_ids' => $writtenIds,
+                    'status' => $status,
+                ],
+            ],
+        ]);
     }
 
     /**

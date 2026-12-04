@@ -87,11 +87,16 @@ jobs:
       # Checkout the repo including all git submodules.
       # Falls back to the built-in github.token for fork PRs where
       # CI_USER_TOKEN_MATECATBOT is not available.
+      #
+      # On a pull request the checkout is the merge commit GitHub builds, and
+      # depth 2 also fetches its first parent, the tip of the base branch:
+      # Infection mutates the lines between the two (see "Run PHPUnit").
       - name: Checkout repository
         uses: actions/checkout@v7
         with:
           token: '${{ secrets.CI_USER_TOKEN_MATECATBOT || github.token }}'
           submodules: recursive
+          fetch-depth: ${{ github.event_name == 'pull_request' && 2 || 1 }}
 
       - name: Restore the composer cache
         id: deps_cache
@@ -143,16 +148,34 @@ jobs:
 
       # The AWS keys are needed by the PHP tests only, so only this job sets
       # them; docker-compose-ci.yml hands them to the container.
+      #
+      # On a pull request php-tests.sh also runs Infection (mutation testing)
+      # on the lib/ lines the pull request changes, and fails the job below the
+      # thresholds of infection.json5. INFECTION_BASE is the first parent of
+      # the merge commit; it is empty on pushes and tags, which skip Infection.
+      # The image holds no .git folder (.dockerignore), so the checkout's is
+      # mounted for the git diff Infection runs. Read-only: Infection only
+      # reads it, and code under test must not change the runner's checkout.
       - name: Run PHPUnit
         env:
           TEST_AWS_ACCESS_KEY_ID: ${{ vars.AWS_ACCESS_KEY_ID }}
           TEST_AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          # Empty, so no Infection run, outside pull requests and on a pull
+          # request labelled "mutation-testing-exception": the label waives the
+          # run itself, not only the gate. Adding the label takes effect on the
+          # next push.
+          INFECTION_BASE: >-
+            ${{ github.event_name == 'pull_request' &&
+            !contains(github.event.pull_request.labels.*.name, 'mutation-testing-exception') &&
+            'HEAD^1' || '' }}
         run: |
           mkdir -p ci-out "$RUNNER_TEMP/ci-cache"
           docker compose -f docker/docker-compose-ci.yml run --rm -T \
             -v "$PWD/ci-out:/ci-out" \
             -v "$RUNNER_TEMP/ci-cache:/ci-cache" \
+            -v "$PWD/.git:/var/www/matecat/.git:ro" \
             -e COMPOSER_CACHE_DIR=/ci-cache/composer \
+            -e INFECTION_BASE \
             test-node /var/www/matecat/.github/ci/php-tests.sh
 
       - name: Save the composer cache
@@ -168,6 +191,23 @@ jobs:
         with:
           name: coverage-php
           path: ci-out/php-coverage.xml
+          retention-days: 7
+
+      # Consumed by the mutation-testing job: Infection's exit code and its
+      # reports. infection.html lists every mutant and how it ended.
+      - name: Upload mutation testing report
+        if: >-
+          github.event_name == 'pull_request' &&
+          !contains(github.event.pull_request.labels.*.name, 'mutation-testing-exception')
+        uses: actions/upload-artifact@v7
+        with:
+          name: infection-report
+          path: |
+            ci-out/infection/exit-code
+            ci-out/infection/summary.json
+            ci-out/infection/infection.json
+            ci-out/infection/infection.log
+            ci-out/infection/infection.html
           retention-days: 7
 
   js-tests:
@@ -471,6 +511,95 @@ jobs:
               "php-sql":   {"src_pattern": "lib/**/*.php", "test_template": "tests/**/{name}RealSqlTest.php"}
             }
 
+  # ───────────────────────────────────────────────────────────────────────────
+  # JOB – mutation-testing (PR only)
+  #
+  # Fails when Infection, run by the PHP tests job on the lib/ lines the pull
+  # request changes, ended below the thresholds of infection.json5 or with an
+  # error. It is a job of its own so that a low score leaves the PHP tests job
+  # green and test-guard still runs. The label "mutation-testing-exception"
+  # skips the gate.
+  #
+  # The report (.github/ci/infection-report.sh: counts, verdict, each escaped
+  # mutant with its diff) goes to this job's log, to the run summary and to a
+  # comment on the pull request, updated on every push. The escaped mutants
+  # also show as annotations on the changed lines; the infection-report
+  # artifact holds the full HTML report.
+  # ───────────────────────────────────────────────────────────────────────────
+  mutation-testing:
+    name: Mutation testing gate
+    runs-on: ubuntu-24.04
+    needs:
+      - php-tests
+    if: >-
+      github.event_name == 'pull_request' &&
+      !contains(github.event.pull_request.labels.*.name, 'mutation-testing-exception')
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      # The report script comes from the pull request: the checkout keeps no
+      # token in .git, and only the comment step gets one.
+      - name: Checkout the report script
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: .github/ci
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Download mutation testing report
+        uses: actions/download-artifact@v8
+        with:
+          name: infection-report
+          path: infection-report
+
+      - name: Write the report
+        env:
+          REPORT_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          .github/ci/infection-report.sh infection-report > report.md
+          cat report.md
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+
+      # One comment per pull request, found by the marker on the first line of
+      # the report and updated in place. A pull request with nothing to mutate
+      # gets no new comment, but updates an old one so it does not stay stale.
+      # A pull request from a fork gets a read-only token, so it gets no
+      # comment: the report is still in the log and in the run summary. A
+      # failed comment does not stop the job: the score check below decides.
+      # A run whose commit is no longer the head of the pull request leaves
+      # the comment alone, so an older run finishing last cannot overwrite the
+      # report of a newer one.
+      - name: Comment the report on the pull request
+        if: github.event.pull_request.head.repo.full_name == github.repository
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          REPORT_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          head=$(gh api "repos/$REPO/pulls/$PR" --jq .head.sha)
+          if [ "$head" != "$REPORT_SHA" ]; then
+            echo "The pull request moved on to $head: the comment is left to the run of that commit."
+            exit 0
+          fi
+          id=$(gh api "repos/$REPO/issues/$PR/comments" --paginate \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- infection-report -->"))) | .id' | head -n 1)
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$REPO/issues/comments/$id" -F body=@report.md > /dev/null
+          elif [ -f infection-report/summary.json ]; then
+            gh pr comment "$PR" -R "$REPO" --body-file report.md
+          fi
+
+      - name: Check the mutation score
+        run: |
+          status=$(cat infection-report/exit-code)
+          if [ "$status" != 0 ]; then
+            echo "::error::Infection failed with exit code $status: see the report above, in the run summary or in the comment on the pull request."
+            exit 1
+          fi
+
   slack-notification:
     name: Slack Notification
     runs-on: ubuntu-24.04
@@ -479,6 +608,7 @@ jobs:
       - js-tests
       - deploy
       - test-guard
+      - mutation-testing
     if: >-
       always() &&
       (github.event_name != 'pull_request' || !github.event.pull_request.head.repo.fork)

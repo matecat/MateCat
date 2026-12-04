@@ -12,13 +12,13 @@ class BulkActionCompletedMessageTest extends AbstractTest
 {
     private function chunk(): JobStruct
     {
-        return new JobStruct(['id' => 42, 'password' => 'chunkpw', 'id_project' => 7]);
+        return new JobStruct(['id' => 42, 'password' => 'chunkpw', 'id_project' => 7, 'job_first_segment' => 1000, 'job_last_segment' => 1999]);
     }
 
     /**
      * The node server routes on `data.id_job` and forwards only `data.payload`, so the payload has
-     * to carry everything the browser needs: the password to tell the chunks of a split job apart,
-     * and the id_client to recognise its own action.
+     * to carry everything the browser needs: the segment range to tell the chunks of a split job
+     * apart, and the origin to recognise its own action. Never the chunk password.
      */
     #[Test]
     public function buildsTheEnvelopeTheNodeServerRoutesToTheJobRoom(): void
@@ -35,11 +35,11 @@ class BulkActionCompletedMessageTest extends AbstractTest
             '_type' => 'bulk_action_completed',
             'data' => [
                 'id_job' => 42,
-                'passwords' => 'chunkpw',
                 'payload' => [
                     'action' => 'bulk_status_change',
                     'id_job' => 42,
-                    'password' => 'chunkpw',
+                    'job_first_segment' => 1000,
+                    'job_last_segment' => 1999,
                     'origin' => hash('sha256', 'tab-1'),
                     'segment_ids' => [3, 1, 2],
                     'status' => 'APPROVED',

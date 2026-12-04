@@ -20,4 +20,34 @@ php -r "readfile('https://getcomposer.org/installer');" | php
 php composer.phar -n install
 rm composer.phar
 
-./vendor/bin/phpunit --configuration ./phpunit.xml --coverage-clover=/ci-out/php-coverage.xml
+# INFECTION_BASE is set on pull requests only, to the commit the pull request merges into. Then
+# the run also writes the XML coverage and the JUnit log Infection needs, and Infection mutates
+# the lib/ lines the pull request changes, reusing that coverage instead of running the suite
+# again. Its thresholds are in infection.json5.
+if [[ -z "${INFECTION_BASE:-}" ]]; then
+    ./vendor/bin/phpunit --configuration ./phpunit.xml --coverage-clover=/ci-out/php-coverage.xml
+    exit 0
+fi
+
+mkdir -p /ci-out/infection
+./vendor/bin/phpunit --configuration ./phpunit.xml --coverage-clover=/ci-out/php-coverage.xml \
+    --coverage-xml=/ci-out/infection/coverage-xml --log-junit=/ci-out/infection/junit.xml
+
+# The .git folder is mounted from the runner, so its owner differs from the container user.
+git config --global --add safe.directory /var/www/matecat
+
+# A score below the thresholds must not fail this job: test-guard needs its coverage report.
+# The exit code goes to a file instead, and the "Mutation testing gate" job fails on it and
+# turns the JSON reports into its report (.github/ci/infection-report.sh). The group folds
+# Infection's output in the job log, below the PHPUnit run.
+echo "::group::Mutation testing (Infection)"
+status=0
+INFECTION_PHAR_DIR=/ci-cache/infection dev-tools/infection/infection.sh \
+    --coverage=/ci-out/infection --skip-initial-tests --no-progress \
+    --logger-github=true \
+    --logger-text=/ci-out/infection/infection.log \
+    --logger-html=/ci-out/infection/infection.html \
+    --logger-json=/ci-out/infection/infection.json \
+    --logger-summary-json=/ci-out/infection/summary.json || status=$?
+echo "$status" > /ci-out/infection/exit-code
+echo "::endgroup::"

@@ -120,13 +120,12 @@ describe('MessageHandler.onReceive', () => {
     expect(app.sendRoomNotifications).not.toHaveBeenCalled();
   });
 
-  test('routes bulk_action_completed to the job rooms, even with an origin', () => {
+  test('routes bulk_action_completed to the job rooms', () => {
     handler.onReceive({
       _type: 'bulk_action_completed',
       data: {
         id_job: 99,
-        passwords: 'abc',
-        payload: {action: 'replace_all', id_job: 99, password: 'abc', origin: 'hash', segment_ids: [1, 2], status: null},
+        payload: {action: 'replace_all', id_job: 99, job_first_segment: 1, job_last_segment: 9, origin: 'hash', segment_ids: [1, 2], status: null},
       },
     });
     expect(app.sendRoomNotifications).toHaveBeenCalledTimes(1);
@@ -135,7 +134,8 @@ describe('MessageHandler.onReceive', () => {
           data: {
             action: 'replace_all',
             id_job: 99,
-            password: 'abc',
+            job_first_segment: 1,
+            job_last_segment: 9,
             origin: 'hash',
             segment_ids: [1, 2],
             status: null,
