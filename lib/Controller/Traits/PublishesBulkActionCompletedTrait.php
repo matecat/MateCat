@@ -25,7 +25,7 @@ trait PublishesBulkActionCompletedTrait
      *
      * @param array<int|string> $segmentIds
      */
-    protected function publishBulkActionCompleted(JobStruct $chunk, string $action, array $segmentIds, ?string $status = null): void
+    private function publishBulkActionCompleted(JobStruct $chunk, string $action, array $segmentIds, ?string $status = null): void
     {
         $clientId = $this->request->param('client_id');
         $message = BulkActionCompletedMessage::build(
@@ -39,13 +39,10 @@ trait PublishesBulkActionCompletedTrait
         try {
             $this->getQueueHandler()->publishToNodeJsClients(
                 AppConfig::$SOCKET_NOTIFICATIONS_QUEUE_NAME,
-                new Message((string)json_encode($message), ['persistent' => 'false'])
+                new Message(json_encode($message, JSON_THROW_ON_ERROR), ['persistent' => 'false'])
             );
         } catch (Throwable $e) {
-            $this->logger->error(
-                'Failed to publish the bulk action completion to the socket queue: ' . $e->getMessage(),
-                ['action' => $action, 'id_job' => $chunk->id]
-            );
+            $this->logger->error('Failed to publish the bulk action completion to the socket queue: ' . $e->getMessage(), ['action' => $action, 'id_job' => $chunk->id]);
         }
     }
 

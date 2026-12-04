@@ -59,7 +59,7 @@ class PropagationWorker extends AbstractWorker
      *
      * @throws Exception
      */
-    protected function propagateTranslation(array $structures): void
+    private function propagateTranslation(array $structures): void
     {
         $propagationTotalStruct = $structures['propagationAnalysis'];
         if (!$propagationTotalStruct instanceof PropagationTotalStruct) {
@@ -177,7 +177,7 @@ class PropagationWorker extends AbstractWorker
                 $structures['job'],
                 BulkActionCompletedMessage::ACTION_PROPAGATION,
                 array_map(
-                    static fn($segment): int => (int)$segment['id_segment'],
+                    static fn($segment): int => $segment['id_segment'],
                     $propagationTotalStruct->getAllToPropagate()
                 ),
                 $propagatorSegment['status'],

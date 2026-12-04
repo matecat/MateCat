@@ -699,6 +699,8 @@ class CopyAllSourceToTargetControllerTest extends AbstractTest
 
         $this->assertCount(1, $this->stomp->sentMessages);
         $this->assertSame(AppConfig::$SOCKET_NOTIFICATIONS_QUEUE_NAME, $this->stomp->sentMessages[0][0]);
+        // A completion is only useful to the tabs open now: the broker must not keep it for later.
+        $this->assertSame('false', $this->stomp->sentMessages[0][1]->getHeaders()['persistent']);
 
         $message = $this->stomp->decodedBodies()[0];
         $this->assertSame(BulkActionCompletedMessage::TYPE, $message['_type']);

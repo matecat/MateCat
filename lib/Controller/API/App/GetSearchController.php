@@ -135,7 +135,7 @@ class GetSearchController extends AbstractStatefulKleinController
         $this->publishBulkActionCompleted(
             $this->chunk,
             BulkActionCompletedMessage::ACTION_REPLACE_ALL,
-            array_map(static fn(SegmentTranslationStruct $translation): int => (int)$translation->id_segment, $committed)
+            array_map(static fn(SegmentTranslationStruct $translation): int => $translation->id_segment, $committed)
         );
 
         $this->response->json([
@@ -163,7 +163,7 @@ class GetSearchController extends AbstractStatefulKleinController
         $this->publishBulkActionCompleted(
             $this->chunk,
             BulkActionCompletedMessage::ACTION_UNDO_REPLACE_ALL,
-            array_map(static fn(array $row): int => (int)$row['id_segment'], $search_results)
+            array_map(static fn(array $row): int => $row['id_segment'], $search_results)
         );
 
         $this->response->json([
