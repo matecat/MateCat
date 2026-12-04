@@ -4,6 +4,7 @@ namespace Matecat\Core\Workers;
 
 use ArrayObject;
 use Matecat\TestHelpers\AbstractTest;
+use Matecat\TestHelpers\RecordingSegmentsUpdatedNotifier;
 use Model\DataAccess\IDatabase;
 use Model\Propagation\PropagationTotalStruct;
 use Model\Translations\SegmentTranslationStruct;
@@ -15,7 +16,11 @@ use Plugins\Features\TranslationVersions\Model\TranslationVersionDao;
 use Stomp\Exception\ConnectionException;
 use Utils\ActiveMQ\AMQHandler;
 use Utils\ActiveMQ\BulkActionCompletedMessage;
+use Utils\ActiveMQ\NotificationContext;
+use Utils\ActiveMQ\SegmentsUpdatedMessage;
+use Utils\ActiveMQ\SocketActor;
 use Utils\AsyncTasks\Workers\PropagationWorker;
+use Utils\Logger\MatecatLogger;
 use Utils\Registry\AppConfig;
 use Utils\TaskRunner\Commons\Params;
 use Utils\TaskRunner\Commons\QueueElement;
@@ -29,6 +34,8 @@ class PropagationWorkerTest extends AbstractTest
 
     /** @var ArrayObject<int, array<string, mixed>> what the worker under test published, in order */
     private ArrayObject $published;
+
+    private RecordingSegmentsUpdatedNotifier $notifier;
 
     protected function setUp(): void
     {
@@ -53,8 +60,11 @@ class PropagationWorkerTest extends AbstractTest
 
         $worker = $this->getMockBuilder(PropagationWorker::class)
             ->setConstructorArgs([$amq, $dbMock, $versionDao])
-            ->onlyMethods(['_checkDatabaseConnection', 'publishToNodeJsClients'])
+            ->onlyMethods(['_checkDatabaseConnection', 'publishToNodeJsClients', 'createSegmentsUpdatedNotifier'])
             ->getMock();
+
+        $this->notifier = new RecordingSegmentsUpdatedNotifier($dbMock, $this->createStub(MatecatLogger::class));
+        $worker->method('createSegmentsUpdatedNotifier')->willReturn($this->notifier);
 
         $published = $this->published = new ArrayObject();
         $worker->method('publishToNodeJsClients')->willReturnCallback(
@@ -155,6 +165,64 @@ class PropagationWorkerTest extends AbstractTest
     }
 
     /**
+     * The propagated repetitions reach every other tab, credited to the tab and the user that saved
+     * the segment they were copied from.
+     */
+    #[Test]
+    public function propagateTranslationSendsThePropagatedSegmentsWithTheSaversContext(): void
+    {
+        $this->stmtStub->method('execute')->willReturn(true);
+
+        $worker = $this->createWorker();
+        $structures = $this->buildStructures(true, [
+            ['id_segment' => 200, 'id_job' => 1],
+            ['id_segment' => 300, 'id_job' => 1],
+        ]);
+        $structures['notification'] = new NotificationContext('tab-1', new SocketActor(5, 'Mario Rossi'));
+
+        $ref = new \ReflectionMethod($worker, 'propagateTranslation');
+        $ref->invoke($worker, $structures);
+
+        $this->assertCount(1, $this->notifier->calls);
+        $call = $this->notifier->calls[0];
+        $this->assertSame(1, $call['id_job']);
+        $this->assertSame(SegmentsUpdatedMessage::ACTION_PROPAGATION, $call['action']);
+        $this->assertSame([200, 300], $call['segment_ids']);
+        $this->assertSame('tab-1', $call['client_id']);
+        $this->assertEquals(new SocketActor(5, 'Mario Rossi'), $call['actor']);
+    }
+
+    /**
+     * A message queued before the deploy has no context: the propagation is still sent, with no
+     * origin and no actor.
+     */
+    #[Test]
+    public function propagateTranslationSendsWithoutContextWhenTheMessageHasNone(): void
+    {
+        $this->stmtStub->method('execute')->willReturn(true);
+
+        $worker = $this->createWorker();
+
+        $ref = new \ReflectionMethod($worker, 'propagateTranslation');
+        $ref->invoke($worker, $this->buildStructures(true, [['id_segment' => 200, 'id_job' => 1]]));
+
+        $this->assertCount(1, $this->notifier->calls);
+        $this->assertNull($this->notifier->calls[0]['client_id']);
+        $this->assertNull($this->notifier->calls[0]['actor']);
+    }
+
+    #[Test]
+    public function propagateTranslationSendsNothingWhenNothingWasWritten(): void
+    {
+        $worker = $this->createWorker();
+
+        $ref = new \ReflectionMethod($worker, 'propagateTranslation');
+        $ref->invoke($worker, $this->buildStructures(false, [['id_segment' => 200, 'id_job' => 1]]));
+
+        $this->assertSame([], $this->notifier->calls);
+    }
+
+    /**
      * The propagation is written when the notification goes out. A broker failure that escaped
      * would requeue the message and save every propagated version a second time.
      */
@@ -169,8 +237,10 @@ class PropagationWorkerTest extends AbstractTest
 
         $worker = $this->getMockBuilder(PropagationWorker::class)
             ->setConstructorArgs([$amq, $dbMock, $this->createStub(TranslationVersionDao::class)])
-            ->onlyMethods(['_checkDatabaseConnection', 'publishToNodeJsClients'])
+            ->onlyMethods(['_checkDatabaseConnection', 'publishToNodeJsClients', 'createSegmentsUpdatedNotifier'])
             ->getMock();
+        $worker->method('createSegmentsUpdatedNotifier')
+            ->willReturn(new RecordingSegmentsUpdatedNotifier($dbMock, $this->createStub(MatecatLogger::class)));
         $worker->expects($this->once())->method('publishToNodeJsClients')
             ->willThrowException(new ConnectionException('Broker unreachable'));
 
@@ -240,6 +310,29 @@ class PropagationWorkerTest extends AbstractTest
         $this->assertInstanceOf(PropagationTotalStruct::class, $result['propagationAnalysis']);
         $this->assertSame(1, $result['id_segment']);
         $this->assertTrue($result['execute_update']);
+    }
+
+    /**
+     * The saver's context crosses the queue as a plain array, and comes out the other side intact.
+     */
+    #[Test]
+    public function rebuildObjectsCarriesTheNotificationContext(): void
+    {
+        $worker = $this->createWorker();
+
+        $params = new Params();
+        $params->translationStructTemplate = ['id_segment' => 1, 'id_job' => 2, 'segment_hash' => 'x'];
+        $params->id_segment = 1;
+        $params->job = ['id' => 2, 'password' => 'abc'];
+        $params->project = ['id' => 3];
+        $params->propagationAnalysis = [];
+        $params->execute_update = true;
+        $params->notification = (new NotificationContext('tab-1', new SocketActor(5, 'Mario Rossi')))->toArray();
+
+        $ref = new \ReflectionMethod($worker, 'rebuildObjects');
+        $result = $ref->invoke($worker, $params);
+
+        $this->assertEquals(new NotificationContext('tab-1', new SocketActor(5, 'Mario Rossi')), $result['notification']);
     }
 
     // ─── process() ───

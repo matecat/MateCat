@@ -63,6 +63,19 @@ class RecordingStatefulStomp extends StatefulStomp
         );
     }
 
+    /**
+     * The decoded bodies of the messages of one `_type`, in the order they were sent.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function bodiesOfType(string $type): array
+    {
+        return array_values(array_filter(
+            $this->decodedBodies(),
+            static fn(array $body): bool => ($body['_type'] ?? null) === $type
+        ));
+    }
+
     public function getClient()
     {
         return (new ReflectionClass(NoopStompClient::class))->newInstanceWithoutConstructor();

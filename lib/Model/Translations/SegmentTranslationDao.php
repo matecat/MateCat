@@ -17,6 +17,7 @@ use PDO;
 use PDOException;
 use ReflectionException;
 use Utils\ActiveMQ\WorkerClient;
+use Utils\ActiveMQ\NotificationContext;
 use Utils\AsyncTasks\Workers\PropagationWorker;
 use Utils\Autopropagation\PropagationAnalyser;
 use Utils\Constants\SegmentSize;
@@ -582,6 +583,8 @@ class SegmentTranslationDao extends AbstractDao
      * @param int $_idSegment
      * @param ProjectStruct $project
      * @param bool $execute_update
+     * @param NotificationContext $notificationContext who saved the translation, so the worker's
+     *                                                     live notification can name them
      *
      * @return PropagationResult
      * @throws Exception
@@ -591,7 +594,8 @@ class SegmentTranslationDao extends AbstractDao
         JobStruct $chunkStruct,
         int $_idSegment,
         ProjectStruct $project,
-        bool $execute_update = true
+        bool $execute_update = true,
+        NotificationContext $notificationContext = new NotificationContext(),
     ): PropagationResult {
         $wordCountType = (new MetadataDao($this->database))->setCacheTTL(3600)->getValue((int) $project->id, ProjectsMetadataMarshaller::WORD_COUNT_TYPE_KEY->value)
             ?? ProjectsMetadataMarshaller::WORD_COUNT_EQUIVALENT->value;
@@ -694,10 +698,20 @@ class SegmentTranslationDao extends AbstractDao
                     'job' => $chunkStruct,
                     'project' => $project,
                     'propagationAnalysis' => $propagationTotal,
-                    'execute_update' => $execute_update
+                    'execute_update' => $execute_update,
+                    'notification' => $notificationContext->toArray(),
                 ];
 
-                WorkerClient::enqueue('PROPAGATION', PropagationWorker::class, $propagationObject, ['persistent' => WorkerClient::$_HANDLER->persistent]);
+                // Enqueued once the save commits. Called from inside the save's transaction, an
+                // immediate enqueue let the worker propagate a translation the save then rolled back,
+                // or run before the commit made it visible. Outside a transaction it runs now.
+                $persistent = WorkerClient::$_HANDLER->persistent;
+                // enqueue() falls back to the same handler's flag, so dropping the option changes
+                // nothing while the handler stays the same.
+                // @infection-ignore ArrayItemRemoval
+                $this->database->onCommit(
+                    static fn() => WorkerClient::enqueue('PROPAGATION', PropagationWorker::class, $propagationObject, ['persistent' => $persistent])
+                );
             }
         } catch (PDOException $e) {
             throw new Exception(

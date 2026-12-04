@@ -5,6 +5,7 @@ namespace Matecat\Core\DAO\TestSegmentTranslationDAO;
 use Exception;
 use Matecat\TestHelpers\AbstractTest;
 use Matecat\TestHelpers\RealSqlDaoTestTrait;
+use Matecat\TestHelpers\RecordingStatefulStomp;
 use Matecat\TestHelpers\TestFixtureBuilder;
 use Model\DataAccess\ShapelessConcreteStruct;
 use Model\Files\FileStruct;
@@ -18,6 +19,8 @@ use PDOException;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use InvalidArgumentException;
+use Utils\ActiveMQ\NotificationContext;
+use Utils\ActiveMQ\SocketActor;
 use Utils\ActiveMQ\WorkerClient;
 use Utils\Constants\TranslationStatus;
 use Utils\TaskRunner\Commons\Context;
@@ -954,6 +957,57 @@ class SegmentTranslationDaoRealSqlTest extends AbstractTest
             $this->projectStruct,
             true
         );
+    }
+
+    /**
+     * The worker rebuilds the translation from the message and names the saver in its notification,
+     * so both travel with it; a caller that says nothing about the update gets it executed.
+     */
+    #[Test]
+    public function propagateTranslation_enqueues_the_translation_and_the_savers_context(): void
+    {
+        $this->insertTranslation($this->segIds[0], TranslationStatus::STATUS_TRANSLATED, [
+            'segment_hash'   => $this->sharedHash,
+            'translation'    => 'twin translation',
+            'eq_word_count'  => 4,
+        ]);
+        $this->insertTranslation($this->segIds[1], TranslationStatus::STATUS_TRANSLATED, [
+            'segment_hash'   => $this->sharedHash,
+            'translation'    => 'twin translation',
+            'eq_word_count'  => 4,
+        ]);
+
+        [$handler, $stomp] = RecordingStatefulStomp::handler();
+        WorkerClient::$_HANDLER = $handler;
+        WorkerClient::$_QUEUES['PROPAGATION'] = Context::buildFromArray([
+            'queue_name'    => 'propagation_test',
+            'max_executors' => 0,
+        ]);
+
+        $stStruct                = new SegmentTranslationStruct();
+        $stStruct->id_segment    = $this->segIds[0];
+        $stStruct->id_job        = $this->idJob;
+        $stStruct->segment_hash  = $this->sharedHash;
+        $stStruct->status        = TranslationStatus::STATUS_TRANSLATED;
+        $stStruct->translation   = 'twin translation';
+        $stStruct->eq_word_count = 4;
+        $stStruct->match_type    = 'TM';
+        $stStruct->locked        = false;
+
+        $this->dao->propagateTranslation(
+            $stStruct,
+            $this->jobStruct,
+            $this->segIds[0],
+            $this->projectStruct,
+            notificationContext: new NotificationContext('tab-1', new SocketActor(5, 'Mario Rossi')),
+        );
+
+        $this->assertCount(1, $stomp->sentMessages);
+        $params = json_decode($stomp->sentMessages[0][1]->getBody(), true)['params'];
+        $this->assertSame($this->segIds[0], $params['translationStructTemplate']['id_segment']);
+        $this->assertSame('twin translation', $params['translationStructTemplate']['translation']);
+        $this->assertTrue($params['execute_update']);
+        $this->assertSame(['client_id' => 'tab-1', 'actor' => ['uid' => 5, 'full_name' => 'Mario Rossi']], $params['notification']);
     }
 
     // =========================================================================

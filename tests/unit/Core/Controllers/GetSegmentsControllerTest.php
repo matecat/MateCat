@@ -629,7 +629,14 @@ class GetSegmentsControllerTest extends AbstractTest
         $dbProp->setValue($this->controller, $this->createStub(IDatabase::class));
 
         $responseMock = $this->createMock(Response::class);
-        $responseMock->expects(self::once())->method('json');
+        $responseMock->expects(self::once())->method('json')->with(self::callback(static function (array $result): bool {
+            // Rendered by SegmentRenderer: the missing chunk lengths are filled in.
+            $seg = $result['data']['files'][7]['segments'][0];
+            self::assertSame([], $seg['source_chunk_lengths']);
+            self::assertSame(['len' => [0], 'statuses' => ['DRAFT']], $seg['target_chunk_lengths']);
+
+            return true;
+        }));
 
         $resProp = $this->reflector->getProperty('response');
         $resProp->setValue($this->controller, $responseMock);

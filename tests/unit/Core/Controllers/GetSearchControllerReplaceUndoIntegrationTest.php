@@ -20,6 +20,7 @@ use ReflectionClass;
 use ReflectionException;
 use Utils\ActiveMQ\AMQHandler;
 use Utils\ActiveMQ\BulkActionCompletedMessage;
+use Utils\ActiveMQ\SegmentsUpdatedMessage;
 use Utils\Constants\SourcePages;
 use Utils\Logger\MatecatLogger;
 use Utils\Registry\AppConfig;
@@ -103,6 +104,7 @@ class GetSearchControllerReplaceUndoIntegrationTest extends AbstractTest
         $user->first_name = 'Test';
         $user->last_name = 'User';
         $this->reflector->getProperty('user')->setValue($this->controller, $user);
+        $this->reflector->getProperty('userIsLogged')->setValue($this->controller, true);
 
         $this->reflector->getProperty('logger')->setValue($this->controller, $this->createMock(MatecatLogger::class));
         $this->reflector->getProperty('featureSet')->setValue($this->controller, new FeatureSet($this->createStub(IDatabase::class)));
@@ -270,7 +272,7 @@ class GetSearchControllerReplaceUndoIntegrationTest extends AbstractTest
         $this->setRequestParams($this->replaceParams());
         $this->controller->undoReplaceAll();
 
-        $messages = $this->stomp->decodedBodies();
+        $messages = $this->stomp->bodiesOfType(BulkActionCompletedMessage::TYPE);
         $this->assertCount(2, $messages);
 
         [$replace, $undo] = $messages;
@@ -287,6 +289,36 @@ class GetSearchControllerReplaceUndoIntegrationTest extends AbstractTest
         $this->assertSame(BulkActionCompletedMessage::ACTION_UNDO_REPLACE_ALL, $undo['data']['payload']['action']);
         $this->assertSame([self::TEST_SEGMENT_1], $undo['data']['payload']['segment_ids']);
         $this->assertNull($undo['data']['payload']['origin']);
+    }
+
+    /**
+     * A replace all is N saves: every other tab on the chunk gets the replaced segments, and the
+     * undo sends them back restored.
+     */
+    #[Test]
+    public function replace_all_and_undo_send_the_committed_segments_to_the_chunk_room(): void
+    {
+        $this->setRequestParams($this->replaceParams() + ['client_id' => 'tab-1']);
+        $this->controller->replaceAll();
+
+        $this->setRequestParams($this->replaceParams());
+        $this->controller->undoReplaceAll();
+
+        $updates = $this->stomp->bodiesOfType(SegmentsUpdatedMessage::TYPE);
+        $this->assertCount(2, $updates);
+        [$replace, $undo] = array_column(array_column($updates, 'data'), 'payload');
+
+        $this->assertSame(SegmentsUpdatedMessage::ACTION_REPLACE_ALL, $replace['action']);
+        $this->assertSame(hash('sha256', 'tab-1'), $replace['origin']);
+        $this->assertSame(1, $replace['actor']['uid']);
+        $this->assertSame([self::TEST_SEGMENT_1], array_column($replace['segments'], 'sid'));
+        $this->assertSame('Ciao universo', $replace['segments'][0]['translation']);
+
+        $this->assertSame(SegmentsUpdatedMessage::ACTION_UNDO_REPLACE_ALL, $undo['action']);
+        $this->assertNull($undo['origin']);
+        $this->assertSame('Ciao mondo', $undo['segments'][0]['translation']);
+        $this->assertSame('TRANSLATED', $undo['segments'][0]['status']);
+        $this->assertNotSame($replace['action_id'], $undo['action_id']);
     }
 
     /**

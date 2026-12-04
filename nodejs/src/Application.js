@@ -9,10 +9,28 @@ import {createAdapter} from '@socket.io/redis-adapter';
 import jwt from 'jsonwebtoken';
 import {Redis} from 'ioredis';
 import {Reader} from './amq/AMQconnector.js';
-import {MessageHandler, MESSAGE_NAME, GLOBAL_MESSAGES} from './amq/MessageHandler.js';
+import {MessageHandler, MESSAGE_NAME, GLOBAL_MESSAGES, CHUNK_ROOM_PATTERN, jobRoom, projectRoom, allowsUnverifiedRooms} from './amq/MessageHandler.js';
 import {logger, getWebSocketClientAddress} from './utils.js';
 
-export const createAuthMiddleware = (authSecretKey, log) => {
+/**
+ * The rooms the socket token entitles the socket to, from the claims PHP signed after checking the
+ * job password. An absent or malformed claim gives no room.
+ */
+export const verifiedRoomsFromClaims = (claims) => {
+  const rooms = [];
+  if (Number.isInteger(claims?.id_job) && claims.id_job > 0) {
+    rooms.push(jobRoom(claims.id_job));
+  }
+  if (Number.isInteger(claims?.id_project) && claims.id_project > 0) {
+    rooms.push(projectRoom(claims.id_project));
+  }
+  if (typeof claims?.chunk_room === 'string' && CHUNK_ROOM_PATTERN.test(claims.chunk_room)) {
+    rooms.push(claims.chunk_room);
+  }
+  return rooms;
+};
+
+export const createAuthMiddleware = (authSecretKey, log, allowUnverifiedRooms = true) => {
   return (socket, next) => {
     let auth = null;
 
@@ -59,10 +77,12 @@ export const createAuthMiddleware = (authSecretKey, log) => {
           }
           socket.user_id = auth['x-userid'].toString();
           socket.uuid = auth['x-uuid'].toString();
-          if (auth['x-jobid']) {
+          socket.verifiedRooms = verifiedRoomsFromClaims(decoded[decoded.iss]);
+          // Legacy, unverified: the bare ids the browser sends. Kept only during the rollout.
+          if (allowUnverifiedRooms && auth['x-jobid']) {
             socket.jobId = auth['x-jobid'].toString();
           }
-          if (auth['x-projectid']) {
+          if (allowUnverifiedRooms && auth['x-projectid']) {
             socket.projectId = auth['x-projectid'].toString();
           }
           next();
@@ -110,7 +130,7 @@ export class Application {
     socketSetupWorker(this._socketIOServer);
     this.logger.info(['Worker started', this.options.workerId]);
 
-    this._socketIOServer.use(createAuthMiddleware(this.options.authSecretKey, this.logger));
+    this._socketIOServer.use(createAuthMiddleware(this.options.authSecretKey, this.logger, allowsUnverifiedRooms(this)));
 
     this._Reader = new ReaderClass(
         amqParameters.read_queue,
@@ -124,7 +144,7 @@ export class Application {
 
       this.setClientIpAddressOnSocket(socket);
 
-      socket.join([socket.user_id, socket.uuid]);
+      socket.join([socket.user_id, socket.uuid, ...(socket.verifiedRooms ?? [])]);
       if (socket.jobId) {
         socket.join(socket.jobId);
       }
@@ -137,6 +157,7 @@ export class Application {
         'uuid': socket.uuid,
         'jobId': socket.jobId,
         'projectId': socket.projectId,
+        'verifiedRooms': socket.verifiedRooms,
       });
 
       this.logger.debug({

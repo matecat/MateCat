@@ -22,6 +22,8 @@ const BULK_STATUS_CHANGE_TYPE = 'bulk_segment_status_change';
 const SEGMENT_DISABLED_TYPE = 'segment_disabled';
 const SEGMENT_ENABLED_TYPE = 'segment_enabled';
 const BULK_ACTION_COMPLETED_TYPE = 'bulk_action_completed';
+const SEGMENTS_UPDATED_TYPE = 'segments_updated';
+const SEGMENT_ISSUES_UPDATED_TYPE = 'segment_issues_updated';
 
 const LOGOUT = 'logout';
 const UPGRADE = 'upgrade';
@@ -30,11 +32,35 @@ const ENGINE_QUOTA_EXCEEDED = 'quota_exceeded';
 export const MESSAGE_NAME = 'message';
 export const GLOBAL_MESSAGES = 'global_messages';
 
+/*
+ * Room names. A job, project or chunk room is joined only from the claims of the socket token,
+ * which PHP signs after checking the job password (LoginController::socketToken()), and PHP names
+ * the chunk room itself (SocketRooms::chunk()). The prefixes keep a job id from colliding with a
+ * user id, which shared the bare-number room space before.
+ */
+export const jobRoom = (idJob) => 'job:' + idJob;
+export const projectRoom = (idProject) => 'project:' + idProject;
+export const CHUNK_ROOM_PATTERN = /^chunk:\d+:\d+$/;
+
+/**
+ * True while the server still joins sockets to the bare job and project ids the browser sends,
+ * unverified. Legacy events then go to both the verified and the bare room, so a tab that has not
+ * yet sent the job password keeps receiving them. Turned off in config once every tab sends it.
+ */
+export const allowsUnverifiedRooms = (application) => application?.options?.allowUnverifiedRooms !== false;
+
 export class MessageHandler {
 
   constructor(application) {
     this.application = application;
   }
+
+  /**
+   * The verified room, plus the bare id room while unverified joins are still allowed.
+   */
+  withLegacyRoom = (verifiedRoom, legacyId) => {
+    return allowsUnverifiedRooms(this.application) ? [verifiedRoom, legacyId.toString()] : [verifiedRoom];
+  };
 
   onReceive = (message) => {
 
@@ -56,15 +82,13 @@ export class MessageHandler {
         break;
       case ENGINE_QUOTA_EXCEEDED:
       case COMMENTS_TYPE:
-        room = message.data.id_job.toString();
-        break;
       case BULK_ACTION_COMPLETED_TYPE:
-        // Every tab on the job reloads the segments, not only the one that started the action.
+        // Every tab on the job, not only the one that started the action.
         if (!message.data.id_job) {
           logger.error('Missing id_job in AMQ message', {type: message._type, data: message.data});
           return;
         }
-        room = message.data.id_job.toString();
+        room = this.withLegacyRoom(jobRoom(message.data.id_job), message.data.id_job);
         break;
       case SEGMENT_DISABLED_TYPE:
       case SEGMENT_ENABLED_TYPE:
@@ -72,7 +96,17 @@ export class MessageHandler {
           logger.error('Missing id_project in AMQ message', {type: message._type, data: message.data});
           return;
         }
-        room = message.data.id_project.toString();
+        room = this.withLegacyRoom(projectRoom(message.data.id_project), message.data.id_project);
+        break;
+      case SEGMENTS_UPDATED_TYPE:
+      case SEGMENT_ISSUES_UPDATED_TYPE:
+        // These carry translation text, so they go only to the verified room of the chunk: never to
+        // a legacy room, which any logged-in user can join by sending a job id.
+        if (typeof message.data.room !== 'string' || !CHUNK_ROOM_PATTERN.test(message.data.room)) {
+          logger.error('Missing or invalid chunk room in AMQ message', {type: message._type, room: message.data.room});
+          return;
+        }
+        room = message.data.room;
         break;
       case GLOBAL_MESSAGES:
         this.application.sendBroadcastServiceMessage(
