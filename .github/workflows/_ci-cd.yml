@@ -470,9 +470,22 @@ jobs:
           pattern: coverage-*
           merge-multiple: true
 
+      # A GitHub App token makes Test-Guard post its comment and check run as the
+      # app's bot instead of github-actions. Fork and Dependabot PRs cannot read
+      # secrets, so this step fails there and Test-Guard falls back to github.token,
+      # which is why the job keeps its own permissions above.
+      - name: Mint Test-Guard app token
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        continue-on-error: true
+        with:
+          client-id: ${{ vars.TEST_GUARD_CLIENT_ID }}
+          private-key: ${{ secrets.TEST_GUARD_PRIVATE_KEY }}
+
       - name: Test Guard
         uses: ostico/test-guard@v2
         with:
+          github-token: ${{ steps.app-token.outputs.token || github.token }}
           coverage-file: |
             php-coverage.xml
             js-coverage.xml
