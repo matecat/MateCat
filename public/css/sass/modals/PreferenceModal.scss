@@ -286,6 +286,24 @@
   }
 }
 
+.user-communication-email {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  .user-communication-email-label {
+    font-weight: bold;
+  }
+  .user-info-details {
+    height: auto;
+    min-height: 35px;
+    align-items: flex-start;
+    &.user-info-modify input {
+      width: 260px !important;
+    }
+  }
+}
+
 .user-info-form .grey-txt {
   color: colors.$grey700;
 }
