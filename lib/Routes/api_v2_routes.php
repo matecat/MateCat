@@ -128,3 +128,4 @@ route('/api/v2/tmx/[:id_job]/[:password]', 'GET', ['Controller\API\V2\DownloadJo
 // User
 route('/api/v2/user', 'PUT', ['Controller\API\V2\UserController', 'edit']);
 route('/api/v2/user/metadata', 'PUT', ['Controller\API\V2\UserController', 'setMetadata']);
+route('/api/v2/user/communication-email', 'PUT', ['Controller\API\V2\UserController', 'editCommunicationEmail']);

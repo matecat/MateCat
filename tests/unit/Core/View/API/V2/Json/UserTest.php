@@ -33,6 +33,19 @@ class UserTest extends AbstractTest
         $this->assertArrayHasKey('has_password', $result);
     }
 
+    /**
+     * User::renderItem() also renders team members and job translators, so the communication
+     * address must stay out of it: only UserProfile, rendered for the owner, carries it.
+     */
+    public function testRenderItemNeverExposesTheCommunicationEmail(): void
+    {
+        $user                      = $this->makeUser();
+        $user->communication_email = 'private@example.com';
+
+        $this->assertArrayNotHasKey('communication_email', User::renderItem($user));
+        $this->assertArrayNotHasKey('communication_email', User::renderItemPublic($user));
+    }
+
     public function testRenderItemHasPasswordFalseWhenNull(): void
     {
         $result = User::renderItem($this->makeUser(1, null));
