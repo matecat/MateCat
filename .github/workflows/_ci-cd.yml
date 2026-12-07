@@ -150,8 +150,8 @@ jobs:
       # them; docker-compose-ci.yml hands them to the container.
       #
       # On a pull request php-tests.sh also runs Infection (mutation testing)
-      # on the lib/ lines the pull request changes, and fails the job below the
-      # thresholds of infection.json5. INFECTION_BASE is the first parent of
+      # on the lib/ lines the pull request changes; the test-guard job judges
+      # its report (Layer 0). INFECTION_BASE is the first parent of
       # the merge commit; it is empty on pushes and tags, which skip Infection.
       # The image holds no .git folder (.dockerignore), so the checkout's is
       # mounted for the git diff Infection runs. Read-only: Infection only
@@ -161,12 +161,15 @@ jobs:
           TEST_AWS_ACCESS_KEY_ID: ${{ vars.AWS_ACCESS_KEY_ID }}
           TEST_AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           # Empty, so no Infection run, outside pull requests and on a pull
-          # request labelled "mutation-testing-exception": the label waives the
-          # run itself, not only the gate. Adding the label takes effect on the
-          # next push.
+          # request labelled "mutation-testing-exception" or
+          # "test-guard-exception". With the first, the test-guard job writes
+          # an empty mutation report, so Test-Guard skips its mutation layer;
+          # the second skips the test-guard job, the only reader of the report.
+          # Adding or removing a label starts a new run.
           INFECTION_BASE: >-
             ${{ github.event_name == 'pull_request' &&
             !contains(github.event.pull_request.labels.*.name, 'mutation-testing-exception') &&
+            !contains(github.event.pull_request.labels.*.name, 'test-guard-exception') &&
             'HEAD^1' || '' }}
         run: |
           mkdir -p ci-out "$RUNNER_TEMP/ci-cache"
@@ -193,12 +196,13 @@ jobs:
           path: ci-out/php-coverage.xml
           retention-days: 7
 
-      # Consumed by the mutation-testing job: Infection's exit code and its
+      # Consumed by the test-guard job: Infection's exit code and its
       # reports. infection.html lists every mutant and how it ended.
       - name: Upload mutation testing report
         if: >-
           github.event_name == 'pull_request' &&
-          !contains(github.event.pull_request.labels.*.name, 'mutation-testing-exception')
+          !contains(github.event.pull_request.labels.*.name, 'mutation-testing-exception') &&
+          !contains(github.event.pull_request.labels.*.name, 'test-guard-exception')
         uses: actions/upload-artifact@v7
         with:
           name: infection-report
@@ -439,7 +443,10 @@ jobs:
   #
   # Downloads the "coverage-php" and "coverage-js" artifacts produced by the
   # test jobs and runs ostico/test-guard to evaluate test adequacy on changed
-  # files.
+  # files. On the "infection-report" artifact Test-Guard also judges the
+  # mutants Infection made on the changed lib/ lines (Layer 0): a covered MSI
+  # below the threshold fails the gate, and its comment lists each survived
+  # mutant with its diff.
   # ───────────────────────────────────────────────────────────────────────────
   test-guard:
     name: Test adequacy gate
@@ -470,6 +477,33 @@ jobs:
           pattern: coverage-*
           merge-multiple: true
 
+      # Missing on a pull request labelled "mutation-testing-exception", where
+      # Infection does not run.
+      - name: Download mutation testing report
+        uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: infection-report
+          path: infection-report
+
+      # Test-Guard fails when the configured report is missing, so write an empty
+      # one, which makes Layer 0 skip, where Infection had nothing to judge:
+      # with the "mutation-testing-exception" label, and when infection.sh exited
+      # 0 before Infection because the pull request changes no PHP line under
+      # lib/. Anything else keeps the report missing and the gate fails: an
+      # Infection crash (non-zero exit code and no log) or a failed download.
+      - name: Empty mutation report when Infection had nothing to judge
+        env:
+          EXEMPT: ${{ contains(github.event.pull_request.labels.*.name, 'mutation-testing-exception') }}
+        run: |
+          f=infection-report/infection.json
+          if [ -f "$f" ]; then exit 0; fi
+          code=$(cat infection-report/exit-code 2>/dev/null || echo missing)
+          if [ "$EXEMPT" = true ] || [ "$code" = 0 ]; then
+            mkdir -p infection-report
+            echo '{"schemaVersion": "2", "thresholds": {"high": 80, "low": 60}, "files": {}}' > "$f"
+          fi
+
       # A GitHub App token makes Test-Guard post its comment and check run as the
       # app's bot instead of github-actions. Fork and Dependabot PRs cannot read
       # secrets, so this step fails there and Test-Guard falls back to github.token,
@@ -491,6 +525,15 @@ jobs:
             js-coverage.xml
             node-coverage.xml
           coverage-threshold: '80'
+          # Layer 0 (v2.2.1 or later) reads the changed lines from the local
+          # git diff, so it needs fetch-depth: 0 above. Its line numbers then
+          # match Infection's, which ran on this same merge commit.
+          mutation-report: infection-report/infection.json
+          # Same number as minCoveredMsi in infection.json5, not the same formula:
+          # Test-Guard leaves errored and syntax-error mutants out of the covered
+          # MSI, Infection counts them as killed, so CI can fail a pull request
+          # that a local `composer test` passes.
+          mutation-threshold: '80'
           # dev-tools/** holds the custom PHPStan rules. phpunit.xml whitelists ./lib only, so
           # nothing under it can ever reach the clover report and Layer 1 reads it as "not in
           # coverage report" — a verdict no amount of testing could change.
@@ -524,95 +567,6 @@ jobs:
               "php-sql":   {"src_pattern": "lib/**/*.php", "test_template": "tests/**/{name}RealSqlTest.php"}
             }
 
-  # ───────────────────────────────────────────────────────────────────────────
-  # JOB – mutation-testing (PR only)
-  #
-  # Fails when Infection, run by the PHP tests job on the lib/ lines the pull
-  # request changes, ended below the thresholds of infection.json5 or with an
-  # error. It is a job of its own so that a low score leaves the PHP tests job
-  # green and test-guard still runs. The label "mutation-testing-exception"
-  # skips the gate.
-  #
-  # The report (.github/ci/infection-report.sh: counts, verdict, each escaped
-  # mutant with its diff) goes to this job's log, to the run summary and to a
-  # comment on the pull request, updated on every push. The escaped mutants
-  # also show as annotations on the changed lines; the infection-report
-  # artifact holds the full HTML report.
-  # ───────────────────────────────────────────────────────────────────────────
-  mutation-testing:
-    name: Mutation testing gate
-    runs-on: ubuntu-24.04
-    needs:
-      - php-tests
-    if: >-
-      github.event_name == 'pull_request' &&
-      !contains(github.event.pull_request.labels.*.name, 'mutation-testing-exception')
-    permissions:
-      contents: read
-      pull-requests: write
-    steps:
-      # The report script comes from the pull request: the checkout keeps no
-      # token in .git, and only the comment step gets one.
-      - name: Checkout the report script
-        uses: actions/checkout@v7
-        with:
-          sparse-checkout: .github/ci
-          sparse-checkout-cone-mode: false
-          persist-credentials: false
-
-      - name: Download mutation testing report
-        uses: actions/download-artifact@v8
-        with:
-          name: infection-report
-          path: infection-report
-
-      - name: Write the report
-        env:
-          REPORT_SHA: ${{ github.event.pull_request.head.sha }}
-        run: |
-          .github/ci/infection-report.sh infection-report > report.md
-          cat report.md
-          cat report.md >> "$GITHUB_STEP_SUMMARY"
-
-      # One comment per pull request, found by the marker on the first line of
-      # the report and updated in place. A pull request with nothing to mutate
-      # gets no new comment, but updates an old one so it does not stay stale.
-      # A pull request from a fork gets a read-only token, so it gets no
-      # comment: the report is still in the log and in the run summary. A
-      # failed comment does not stop the job: the score check below decides.
-      # A run whose commit is no longer the head of the pull request leaves
-      # the comment alone, so an older run finishing last cannot overwrite the
-      # report of a newer one.
-      - name: Comment the report on the pull request
-        if: github.event.pull_request.head.repo.full_name == github.repository
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          PR: ${{ github.event.pull_request.number }}
-          REPORT_SHA: ${{ github.event.pull_request.head.sha }}
-        run: |
-          head=$(gh api "repos/$REPO/pulls/$PR" --jq .head.sha)
-          if [ "$head" != "$REPORT_SHA" ]; then
-            echo "The pull request moved on to $head: the comment is left to the run of that commit."
-            exit 0
-          fi
-          id=$(gh api "repos/$REPO/issues/$PR/comments" --paginate \
-            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- infection-report -->"))) | .id' | head -n 1)
-          if [ -n "$id" ]; then
-            gh api -X PATCH "repos/$REPO/issues/comments/$id" -F body=@report.md > /dev/null
-          elif [ -f infection-report/summary.json ]; then
-            gh pr comment "$PR" -R "$REPO" --body-file report.md
-          fi
-
-      - name: Check the mutation score
-        run: |
-          status=$(cat infection-report/exit-code)
-          if [ "$status" != 0 ]; then
-            echo "::error::Infection failed with exit code $status: see the report above, in the run summary or in the comment on the pull request."
-            exit 1
-          fi
-
   slack-notification:
     name: Slack Notification
     runs-on: ubuntu-24.04
@@ -621,7 +575,6 @@ jobs:
       - js-tests
       - deploy
       - test-guard
-      - mutation-testing
     if: >-
       always() &&
       (github.event_name != 'pull_request' || !github.event.pull_request.head.repo.fork)
