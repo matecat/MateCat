@@ -370,8 +370,8 @@ const SegmentCommentsContainer = () => {
 
         <SidePanelSection
           id={`comment-author-${sid}`}
-          title={authorLabel}
-          divider={false}
+          title={`Comment as ${authorLabel}`}
+          label
         >
           <MentionsInput
             inputRef={commentInputRef}

@@ -86,7 +86,7 @@
 
 .composerFooter {
   display: flex;
-  align-items: center;
+  flex-direction: column;
   justify-content: space-between;
   gap: 8px;
   margin-top: 8px;
