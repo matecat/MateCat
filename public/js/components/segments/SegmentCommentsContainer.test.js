@@ -451,6 +451,15 @@ describe('SegmentCommentsContainer', () => {
     expect(container).toHaveTextContent(/2nd pass revisor/)
   })
 
+  test('labels the composer with the name the comment is posted under', () => {
+    commonUtils.getFromStorage.mockReturnValue('true')
+    window.config = {isReview: true, revisionNumber: 1}
+    renderContainer()
+    expect(
+      screen.getByRole('heading', {name: 'Comment as Revisor'}),
+    ).toHaveClass('sectionTitleLabel')
+  })
+
   test('renders anonymously with the translator label outside review mode', () => {
     commonUtils.getFromStorage.mockReturnValue('true')
     window.config = {isReview: false, revisionNumber: 0}

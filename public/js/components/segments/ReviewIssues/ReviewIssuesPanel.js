@@ -110,7 +110,8 @@ export const ReviewIssuesPanel = ({segment, isReview, selection = null}) => {
         {isReview && canAct && (
           <SidePanelSection
             id={`new-issue-title-${segment.sid}`}
-            title="New issue"
+            title="Add new issue"
+            label
           >
             <IssueForm
               keyboardEnabled={editingIssueId === undefined}

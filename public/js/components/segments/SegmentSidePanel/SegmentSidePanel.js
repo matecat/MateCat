@@ -49,7 +49,7 @@ export const SegmentSidePanel = ({
       </h4>
       <Button
         type={BUTTON_TYPE.ICON}
-        mode={BUTTON_MODE.GHOST}
+        mode={BUTTON_MODE.BASIC}
         size={BUTTON_SIZE.ICON_XSMALL}
         onClick={onClose}
         title="Close"
@@ -71,14 +71,31 @@ SegmentSidePanel.propTypes = {
 }
 
 /**
- * A titled block of a side panel, below a divider: the form for a new issue,
- * the box to write a comment. `divider` draws a line under the title.
+ * A titled block of a side panel: the form for a new issue, the box to write a
+ * comment. `divider` draws a line under the title; `label` shows the title as
+ * a small grey label instead, so it does not compete with the panel title.
  */
-export const SidePanelSection = ({id, title, divider = true, children}) => (
-  <div role="region" aria-labelledby={id} className={styles.section}>
+export const SidePanelSection = ({
+  id,
+  title,
+  divider = true,
+  label = false,
+  children,
+}) => (
+  <div
+    role="region"
+    aria-labelledby={id}
+    className={[styles.section, label && styles.sectionLabelled]
+      .filter(Boolean)
+      .join(' ')}
+  >
     <h5
       id={id}
-      className={[styles.sectionTitle, divider && styles.sectionTitleDivider]
+      className={[
+        styles.sectionTitle,
+        label && styles.sectionTitleLabel,
+        divider && !label && styles.sectionTitleDivider,
+      ]
         .filter(Boolean)
         .join(' ')}
     >
@@ -92,5 +109,6 @@ SidePanelSection.propTypes = {
   id: PropTypes.string.isRequired,
   title: PropTypes.node.isRequired,
   divider: PropTypes.bool,
+  label: PropTypes.bool,
   children: PropTypes.node,
 }

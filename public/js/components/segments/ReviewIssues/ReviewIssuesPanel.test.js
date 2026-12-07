@@ -95,7 +95,7 @@ beforeEach(() => {
 
 test('shows the form and no list on a segment without issues', () => {
   renderPanel()
-  expect(screen.getByText('New issue')).toBeInTheDocument()
+  expect(screen.getByText('Add new issue')).toBeInTheDocument()
   expect(screen.queryByTestId(/issue-card-/)).not.toBeInTheDocument()
 })
 
@@ -115,18 +115,18 @@ test('lists the issues of every version with their count', () => {
 
 test('hides the form outside revise and on a locked segment', () => {
   const {unmount} = renderPanel({isReview: false})
-  expect(screen.queryByText('New issue')).not.toBeInTheDocument()
+  expect(screen.queryByText('Add new issue')).not.toBeInTheDocument()
   unmount()
 
   SegmentUtils.isLockedSegment.mockReturnValue(true)
   renderPanel()
-  expect(screen.queryByText('New issue')).not.toBeInTheDocument()
+  expect(screen.queryByText('Add new issue')).not.toBeInTheDocument()
 })
 
 test('shows the form on a locked segment the reviewer unlocked', () => {
   SegmentUtils.isLockedSegment.mockReturnValue(true)
   renderPanel({segment: makeSegment([], {unlocked: true})})
-  expect(screen.getByText('New issue')).toBeInTheDocument()
+  expect(screen.getByText('Add new issue')).toBeInTheDocument()
 })
 
 test('closes the panel', () => {
@@ -215,7 +215,7 @@ test('only the edit form answers the keyboard while an issue is edited', () => {
   })
 
   const newIssueRows = within(
-    screen.getByRole('region', {name: 'New issue'}),
+    screen.getByRole('region', {name: 'Add new issue'}),
   ).getAllByTestId(/category-row-/)
   newIssueRows.forEach((row) => expect(row).not.toHaveClass('rowHighlighted'))
   const editRows = within(screen.getByTestId('issue-card-1')).getAllByTestId(
