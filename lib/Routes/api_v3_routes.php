@@ -251,6 +251,7 @@ route('/api/v3/change-password', 'POST', ['Controller\API\V2\ChangePasswordContr
 // User
 route('/api/v3/user', 'PUT', ['Controller\API\V2\UserController', 'edit']);
 route('/api/v3/user/metadata', 'PUT', ['Controller\API\V2\UserController', 'setMetadata']);
+route('/api/v3/user/communication-email', 'PUT', ['Controller\API\V2\UserController', 'editCommunicationEmail']);
 
 // TMX
 route('/api/v3/tmx/import', 'POST', ['Controller\API\App\TMXFileController', 'import']);

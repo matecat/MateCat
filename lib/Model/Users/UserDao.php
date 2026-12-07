@@ -4,7 +4,6 @@ namespace Model\Users;
 
 use Exception;
 use Model\DataAccess\AbstractDao;
-use Model\DataAccess\Database;
 use Model\DataAccess\IDaoStruct;
 use Model\DataAccess\InvalidatesUserProfileCache;
 use PDO;
@@ -305,6 +304,47 @@ class UserDao extends AbstractDao
         }
 
         $this->invalidateUserProfileCache((int)$obj->uid);
+
+        return $record;
+    }
+
+    /**
+     * Writes only `communication_email`. It does not go through updateUser(), whose full-row
+     * overwrite would let any caller holding a partially loaded struct null the column.
+     *
+     * @param int $uid
+     * @param string|null $communicationEmail null clears the address
+     *
+     * @return UserStruct
+     * @throws Exception when the user cannot be reloaded after the update
+     * @throws PDOException
+     * @throws ReflectionException
+     * @throws RuntimeException
+     * @throws TypeError
+     * @throws Throwable the update runs inside a transaction scope, which re-throws the original
+     */
+    public function updateCommunicationEmail(int $uid, ?string $communicationEmail): UserStruct
+    {
+        $conn = $this->database->getConnection();
+
+        $record = $this->database->transaction(function () use ($conn, $uid, $communicationEmail): ?UserStruct {
+            $stmt = $conn->prepare(
+                "UPDATE users SET communication_email = :communication_email WHERE uid = :uid"
+            );
+            $stmt->execute([
+                'communication_email' => $communicationEmail,
+                'uid' => $uid,
+            ]);
+
+            return $this->getByUid($uid);
+        });
+
+        if (!$record instanceof UserStruct) {
+            throw new Exception('Unable to reload updated user');
+        }
+
+        $this->destroyCache($record);
+        $this->invalidateUserProfileCache($uid);
 
         return $record;
     }
