@@ -450,13 +450,15 @@ class Lara extends AbstractEngine
         $_keys = $this->reMapKeyList($_config['keys'] ?? []);
 
         if (empty($_keys)) {
-            $this->logger->debug(["LARA: update skipped. No keys provided."]);
+            $this->logger->debug(["LARA: update skipped. No keys provided.", 'tuid' => $_config['tuid'] ?? null]);
 
             return true;
         }
 
         // temporary disable ur-Latn-PK
         if (isset($_config['target']) && $_config['target'] === "ur-Latn-PK") {
+            $this->logger->debug(["LARA: update skipped. Target ur-Latn-PK is disabled.", 'tuid' => $_config['tuid'] ?? null]);
+
             return true;
         }
 
@@ -500,8 +502,29 @@ class Lara extends AbstractEngine
                 'sentence_after' => $_config['context_after'],
                 'extra_headers' => $headers->getArrayCopy(),
             ]);
-        } catch (Exception) {
-            // for any exception (HTTP connection or timeout) requeue
+        } catch (Exception $e) {
+            // Logged on a single line with the tuid (id_job:id_segment), so `grep LARA | grep <id_job>` finds it:
+            // the worker's requeue message spans many lines and never says "LARA".
+            $failure = [
+                'LARA REQUEST FAILED' => 'PUT https://api.laratranslate.com/memories/content',
+                'exception' => $e::class,
+                'code' => $e->getCode(),
+                'message' => $e->getMessage(),
+                'tuid' => $_config['tuid'] ?? null,
+                'keys' => $_keys,
+                'source' => $_config['source'] ?? null,
+                'target' => $_config['target'] ?? null,
+            ];
+
+            // An API error carries Lara's HTTP status (401 bad credentials, 404 missing memory, 429 quota);
+            // anything else is a connection failure or a bug.
+            if ($e instanceof LaraApiException) {
+                $this->logger->warning($failure);
+            } else {
+                $this->logger->error($failure);
+            }
+
+            // requeue: the worker retries the contribution
             return false;
         }
 
