@@ -180,6 +180,9 @@ INFECTION_BASE=origin/master composer infection
 - Infection is a pinned PHAR, not a composer package: it needs `symfony/console` 6.4 or later and MateCat locks 5.x.
   `dev-tools/infection/infection.sh` downloads it into `vendor/infection-phar/` and checks its SHA-256. Do not add
   `infection/infection` to `composer.json`.
+- `dev-tools/infection/infection.sh` is Test-Guard's mutation script (version 2), copied unchanged: do not edit it,
+  replace it with the new version of that script. `dev-tools/infection/run.sh` calls it with MateCat's settings, and
+  `composer test`, `composer infection` and CI go through `run.sh`.
 - An escaped mutant means no test fails when that line changes: add or tighten an assertion rather than lowering the
   threshold.
 

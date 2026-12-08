@@ -196,8 +196,8 @@ jobs:
           path: ci-out/php-coverage.xml
           retention-days: 7
 
-      # Consumed by the test-guard job: Infection's exit code and its
-      # reports. infection.html lists every mutant and how it ended.
+      # Consumed by the test-guard job: Infection's reports. infection.html
+      # lists every mutant and how it ended.
       - name: Upload mutation testing report
         if: >-
           github.event_name == 'pull_request' &&
@@ -207,7 +207,6 @@ jobs:
         with:
           name: infection-report
           path: |
-            ci-out/infection/exit-code
             ci-out/infection/summary.json
             ci-out/infection/infection.json
             ci-out/infection/infection.log
@@ -486,23 +485,16 @@ jobs:
           name: infection-report
           path: infection-report
 
-      # Test-Guard fails when the configured report is missing, so write an empty
-      # one, which makes Layer 0 skip, where Infection had nothing to judge:
-      # with the "mutation-testing-exception" label, and when infection.sh exited
-      # 0 before Infection because the pull request changes no PHP line under
-      # lib/. Anything else keeps the report missing and the gate fails: an
-      # Infection crash (non-zero exit code and no log) or a failed download.
-      - name: Empty mutation report when Infection had nothing to judge
-        env:
-          EXEMPT: ${{ contains(github.event.pull_request.labels.*.name, 'mutation-testing-exception') }}
+      # With the "mutation-testing-exception" label Infection does not run, so
+      # write an empty report, which makes Layer 0 skip. Every other missing
+      # report is judged by mutation-paths below: SKIP when the pull request adds
+      # no PHP line under lib/, FAIL otherwise, which covers an Infection crash
+      # and a failed download.
+      - name: Empty mutation report for the exemption label
+        if: contains(github.event.pull_request.labels.*.name, 'mutation-testing-exception')
         run: |
-          f=infection-report/infection.json
-          if [ -f "$f" ]; then exit 0; fi
-          code=$(cat infection-report/exit-code 2>/dev/null || echo missing)
-          if [ "$EXEMPT" = true ] || [ "$code" = 0 ]; then
-            mkdir -p infection-report
-            echo '{"schemaVersion": "2", "thresholds": {"high": 80, "low": 60}, "files": {}}' > "$f"
-          fi
+          mkdir -p infection-report
+          echo '{"schemaVersion": "2", "thresholds": {"high": 80, "low": 60}, "files": {}}' > infection-report/infection.json
 
       # A GitHub App token makes Test-Guard post its comment and check run as the
       # app's bot instead of github-actions. Fork and Dependabot PRs cannot read
@@ -529,6 +521,10 @@ jobs:
           # git diff, so it needs fetch-depth: 0 above. Its line numbers then
           # match Infection's, which ran on this same merge commit.
           mutation-report: infection-report/infection.json
+          # mutation-paths needs v2.3.0 or later. A missing report is SKIP when
+          # the pull request adds no PHP line under lib/ (Infection mutates only
+          # lib/), and FAIL otherwise, so an Infection crash still fails the gate.
+          mutation-paths: 'lib/**/*.php'
           # Same number as minCoveredMsi in infection.json5, not the same formula:
           # Test-Guard leaves errored and syntax-error mutants out of the covered
           # MSI, Infection counts them as killed, so CI can fail a pull request
