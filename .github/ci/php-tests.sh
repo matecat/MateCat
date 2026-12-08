@@ -37,18 +37,18 @@ mkdir -p /ci-out/infection
 git config --global --add safe.directory /var/www/matecat
 
 # A score below the thresholds must not fail this job: test-guard needs its coverage report.
-# The exit code goes to a file instead, and the test-guard job judges infection.json (Layer 0),
-# failing the pull request below the threshold. The exit code tells it whether a missing log
-# means nothing to mutate or a crash. The group folds Infection's output in the job log, below
-# the PHPUnit run.
+# The test-guard job judges infection.json (Layer 0) and fails the pull request below the
+# threshold. run.sh passes --logger-json=$MUTATION_REPORT to Infection itself, and writes an
+# empty report there when Infection logs nothing (every changed file excluded, or no test runs
+# a changed line), which Layer 0 reads as SKIP. A report still missing (no PHP line added under
+# lib/, or a crash) is judged by Test-Guard's mutation-paths input. The group folds Infection's
+# output in the job log, below the PHPUnit run.
 echo "::group::Mutation testing (Infection)"
-status=0
-INFECTION_PHAR_DIR=/ci-cache/infection dev-tools/infection/infection.sh \
+INFECTION_PHAR_DIR=/ci-cache/infection MUTATION_REPORT=/ci-out/infection/infection.json \
+    dev-tools/infection/run.sh \
     --coverage=/ci-out/infection --skip-initial-tests --no-progress \
     --logger-github=true \
     --logger-text=/ci-out/infection/infection.log \
     --logger-html=/ci-out/infection/infection.html \
-    --logger-json=/ci-out/infection/infection.json \
-    --logger-summary-json=/ci-out/infection/summary.json || status=$?
-echo "$status" > /ci-out/infection/exit-code
+    --logger-summary-json=/ci-out/infection/summary.json || true
 echo "::endgroup::"

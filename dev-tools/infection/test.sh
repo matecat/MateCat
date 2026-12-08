@@ -21,4 +21,4 @@ XDEBUG_MODE=coverage vendor/bin/phpunit \
     --coverage-xml="$COVERAGE_DIR/coverage-xml" \
     --log-junit="$COVERAGE_DIR/junit.xml"
 
-dev-tools/infection/infection.sh --coverage="$COVERAGE_DIR" --skip-initial-tests
+dev-tools/infection/run.sh --coverage="$COVERAGE_DIR" --skip-initial-tests
