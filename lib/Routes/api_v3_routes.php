@@ -129,7 +129,7 @@ $klein->with('/api/v3/context-url', function () {
  ***************************************************************************
  */
 
-$klein->with('/api/v3/projects/[:id_project]/[:password]', function () {
+$klein->with('/api/v3/projects/[i:id_project]/[:password]', function () {
     route('', 'GET', ['Controller\API\V2\ProjectsController', 'get']); //this do not show some info like teams and translators
     route('/urls', 'GET', ['Controller\API\V2\UrlsController', 'urls']);
     route('/jobs/[:id_job]/merge', 'POST', ['Controller\API\V2\SplitJobController', 'merge']);
