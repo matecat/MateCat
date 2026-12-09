@@ -5,6 +5,10 @@ import LabelWithTooltip from './LabelWithTooltip'
 import TEXT_UTILS from '../../utils/textUtils'
 
 const LABEL = 'a-very-long-label@example.com'
+const VIEWPORT_WIDTH = 1000
+
+const mockLabelRect = (rect) =>
+  jest.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(rect)
 
 const renderLabel = (props = {}) =>
   render(
@@ -20,12 +24,10 @@ const hoverLabel = () => {
 
 beforeEach(() => {
   jest.spyOn(TEXT_UTILS, 'isContentTextEllipsis').mockReturnValue(true)
-  jest.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({
-    left: 100,
-    width: 200,
-    y: 50,
-    height: 20,
-  })
+  mockLabelRect({left: 100, width: 200, y: 50, height: 20})
+  jest
+    .spyOn(document.documentElement, 'clientWidth', 'get')
+    .mockReturnValue(VIEWPORT_WIDTH)
   window.scrollX = 30
   window.scrollY = 400
 })
@@ -63,5 +65,39 @@ test('A tooltip in a custom target ignores the page scroll', async () => {
   const tooltip = within(target).getByRole('tooltip')
 
   expect(tooltip).toHaveStyle({left: '200px', top: '40px'})
+  target.remove()
+})
+
+test('A tooltip is no wider than the space on its narrower side', async () => {
+  renderLabel()
+
+  const tooltip = await hoverLabel()
+
+  // Centre at 200px: 200px on the left, so 2 * 200 - 2 * 8 margin
+  expect(tooltip).toHaveStyle({maxWidth: '384px'})
+})
+
+test('A tooltip near the right edge narrows to stay inside the viewport', async () => {
+  mockLabelRect({left: 900, width: 40, y: 50, height: 20})
+  renderLabel()
+
+  const tooltip = await hoverLabel()
+
+  // Centre at 920px: 80px on the right, so 2 * 80 - 2 * 8 margin
+  expect(tooltip).toHaveStyle({maxWidth: '144px'})
+})
+
+test('A tooltip in a custom target gets no viewport width cap', async () => {
+  // Near the right edge, where a tooltip in the body would be capped at 144px
+  mockLabelRect({left: 900, width: 40, y: 50, height: 20})
+  const target = document.createElement('div')
+  document.body.appendChild(target)
+  renderLabel({tooltipTarget: target})
+
+  await hoverLabel()
+
+  expect(within(target).getByRole('tooltip')).not.toHaveStyle({
+    maxWidth: '144px',
+  })
   target.remove()
 })
