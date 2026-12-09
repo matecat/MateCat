@@ -1,4 +1,4 @@
-import {fireEvent, render, screen, waitFor} from '@testing-library/react'
+import {fireEvent, render, screen} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import React from 'react'
 
@@ -35,10 +35,10 @@ test('A truncated user email is shown in full in a tooltip on hover', async () =
   const email = screen.getByText(userMock.user.email)
   expect(email).toHaveClass('user-email')
 
-  fireEvent.mouseEnter(email.parentElement)
+  fireEvent.mouseEnter(email)
 
-  await waitFor(() =>
-    expect(screen.getAllByText(userMock.user.email)).toHaveLength(2),
+  expect(await screen.findByRole('tooltip')).toHaveTextContent(
+    userMock.user.email,
   )
 })
 
@@ -49,8 +49,8 @@ test('A user email that fits gets no tooltip on hover', async () => {
   await userEvent.click(screen.getByRole('button'))
   const email = screen.getByText(userMock.user.email)
 
-  fireEvent.mouseEnter(email.parentElement)
+  fireEvent.mouseEnter(email)
   await new Promise((resolve) => setTimeout(resolve, 300))
 
-  expect(screen.getAllByText(userMock.user.email)).toHaveLength(1)
+  expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
 })

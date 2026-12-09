@@ -94,6 +94,7 @@ const LabelWithTooltip = ({
       {shouldShowTooltip && tooltipCoords && (
         <TooltipPortal>
           <div
+            role="tooltip"
             className={[styles['label-with-tooltip'], isPositionBottom && styles['label-with-tooltip-bottom']].filter(Boolean).join(' ')}
             style={{left: tooltipCoords.left, top: tooltipCoords.top}}
           >
