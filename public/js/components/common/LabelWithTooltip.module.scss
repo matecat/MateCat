@@ -42,6 +42,9 @@
   box-shadow: 0 0 16px rgba(colors.$black, 0.25);
   color: colors.$grey700;
   white-space: normal;
+  // An email or a URL has no break point: let it wrap anywhere, so the tooltip
+  // never grows past the edge of the viewport
+  overflow-wrap: anywhere;
   font-size: 14px;
   font-weight: normal;
 }

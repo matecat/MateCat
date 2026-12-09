@@ -63,10 +63,17 @@ const LabelWithTooltip = ({
 
   const mouseEnter = () => {
     const rect = ref.current.getBoundingClientRect()
+    // The rect is in viewport coordinates, but a tooltip portalled into the body is
+    // positioned in document coordinates: add the page scroll, or it drifts away
+    // from the label once the page is scrolled
+    const scrollX = tooltipTarget ? 0 : window.scrollX
+    const scrollY = tooltipTarget ? 0 : window.scrollY
     tooltipDelayRef.current = setTimeout(() => {
       setTooltipCoords({
-        left: rect.left + rect.width / 2,
-        top: isPositionBottom ? rect.y + rect.height + 35 : rect.y - 10,
+        left: rect.left + rect.width / 2 + scrollX,
+        top:
+          (isPositionBottom ? rect.y + rect.height + 35 : rect.y - 10) +
+          scrollY,
       })
     }, 200)
   }
