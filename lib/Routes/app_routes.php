@@ -76,10 +76,6 @@ route('/api/app/projects/[:id_project]/token/[:project_access_token]', 'GET', ['
 // LARA
 route('/api/app/lara/auth', 'GET', ['\Controller\API\App\Authentication\LaraAuthStandaloneController', 'auth']);
 
-$klein->with('/api/v3/lara/[i:engineId]', function () {
-    route('/glossaries', 'GET', ['Controller\API\V3\LaraController', 'glossaries']);
-});
-
 // MEMORY KEYS
 $klein->with('/api/app/api-key', function () {
     route('/create', 'POST', ['\Controller\API\App\ApiKeyController', 'create']);

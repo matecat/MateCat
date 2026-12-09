@@ -298,4 +298,17 @@ class KeyCheckControllerTest extends AbstractTest
 
         $this->controller->getUID();
     }
+
+    #[Test]
+    public function getUIDThrowsNotFoundWithoutWarningWhenValueHasNoDash(): void
+    {
+        // "abc" has no "-", so there is no secret: same 404, and no "Undefined array key 1" warning.
+        $this->apiKeyDaoMock->expects($this->never())->method('findByKey');
+
+        $this->controller->params = ['user_api_key' => 'abc'];
+
+        $this->expectException(NotFoundException::class);
+
+        $this->controller->getUID();
+    }
 }
