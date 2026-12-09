@@ -10,6 +10,16 @@ const VIEWPORT_WIDTH = 1000
 const mockLabelRect = (rect) =>
   jest.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(rect)
 
+// The label keeps its rect, and the tooltip reports its top edge in the viewport
+const mockTooltipTop = (tooltipTop) =>
+  jest
+    .spyOn(Element.prototype, 'getBoundingClientRect')
+    .mockImplementation(function () {
+      return this.getAttribute('role') === 'tooltip'
+        ? {top: tooltipTop}
+        : {left: 100, width: 200, y: 50, height: 20}
+    })
+
 const renderLabel = (props = {}) =>
   render(
     <LabelWithTooltip {...props}>
@@ -18,7 +28,7 @@ const renderLabel = (props = {}) =>
   )
 
 const hoverLabel = () => {
-  fireEvent.mouseEnter(screen.getByText(LABEL))
+  fireEvent.mouseEnter(screen.getByText(LABEL, {selector: 'div'}))
   return screen.findByRole('tooltip')
 }
 
@@ -53,7 +63,8 @@ test('A tooltip below the label also follows it on a scrolled page', async () =>
 
   const tooltip = await hoverLabel()
 
-  expect(tooltip).toHaveStyle({left: '230px', top: '505px'})
+  // Its top edge 8px below the label: 50 + 20 + 8 + 400 scroll
+  expect(tooltip).toHaveStyle({left: '230px', top: '478px'})
 })
 
 test('A tooltip in a custom target ignores the page scroll', async () => {
@@ -100,4 +111,33 @@ test('A tooltip in a custom target gets no viewport width cap', async () => {
     maxWidth: '144px',
   })
   target.remove()
+})
+
+test('A tooltip that would cross the top of the viewport moves below the label', async () => {
+  mockTooltipTop(2)
+  renderLabel()
+
+  const tooltip = await hoverLabel()
+
+  expect(tooltip).toHaveStyle({top: '478px'})
+})
+
+test('A tooltip with room above the label stays above it', async () => {
+  mockTooltipTop(8)
+  renderLabel()
+
+  const tooltip = await hoverLabel()
+
+  expect(tooltip).toHaveStyle({top: '440px'})
+})
+
+test('A tooltip moved below goes back above on the next hover', async () => {
+  mockTooltipTop(2)
+  renderLabel()
+  await hoverLabel()
+
+  fireEvent.mouseLeave(screen.getByText(LABEL, {selector: 'div'}))
+  mockTooltipTop(100)
+
+  expect(await hoverLabel()).toHaveStyle({top: '440px'})
 })

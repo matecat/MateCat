@@ -19,6 +19,9 @@
 }
 
 .label-with-tooltip-bottom {
+  // Anchored by its top edge, below the label
+  transform: translate(-50%, 0);
+
   &:before {
     position: absolute;
     left: 50%;
