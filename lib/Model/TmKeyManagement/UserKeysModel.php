@@ -106,8 +106,10 @@ class UserKeysModel
                         $jobKey = $jobKey->hideKey($uid);
                     } elseif (!$jobKey->owner && $this->userRole == Filter::OWNER) {
                         // I'm the job owner and the key is in my keyring, but another user added it to the job:
-                        // the job uses it with their grants, which only they can change
+                        // the job uses it with their grants, which only they can change. Nothing is written to it
+                        // in my name either: its glossary stays read-only for me, whatever grants it shows.
                         self::setAddedByGrants($jobKey);
+                        $jobKey->edit = false;
                     } elseif ($jobKey->owner && $this->userRole != Filter::OWNER) {
                         // I'm not the job owner, but i know the key because it is in my keyring
                         // so, i can upload and download TMX, but i don't want it to be removed from job

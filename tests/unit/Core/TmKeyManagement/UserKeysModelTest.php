@@ -103,7 +103,7 @@ class UserKeysModelTest extends AbstractTest
         $this->assertFalse($key->owner);
         $this->assertTrue($key->r);
         $this->assertFalse($key->w);
-        $this->assertTrue($key->edit);
+        $this->assertFalse($key->edit);
         $this->assertSame([], $keys['totals']);
     }
 

@@ -430,12 +430,13 @@ class GlossaryControllerTest extends AbstractTest
 
     /**
      * The job owner is resolved from the job's owner email: a key a translator added, which the owner also holds,
-     * is then theirs to see in full, with the translator's grants. In any other role it would come back masked.
+     * is then theirs to see in full, with the translator's grants, but not theirs to write: even with the
+     * translator's Update grant on, the owner cannot add glossary terms to it.
      *
      * @throws Exception
      */
     #[Test]
-    public function createThePayloadForWorker_gives_the_job_owner_the_owner_view_of_the_keys(): void
+    public function set_refuses_the_job_owner_a_glossary_write_to_a_key_a_translator_added(): void
     {
         $key = 'd0d0d0d0d0d0d0d0d0d4';
         obtainTestDatabase()->begin();
@@ -453,20 +454,15 @@ class GlossaryControllerTest extends AbstractTest
         $job->status_owner = 'active';
 
         $controller = $this->loggedInPayloadController(
-            '{"id_job":1,"password":"p","term":{"source_language":"en-US","target_language":"it-IT","metadata":{"keys":[]}}}',
+            '{"id_job":1,"password":"p","term":{"source_language":"en-US","target_language":"it-IT","metadata":{"keys":[{"key":"' . $key . '"}]}}}',
             $job,
             'owner@example.org',
             false
         );
 
-        $controller->set();
+        $this->expectException(AuthorizationError::class);
 
-        /** @var list<ClientTmKeyStruct> $userKeys */
-        $userKeys = $controller->lastParams['payload']['userKeys'];
-        self::assertCount(1, $userKeys);
-        self::assertSame($key, $userKeys[0]->key);
-        self::assertTrue($userKeys[0]->edit);
-        self::assertTrue($userKeys[0]->w);
+        $controller->set();
     }
 
     #[Test]
