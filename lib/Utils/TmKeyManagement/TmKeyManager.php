@@ -467,10 +467,10 @@ class TmKeyManager
                     }
                 }
 
-                // A key the job owner chose, sent back by someone else who has it in their keyring.
-                // Only the owner sets its grants, penalty, name and type: the role grants a non-owner
-                // would write here are never read for an owner key (see Filter), so the key is kept as it is.
-                if ($_job_Key->owner && $userRole !== Filter::OWNER) {
+                // Only whoever set a key's grants can change it: the job owner for an owner key, the translator or
+                // revisor who added it otherwise. A key sent back by the other side, who has it in their keyring, is
+                // kept as it is: the grants they would write here are never read for it (see Filter).
+                if ($_job_Key->isSetByOtherThan($userRole)) {
                     unset($reverse_lookup_client_json['pos'][$_index_position]);
                     unset($reverse_lookup_client_json['elements'][$_index_position]);
 

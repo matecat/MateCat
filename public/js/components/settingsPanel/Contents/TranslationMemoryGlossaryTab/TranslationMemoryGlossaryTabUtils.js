@@ -28,16 +28,13 @@ export const orderTmKeys = (tmKeys, keysOrdered) => {
 }
 
 // The editor's key rows: the job keys first, then the user's keyring keys the job does not use.
-// A job key the owner chose is marked for everyone but the owner, who alone can change how the job uses it
-export const mergeJobAndUserTmKeys = ({
-  jobKeys = [],
-  userKeys = [],
-  ownerIsMe = false,
-}) =>
+// A job key is marked as set by another user when the server says only someone else can change how the job uses
+// it: an owner key for everyone but the job owner, and a key another user added for the job owner
+export const mergeJobAndUserTmKeys = ({jobKeys = [], userKeys = []}) =>
   [
-    ...jobKeys.map((key) => ({
+    ...jobKeys.map(({set_by_other_user, ...key}) => ({
       ...key,
-      isJobOwnerKey: Boolean(key.owner) && !ownerIsMe,
+      isSetByOtherUser: Boolean(set_by_other_user),
     })),
     ...userKeys,
   ]
@@ -50,7 +47,8 @@ export const mergeJobAndUserTmKeys = ({
       ...key,
       id: key.key,
       isActive: Boolean(key.r || key.w),
-      isLocked: !key.owner,
+      // a masked key is never reordered, even when it is an owner key
+      isLocked: !key.owner || !isOwnerOfKey(key.key),
     }))
 
 export const getTmDataStructureToSendServer = ({tmKeys = [], keysOrdered}) => {
@@ -83,7 +81,7 @@ export const getSavedTemplateTm = (projectTemplates = []) =>
 // is left out when the saved entry has none, so undoing a change gives back the
 // saved entry and the template is no longer shown as modified
 export const toTemplateTmEntry = (tmKey, savedTm = []) => {
-  const entry = omit(tmKey, ['id', 'isActive', 'isJobOwnerKey'])
+  const entry = omit(tmKey, ['id', 'isActive', 'isSetByOtherUser'])
   const saved = savedTm.find(({key}) => key === entry.key)
 
   return entry.penalty || !saved || 'penalty' in saved

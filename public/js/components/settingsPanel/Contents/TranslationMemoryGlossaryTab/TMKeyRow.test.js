@@ -539,33 +539,50 @@ test('the MM shared key row shows the public translation memory icon and hides t
   ).toHaveClass('tm-key-row-name-disabled')
 })
 
-test('a key the job owner chose is locked for someone else: no lookup, update or penalty change', async () => {
-  const user = userEvent.setup()
-  const row = {...baseRow(), owner: true, isJobOwnerKey: true, w: false}
-  const setTmKeys = jest.fn()
+test.each([
+  [
+    'a key the job owner chose, for someone else',
+    true,
+    'Set by the project owner',
+    'Added by another user',
+  ],
+  [
+    'a key another user added, for the job owner',
+    false,
+    'Added by another user',
+    'Set by the project owner',
+  ],
+])(
+  '%s is locked: no lookup, update or penalty change',
+  async (_, owner, title, otherTitle) => {
+    const user = userEvent.setup()
+    const row = {...baseRow(), owner, isSetByOtherUser: true, w: false}
+    const setTmKeys = jest.fn()
 
-  render(<Wrapper row={row} setTmKeys={setTmKeys} />)
+    render(<Wrapper row={row} setTmKeys={setTmKeys} />)
 
-  const lookup = screen.getByTestId(`tmkey-lookup-${row.id}`)
-  const update = screen.getByTestId(`tmkey-update-${row.id}`)
-  expect(lookup).toBeDisabled()
-  expect(update).toBeDisabled()
-  expect(lookup).toBeChecked()
-  expect(update).not.toBeChecked()
-  // the lookup and update cells explain why
-  expect(screen.getAllByTitle('Set by the project owner')).toHaveLength(2)
-  expect(screen.queryByText('Add penalty')).not.toBeInTheDocument()
+    const lookup = screen.getByTestId(`tmkey-lookup-${row.id}`)
+    const update = screen.getByTestId(`tmkey-update-${row.id}`)
+    expect(lookup).toBeDisabled()
+    expect(update).toBeDisabled()
+    expect(lookup).toBeChecked()
+    expect(update).not.toBeChecked()
+    // the lookup and update cells explain why
+    expect(screen.getAllByTitle(title)).toHaveLength(2)
+    expect(screen.queryByTitle(otherTitle)).not.toBeInTheDocument()
+    expect(screen.queryByText('Add penalty')).not.toBeInTheDocument()
 
-  await user.click(update)
-  expect(setTmKeys).not.toHaveBeenCalled()
+    await user.click(update)
+    expect(setTmKeys).not.toHaveBeenCalled()
 
-  // The name and TMX import stay available to a keyring owner
-  expect(screen.getByTestId(`tmkey-row-name-${row.id}`)).toBeEnabled()
-  expect(screen.getByTestId('tm-row-import-tmx')).toBeInTheDocument()
-})
+    // the key is in the user's keyring: the name and TMX import stay available
+    expect(screen.getByTestId(`tmkey-row-name-${row.id}`)).toBeEnabled()
+    expect(screen.getByTestId('tm-row-import-tmx')).toBeInTheDocument()
+  },
+)
 
 test('the job owner keeps full control of the same key', () => {
-  const row = {...baseRow(), owner: true, isJobOwnerKey: false}
+  const row = {...baseRow(), owner: true, isSetByOtherUser: false}
 
   render(<Wrapper row={row} />)
 
@@ -574,5 +591,6 @@ test('the job owner keeps full control of the same key', () => {
   expect(
     screen.queryByTitle('Set by the project owner'),
   ).not.toBeInTheDocument()
+  expect(screen.queryByTitle('Added by another user')).not.toBeInTheDocument()
   expect(screen.getByText('Add penalty')).toBeInTheDocument()
 })

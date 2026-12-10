@@ -63,10 +63,8 @@ class TmKeyManagementController extends AbstractStatefulKleinController
             foreach ($job_keyList as $jobKey) {
                 $jobKey = new ClientTmKeyStruct($jobKey);
                 $jobKey->complete_format = true;
-                $jobKey->r = true;
-                $jobKey->w = true;
-                $jobKey->owner = false;
-                $tmKeys[] = $jobKey->hideKey(-1);
+                $jobKey->set_by_other_user = true;
+                $tmKeys[] = UserKeysModel::hideWithJobGrants($jobKey);
             }
 
             $this->response->json([

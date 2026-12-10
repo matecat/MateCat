@@ -324,7 +324,7 @@ class GlossaryController extends KleinController
 
         // Add user keys
         if ($this->isLoggedIn()) {
-            if ($this->user->email == $job->status_owner) {
+            if ($this->user->email == $job->owner) {
                 $userRole = Filter::OWNER;
             } elseif ($this->isRevisionFromIdJobAndPassword($json['id_job'], $json['password'])) {
                 $userRole = Filter::ROLE_REVISOR;

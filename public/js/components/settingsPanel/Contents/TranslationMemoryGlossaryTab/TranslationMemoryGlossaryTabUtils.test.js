@@ -165,35 +165,43 @@ describe('mergeJobAndUserTmKeys', () => {
   const translatorJobKey = {key: 'mykey', owner: false, r: 1, w: 1}
   const keyringOnly = {key: 'keyringonly', owner: true, r: 0, w: 0}
 
-  test('marks the owner job keys as locked for someone who is not the job owner', () => {
+  test('locks the job keys the server marks as set by another user', () => {
     const rows = mergeJobAndUserTmKeys({
-      jobKeys: [ownerJobKey, translatorJobKey],
+      jobKeys: [
+        {...ownerJobKey, set_by_other_user: true},
+        {...translatorJobKey, set_by_other_user: false},
+      ],
       userKeys: [keyringOnly],
-      ownerIsMe: false,
     })
 
-    expect(rows.map(({key, isJobOwnerKey}) => [key, isJobOwnerKey])).toEqual([
+    expect(
+      rows.map(({key, isSetByOtherUser}) => [key, isSetByOtherUser]),
+    ).toEqual([
       ['ownerkey', true],
       ['mykey', false],
       ['keyringonly', undefined],
     ])
   })
 
-  test('leaves every key editable for the job owner', () => {
+  test('follows the server for a key another user added, whatever the key owner flag', () => {
+    // a team member who is not the job owner added mykey: the server leaves it editable for them
     const rows = mergeJobAndUserTmKeys({
-      jobKeys: [ownerJobKey],
-      userKeys: [keyringOnly],
-      ownerIsMe: true,
+      jobKeys: [
+        {...ownerJobKey, set_by_other_user: false},
+        {...translatorJobKey, set_by_other_user: true},
+      ],
     })
 
-    expect(rows.some(({isJobOwnerKey}) => isJobOwnerKey)).toBe(false)
+    expect(rows.map(({isSetByOtherUser}) => isSetByOtherUser)).toEqual([
+      false,
+      true,
+    ])
   })
 
-  test('keeps the job copy of a key that is also in the keyring', () => {
+  test('keeps the job copy of a key that is also in the keyring, without the server field', () => {
     const rows = mergeJobAndUserTmKeys({
-      jobKeys: [ownerJobKey],
+      jobKeys: [{...ownerJobKey, set_by_other_user: true}],
       userKeys: [{...ownerJobKey, r: 0, w: 0}],
-      ownerIsMe: false,
     })
 
     expect(rows).toEqual([
@@ -202,14 +210,33 @@ describe('mergeJobAndUserTmKeys', () => {
         id: 'ownerkey',
         isActive: true,
         isLocked: false,
-        isJobOwnerKey: true,
+        isSetByOtherUser: true,
       },
     ])
   })
 
-  test('toTemplateTmEntry leaves the flag out of the template', () => {
+  test('does not lock a job key the server sends without the flag', () => {
+    const rows = mergeJobAndUserTmKeys({jobKeys: [translatorJobKey]})
+
+    expect(rows[0].isSetByOtherUser).toBe(false)
+  })
+
+  test('never lets a masked key be reordered, even an owner key', () => {
+    const rows = mergeJobAndUserTmKeys({
+      jobKeys: [ownerJobKey, {...ownerJobKey, key: '***************key02'}],
+    })
+
+    expect(rows.map(({isLocked}) => isLocked)).toEqual([false, true])
+  })
+
+  test('toTemplateTmEntry leaves the flags out of the template', () => {
     expect(
-      toTemplateTmEntry({key: 'k', r: true, w: false, isJobOwnerKey: true}),
+      toTemplateTmEntry({
+        key: 'k',
+        r: true,
+        w: false,
+        isSetByOtherUser: true,
+      }),
     ).toEqual({key: 'k', r: true, w: false})
   })
 })

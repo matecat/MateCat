@@ -23,6 +23,11 @@ class ClientTmKeyStruct extends TmKeyStruct
     public bool $edit = true;
 
     /**
+     * Whether someone else sets how the job uses the key, so the current user cannot change its grants.
+     */
+    public bool $set_by_other_user = false;
+
+    /**
      * This function obfuscates the key before to send it to the client.<br />
      * A key is obfuscated by replacing all the characters except the last 4 ones with "*" characters.<br /><br />
      *
@@ -35,7 +40,7 @@ class ClientTmKeyStruct extends TmKeyStruct
      */
     public function hideKey(int $uid): ClientTmKeyStruct
     {
-        if ($uid != $this->uid_transl && $uid != $this->uid_rev) {
+        if (!$this->isAddedBy($uid)) {
             $this->key = $this->getCrypt();
             $this->edit = false;
         }
@@ -54,4 +59,19 @@ class ClientTmKeyStruct extends TmKeyStruct
         $this->is_shared = $shared;
     }
 
+
+    /**
+     * @inheritDoc
+     * @return array<string, mixed>
+     */
+    public function jsonSerialize(): array
+    {
+        $json = parent::jsonSerialize();
+
+        if ($this->complete_format) {
+            $json['set_by_other_user'] = $this->set_by_other_user;
+        }
+
+        return $json;
+    }
 }
