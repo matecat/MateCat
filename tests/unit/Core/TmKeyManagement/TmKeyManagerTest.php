@@ -292,4 +292,84 @@ class TmKeyManagerTest extends AbstractTest
         $this->assertFalse($key->tm);
         $this->assertFalse($key->glos);
     }
+
+    /**
+     * A key translator 9_937_010 linked, lookup only, as stored in the job.
+     */
+    private const string LINKED_JOB_KEY_JSON = '[{"key":"0123456789abcdef0123","name":"Linked key","owner":false,"tm":true,"glos":true,'
+    . '"r":null,"w":null,"uid_transl":9937010,"uid_rev":null,"r_transl":true,"w_transl":false,"r_rev":null,"w_rev":null,"penalty":0}]';
+
+    /**
+     * Only the user who linked a key in a role sets its grants for that role: another translator who knows the key
+     * cannot turn its Update on, which would send the linking translator's saves to it.
+     *
+     * @throws Exception
+     * @throws MockObjectException
+     */
+    #[Test]
+    public function mergeJsonKeysLetsOnlyTheUserWhoLinkedAKeyChangeItsRoleGrants(): void
+    {
+        $byAnotherTranslator = TmKeyManager::mergeJsonKeys(
+            self::EDITED_CLIENT_KEY_JSON,
+            self::LINKED_JOB_KEY_JSON,
+            $this->createStub(IDatabase::class),
+            Filter::ROLE_TRANSLATOR,
+            9_937_011
+        );
+
+        $this->assertCount(1, $byAnotherTranslator);
+        $this->assertTrue($byAnotherTranslator[0]->r_transl);
+        $this->assertFalse($byAnotherTranslator[0]->w_transl);
+        $this->assertSame('Linked key', $byAnotherTranslator[0]->name);
+
+        $byTheLinkingTranslator = TmKeyManager::mergeJsonKeys(
+            self::EDITED_CLIENT_KEY_JSON,
+            self::LINKED_JOB_KEY_JSON,
+            $this->createStub(IDatabase::class),
+            Filter::ROLE_TRANSLATOR,
+            9_937_010
+        );
+
+        $this->assertTrue($byTheLinkingTranslator[0]->w_transl);
+        $this->assertSame('Renamed', $byTheLinkingTranslator[0]->name);
+
+        // a revisor sets only the revisor grants, which nobody linked yet
+        $byARevisor = TmKeyManager::mergeJsonKeys(
+            self::EDITED_CLIENT_KEY_JSON,
+            self::LINKED_JOB_KEY_JSON,
+            $this->createStub(IDatabase::class),
+            Filter::ROLE_REVISOR,
+            9_937_012
+        );
+
+        $this->assertFalse($byARevisor[0]->w_transl);
+        $this->assertTrue($byARevisor[0]->w_rev);
+    }
+
+    /**
+     * The same holds for a key a revisor linked: another revisor cannot change its revisor grants.
+     *
+     * @throws Exception
+     * @throws MockObjectException
+     */
+    #[Test]
+    public function mergeJsonKeysKeepsTheRevisorGrantsOfAKeyAnotherRevisorLinked(): void
+    {
+        $revisorLinked = str_replace(
+            ['"uid_transl":9937010,', '"r_transl":true,"w_transl":false,', '"uid_rev":null,', '"r_rev":null,"w_rev":null'],
+            ['"uid_transl":null,', '"r_transl":null,"w_transl":null,', '"uid_rev":9937020,', '"r_rev":true,"w_rev":false'],
+            self::LINKED_JOB_KEY_JSON
+        );
+
+        $merged = TmKeyManager::mergeJsonKeys(
+            self::EDITED_CLIENT_KEY_JSON,
+            $revisorLinked,
+            $this->createStub(IDatabase::class),
+            Filter::ROLE_REVISOR,
+            9_937_021
+        );
+
+        $this->assertTrue($merged[0]->r_rev);
+        $this->assertFalse($merged[0]->w_rev);
+    }
 }
