@@ -480,6 +480,24 @@ class TmKeyManager
                     continue;
                 }
 
+                // A key another translator or revisor linked in this role: only they set how this role uses it.
+                // Their grants decide whether their own saves write to it, so a second user of the same role who
+                // knows the key must not turn its Update on for them.
+                $roleUid = match ($userRole) {
+                    Filter::ROLE_TRANSLATOR => $_job_Key->uid_transl,
+                    Filter::ROLE_REVISOR => $_job_Key->uid_rev,
+                    default => null,
+                };
+                if (!$_job_Key->owner && $roleUid !== null && $roleUid !== $uid) {
+                    unset($reverse_lookup_client_json['pos'][$_index_position]);
+                    unset($reverse_lookup_client_json['elements'][$_index_position]);
+
+                    //take the new order
+                    $server_reorder_position[$_index_position] = $_job_Key;
+
+                    continue;
+                }
+
                 //override the static values
                 $_job_key_element = $reverse_lookup_client_json['elements'][$_index_position];
                 $_job_Key->tm = filter_var($_job_key_element->tm, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
