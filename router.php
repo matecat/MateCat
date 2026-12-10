@@ -74,6 +74,15 @@ function route(string $path, string $method, array $callback): void
 {
     global $klein, $isView;
     $klein->respond($method, $path, function () use ($callback, &$isView) {
+        // Klein runs every route that matches the request, in registration order. Once a
+        // controller has sent the response it is locked: do not build the next controller,
+        // or its validators run (and may throw) for a request that is already answered.
+        /** @var Response $response */
+        $response = func_get_arg(1);
+        if ($response->isLocked()) {
+            return;
+        }
+
         $reflect = new ReflectionClass($callback[0]);
         /** @var KleinController $instance */
         $instance = $reflect->newInstanceArgs(func_get_args());
