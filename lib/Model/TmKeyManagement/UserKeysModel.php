@@ -77,13 +77,14 @@ class UserKeysModel
          * Now take the JOB keys
          */
         $job_keyList = json_decode($jobKeys, true);
+        $uid = $this->user->uid;
 
         /** @var array<int, array<string, mixed>> $job_keyList */
         foreach ($job_keyList as $jobKey) {
             $jobKey = new ClientTmKeyStruct($jobKey);
             $jobKey->complete_format = true;
 
-            if (!is_null($this->user->uid) && count($reverse_lookup_user_personal_keys['pos'])) {
+            if ($uid !== null && count($reverse_lookup_user_personal_keys['pos'])) {
                 /*
                  * If user has some personal keys, check for the job keys if they are present, and obfuscate
                  * when they are not
@@ -93,9 +94,19 @@ class UserKeysModel
                     //I FOUND A KEY IN THE JOB THAT IS PRESENT IN MY KEYRING
                     //i'm owner?? and the key is an owner type key?
                     if (!$jobKey->owner && $this->userRole != Filter::OWNER) {
-                        $jobKey->r = $jobKey->{Filter::$GRANTS_MAP[$this->userRole]['r']};
-                        $jobKey->w = $jobKey->{Filter::$GRANTS_MAP[$this->userRole]['w']};
-                        $jobKey = $jobKey->hideKey($this->user->uid);
+                        if ($this->isAddedBy($jobKey, $uid)) {
+                            // my own key: the grants of the role I am working in
+                            $jobKey->r = $jobKey->{Filter::$GRANTS_MAP[$this->userRole]['r']};
+                            $jobKey->w = $jobKey->{Filter::$GRANTS_MAP[$this->userRole]['w']};
+                        } else {
+                            // someone else's key: masked, with the grants they chose
+                            $this->setAddedByGrants($jobKey);
+                        }
+                        $jobKey = $jobKey->hideKey($uid);
+                    } elseif (!$jobKey->owner && $this->userRole == Filter::OWNER) {
+                        // I'm the job owner and the key is in my keyring, but another user added it to the job:
+                        // the job uses it with their grants, which only they can change
+                        $this->setAddedByGrants($jobKey);
                     } elseif ($jobKey->owner && $this->userRole != Filter::OWNER) {
                         // I'm not the job owner, but i know the key because it is in my keyring
                         // so, i can upload and download TMX, but i don't want it to be removed from job
@@ -112,12 +123,9 @@ class UserKeysModel
                     unset($this->_user_keys['totals'][$_index_position]);
                 } else {
                     /*
-                     * This is not a key of that user, set right and obfuscate
+                     * This is not a key of that user: obfuscate it, keeping the grants the job uses it with
                      */
-                    $jobKey->r = true;
-                    $jobKey->w = true;
-                    $jobKey->owner = false;
-                    $jobKey = $jobKey->hideKey(-1);
+                    $jobKey = $this->hideWithJobGrants($jobKey);
                 }
 
                 $this->_user_keys['job_keys'][] = $jobKey;
@@ -125,10 +133,7 @@ class UserKeysModel
                 /*
                  * This user is anonymous or it has no keys in its keyring, obfuscate all
                  */
-                $jobKey->r = true;
-                $jobKey->w = true;
-                $jobKey->owner = false;
-                $this->_user_keys['job_keys'][] = $jobKey->hideKey(-1);
+                $this->_user_keys['job_keys'][] = $this->hideWithJobGrants($jobKey);
             }
         }
 
@@ -136,6 +141,41 @@ class UserKeysModel
         $this->_user_keys['totals'] = array_values($this->_user_keys['totals']);
 
         return $this->_user_keys;
+    }
+
+    /**
+     * Masks a job key the user does not hold, keeping the grants the job really uses it with:
+     * the owner's r/w for an owner key, the r/w of whoever added it otherwise.
+     *
+     * @throws TypeError
+     */
+    private function hideWithJobGrants(ClientTmKeyStruct $jobKey): ClientTmKeyStruct
+    {
+        if (!$jobKey->owner) {
+            $this->setAddedByGrants($jobKey);
+        }
+
+        return $jobKey->hideKey(-1);
+    }
+
+    /**
+     * Sets r/w of a key the job owner did not add to the grants of the translator or revisor who added it.
+     *
+     * @throws TypeError
+     */
+    private function setAddedByGrants(ClientTmKeyStruct $jobKey): void
+    {
+        $role = ($jobKey->uid_transl !== null || ($jobKey->uid_rev === null && ($jobKey->r_transl !== null || $jobKey->w_transl !== null)))
+            ? Filter::ROLE_TRANSLATOR
+            : Filter::ROLE_REVISOR;
+
+        $jobKey->r = $jobKey->{Filter::$GRANTS_MAP[$role]['r']};
+        $jobKey->w = $jobKey->{Filter::$GRANTS_MAP[$role]['w']};
+    }
+
+    private function isAddedBy(ClientTmKeyStruct $jobKey, int $uid): bool
+    {
+        return $uid === $jobKey->uid_transl || $uid === $jobKey->uid_rev;
     }
 
 

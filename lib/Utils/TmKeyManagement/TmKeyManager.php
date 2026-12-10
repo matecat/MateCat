@@ -480,6 +480,18 @@ class TmKeyManager
                     continue;
                 }
 
+                // The mirror case: a key someone else added, sent back by the job owner who has it in their keyring.
+                // The job uses it with the grants of whoever added it, so the owner's values would never be read.
+                if (!$_job_Key->owner && $userRole === Filter::OWNER) {
+                    unset($reverse_lookup_client_json['pos'][$_index_position]);
+                    unset($reverse_lookup_client_json['elements'][$_index_position]);
+
+                    //take the new order
+                    $server_reorder_position[$_index_position] = $_job_Key;
+
+                    continue;
+                }
+
                 //override the static values
                 $_job_key_element = $reverse_lookup_client_json['elements'][$_index_position];
                 $_job_Key->tm = filter_var($_job_key_element->tm, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);

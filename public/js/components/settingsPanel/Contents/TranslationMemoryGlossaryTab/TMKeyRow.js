@@ -86,12 +86,15 @@ export const TMKeyRow = ({row, onExpandRow}) => {
 
   const isMMSharedKey = row.id === SPECIAL_ROWS_ID.defaultTranslationMemory
   const isOwner = isOwnerOfKey(row.key)
-  // A key the job owner chose, seen by someone else who has it in their keyring:
-  // only the owner can change how the job uses it
+  // A key the job owner chose, seen by someone else who has it in their keyring, or a key another user added,
+  // seen by the job owner: only whoever added it can change how the job uses it
   const isJobOwnerKey = Boolean(row.isJobOwnerKey)
+  const isSetByOtherUser = isJobOwnerKey || Boolean(row.isOtherUserJobKey)
   const jobOwnerKeyTitle = isJobOwnerKey
     ? {title: 'Set by the project owner'}
-    : {}
+    : isSetByOtherUser
+      ? {title: 'Added by another user'}
+      : {}
   const getPublicMatches = currentProjectTemplate.get_public_matches
   const publicTmPenalty = currentProjectTemplate.public_tm_penalty
 
@@ -474,7 +477,7 @@ export const TMKeyRow = ({row, onExpandRow}) => {
             (!isOwner && !isMMSharedKey) ||
             (isMMSharedKey && !config.ownerIsMe) ||
             row.isTmFromFile ||
-            isJobOwnerKey
+            isSetByOtherUser
           }
           testId={`tmkey-lookup-${row.id}`}
         />
@@ -489,7 +492,7 @@ export const TMKeyRow = ({row, onExpandRow}) => {
             }
             size={CHECKBOX_SIZE.SMALL}
             onChange={onChangeIsUpdating}
-            disabled={isMMSharedKey || !isOwner || isJobOwnerKey}
+            disabled={isMMSharedKey || !isOwner || isSetByOtherUser}
             {...(isMMSharedKey &&
               isMMSharedUpdateChecked && {
                 title: 'Add a private resource to disable updating',
@@ -518,7 +521,7 @@ export const TMKeyRow = ({row, onExpandRow}) => {
         </div>
       </Tooltip>
       {isOwner &&
-        !isJobOwnerKey &&
+        !isSetByOtherUser &&
         row.isActive &&
         isLookup &&
         ((isMMSharedKey && config.ownerIsMe) || !isMMSharedKey) && (

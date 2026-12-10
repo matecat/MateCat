@@ -28,7 +28,8 @@ export const orderTmKeys = (tmKeys, keysOrdered) => {
 }
 
 // The editor's key rows: the job keys first, then the user's keyring keys the job does not use.
-// A job key the owner chose is marked for everyone but the owner, who alone can change how the job uses it
+// A job key the owner chose is marked for everyone but the owner, who alone can change how the job uses it.
+// The mirror case: a job key another user added is marked for the owner, since the job uses it with that user's grants
 export const mergeJobAndUserTmKeys = ({
   jobKeys = [],
   userKeys = [],
@@ -38,6 +39,7 @@ export const mergeJobAndUserTmKeys = ({
     ...jobKeys.map((key) => ({
       ...key,
       isJobOwnerKey: Boolean(key.owner) && !ownerIsMe,
+      isOtherUserJobKey: !key.owner && ownerIsMe,
     })),
     ...userKeys,
   ]
@@ -50,7 +52,8 @@ export const mergeJobAndUserTmKeys = ({
       ...key,
       id: key.key,
       isActive: Boolean(key.r || key.w),
-      isLocked: !key.owner,
+      // a masked key is never reordered, even when it is an owner key
+      isLocked: !key.owner || !isOwnerOfKey(key.key),
     }))
 
 export const getTmDataStructureToSendServer = ({tmKeys = [], keysOrdered}) => {
@@ -83,7 +86,12 @@ export const getSavedTemplateTm = (projectTemplates = []) =>
 // is left out when the saved entry has none, so undoing a change gives back the
 // saved entry and the template is no longer shown as modified
 export const toTemplateTmEntry = (tmKey, savedTm = []) => {
-  const entry = omit(tmKey, ['id', 'isActive', 'isJobOwnerKey'])
+  const entry = omit(tmKey, [
+    'id',
+    'isActive',
+    'isJobOwnerKey',
+    'isOtherUserJobKey',
+  ])
   const saved = savedTm.find(({key}) => key === entry.key)
 
   return entry.penalty || !saved || 'penalty' in saved

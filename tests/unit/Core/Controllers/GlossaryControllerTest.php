@@ -15,6 +15,8 @@ use Klein\Request;
 use Klein\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Model\Jobs\JobStruct;
+use Model\TmKeyManagement\MemoryKeyDao;
+use Model\TmKeyManagement\MemoryKeyStruct;
 use Model\Users\UserStruct;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\ExpectationFailedException;
@@ -29,6 +31,7 @@ use Utils\Logger\MatecatLogger;
 use Utils\Registry\AppConfig;
 use Utils\TaskRunner\Commons\Context;
 use Utils\TmKeyManagement\ClientTmKeyStruct;
+use Utils\TmKeyManagement\TmKeyStruct;
 use Utils\Validator\JSONSchema\JSONValidatorObject;
 
 class TestableGlossaryController extends GlossaryController
@@ -410,7 +413,7 @@ class GlossaryControllerTest extends AbstractTest
     {
         $job = new JobStruct();
         $job->tm_keys = '[]';
-        $job->status_owner = 'owner@example.org';
+        $job->owner = 'owner@example.org';
 
         $controller = $this->loggedInPayloadController(
             '{"id_job":1,"password":"p","term":{"source_language":"en-US","target_language":"it-IT","metadata":{"keys":[]}}}',
@@ -425,12 +428,53 @@ class GlossaryControllerTest extends AbstractTest
         self::assertSame([], $controller->lastParams['payload']['userKeys']);
     }
 
+    /**
+     * The job owner is resolved from the job's owner email: a key a translator added, which the owner also holds,
+     * is then theirs to see in full, with the translator's grants. In any other role it would come back masked.
+     *
+     * @throws Exception
+     */
+    #[Test]
+    public function createThePayloadForWorker_gives_the_job_owner_the_owner_view_of_the_keys(): void
+    {
+        $key = 'd0d0d0d0d0d0d0d0d0d4';
+        obtainTestDatabase()->begin();
+        (new MemoryKeyDao(obtainTestDatabase()))->create(new MemoryKeyStruct([
+            'uid' => 7,
+            'tm_key' => new TmKeyStruct(['key' => $key, 'name' => 'Shared key']),
+        ]));
+
+        $job = new JobStruct();
+        $job->tm_keys = (string)json_encode([[
+            'key' => $key, 'name' => 'Shared key', 'owner' => false, 'r' => null, 'w' => null,
+            'uid_transl' => 9_937_301, 'r_transl' => true, 'w_transl' => true, 'uid_rev' => null, 'r_rev' => null, 'w_rev' => null,
+        ]]);
+        $job->owner = 'owner@example.org';
+        $job->status_owner = 'active';
+
+        $controller = $this->loggedInPayloadController(
+            '{"id_job":1,"password":"p","term":{"source_language":"en-US","target_language":"it-IT","metadata":{"keys":[]}}}',
+            $job,
+            'owner@example.org',
+            false
+        );
+
+        $controller->set();
+
+        /** @var list<ClientTmKeyStruct> $userKeys */
+        $userKeys = $controller->lastParams['payload']['userKeys'];
+        self::assertCount(1, $userKeys);
+        self::assertSame($key, $userKeys[0]->key);
+        self::assertTrue($userKeys[0]->edit);
+        self::assertTrue($userKeys[0]->w);
+    }
+
     #[Test]
     public function createThePayloadForWorker_resolves_revisor_role(): void
     {
         $job = new JobStruct();
         $job->tm_keys = '[]';
-        $job->status_owner = 'owner@example.org';
+        $job->owner = 'owner@example.org';
 
         $controller = $this->loggedInPayloadController(
             '{"id_job":1,"password":"p","term":{"source_language":"en-US","target_language":"it-IT","metadata":{"keys":[]}}}',
@@ -450,7 +494,7 @@ class GlossaryControllerTest extends AbstractTest
     {
         $job = new JobStruct();
         $job->tm_keys = '[]';
-        $job->status_owner = 'owner@example.org';
+        $job->owner = 'owner@example.org';
 
         $controller = $this->loggedInPayloadController(
             '{"id_job":1,"password":"p","term":{"source_language":"en-US","target_language":"it-IT","metadata":{"keys":[]}}}',

@@ -564,6 +564,33 @@ test('a key the job owner chose is locked for someone else: no lookup, update or
   expect(screen.getByTestId('tm-row-import-tmx')).toBeInTheDocument()
 })
 
+test('a key another user added is locked for the job owner: no lookup, update or penalty change', async () => {
+  const user = userEvent.setup()
+  const row = {...baseRow(), owner: false, isOtherUserJobKey: true, w: false}
+  const setTmKeys = jest.fn()
+
+  render(<Wrapper row={row} setTmKeys={setTmKeys} />)
+
+  const lookup = screen.getByTestId(`tmkey-lookup-${row.id}`)
+  const update = screen.getByTestId(`tmkey-update-${row.id}`)
+  expect(lookup).toBeDisabled()
+  expect(update).toBeDisabled()
+  expect(lookup).toBeChecked()
+  expect(update).not.toBeChecked()
+  expect(screen.getAllByTitle('Added by another user')).toHaveLength(2)
+  expect(
+    screen.queryByTitle('Set by the project owner'),
+  ).not.toBeInTheDocument()
+  expect(screen.queryByText('Add penalty')).not.toBeInTheDocument()
+
+  await user.click(update)
+  expect(setTmKeys).not.toHaveBeenCalled()
+
+  // the key is in the owner's keyring: the name and TMX import stay available
+  expect(screen.getByTestId(`tmkey-row-name-${row.id}`)).toBeEnabled()
+  expect(screen.getByTestId('tm-row-import-tmx')).toBeInTheDocument()
+})
+
 test('the job owner keeps full control of the same key', () => {
   const row = {...baseRow(), owner: true, isJobOwnerKey: false}
 
@@ -574,5 +601,6 @@ test('the job owner keeps full control of the same key', () => {
   expect(
     screen.queryByTitle('Set by the project owner'),
   ).not.toBeInTheDocument()
+  expect(screen.queryByTitle('Added by another user')).not.toBeInTheDocument()
   expect(screen.getByText('Add penalty')).toBeInTheDocument()
 })

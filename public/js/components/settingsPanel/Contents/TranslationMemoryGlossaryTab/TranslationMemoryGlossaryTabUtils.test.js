@@ -203,13 +203,54 @@ describe('mergeJobAndUserTmKeys', () => {
         isActive: true,
         isLocked: false,
         isJobOwnerKey: true,
+        isOtherUserJobKey: false,
       },
     ])
   })
 
-  test('toTemplateTmEntry leaves the flag out of the template', () => {
+  test('marks a key another user added as locked for the job owner', () => {
+    const rows = mergeJobAndUserTmKeys({
+      jobKeys: [ownerJobKey, translatorJobKey],
+      userKeys: [keyringOnly],
+      ownerIsMe: true,
+    })
+
     expect(
-      toTemplateTmEntry({key: 'k', r: true, w: false, isJobOwnerKey: true}),
+      rows.map(({key, isOtherUserJobKey}) => [key, isOtherUserJobKey]),
+    ).toEqual([
+      ['ownerkey', false],
+      ['mykey', true],
+      ['keyringonly', undefined],
+    ])
+  })
+
+  test('does not mark the keys of others for someone who is not the job owner', () => {
+    const rows = mergeJobAndUserTmKeys({
+      jobKeys: [translatorJobKey],
+      ownerIsMe: false,
+    })
+
+    expect(rows[0].isOtherUserJobKey).toBe(false)
+  })
+
+  test('never lets a masked key be reordered, even an owner key', () => {
+    const rows = mergeJobAndUserTmKeys({
+      jobKeys: [ownerJobKey, {...ownerJobKey, key: '***************key02'}],
+      ownerIsMe: false,
+    })
+
+    expect(rows.map(({isLocked}) => isLocked)).toEqual([false, true])
+  })
+
+  test('toTemplateTmEntry leaves the flags out of the template', () => {
+    expect(
+      toTemplateTmEntry({
+        key: 'k',
+        r: true,
+        w: false,
+        isJobOwnerKey: true,
+        isOtherUserJobKey: true,
+      }),
     ).toEqual({key: 'k', r: true, w: false})
   })
 })
