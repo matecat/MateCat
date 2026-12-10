@@ -279,7 +279,11 @@ export const ResourceManagement = () => {
           key,
           name,
           isDraggable:
-            isActive && !isSpecialRow && isOwnerOfKey(key) && !row.isTmFromFile,
+            isActive &&
+            !isSpecialRow &&
+            isOwnerOfKey(key) &&
+            !row.isTmFromFile &&
+            !row.isSetByOtherUser,
           isActive,
           isLocked,
           isExpanded,

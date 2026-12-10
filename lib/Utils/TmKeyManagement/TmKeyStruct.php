@@ -182,6 +182,23 @@ class TmKeyStruct extends stdClass implements JsonSerializable
     }
 
     /**
+     * Whether this user added the key to the job, as its translator or its revisor.
+     */
+    public function isAddedBy(int $uid): bool
+    {
+        return $uid === $this->uid_transl || $uid === $this->uid_rev;
+    }
+
+    /**
+     * Whether someone other than a user in this role sets how the job uses the key: the job owner sets an owner
+     * key, the translator or revisor who added it sets any other key.
+     */
+    public function isSetByOtherThan(string $userRole): bool
+    {
+        return (bool)$this->owner !== ($userRole === Filter::OWNER);
+    }
+
+    /**
      * @param array<string, mixed>|TmKeyStruct|null $params An associative array with the following keys:<br/>
      *                                                       <pre>
      *                                                       tm         : boolean - Tm key

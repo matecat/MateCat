@@ -88,13 +88,10 @@ export const TMKeyRow = ({row, onExpandRow}) => {
   const isOwner = isOwnerOfKey(row.key)
   // A key the job owner chose, seen by someone else who has it in their keyring, or a key another user added,
   // seen by the job owner: only whoever added it can change how the job uses it
-  const isJobOwnerKey = Boolean(row.isJobOwnerKey)
-  const isSetByOtherUser = isJobOwnerKey || Boolean(row.isOtherUserJobKey)
-  const jobOwnerKeyTitle = isJobOwnerKey
-    ? {title: 'Set by the project owner'}
-    : isSetByOtherUser
-      ? {title: 'Added by another user'}
-      : {}
+  const isSetByOtherUser = Boolean(row.isSetByOtherUser)
+  const setByOtherUserTitle = isSetByOtherUser
+    ? {title: row.owner ? 'Set by the project owner' : 'Added by another user'}
+    : {}
   const getPublicMatches = currentProjectTemplate.get_public_matches
   const publicTmPenalty = currentProjectTemplate.public_tm_penalty
 
@@ -468,7 +465,7 @@ export const TMKeyRow = ({row, onExpandRow}) => {
 
   return (
     <Fragment>
-      <div className="tm-key-lookup align-center" {...jobOwnerKeyTitle}>
+      <div className="tm-key-lookup align-center" {...setByOtherUserTitle}>
         <Checkbox
           value={isLookup ? CHECKBOX_STATE.CHECKED : CHECKBOX_STATE.UNCHECKED}
           size={CHECKBOX_SIZE.SMALL}
@@ -482,7 +479,7 @@ export const TMKeyRow = ({row, onExpandRow}) => {
           testId={`tmkey-lookup-${row.id}`}
         />
       </div>
-      <div className="tm-key-update align-center" {...jobOwnerKeyTitle}>
+      <div className="tm-key-update align-center" {...setByOtherUserTitle}>
         {row.isActive && (
           <Checkbox
             value={

@@ -312,7 +312,7 @@ class TmKeyManagementAppControllerTest extends AbstractTest
     {
         $keyValue = 'anonvisiblekey9004000ab';
         $this->seedConnection()->exec(
-            "UPDATE jobs SET tm_keys = '[{\"key\":\"$keyValue\",\"name\":\"AnonKey\"}]' WHERE id = " . $this->jobId(self::BASE)
+            "UPDATE jobs SET tm_keys = '[{\"key\":\"$keyValue\",\"name\":\"AnonKey\",\"owner\":true,\"r\":false,\"w\":true}]' WHERE id = " . $this->jobId(self::BASE)
         );
 
         $this->setProp('userIsLogged', false);
@@ -328,11 +328,12 @@ class TmKeyManagementAppControllerTest extends AbstractTest
                 $this->assertArrayHasKey('tm_keys', $data);
                 $this->assertCount(1, $data['tm_keys']);
                 $hidden = $data['tm_keys'][0];
-                // hideKey(-1) masks the key; owner/r/w flags forced by the anon branch
+                // masked like for a logged-in user without the key: the grants the job really uses, and locked
                 $this->assertNotSame($keyValue, $hidden->key);
-                $this->assertTrue($hidden->r);
+                $this->assertFalse($hidden->r);
                 $this->assertTrue($hidden->w);
-                $this->assertFalse($hidden->owner);
+                $this->assertTrue($hidden->owner);
+                $this->assertTrue($hidden->set_by_other_user);
                 return true;
             }));
 

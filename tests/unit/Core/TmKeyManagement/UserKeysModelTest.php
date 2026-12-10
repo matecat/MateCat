@@ -209,12 +209,60 @@ class UserKeysModelTest extends AbstractTest
             // a translator that turned on Update only: the empty lookup grant still tells the role
             $this->addedKey(wTransl: true),
             $this->addedKey(rRev: true, wRev: false, key: self::UNRELATED_KEY),
+            $this->addedKey(rTransl: true, key: self::OWNER_KEY),
         ]);
 
-        $this->assertNull($keys['job_keys'][0]->r);
+        // a grant never set reads as off, not as null
+        $this->assertFalse($keys['job_keys'][0]->r);
         $this->assertTrue($keys['job_keys'][0]->w);
         $this->assertTrue($keys['job_keys'][1]->r);
         $this->assertFalse($keys['job_keys'][1]->w);
+        $this->assertTrue($keys['job_keys'][2]->r);
+        $this->assertFalse($keys['job_keys'][2]->w);
+    }
+
+    /**
+     * Removing a key clears the remover's grants but keeps their uid: the key shows the grants of the side
+     * still using it.
+     *
+     * @throws Exception
+     * @throws TypeError
+     */
+    #[Test]
+    public function aKeyItsTranslatorRemovedShowsTheGrantsOfTheRevisorStillUsingIt(): void
+    {
+        // either revisor grant still set is enough
+        $keys = $this->keysFor(Filter::OWNER, [
+            $this->addedKey(uidTransl: self::OTHER, uidRev: self::OTHER + 1, rRev: true),
+            $this->addedKey(uidTransl: self::OTHER, uidRev: self::OTHER + 1, wRev: true, key: self::UNRELATED_KEY),
+        ])['job_keys'];
+
+        $this->assertTrue($keys[0]->r);
+        $this->assertFalse($keys[0]->w);
+        $this->assertFalse($keys[1]->r);
+        $this->assertTrue($keys[1]->w);
+    }
+
+    /**
+     * The editor locks a key by this flag: only whoever sets how the job uses a key can change it.
+     *
+     * @throws Exception
+     * @throws TypeError
+     */
+    #[Test]
+    public function eachJobKeyTellsWhetherSomeoneElseSetsItsGrants(): void
+    {
+        $jobKeys = [$this->ownerKey(true, true), $this->addedKey(uidTransl: self::ME, rTransl: true, wTransl: true)];
+
+        $forTheOwner = $this->keysFor(Filter::OWNER, $jobKeys)['job_keys'];
+        $forTheTranslator = $this->keysFor(Filter::ROLE_TRANSLATOR, $jobKeys)['job_keys'];
+
+        $this->assertSame([false, true], array_map(fn(ClientTmKeyStruct $k) => $k->set_by_other_user, $forTheOwner));
+        $this->assertSame([true, false], array_map(fn(ClientTmKeyStruct $k) => $k->set_by_other_user, $forTheTranslator));
+        $this->assertTrue($forTheTranslator[0]->jsonSerialize()['set_by_other_user']);
+
+        // a stored key without the owner flag is not an owner key
+        $this->assertFalse((new TmKeyStruct(['key' => self::ADDED_KEY]))->isSetByOtherThan(Filter::ROLE_TRANSLATOR));
     }
 
     /**
