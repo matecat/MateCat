@@ -359,6 +359,37 @@ class SetContributionWorkerTest extends AbstractTest
     }
 
     /**
+     * The key selection is an extension point: SetContributionMTWorker overrides it, so a subclass must be able
+     * to call the parent's version.
+     *
+     * @throws Exception
+     */
+    #[Test]
+    public function extractAvailableKeysForUser_is_reachable_from_a_subclass(): void
+    {
+        $worker = new class($this->getStubBuilder(AMQHandler::class)->getStub(), obtainTestDatabase()) extends SetContributionWorker {
+            /**
+             * @return array<string, mixed>
+             * @throws Exception
+             */
+            public function keysFor(SetContributionRequest $request, JobStruct $job): array
+            {
+                return $this->_extractAvailableKeysForUser($request, $job);
+            }
+        };
+
+        $request = new SetContributionRequest();
+        $request->fromRevision = false;
+        $request->actingUid = 200;
+
+        $config = $worker->keysFor($request, new JobStruct([
+            'tm_keys' => '[{"tm":true,"glos":true,"owner":false,"uid_transl":200,"uid_rev":null,"name":"","key":"TRANSLATORKEY","r":null,"w":null,"r_transl":true,"w_transl":true,"r_rev":null,"w_rev":null}]',
+        ]));
+
+        $this->assertSame(['TRANSLATORKEY'], $config['id_user']);
+    }
+
+    /**
      * The contribution's uid is the job owner (sent as client_id). The keys a non-owner linked to the job
      * must be selected by the user who saved, or that user's writes never reach their own key.
      *

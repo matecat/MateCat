@@ -22,6 +22,7 @@ use Model\Propagation\PropagationResult;
 use Model\Segments\SegmentStruct;
 use Plugins\Features\TranslationVersions\StoreTranslationEventParams;
 use Model\Translations\SegmentTranslationStruct;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Predis\Client;
 use ReflectionClass;
@@ -2933,12 +2934,14 @@ class SetTranslationControllerTest extends AbstractTest
      * A translator who is not the job owner saves a segment: the contribution carries the owner as uid
      * (MyMemory client_id) and the translator as actingUid, which the worker uses to pick the keys the
      * translator linked to the job. With only the owner's uid, a key added from the editor by a
-     * non-owner never received a write.
+     * non-owner never received a write. A user who is not logged in has no uid: actingUid is 0,
+     * so the worker keeps the owner's keys only.
      *
      * @throws ReflectionException
      */
     #[Test]
-    public function evalSetContributionEnqueuesTheOwnerAsUidAndTheLoggedUserAsActingUid(): void
+    #[DataProvider('actingUserProvider')]
+    public function evalSetContributionEnqueuesTheOwnerAsUidAndTheLoggedUserAsActingUid(?int $translatorUid, int $expectedActingUid): void
     {
         $projectId = 9027171;
         $jobId = 9027172;
@@ -2946,7 +2949,6 @@ class SetTranslationControllerTest extends AbstractTest
         $segmentId = 9027173;
         $fileId = 9027174;
         $ownerUid = 9027175;
-        $translatorUid = 9027176;
         $this->seedMinimalProjectJobAndSegment($projectId, $jobId, $jobPassword, $segmentId, $fileId, 'Source contribution', 2);
         // seedMinimalProjectJobAndSegment() makes test@example.org the job owner
         obtainTestDatabase()->getConnection()->exec(
@@ -3024,7 +3026,18 @@ class SetTranslationControllerTest extends AbstractTest
 
         self::assertNotNull($contribution, 'A CONTRIBUTION element must be enqueued');
         self::assertSame($ownerUid, $contribution['uid'], 'uid stays the job owner: it is sent as client_id');
-        self::assertSame($translatorUid, $contribution['actingUid'], 'actingUid is the user who saved');
+        self::assertSame($expectedActingUid, $contribution['actingUid'], 'actingUid is the user who saved');
+    }
+
+    /**
+     * @return array<string, array{?int, int}>
+     */
+    public static function actingUserProvider(): array
+    {
+        return [
+            'logged translator' => [9027176, 9027176],
+            'user not logged in' => [null, 0],
+        ];
     }
 
     /**
