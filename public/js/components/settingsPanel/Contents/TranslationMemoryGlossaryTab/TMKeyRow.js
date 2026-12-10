@@ -14,7 +14,7 @@ import {
   getTmDataStructureToSendServer,
   isOwnerOfKey,
   orderTmKeys,
-} from './ResourceManagement'
+} from './TranslationMemoryGlossaryTabUtils'
 import {
   getSavedTemplateTm,
   toTemplateTmEntry,
@@ -86,6 +86,12 @@ export const TMKeyRow = ({row, onExpandRow}) => {
 
   const isMMSharedKey = row.id === SPECIAL_ROWS_ID.defaultTranslationMemory
   const isOwner = isOwnerOfKey(row.key)
+  // A key the job owner chose, seen by someone else who has it in their keyring:
+  // only the owner can change how the job uses it
+  const isJobOwnerKey = Boolean(row.isJobOwnerKey)
+  const jobOwnerKeyTitle = isJobOwnerKey
+    ? {title: 'Set by the project owner'}
+    : {}
   const getPublicMatches = currentProjectTemplate.get_public_matches
   const publicTmPenalty = currentProjectTemplate.public_tm_penalty
 
@@ -374,106 +380,33 @@ export const TMKeyRow = ({row, onExpandRow}) => {
 
     getTmKeyEnginesInfo(row.key)
       .then((data) => {
-        const isMMT = data.some((value) => value === 'MMT')
         const isLara = data.some((value) => value === 'Lara')
 
-        const footerContent =
-          isMMT && !isLara ? (
-            <div className="tm-row-delete-remove-from-content">
-              {templatesInvolved.length >= 1 && (
-                <span>
-                  If you confirm, it will be removed from the template(s).
-                </span>
-              )}
+        const footerContent = isLara && (
+          <div className="tm-row-delete-remove-from-content">
+            {templatesInvolved.length >= 1 && (
               <span>
-                This resource is also linked to your ModernMT account:
+                If you confirm, it will be removed from the template(s).
               </span>
-              <div>
-                <Checkbox
-                  value={
-                    deleteTmKeyRemoveFrom.current.MMT
-                      ? CHECKBOX_STATE.CHECKED
-                      : CHECKBOX_STATE.UNCHECKED
-                  }
-                  size={CHECKBOX_SIZE.SMALL}
-                  onChange={(isChecked) => {
-                    deleteTmKeyRemoveFrom.current.MMT = isChecked
-                  }}
-                  testId="delete-remove-from-mmt"
-                />
-                Permanently delete it from my ModernMT account
-              </div>
+            )}
+            <span>This resource is also linked to your Lara account:</span>
+            <div>
+              <Checkbox
+                value={
+                  deleteTmKeyRemoveFrom.current.Lara
+                    ? CHECKBOX_STATE.CHECKED
+                    : CHECKBOX_STATE.UNCHECKED
+                }
+                size={CHECKBOX_SIZE.SMALL}
+                onChange={(isChecked) => {
+                  deleteTmKeyRemoveFrom.current.Lara = isChecked
+                }}
+                testId="delete-remove-from-lara"
+              />
+              Permanently delete it from my Lara account
             </div>
-          ) : !isMMT && isLara ? (
-            <div className="tm-row-delete-remove-from-content">
-              {templatesInvolved.length >= 1 && (
-                <span>
-                  If you confirm, it will be removed from the template(s).
-                </span>
-              )}
-              <span>This resource is also linked to your Lara account:</span>
-              <div>
-                <Checkbox
-                  value={
-                    deleteTmKeyRemoveFrom.current.Lara
-                      ? CHECKBOX_STATE.CHECKED
-                      : CHECKBOX_STATE.UNCHECKED
-                  }
-                  size={CHECKBOX_SIZE.SMALL}
-                  onChange={(isChecked) => {
-                    deleteTmKeyRemoveFrom.current.Lara = isChecked
-                  }}
-                  testId="delete-remove-from-lara"
-                />
-                Permanently delete it from my Lara account
-              </div>
-            </div>
-          ) : (
-            isMMT &&
-            isLara && (
-              <div className="tm-row-delete-remove-from-content">
-                {templatesInvolved.length >= 1 && (
-                  <span>
-                    If you confirm, it will be removed from the template(s).
-                  </span>
-                )}
-                <span>
-                  This resource is also linked to your ModernMT and Lara
-                  accounts:
-                </span>
-                <div>
-                  <Checkbox
-                    value={
-                      deleteTmKeyRemoveFrom.current.Lara
-                        ? CHECKBOX_STATE.CHECKED
-                        : CHECKBOX_STATE.UNCHECKED
-                    }
-                    size={CHECKBOX_SIZE.SMALL}
-                    onChange={(isChecked) => {
-                      deleteTmKeyRemoveFrom.current.Lara = isChecked
-                    }}
-                    testId="delete-remove-from-lara"
-                  />
-                  Permanently delete it from my Lara account
-                </div>
-                <div>
-                  <Checkbox
-                    value={
-                      deleteTmKeyRemoveFrom.current.MMT
-                        ? CHECKBOX_STATE.CHECKED
-                        : CHECKBOX_STATE.UNCHECKED
-                    }
-                    size={CHECKBOX_SIZE.SMALL}
-                    onChange={(isChecked) => {
-                      deleteTmKeyRemoveFrom.current.MMT = isChecked
-                    }}
-                    testId="delete-remove-from-mmt"
-                  />
-                  Permanently delete it from my ModernMT account
-                </div>
-              </div>
-            )
-          )
+          </div>
+        )
 
         if (templatesInvolved.length) {
           ModalsActions.showModalComponent(
@@ -532,7 +465,7 @@ export const TMKeyRow = ({row, onExpandRow}) => {
 
   return (
     <Fragment>
-      <div className="tm-key-lookup align-center">
+      <div className="tm-key-lookup align-center" {...jobOwnerKeyTitle}>
         <Checkbox
           value={isLookup ? CHECKBOX_STATE.CHECKED : CHECKBOX_STATE.UNCHECKED}
           size={CHECKBOX_SIZE.SMALL}
@@ -540,12 +473,13 @@ export const TMKeyRow = ({row, onExpandRow}) => {
           disabled={
             (!isOwner && !isMMSharedKey) ||
             (isMMSharedKey && !config.ownerIsMe) ||
-            row.isTmFromFile
+            row.isTmFromFile ||
+            isJobOwnerKey
           }
           testId={`tmkey-lookup-${row.id}`}
         />
       </div>
-      <div className="tm-key-update align-center">
+      <div className="tm-key-update align-center" {...jobOwnerKeyTitle}>
         {row.isActive && (
           <Checkbox
             value={
@@ -555,7 +489,7 @@ export const TMKeyRow = ({row, onExpandRow}) => {
             }
             size={CHECKBOX_SIZE.SMALL}
             onChange={onChangeIsUpdating}
-            disabled={isMMSharedKey || !isOwner}
+            disabled={isMMSharedKey || !isOwner || isJobOwnerKey}
             {...(isMMSharedKey &&
               isMMSharedUpdateChecked && {
                 title: 'Add a private resource to disable updating',
@@ -584,6 +518,7 @@ export const TMKeyRow = ({row, onExpandRow}) => {
         </div>
       </Tooltip>
       {isOwner &&
+        !isJobOwnerKey &&
         row.isActive &&
         isLookup &&
         ((isMMSharedKey && config.ownerIsMe) || !isMMSharedKey) && (

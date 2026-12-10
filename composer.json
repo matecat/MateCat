@@ -72,5 +72,19 @@
             "Matecat\\": "tests/unit",
             "Matecat\\PhpStan\\": "dev-tools/phpstan"
         }
+    },
+    "scripts": {
+        "test": [
+            "Composer\\Config::disableProcessTimeout",
+            "dev-tools/infection/test.sh"
+        ],
+        "infection": [
+            "Composer\\Config::disableProcessTimeout",
+            "dev-tools/infection/run.sh"
+        ]
+    },
+    "scripts-descriptions": {
+        "test": "Run PHPUnit with coverage, then Infection on the lib/ lines changed since origin/develop",
+        "infection": "Run Infection alone on the lib/ lines changed since origin/develop"
     }
 }

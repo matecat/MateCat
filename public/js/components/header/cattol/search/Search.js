@@ -179,6 +179,9 @@ const Search = (props) => {
 
   const updateAfterReplace = (sid) => {
     let itemReplaced = find(searchResults, (item) => item.id === sid)
+    // The replaced segment can be missing from the results: there is nothing
+    // to update then
+    if (!itemReplaced) return
     let newTotal = total
     newTotal--
     if (itemReplaced.occurrences.length === 1) {
@@ -505,7 +508,7 @@ const Search = (props) => {
             <div className="search-result-buttons">
               <p>{segmentIndex + 1 + ' of ' + totalResults + ' segments'}</p>
               <Button
-                size={BUTTON_SIZE.ICON_STANDARD}
+                size={BUTTON_SIZE.ICON_SMALL}
                 mode={BUTTON_MODE.OUTLINE}
                 onClick={goToPrev}
                 tooltip={'Find Previous (Shift + F3)'}
@@ -515,7 +518,7 @@ const Search = (props) => {
               <Button
                 onClick={goToNext}
                 mode={BUTTON_MODE.OUTLINE}
-                size={BUTTON_SIZE.ICON_STANDARD}
+                size={BUTTON_SIZE.ICON_SMALL}
                 tooltip={'Find Next (F3)'}
               >
                 <ChevronRight />

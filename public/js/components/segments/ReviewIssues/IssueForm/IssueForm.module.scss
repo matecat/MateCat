@@ -1,0 +1,97 @@
+@use 'tokens/colors';
+@use 'commons/variables';
+
+.form {
+  position: relative;
+  max-height: 450px;
+  overflow-y: auto;
+}
+
+.loader {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(255, 255, 255, 0.7);
+}
+
+.group + .group {
+  margin-top: 8px;
+}
+
+.groupLabel {
+  padding: 6px 8px 2px;
+  font-size: 12px;
+  font-weight: variables.$font-weight-bold;
+  color: colors.$grey600;
+  text-transform: uppercase;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 36px;
+  padding: 2px 8px;
+  border-radius: 4px;
+
+  &:hover,
+  &.rowHighlighted {
+    background-color: colors.$grey50;
+  }
+}
+
+.rowLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// Severities show on hover, or while picked from the keyboard or edited
+.severities {
+  display: none;
+  flex-shrink: 0;
+
+  .row:hover &,
+  .rowHighlighted & {
+    display: flex;
+  }
+}
+
+.severity {
+  padding: 4px 8px;
+  border: 1px solid colors.$grey200;
+  border-right-width: 0;
+  background-color: colors.$white;
+  color: colors.$grey800;
+  font-size: 12px;
+  font-weight: variables.$font-weight-bold;
+  cursor: pointer;
+
+  &:first-child {
+    border-radius: 4px 0 0 4px;
+  }
+
+  &:last-child {
+    border-right-width: 1px;
+    border-radius: 0 4px 4px 0;
+  }
+
+  &:only-child {
+    border-radius: 4px;
+  }
+
+  &:hover,
+  &.severityActive {
+    background-color: colors.$grey100;
+    color: colors.$black;
+  }
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.6;
+  }
+}

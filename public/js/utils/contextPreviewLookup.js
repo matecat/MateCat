@@ -4,7 +4,7 @@
  * findElementByMetadata selects the strategy based on `restype` and
  * returns the matching DOM element, or null on miss / error / stub.
  */
-import {findElementByTextMatch} from './contextPreviewUtils'
+import {findElementByTextMatch} from './contextPreviewTextMatch'
 
 /**
  * Regex that matches the 0-based node-path format produced by some CMS
