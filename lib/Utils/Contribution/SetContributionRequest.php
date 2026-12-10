@@ -98,7 +98,8 @@ class SetContributionRequest extends AbstractDaoObjectStruct implements IDaoStru
     /**
      * The uid of the user who saved the translation.
      * Selects the job's keys that user linked as translator or revisor, so their writes reach those keys.
-     * 0 (anonymous, or a queue element enqueued before this field existed) leaves only the owner's keys.
+     * 0 (anonymous, or a queue element enqueued before this field existed) matches no user who linked a key, so
+     * the owner's keys receive the write, plus any key a user linked anonymously with write grants.
      * @var int
      */
     public int $actingUid = 0;

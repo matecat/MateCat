@@ -15,6 +15,7 @@ use Model\FeaturesBase\FeatureSet;
 use Model\FeaturesBase\Hook\Event\Run\PostAddSegmentTranslationEvent;
 use Model\FeaturesBase\Hook\Event\Run\SetTranslationCommittedEvent;
 use Model\Jobs\JobDao;
+use Model\Jobs\JobStruct;
 use Model\Projects\ProjectDao;
 use Model\Projects\ProjectsMetadataMarshaller;
 use Model\Projects\ProjectStruct;
@@ -2882,52 +2883,11 @@ class SetTranslationControllerTest extends AbstractTest
         $amqStub->expects(self::exactly(2))->method('publishToQueues')->willReturn(true);
         $amqStub->method('close');
 
-        $handlerProp = new ReflectionProperty(WorkerClient::class, '_HANDLER');
-        $originalHandler = $handlerProp->isInitialized() ? WorkerClient::$_HANDLER : null;
-        WorkerClient::init($amqStub);
+        $this->invokeEvalSetContribution($amqStub, $chunk, $project, $segment);
 
-        try {
-            $controller = $this->createControllerWithoutConstructor();
-            $this->setNamedProperty($controller, 'chunk', $chunk);
-            $this->setNamedProperty($controller, 'segment', $segment);
-            $this->setNamedProperty($controller, 'filter', MateCatFilter::getInstance(new FeatureSet(obtainTestDatabase()), 'en-US', 'it-IT', []));
-            $this->setNamedProperty($controller, 'featureSet', new FeatureSet(obtainTestDatabase()));
-            $this->setNamedProperty($controller, 'id_job', $jobId);
-    
-            $this->setProperty($controller, [
-                'status'         => TranslationStatus::STATUS_TRANSLATED,
-                'id_job'         => (string)$jobId,
-                'password'       => $jobPassword,
-                'id_segment'     => (string)$segmentId,
-                'segment'        => $segment,
-                'propagate'      => true,
-                'context_before' => '',
-                'context_after'  => '',
-                'project'        => $project,
-                'chunk'          => $chunk,
-            ]);
-
-            $new = new SegmentTranslationStruct();
-            $new->translation = 'nuova';
-            $new->status = TranslationStatus::STATUS_TRANSLATED;
-            $new->suggestions_array = '[]';
-            $new->suggestion_position = 0;
-
-            $old = new SegmentTranslationStruct();
-            $old->translation = 'vecchia';
-            $old->status = TranslationStatus::STATUS_DRAFT;
-
-            $method = $this->getAccessibleMethod('evalSetContribution');
-            $method->invoke($controller, $new, $old);
-
-            // The MT branch (id_mt>1) is taken, so both CONTRIBUTION and
-            // CONTRIBUTION_MT enqueues asserted on the mock are the observable result.
-            self::assertSame(2, $chunk->id_mt_engine, 'Seeded job must have MT engine 2');
-        } finally {
-            if ($originalHandler !== null) {
-                WorkerClient::$_HANDLER = $originalHandler;
-            }
-        }
+        // The MT branch (id_mt>1) is taken, so both CONTRIBUTION and
+        // CONTRIBUTION_MT enqueues asserted on the mock are the observable result.
+        self::assertSame(2, $chunk->id_mt_engine, 'Seeded job must have MT engine 2');
     }
 
     /**
@@ -2971,27 +2931,70 @@ class SetTranslationControllerTest extends AbstractTest
             return true;
         });
 
+        // a user who is not logged in has no user at all on the controller
+        $translator = null;
+        if ($translatorUid !== null) {
+            $translator = new \Model\Users\UserStruct();
+            $translator->uid = $translatorUid;
+        }
+
+        $this->invokeEvalSetContribution($amqStub, $chunk, $project, $segment, $translator);
+
+        $contribution = null;
+        foreach ($published as $element) {
+            if (($element['classLoad'] ?? '') === \Utils\AsyncTasks\Workers\SetContributionWorker::class) {
+                $contribution = $element['params'];
+            }
+        }
+
+        self::assertNotNull($contribution, 'A CONTRIBUTION element must be enqueued');
+        self::assertSame($ownerUid, $contribution['uid'], 'uid stays the job owner: it is sent as client_id');
+        self::assertSame($expectedActingUid, $contribution['actingUid'], 'actingUid is the user who saved');
+    }
+
+    /**
+     * @return array<string, array{?int, int}>
+     */
+    public static function actingUserProvider(): array
+    {
+        return [
+            'logged translator' => [9027176, 9027176],
+            'user not logged in' => [null, 0],
+        ];
+    }
+
+    /**
+     * Saves the seeded segment as translated (it was a draft) through evalSetContribution(), with the AMQ
+     * handler replaced by $amqStub for the call.
+     *
+     * @throws ReflectionException
+     */
+    private function invokeEvalSetContribution(
+        AMQHandler $amqStub,
+        JobStruct $chunk,
+        ProjectStruct $project,
+        SegmentStruct $segment,
+        ?\Model\Users\UserStruct $user = null
+    ): void {
         $handlerProp = new ReflectionProperty(WorkerClient::class, '_HANDLER');
         $originalHandler = $handlerProp->isInitialized() ? WorkerClient::$_HANDLER : null;
         WorkerClient::init($amqStub);
 
         try {
-            $translator = new \Model\Users\UserStruct();
-            $translator->uid = $translatorUid;
-            $translator->email = 'translator-9027176@example.org';
-
             $controller = $this->createControllerWithoutConstructor();
-            $this->setNamedProperty($controller, 'user', $translator);
+            if ($user !== null) {
+                $this->setNamedProperty($controller, 'user', $user);
+            }
             $this->setNamedProperty($controller, 'chunk', $chunk);
             $this->setNamedProperty($controller, 'segment', $segment);
             $this->setNamedProperty($controller, 'filter', MateCatFilter::getInstance(new FeatureSet(obtainTestDatabase()), 'en-US', 'it-IT', []));
             $this->setNamedProperty($controller, 'featureSet', new FeatureSet(obtainTestDatabase()));
-            $this->setNamedProperty($controller, 'id_job', $jobId);
+            $this->setNamedProperty($controller, 'id_job', $chunk->id);
             $this->setProperty($controller, [
                 'status'         => TranslationStatus::STATUS_TRANSLATED,
-                'id_job'         => (string)$jobId,
-                'password'       => $jobPassword,
-                'id_segment'     => (string)$segmentId,
+                'id_job'         => (string)$chunk->id,
+                'password'       => $chunk->password,
+                'id_segment'     => (string)$segment->id,
                 'segment'        => $segment,
                 'propagate'      => true,
                 'context_before' => '',
@@ -3016,28 +3019,6 @@ class SetTranslationControllerTest extends AbstractTest
                 WorkerClient::$_HANDLER = $originalHandler;
             }
         }
-
-        $contribution = null;
-        foreach ($published as $destination => $element) {
-            if (str_ends_with($destination, 'CONTRIBUTION') || ($element['classLoad'] ?? '') === \Utils\AsyncTasks\Workers\SetContributionWorker::class) {
-                $contribution = $element['params'];
-            }
-        }
-
-        self::assertNotNull($contribution, 'A CONTRIBUTION element must be enqueued');
-        self::assertSame($ownerUid, $contribution['uid'], 'uid stays the job owner: it is sent as client_id');
-        self::assertSame($expectedActingUid, $contribution['actingUid'], 'actingUid is the user who saved');
-    }
-
-    /**
-     * @return array<string, array{?int, int}>
-     */
-    public static function actingUserProvider(): array
-    {
-        return [
-            'logged translator' => [9027176, 9027176],
-            'user not logged in' => [null, 0],
-        ];
     }
 
     /**
