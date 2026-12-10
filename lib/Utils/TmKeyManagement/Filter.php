@@ -145,8 +145,8 @@ class Filter
                 //this is an owner key or anonymous one, so i can use it
                 $i_can_see_the_key = true;
             } else {
-                //it's mine???
-                $i_can_see_the_key = $this->__uid == $tm_key['uid_rev'];
+                // it's mine??? A user without a uid never matches a key someone added (0 == null is true)
+                $i_can_see_the_key = !empty($this->__uid) && $this->__uid == $tm_key['uid_rev'];
             }
         }
 
