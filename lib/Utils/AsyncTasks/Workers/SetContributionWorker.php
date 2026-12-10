@@ -52,7 +52,21 @@ class SetContributionWorker extends AbstractWorker
     {
         $queueElement->params->jobStruct = new JobStruct($queueElement->params->jobStruct->toArray());
 
-        return new SetContributionRequest($queueElement->params->toArray());
+        // A message enqueued by a newer release can carry fields this one does not know: drop them, or the
+        // request refuses the whole message and the contribution is lost during a rolling deploy.
+        $payload = $queueElement->params->toArray();
+        $params = array_filter(
+            $payload,
+            fn(string $property): bool => property_exists(SetContributionRequest::class, $property),
+            ARRAY_FILTER_USE_KEY
+        );
+
+        $dropped = array_keys(array_diff_key($payload, $params));
+        if ($dropped !== []) {
+            $this->logger->warning('Contribution fields unknown to this release were dropped', ['fields' => $dropped]);
+        }
+
+        return new SetContributionRequest($params);
     }
 
     /**

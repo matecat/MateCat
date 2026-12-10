@@ -24,6 +24,7 @@ use Utils\Engines\EnginesFactory;
 use Utils\Engines\MyMemory;
 use Utils\Engines\NONE;
 use Utils\Engines\Results\MyMemory\UpdateContributionResponse;
+use Utils\Logger\MatecatLogger;
 use Utils\Registry\AppConfig;
 use Utils\TaskRunner\Commons\AbstractElement;
 use Utils\TaskRunner\Commons\ContextList;
@@ -276,70 +277,41 @@ class SetContributionWorkerTest extends AbstractTest
     #[Test]
     public function execContribution_sends_only_the_owner_keys_as_mt_key()
     {
-        $_worker = new $this->queueElement->classLoad($this->getStubBuilder(AMQHandler::class)->getStub(), obtainTestDatabase());
+        // an owner key, an owner key without write grant, and the revisor's own key
+        $config = $this->execContributionConfig(
+            '[{"tm":true,"glos":true,"owner":true,"uid_transl":null,"uid_rev":null,"name":"","key":"OWNERKEY","r":true,"w":true,"r_transl":null,"w_transl":null,"r_rev":null,"w_rev":null,"source":null,"target":null},'
+            . '{"tm":true,"glos":true,"owner":true,"uid_transl":null,"uid_rev":null,"name":"","key":"OWNERREADONLY","r":true,"w":false,"r_transl":null,"w_transl":null,"r_rev":null,"w_rev":null,"source":null,"target":null},'
+            . '{"tm":true,"glos":true,"owner":false,"uid_transl":null,"uid_rev":1234,"name":"","key":"REVISORKEY","r":false,"w":false,"r_transl":null,"w_transl":null,"r_rev":true,"w_rev":true,"source":null,"target":null}]',
+            fromRevision: true,
+            uid: $this->contributionStruct->uid,
+            actingUid: 1234 // the revisor who owns REVISORKEY
+        );
 
-        $stubEngine = $this
-            ->getMockBuilder(MyMemory::class)
-            ->onlyMethods(['update'])
-            ->disableOriginalConstructor()
-            ->getMock();
-
-        $stubEngine->expects($stubEngineParameterSpy = $this->once())
-            ->method('update')
-            ->with($this->anything())
-            ->willReturn(
-                UpdateContributionResponse::getInstance(
-                    json_decode('{"responseData":"OK","responseStatus":200,"responseDetails":[545482283]}', true),
-                    $this->featureSet
-                )
-            );
-
-        $_worker->setEngine($stubEngine);
-
-        $contributionMockQueueObject = $this
-            ->getMockBuilder(SetContributionRequest::class)
-            ->disableOriginalConstructor()
-            ->onlyMethods(['getProp', 'getJobStruct'])
-            ->getMock();
-        $contributionMockQueueObject->expects($this->once())->method('getProp');
-        $contributionMockQueueObject->expects($this->once())
-            ->method('getJobStruct')
-            ->willReturn(
-                new JobStruct(
-                    [
-                        'id' => $this->contributionStruct->id_job,
-                        'password' => $this->contributionStruct->job_password,
-                        'source' => 'en-US',
-                        'target' => 'it-IT',
-                        'id_tms' => 1,
-                        // an owner key, an owner key without write grant, and the revisor's own key
-                        'tm_keys' => '[{"tm":true,"glos":true,"owner":true,"uid_transl":null,"uid_rev":null,"name":"","key":"OWNERKEY","r":true,"w":true,"r_transl":null,"w_transl":null,"r_rev":null,"w_rev":null,"source":null,"target":null},'
-                            . '{"tm":true,"glos":true,"owner":true,"uid_transl":null,"uid_rev":null,"name":"","key":"OWNERREADONLY","r":true,"w":false,"r_transl":null,"w_transl":null,"r_rev":null,"w_rev":null,"source":null,"target":null},'
-                            . '{"tm":true,"glos":true,"owner":false,"uid_transl":null,"uid_rev":1234,"name":"","key":"REVISORKEY","r":false,"w":false,"r_transl":null,"w_transl":null,"r_rev":true,"w_rev":true,"source":null,"target":null}]'
-                    ]
-                )
-            );
-
-        $contributionMockQueueObject->fromRevision = true;
-        $contributionMockQueueObject->id_job = $this->contributionStruct->id_job;
-        $contributionMockQueueObject->job_password = $this->contributionStruct->job_password;
-        $contributionMockQueueObject->segment = $this->contributionStruct->segment;
-        $contributionMockQueueObject->id_segment = $this->contributionStruct->id_segment;
-        $contributionMockQueueObject->translation = $this->contributionStruct->translation;
-        $contributionMockQueueObject->api_key = $this->contributionStruct->api_key;
-        $contributionMockQueueObject->uid = $this->contributionStruct->uid;
-        $contributionMockQueueObject->actingUid = 1234; // the revisor who owns REVISORKEY
-        $contributionMockQueueObject->oldTranslationStatus = $this->contributionStruct->oldTranslationStatus;
-        $contributionMockQueueObject->oldSegment = $this->contributionStruct->oldSegment;
-        $contributionMockQueueObject->oldTranslation = $this->contributionStruct->oldTranslation;
-
-        $reflectedMethod = new ReflectionMethod($_worker, '_execContribution');
-        $reflectedMethod->invokeArgs($_worker, [$contributionMockQueueObject]);
-
-        $inspector = new InvocationInspector($stubEngineParameterSpy);
-        $config = $inspector->getInvocations()[0]->parameters()[0];
         $this->assertEquals(['OWNERKEY', 'REVISORKEY'], $config['id_user']);
         $this->assertEquals(['OWNERKEY'], $config['mt_key']);
+    }
+
+    /**
+     * A message from a newer release, with a field this version does not know, still becomes a request.
+     *
+     * @throws Exception
+     */
+    #[Test]
+    public function a_queued_field_this_version_does_not_know_is_dropped(): void
+    {
+        $this->contributionStruct->jobStruct = new JobStruct([
+            'id' => 1999999, 'id_project' => 1, 'job_first_segment' => 1, 'job_last_segment' => 1, 'source' => 'en-US', 'target' => 'it-IT',
+        ]);
+        $this->queueElement->params = new Params($this->contributionStruct->getArrayCopy() + ['fieldFromANewerRelease' => 42]);
+        $logger = $this->createMock(MatecatLogger::class);
+        $logger->expects($this->once())->method('warning')->with($this->anything(), ['fields' => ['fieldFromANewerRelease']]);
+        $worker = new SetContributionWorker($this->getStubBuilder(AMQHandler::class)->getStub(), obtainTestDatabase(), $logger);
+
+        $request = (new ReflectionMethod($worker, 'toSetContributionRequest'))->invoke($worker, $this->queueElement);
+
+        $this->assertInstanceOf(SetContributionRequest::class, $request);
+        $this->assertSame($this->contributionStruct->id_segment, $request->id_segment);
+        $this->assertSame($this->contributionStruct->uid, $request->uid);
     }
 
     /**
@@ -403,6 +375,29 @@ class SetContributionWorkerTest extends AbstractTest
     {
         $ownerUid = 100;
 
+        // the owner's key, a key translator 200 linked in the editor, a key revisor 300 linked
+        $config = $this->execContributionConfig(
+            '[{"tm":true,"glos":true,"owner":true,"uid_transl":null,"uid_rev":null,"name":"","key":"OWNERKEY","r":true,"w":true,"r_transl":null,"w_transl":null,"r_rev":null,"w_rev":null,"source":null,"target":null},'
+            . '{"tm":true,"glos":true,"owner":false,"uid_transl":200,"uid_rev":null,"name":"test aggiunta TM","key":"TRANSLATORKEY","r":null,"w":null,"r_transl":true,"w_transl":true,"r_rev":null,"w_rev":null,"source":null,"target":null},'
+            . '{"tm":true,"glos":true,"owner":false,"uid_transl":null,"uid_rev":300,"name":"","key":"REVISORKEY","r":null,"w":null,"r_transl":null,"w_transl":null,"r_rev":true,"w_rev":true,"source":null,"target":null}]',
+            $fromRevision,
+            $ownerUid,
+            $actingUid
+        );
+
+        $this->assertEquals($expectedKeys, $config['id_user']);
+        $this->assertSame($ownerUid, $config['uid'], 'client_id must stay the job owner');
+        $this->assertEquals(['OWNERKEY'], $config['mt_key']);
+    }
+
+    /**
+     * Runs _execContribution on a job with these keys and returns the config sent to the engine's update().
+     *
+     * @return array<string, mixed>
+     * @throws Exception
+     */
+    private function execContributionConfig(string $tmKeysJson, bool $fromRevision, int $uid, int $actingUid): array
+    {
         $_worker = new $this->queueElement->classLoad($this->getStubBuilder(AMQHandler::class)->getStub(), obtainTestDatabase());
 
         $stubEngine = $this
@@ -431,19 +426,14 @@ class SetContributionWorkerTest extends AbstractTest
         $contributionMockQueueObject->expects($this->once())->method('getProp')->willReturn([]);
         $contributionMockQueueObject->expects($this->atLeastOnce())->method('getJobStruct')
             ->willReturn(
-                new JobStruct(
-                    [
-                        'id' => $this->contributionStruct->id_job,
-                        'password' => $this->contributionStruct->job_password,
-                        'source' => 'it-IT',
-                        'target' => 'es-ES',
-                        'id_tms' => 1,
-                        // the owner's key, a key translator 200 linked in the editor, a key revisor 300 linked
-                        'tm_keys' => '[{"tm":true,"glos":true,"owner":true,"uid_transl":null,"uid_rev":null,"name":"","key":"OWNERKEY","r":true,"w":true,"r_transl":null,"w_transl":null,"r_rev":null,"w_rev":null,"source":null,"target":null},'
-                            . '{"tm":true,"glos":true,"owner":false,"uid_transl":200,"uid_rev":null,"name":"test aggiunta TM","key":"TRANSLATORKEY","r":null,"w":null,"r_transl":true,"w_transl":true,"r_rev":null,"w_rev":null,"source":null,"target":null},'
-                            . '{"tm":true,"glos":true,"owner":false,"uid_transl":null,"uid_rev":300,"name":"","key":"REVISORKEY","r":null,"w":null,"r_transl":null,"w_transl":null,"r_rev":true,"w_rev":true,"source":null,"target":null}]'
-                    ]
-                )
+                new JobStruct([
+                    'id' => $this->contributionStruct->id_job,
+                    'password' => $this->contributionStruct->job_password,
+                    'source' => 'en-US',
+                    'target' => 'it-IT',
+                    'id_tms' => 1,
+                    'tm_keys' => $tmKeysJson,
+                ])
             );
 
         $contributionMockQueueObject->fromRevision = $fromRevision;
@@ -453,7 +443,7 @@ class SetContributionWorkerTest extends AbstractTest
         $contributionMockQueueObject->id_segment = $this->contributionStruct->id_segment;
         $contributionMockQueueObject->translation = $this->contributionStruct->translation;
         $contributionMockQueueObject->api_key = $this->contributionStruct->api_key;
-        $contributionMockQueueObject->uid = $ownerUid;
+        $contributionMockQueueObject->uid = $uid;
         $contributionMockQueueObject->actingUid = $actingUid;
         $contributionMockQueueObject->oldTranslationStatus = $this->contributionStruct->oldTranslationStatus;
         $contributionMockQueueObject->oldSegment = $this->contributionStruct->oldSegment;
@@ -462,10 +452,7 @@ class SetContributionWorkerTest extends AbstractTest
         $reflectedMethod = new ReflectionMethod($_worker, '_execContribution');
         $reflectedMethod->invokeArgs($_worker, [$contributionMockQueueObject]);
 
-        $config = (new InvocationInspector($stubEngineParameterSpy))->getInvocations()[0]->parameters()[0];
-        $this->assertEquals($expectedKeys, $config['id_user']);
-        $this->assertSame($ownerUid, $config['uid'], 'client_id must stay the job owner');
-        $this->assertEquals(['OWNERKEY'], $config['mt_key']);
+        return (new InvocationInspector($stubEngineParameterSpy))->getInvocations()[0]->parameters()[0];
     }
 
     /**
