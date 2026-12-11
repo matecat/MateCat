@@ -40,6 +40,15 @@ export const GLOBAL_MESSAGES = 'global_messages';
  */
 export const jobRoom = (idJob) => 'job:' + idJob;
 export const projectRoom = (idProject) => 'project:' + idProject;
+
+/*
+ * Legacy, unverified rooms: joined from the bare ids the browser sends, while
+ * allow_unverified_rooms is on. Their own prefix keeps a client-supplied id from naming a user's
+ * room (a bare number) or a verified room, and only a positive integer is accepted at all.
+ */
+const POSITIVE_INTEGER = /^[1-9]\d*$/;
+export const legacyJobRoom = (idJob) => POSITIVE_INTEGER.test(String(idJob)) ? 'legacy-job:' + idJob : null;
+export const legacyProjectRoom = (idProject) => POSITIVE_INTEGER.test(String(idProject)) ? 'legacy-project:' + idProject : null;
 export const JOB_ROOM_HASH_PATTERN = /^[0-9A-F]{64}$/;
 
 /**
@@ -58,8 +67,8 @@ export class MessageHandler {
   /**
    * The verified room, plus the bare id room while unverified joins are still allowed.
    */
-  withLegacyRoom = (verifiedRoom, legacyId) => {
-    return allowsUnverifiedRooms(this.application) ? [verifiedRoom, legacyId.toString()] : [verifiedRoom];
+  withLegacyRoom = (verifiedRoom, legacyRoom) => {
+    return allowsUnverifiedRooms(this.application) && legacyRoom ? [verifiedRoom, legacyRoom] : [verifiedRoom];
   };
 
   onReceive = (message) => {
@@ -88,7 +97,7 @@ export class MessageHandler {
           logger.error('Missing id_job in AMQ message', {type: message._type, data: message.data});
           return;
         }
-        room = this.withLegacyRoom(jobRoom(message.data.id_job), message.data.id_job);
+        room = this.withLegacyRoom(jobRoom(message.data.id_job), legacyJobRoom(message.data.id_job));
         break;
       case SEGMENT_DISABLED_TYPE:
       case SEGMENT_ENABLED_TYPE:
@@ -96,7 +105,7 @@ export class MessageHandler {
           logger.error('Missing id_project in AMQ message', {type: message._type, data: message.data});
           return;
         }
-        room = this.withLegacyRoom(projectRoom(message.data.id_project), message.data.id_project);
+        room = this.withLegacyRoom(projectRoom(message.data.id_project), legacyProjectRoom(message.data.id_project));
         break;
       case SEGMENTS_UPDATED_TYPE:
       case SEGMENT_ISSUES_UPDATED_TYPE:

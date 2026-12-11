@@ -9,7 +9,7 @@ import {createAdapter} from '@socket.io/redis-adapter';
 import jwt from 'jsonwebtoken';
 import {Redis} from 'ioredis';
 import {Reader} from './amq/AMQconnector.js';
-import {MessageHandler, MESSAGE_NAME, GLOBAL_MESSAGES, JOB_ROOM_HASH_PATTERN, jobRoom, projectRoom, allowsUnverifiedRooms} from './amq/MessageHandler.js';
+import {MessageHandler, MESSAGE_NAME, GLOBAL_MESSAGES, JOB_ROOM_HASH_PATTERN, jobRoom, projectRoom, legacyJobRoom, legacyProjectRoom, allowsUnverifiedRooms} from './amq/MessageHandler.js';
 import {logger, getWebSocketClientAddress} from './utils.js';
 
 /**
@@ -92,15 +92,18 @@ export const createAuthMiddleware = (authSecretKey, log, allowUnverifiedRooms = 
             ]);
             return next(new Error('Authentication error invalid user id'));
           }
-          socket.user_id = auth['x-userid'].toString();
+          // The uid from the signed claim, never the header: parseInt() accepts '42abc', which would
+          // then be joined as a room name.
+          socket.user_id = String(decoded[decoded.iss].uid);
           socket.uuid = auth['x-uuid'].toString();
           socket.verifiedRooms = verifiedRoomsFromClaims(decoded[decoded.iss]);
-          // Legacy, unverified: the bare ids the browser sends. Kept only during the rollout.
+          // Legacy, unverified: the ids the browser sends, in their own namespace. Kept only during
+          // the rollout.
           if (allowUnverifiedRooms && auth['x-jobid']) {
-            socket.jobId = auth['x-jobid'].toString();
+            socket.jobId = legacyJobRoom(auth['x-jobid']) ?? undefined;
           }
           if (allowUnverifiedRooms && auth['x-projectid']) {
-            socket.projectId = auth['x-projectid'].toString();
+            socket.projectId = legacyProjectRoom(auth['x-projectid']) ?? undefined;
           }
           next();
         },

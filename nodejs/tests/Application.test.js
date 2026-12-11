@@ -177,7 +177,43 @@ describe('createAuthMiddleware', () => {
 
     const err = await runMiddleware(socket);
     expect(err).toBeUndefined();
-    expect(socket.jobId).toBe('55');
+    expect(socket.jobId).toBe('legacy-job:55');
+  });
+
+  test.each([
+    ['a job room hash', 'A1B2'.repeat(16)],
+    ['a verified job room', 'job:99'],
+    ['a non-numeric id', '55abc'],
+    ['zero', '0'],
+  ])('joins no legacy room when x-jobid or x-projectid is %s', async (_label, id) => {
+    const token = signToken({iss: 'matecat', matecat: {uid: 1}});
+    const socket = mockSocket({
+      handshake: {
+        headers: {'x-token': token, 'x-userid': '1', 'x-uuid': 'u1', 'x-jobid': id, 'x-projectid': id},
+        auth: {},
+        address: '127.0.0.1',
+      },
+    });
+
+    const err = await runMiddleware(socket);
+    expect(err).toBeUndefined();
+    expect(socket.jobId).toBeUndefined();
+    expect(socket.projectId).toBeUndefined();
+  });
+
+  test('joins the uid from the signed claim, not the header', async () => {
+    const token = signToken({iss: 'matecat', matecat: {uid: 1}});
+    const socket = mockSocket({
+      handshake: {
+        headers: {'x-token': token, 'x-userid': '1' + 'A1B2'.repeat(16), 'x-uuid': 'u1'},
+        auth: {},
+        address: '127.0.0.1',
+      },
+    });
+
+    const err = await runMiddleware(socket);
+    expect(err).toBeUndefined();
+    expect(socket.user_id).toBe('1');
   });
 
   test('does not set jobId when x-jobid absent', async () => {
@@ -212,7 +248,7 @@ describe('createAuthMiddleware', () => {
 
     const err = await runMiddleware(socket);
     expect(err).toBeUndefined();
-    expect(socket.projectId).toBe('123');
+    expect(socket.projectId).toBe('legacy-project:123');
   });
 
   test('does not set projectId when x-projectid absent', async () => {
@@ -338,8 +374,8 @@ describe('verified rooms', () => {
     await runMiddleware(createAuthMiddleware(SECRET, log, true), socket);
 
     expect(socket.verifiedRooms).toEqual([]);
-    expect(socket.jobId).toBe('5');
-    expect(socket.projectId).toBe('6');
+    expect(socket.jobId).toBe('legacy-job:5');
+    expect(socket.projectId).toBe('legacy-project:6');
   });
 });
 

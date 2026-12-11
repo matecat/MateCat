@@ -49,23 +49,23 @@ describe('MessageHandler.onReceive', () => {
     );
   });
 
-  test('routes comment to the verified job room and the legacy bare id room', () => {
+  test('routes comment to the verified job room and the legacy room', () => {
     handler.onReceive({
       _type: 'comment',
       data: {id_job: 99, payload: {text: 'hi'}},
     });
     expect(app.sendRoomNotifications).toHaveBeenCalledWith(
-        ['job:99', '99'], 'message', {data: {text: 'hi', _type: 'comment'}},
+        ['job:99', 'legacy-job:99'], 'message', {data: {text: 'hi', _type: 'comment'}},
     );
   });
 
-  test('routes quota_exceeded to the verified job room and the legacy bare id room', () => {
+  test('routes quota_exceeded to the verified job room and the legacy room', () => {
     handler.onReceive({
       _type: 'quota_exceeded',
       data: {id_job: 77, payload: {limit: 100}},
     });
     expect(app.sendRoomNotifications).toHaveBeenCalledWith(
-        ['job:77', '77'], 'message', {data: {limit: 100, _type: 'quota_exceeded'}},
+        ['job:77', 'legacy-job:77'], 'message', {data: {limit: 100, _type: 'quota_exceeded'}},
     );
   });
 
@@ -96,23 +96,23 @@ describe('MessageHandler.onReceive', () => {
     expect(logger.error).toHaveBeenCalledWith('Missing id_client in AMQ message', {type: 'some_future_event'});
   });
 
-  test('routes segment_disabled to the verified project room and the legacy bare id room', () => {
+  test('routes segment_disabled to the verified project room and the legacy room', () => {
     handler.onReceive({
       _type: 'segment_disabled',
       data: {id_project: 55, payload: {id_segment: 7, id_job: 99, disabled: true}},
     });
     expect(app.sendRoomNotifications).toHaveBeenCalledWith(
-        ['project:55', '55'], 'message', {data: {id_segment: 7, id_job: 99, disabled: true, _type: 'segment_disabled'}},
+        ['project:55', 'legacy-project:55'], 'message', {data: {id_segment: 7, id_job: 99, disabled: true, _type: 'segment_disabled'}},
     );
   });
 
-  test('routes segment_enabled to the verified project room and the legacy bare id room', () => {
+  test('routes segment_enabled to the verified project room and the legacy room', () => {
     handler.onReceive({
       _type: 'segment_enabled',
       data: {id_project: 55, payload: {id_segment: 7, id_job: 99, disabled: false}},
     });
     expect(app.sendRoomNotifications).toHaveBeenCalledWith(
-        ['project:55', '55'], 'message', {data: {id_segment: 7, id_job: 99, disabled: false, _type: 'segment_enabled'}},
+        ['project:55', 'legacy-project:55'], 'message', {data: {id_segment: 7, id_job: 99, disabled: false, _type: 'segment_enabled'}},
     );
   });
 
@@ -142,7 +142,7 @@ describe('MessageHandler.onReceive', () => {
     });
     expect(app.sendRoomNotifications).toHaveBeenCalledTimes(1);
     expect(app.sendRoomNotifications).toHaveBeenCalledWith(
-        ['job:99', '99'], 'message', {
+        ['job:99', 'legacy-job:99'], 'message', {
           data: {
             action: 'replace_all',
             id_job: 99,
