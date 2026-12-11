@@ -30,6 +30,18 @@ export const verifiedRoomsFromClaims = (claims) => {
   return rooms;
 };
 
+/**
+ * The tab's id becomes the name of its private room, and the client chooses it. So it must not be
+ * able to name a room the socket was not granted: a bare number is a user's room, a 64-character
+ * uppercase hex string is a job room, and job: / project: rooms carry a colon. Letters, digits and
+ * dashes only, which covers a UUID and the aligner's fallback id.
+ */
+export const isValidClientId = (uuid) =>
+    typeof uuid === 'string'
+    && /^[A-Za-z0-9-]{1,128}$/.test(uuid)
+    && !/^\d+$/.test(uuid)
+    && !JOB_ROOM_HASH_PATTERN.test(uuid);
+
 export const createAuthMiddleware = (authSecretKey, log, allowUnverifiedRooms = true) => {
   return (socket, next) => {
     let auth = null;
@@ -50,6 +62,11 @@ export const createAuthMiddleware = (authSecretKey, log, allowUnverifiedRooms = 
       auth = socket.handshake.auth;
     } else {
       return next(new Error('Authentication not provided'));
+    }
+
+    if (!isValidClientId(auth['x-uuid'].toString())) {
+      log.error(['Authentication error invalid uuid']);
+      return next(new Error('Authentication error invalid uuid'));
     }
 
     jwt.verify(

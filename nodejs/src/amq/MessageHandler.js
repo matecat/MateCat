@@ -118,7 +118,8 @@ export class MessageHandler {
         return;
       default:
         if (!message.data.id_client) {
-          logger.error('Missing id_client in AMQ message', {type: message._type, data: message.data});
+          // The type only: an unknown type may carry translation text, which must not reach the logs.
+          logger.error('Missing id_client in AMQ message', {type: message._type});
           return;
         }
         room = message.data.id_client;

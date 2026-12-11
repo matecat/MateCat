@@ -1,5 +1,6 @@
 import {describe, test, expect, beforeEach, afterEach, vi} from 'vitest';
 import {MessageHandler, notifyUpgrade} from '../src/amq/MessageHandler.js';
+import {logger} from '../src/utils.js';
 
 const ROOM = 'A1B2'.repeat(16);
 
@@ -84,6 +85,15 @@ describe('MessageHandler.onReceive', () => {
       data: {payload: {result: 'ok'}},
     });
     expect(app.sendRoomNotifications).not.toHaveBeenCalled();
+  });
+
+  test('logs only the type of a message it cannot route, never its data', () => {
+    logger.error.mockClear();
+    handler.onReceive({
+      _type: 'some_future_event',
+      data: {payload: {segments: [{translation: 'secret text'}]}},
+    });
+    expect(logger.error).toHaveBeenCalledWith('Missing id_client in AMQ message', {type: 'some_future_event'});
   });
 
   test('routes segment_disabled to the verified project room and the legacy bare id room', () => {

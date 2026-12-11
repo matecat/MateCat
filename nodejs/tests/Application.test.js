@@ -1,6 +1,6 @@
 import jwt from 'jsonwebtoken';
 import {describe, test, expect, beforeEach, vi} from 'vitest';
-import {createAuthMiddleware, Application, verifiedRoomsFromClaims} from '../src/Application.js';
+import {createAuthMiddleware, Application, verifiedRoomsFromClaims, isValidClientId} from '../src/Application.js';
 
 vi.mock('../src/utils.js', () => ({
   logger: {
@@ -106,6 +106,43 @@ describe('createAuthMiddleware', () => {
     const err = await runMiddleware(socket);
     expect(err).toBeInstanceOf(Error);
     expect(err.message).toBe('Authentication error invalid iss claim');
+  });
+
+  test.each([
+    ['a user id room', '42'],
+    ['a job room', 'A1B2'.repeat(16)],
+    ['a prefixed job room', 'job:99'],
+    ['a project room', 'project:7'],
+  ])('rejects a uuid that names %s, before checking the token', async (_label, uuid) => {
+    const token = signToken({iss: 'matecat', matecat: {uid: 1}});
+    const socket = mockSocket({
+      handshake: {
+        headers: {'x-token': token, 'x-userid': '1', 'x-uuid': uuid},
+        auth: {},
+        address: '127.0.0.1',
+      },
+    });
+
+    const err = await runMiddleware(socket);
+    expect(err).toBeInstanceOf(Error);
+    expect(err.message).toBe('Authentication error invalid uuid');
+    expect(socket.uuid).toBeUndefined();
+  });
+
+  test.each([
+    ['a v4 uuid', '0b6f6c1e-2d3a-4c5b-8e9f-0a1b2c3d4e5f'],
+    ['the aligner fallback id', '1797004088123-9f3a2b7c'],
+    ['a lowercase 64-hex string', 'a1b2'.repeat(16)],
+  ])('accepts %s as a client id', (_label, uuid) => {
+    expect(isValidClientId(uuid)).toBe(true);
+  });
+
+  test.each([
+    ['empty', ''],
+    ['too long', 'a'.repeat(129)],
+    ['spaces', 'a b'],
+  ])('refuses a client id that is %s', (_label, uuid) => {
+    expect(isValidClientId(uuid)).toBe(false);
   });
 
   test('rejects uid mismatch', async () => {
