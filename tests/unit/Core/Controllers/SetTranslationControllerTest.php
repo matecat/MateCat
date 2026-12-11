@@ -1534,11 +1534,15 @@ class SetTranslationControllerTest extends AbstractTest
         $qa = $this->createStub(QA::class);
         $qa->method('getWarnings')->willReturn([(object)['outcome' => 1]]);
 
+        $this->setNamedProperty($controller, 'savedAsOf', '2026-12-11 10:00:00.000001');
+
         $method = $this->getAccessibleMethod('buildResult');
         $result = $method->invoke($controller, $newTranslation, $oldTranslation, PropagationResult::empty(), $qa);
 
         self::assertSame(1, $result['code']);
         self::assertSame('OK', $result['data']);
+        // The clock persistTranslation() read under the row lock, for ordering the tab's own save.
+        self::assertSame('2026-12-11 10:00:00.000001', $result['as_of']);
         self::assertSame(1, $result['warning']['cod']);
         self::assertSame('42', (string)$result['warning']['id']);
         self::assertSame(42, $result['translation']['sid']);
@@ -2353,6 +2357,9 @@ class SetTranslationControllerTest extends AbstractTest
         $result = $method->invoke($controller, $new, $old, 'nuova', '', $qa);
 
         self::assertEquals(PropagationResult::empty(), $result);
+        // The clock is read as the last write of the save, for the response's `as_of`.
+        $savedAsOf = (new \ReflectionProperty(SetTranslationController::class, 'savedAsOf'))->getValue($controller);
+        self::assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{6}$/', (string)$savedAsOf);
 
         $stored = (new \Model\Translations\SegmentTranslationDao(obtainTestDatabase()))->findBySegmentAndJob($segmentId, $jobId);
         self::assertInstanceOf(SegmentTranslationStruct::class, $stored);
@@ -3125,12 +3132,9 @@ class SetTranslationControllerTest extends AbstractTest
             '$db->transaction(',
             'buildNewTranslation',
             'persistTranslation',
-            // Read inside the save's transaction, while the row lock is held.
-            '$this->readSavedAsOf()',
             // The commit is where the closure returns, so the anchor is the line that closes it.
             '});',
             'buildResult',
-            '$result[\'as_of\'] = $asOf',
             'finalizeTranslation',
             // The other tabs hear about the save only once it is committed, and before the response.
             'publishSavedSegment(',

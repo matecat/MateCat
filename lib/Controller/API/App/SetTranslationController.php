@@ -147,6 +147,9 @@ class SetTranslationController extends AbstractStatefulKleinController
      */
     protected ?VersionHandlerInterface $VersionsHandler = null;
 
+    /** When the save was written, read under its row lock (readSavedAsOf()); returned as `as_of`. */
+    private ?string $savedAsOf = null;
+
     protected function registerValidators(): void
     {
         $this->appendValidator(new LoginValidator($this));
@@ -202,21 +205,20 @@ class SetTranslationController extends AbstractStatefulKleinController
          * REPEATABLE-READ offering a row level lock for this id_segment
          *
          */
-        [$new_translation, $old_translation, $propagationTotal, $asOf] = $db->transaction(function () use ($translation, $err_json, $check): array {
+        [$new_translation, $old_translation, $propagationTotal] = $db->transaction(function () use ($translation, $err_json, $check): array {
             $translations    = $this->buildNewTranslation($translation, $err_json, $check);
             $new_translation = $translations['new'];
             $old_translation = $translations['old'];
 
             $propagationTotal = $this->persistTranslation($new_translation, $old_translation, $translation, $err_json, $check);
 
-            return [$new_translation, $old_translation, $propagationTotal, $this->readSavedAsOf()];
+            return [$new_translation, $old_translation, $propagationTotal];
         });
 
         // Everything below reports work that is already durable, so it stays outside the scope where
         // the commit used to put it. The try/catch that used to wrap the whole method existed only to
         // roll back; the scope does that itself and re-throws the original.
         $result = $this->buildResult($new_translation, $old_translation, $propagationTotal, $check);
-        $result['as_of'] = $asOf;
 
         $this->finalizeTranslation($new_translation, $old_translation, $propagationTotal, $result);
 
@@ -230,7 +232,8 @@ class SetTranslationController extends AbstractStatefulKleinController
      * skipped by its origin, so without this the tab would hold no `as_of` for the segment and apply
      * an older remote update that arrives after its own save.
      *
-     * Read inside the save's transaction, on the primary, while the segment's row lock is held: a
+     * Read at the end of persistTranslation(), inside the save's transaction, on the primary, while
+     * the segment's row lock is held: a
      * competing save of the segment commits after this one and reads a later clock, so the tab never
      * drops it as stale. A clock that cannot be read gives null; it must not abort the save.
      */
@@ -527,6 +530,9 @@ class SetTranslationController extends AbstractStatefulKleinController
             isAReplaceAllEvent: false
         ));
 
+        // The last write of the save, still inside its transaction and under the segment's row lock.
+        $this->savedAsOf = $this->readSavedAsOf();
+
         return $propagationTotal;
     }
 
@@ -575,6 +581,7 @@ class SetTranslationController extends AbstractStatefulKleinController
         $translationDate = date_create($newTranslation['translation_date']);
         $result['version'] = $translationDate !== false ? $translationDate->getTimestamp() : time();
         $result['translation'] = $this->getTranslationObject($newTranslation);
+        $result['as_of'] = $this->savedAsOf;
 
         /* FIXME: added for code compatibility with front-end. Remove. */
         $_warn = $check->getWarnings();
