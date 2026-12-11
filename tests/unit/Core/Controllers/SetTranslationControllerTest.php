@@ -11,6 +11,7 @@ use Matecat\TestHelpers\AbstractTest;
 use Matecat\TestHelpers\RecordingSegmentsUpdatedNotifier;
 use Model\Analysis\Constants\InternalMatchesConstants;
 use Model\DataAccess\Database;
+use Model\DataAccess\IDatabase;
 use Model\DataAccess\ShapelessConcreteStruct;
 use Model\FeaturesBase\FeatureSet;
 use Model\FeaturesBase\Hook\Event\Run\PostAddSegmentTranslationEvent;
@@ -23,6 +24,7 @@ use Model\Propagation\PropagationResult;
 use Model\Segments\SegmentStruct;
 use Plugins\Features\TranslationVersions\StoreTranslationEventParams;
 use Model\Translations\SegmentTranslationStruct;
+use PDOException;
 use PHPUnit\Framework\Attributes\Test;
 use Predis\Client;
 use ReflectionClass;
@@ -39,6 +41,7 @@ use Utils\Constants\SourcePages;
 use Utils\Constants\TranslationStatus;
 use Utils\ActiveMQ\NotificationContext;
 use Utils\Logger\LoggerFactory;
+use Utils\Logger\MatecatLogger;
 use Utils\LQA\QA;
 use Utils\Registry\AppConfig;
 
@@ -99,6 +102,11 @@ class NotifyingSetTranslationController extends SetTranslationController
     public function publishSaved(int $idSegment): void
     {
         $this->publishSavedSegment($idSegment);
+    }
+
+    public function savedAsOf(): ?string
+    {
+        return $this->readSavedAsOf();
     }
 }
 
@@ -275,6 +283,36 @@ class SetTranslationControllerTest extends AbstractTest
             'client_id' => 'tab-1',
             'actor' => null,
         ]], $controller->notifier->calls);
+    }
+
+    /**
+     * The response carries when the save was committed, on the clock of `as_of` in the socket
+     * events, so the tab can tell an older remote update from a newer one.
+     */
+    #[Test]
+    public function readSavedAsOfReadsTheDatabaseClock(): void
+    {
+        $controller = (new ReflectionClass(NotifyingSetTranslationController::class))->newInstanceWithoutConstructor();
+        $this->setNamedProperty($controller, 'database', obtainTestDatabase());
+
+        self::assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{6}$/', (string)$controller->savedAsOf());
+    }
+
+    /**
+     * The save is already committed: a clock that cannot be read must not fail the response.
+     */
+    #[Test]
+    public function readSavedAsOfGivesNullAndLogsWhenTheClockCannotBeRead(): void
+    {
+        $controller = (new ReflectionClass(NotifyingSetTranslationController::class))->newInstanceWithoutConstructor();
+        $database = $this->createStub(IDatabase::class);
+        $database->method('getConnection')->willThrowException(new PDOException('gone away'));
+        $this->setNamedProperty($controller, 'database', $database);
+        $logger = $this->createMock(MatecatLogger::class);
+        $logger->expects($this->once())->method('error')->with($this->stringContains('gone away'));
+        $this->setNamedProperty($controller, 'logger', $logger);
+
+        self::assertNull($controller->savedAsOf());
     }
 
     #[Test]
@@ -3087,9 +3125,12 @@ class SetTranslationControllerTest extends AbstractTest
             '$db->transaction(',
             'buildNewTranslation',
             'persistTranslation',
+            // Read inside the save's transaction, while the row lock is held.
+            '$this->readSavedAsOf()',
             // The commit is where the closure returns, so the anchor is the line that closes it.
             '});',
             'buildResult',
+            '$result[\'as_of\'] = $asOf',
             'finalizeTranslation',
             // The other tabs hear about the save only once it is committed, and before the response.
             'publishSavedSegment(',

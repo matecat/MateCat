@@ -200,18 +200,18 @@ class LoginController extends AbstractStatefulKleinController
 
         $claims = ["uid" => $uid];
 
-        // The rooms of the job the editor is open on. Node joins a socket only to the rooms its token
-        // names, so a tab hears a job's notifications only after proving its password here. An id or
-        // password that no longer matches (rotated, split, merged) gives a token without the rooms,
-        // never an error: the editor retries a failed token every two seconds, forever, and would
-        // lose its logout and global messages with it.
+        // The rooms of the job the editor is open on (see SocketRooms). The claims are optional: a page
+        // with no job sends no headers and gets only its uid. An id or password that no longer matches
+        // (rotated, split, merged) gives a token without the rooms, never an error: the editor retries
+        // a failed token every two seconds, forever, and would lose its logout and global messages.
         $chunk = $this->resolveSocketChunk();
         if ($chunk !== null) {
             // A loaded chunk always has its id; the cast only narrows ?int.
             // @infection-ignore CastInt
-            $claims['id_job'] = (int)$chunk->id;
+            $idJob = (int)$chunk->id;
+            $claims['id_job'] = $idJob;
             $claims['id_project'] = $chunk->id_project;
-            $claims['chunk_room'] = SocketRooms::chunk($chunk);
+            $claims['room'] = SocketRooms::job($idJob);
         }
 
         $jwt = new SimpleJWT(

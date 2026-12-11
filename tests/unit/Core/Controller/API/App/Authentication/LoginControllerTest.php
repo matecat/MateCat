@@ -18,6 +18,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
 use ReflectionClass;
+use Utils\ActiveMQ\SocketRooms;
 use Utils\Logger\MatecatLogger;
 use Utils\Registry\AppConfig;
 use Utils\Session\ArraySessionStore;
@@ -494,12 +495,13 @@ class LoginControllerTest extends AbstractTest
         $this->assertSame($idJob, $claims['id_job']);
         $this->assertSame($idProject, $claims['id_project']);
         $this->assertSame([], $this->controller->logged);
-        $this->assertSame('chunk:' . $idJob . ':' . $this->segmentId(self::BASE), $claims['chunk_room']);
+        $this->assertSame(SocketRooms::job($idJob), $claims['room']);
+        $this->assertArrayNotHasKey('chunk_room', $claims);
     }
 
     /**
-     * A reviewer opens the job with the review password: it proves the same chunk, and the room
-     * never carries either password.
+     * A reviewer opens the job with the review password: it proves the same job, so the tab joins
+     * the same room as the translator's, and the room never carries either password.
      */
     #[Test]
     public function socketToken_names_the_rooms_of_the_job_proven_by_its_review_password(): void
@@ -513,7 +515,8 @@ class LoginControllerTest extends AbstractTest
         }
 
         $this->assertSame($idJob, $claims['id_job']);
-        $this->assertSame('chunk:' . $idJob . ':' . $this->segmentId(self::BASE), $claims['chunk_room']);
+        $this->assertSame(SocketRooms::job($idJob), $claims['room']);
+        $this->assertArrayNotHasKey('chunk_room', $claims);
         $this->assertStringNotContainsString('revpw', json_encode($claims));
         $this->assertStringNotContainsString('jobpw', json_encode($claims));
     }
@@ -535,7 +538,7 @@ class LoginControllerTest extends AbstractTest
 
         $this->assertSame(42, $claims['uid']);
         $this->assertArrayNotHasKey('id_job', $claims);
-        $this->assertArrayNotHasKey('chunk_room', $claims);
+        $this->assertArrayNotHasKey('room', $claims);
         // The mismatch is logged, once: it is the trace of a rotated password or a split job.
         $this->assertCount(1, $this->controller->logged);
     }

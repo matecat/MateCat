@@ -1,6 +1,8 @@
 import {describe, test, expect, beforeEach, afterEach, vi} from 'vitest';
 import {MessageHandler, notifyUpgrade} from '../src/amq/MessageHandler.js';
 
+const ROOM = 'A1B2'.repeat(16);
+
 vi.mock('../src/utils.js', () => ({
   logger: {
     info: vi.fn(),
@@ -162,14 +164,14 @@ describe('MessageHandler.onReceive', () => {
   });
 
   test.each(['segments_updated', 'segment_issues_updated'])(
-      'routes %s to the chunk room PHP names, never to a legacy room', (type) => {
+      'routes %s to the hashed job room PHP names, never to a legacy room', (type) => {
         handler.onReceive({
           _type: type,
-          data: {id_job: 99, room: 'chunk:99:1000', payload: {id_job: 99, password: 'abc'}},
+          data: {id_job: 99, room: ROOM, payload: {id_job: 99, job_first_segment: 1, job_last_segment: 9}},
         });
         expect(app.sendRoomNotifications).toHaveBeenCalledTimes(1);
         expect(app.sendRoomNotifications).toHaveBeenCalledWith(
-            'chunk:99:1000', 'message', {data: {id_job: 99, password: 'abc', _type: type}},
+            ROOM, 'message', {data: {id_job: 99, job_first_segment: 1, job_last_segment: 9, _type: type}},
         );
       });
 
@@ -177,7 +179,9 @@ describe('MessageHandler.onReceive', () => {
     ['missing', undefined],
     ['a bare job id', '99'],
     ['a job room', 'job:99'],
-    ['a malformed chunk room', 'chunk:99:'],
+    ['the old chunk room', 'chunk:99:1000'],
+    ['a lowercase hash', 'a1b2'.repeat(16)],
+    ['a short hash', 'A1B2'.repeat(15)],
   ])('drops segments_updated whose room is %s', (_label, room) => {
     handler.onReceive({_type: 'segments_updated', data: {id_job: 99, room, payload: {segments: []}}});
     expect(app.sendRoomNotifications).not.toHaveBeenCalled();

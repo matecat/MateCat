@@ -32,6 +32,7 @@ use TypeError;
 use Utils\ActiveMQ\AMQHandler;
 use Utils\ActiveMQ\BulkActionCompletedMessage;
 use Utils\ActiveMQ\SegmentsUpdatedMessage;
+use Utils\ActiveMQ\SocketRooms;
 use Utils\Constants\SourcePages;
 use Utils\Registry\AppConfig;
 use Utils\Logger\MatecatLogger;
@@ -782,7 +783,7 @@ class CopyAllSourceToTargetControllerTest extends AbstractTest
      * @throws TypeError
      */
     #[Test]
-    public function copy_sends_the_committed_state_of_the_promoted_segments_to_the_chunk_room(): void
+    public function copy_sends_the_committed_state_of_the_promoted_segments_to_the_job_room(): void
     {
         $promoted = $this->seedExtraSegments([
             ['source' => 'New one', 'status' => 'NEW'],
@@ -796,18 +797,19 @@ class CopyAllSourceToTargetControllerTest extends AbstractTest
         $this->assertCount(1, $updates);
         $data = $updates[0]['data'];
         $this->assertSame($this->jobId(self::BASE), $data['id_job']);
-        $this->assertStringStartsWith('chunk:' . $this->jobId(self::BASE) . ':', $data['room']);
+        $this->assertSame(SocketRooms::job($this->jobId(self::BASE)), $data['room']);
 
         $payload = $data['payload'];
         $this->assertSame(SegmentsUpdatedMessage::ACTION_COPY_SOURCE_TO_TARGET, $payload['action']);
-        $this->assertSame(self::JOB_PASSWORD, $payload['password']);
+        $this->assertArrayNotHasKey('password', $payload);
+        $this->assertSame($this->segmentId(self::BASE), $payload['job_first_segment']);
         $this->assertSame(hash('sha256', 'tab-1'), $payload['origin']);
         $this->assertSame($this->userId(self::BASE), $payload['actor']['uid']);
         $this->assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{6}$/', $payload['as_of']);
 
         $bySid = array_column($payload['segments'], null, 'sid');
         ksort($bySid);
-        $this->assertSame([$this->segmentId(self::BASE), $promoted], array_keys($bySid));
+        $this->assertSame([(string)$this->segmentId(self::BASE), (string)$promoted], array_column($payload['segments'], 'sid'));
         $this->assertSame('DRAFT', $bySid[$promoted]['status']);
         $this->assertSame('New one', $bySid[$promoted]['translation']);
     }

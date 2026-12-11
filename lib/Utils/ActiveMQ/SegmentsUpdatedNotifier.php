@@ -15,6 +15,7 @@ use Model\Segments\SegmentDao;
 use Model\Segments\SegmentRenderer;
 use Model\Segments\SegmentUIStruct;
 use PDOException;
+use Plugins\Features\TranslationEvents\Model\TranslationEventDao;
 use Throwable;
 use Utils\Logger\MatecatLogger;
 use Utils\Tools\Utils;
@@ -159,8 +160,16 @@ class SegmentsUpdatedNotifier
 
             $rows = [];
             $dao = new SegmentDao($this->database);
+            $events = new TranslationEventDao($this->database);
             foreach (array_chunk($ids, self::BATCH_SIZE) as $idsBatch) {
-                array_push($rows, ...$dao->getForNotification($chunk, $idsBatch));
+                // The revision phase decides the R1/R2 colour, as in get-segments.
+                // A loaded chunk always has its id; the cast only narrows ?int.
+                // @infection-ignore CastInt
+                $revisionNumbers = $events->getLatestRevisionNumbers((int)$chunk->id, $idsBatch);
+                foreach ($dao->getForNotification($chunk, $idsBatch) as $row) {
+                    $row->revision_number = $revisionNumbers[$row->sid] ?? null;
+                    $rows[] = $row;
+                }
             }
 
             return [$asOf, $rows];
@@ -201,7 +210,7 @@ class SegmentsUpdatedNotifier
 
     /**
      * Assigns every id to the chunk whose segment range holds it. A replace all on the whole job
-     * and its undo write across chunks, and each chunk has its own room.
+     * and its undo write across chunks, and each message names the chunk its segments belong to.
      *
      * @param array<JobStruct> $chunks
      * @param list<int> $segmentIds
@@ -232,10 +241,13 @@ class SegmentsUpdatedNotifier
     private static function toPayload(SegmentUIStruct $seg): array
     {
         return [
-            'sid' => (int)$seg->sid,
+            // A string, as SegmentUIStruct holds it: the editor keys the parts of a split segment as
+            // "<sid>-<n>", so it compares strings.
+            'sid' => $seg->sid,
             'status' => $seg->status,
             'translation' => $seg->translation,
             'version_number' => $seg->version_number,
+            'revision_number' => $seg->revision_number,
             'locked' => $seg->locked,
             'warning' => $seg->warning,
             'autopropagated_from' => $seg->autopropagated_from,

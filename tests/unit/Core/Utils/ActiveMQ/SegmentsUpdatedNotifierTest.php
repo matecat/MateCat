@@ -14,6 +14,7 @@ use Utils\ActiveMQ\NotificationContext;
 use Utils\ActiveMQ\SegmentsUpdatedMessage;
 use Utils\ActiveMQ\SegmentsUpdatedNotifier;
 use Utils\ActiveMQ\SocketActor;
+use Utils\ActiveMQ\SocketRooms;
 use Utils\Logger\MatecatLogger;
 
 /**
@@ -49,6 +50,7 @@ class InMemorySegmentsUpdatedNotifier extends SegmentsUpdatedNotifier
                 'locked' => false,
                 'warning' => false,
                 'version_number' => 3,
+                'revision_number' => $id === 7 ? 2 : null,
                 'autopropagated_from' => 0,
                 'target_chunk_lengths' => ['len' => [0], 'statuses' => ['TRANSLATED']],
             ]), $ids),
@@ -119,20 +121,22 @@ class SegmentsUpdatedNotifierTest extends AbstractTest
         $this->assertCount(1, $this->published);
         $message = $this->published[0];
         $this->assertSame('segments_updated', $message['_type']);
-        $this->assertSame('chunk:42:1', $message['data']['room']);
+        $this->assertSame(SocketRooms::job(42), $message['data']['room']);
 
         $payload = $message['data']['payload'];
         $this->assertSame('set_translation', $payload['action']);
-        $this->assertSame('first', $payload['password']);
+        $this->assertSame([1, 500], [$payload['job_first_segment'], $payload['job_last_segment']]);
+        $this->assertArrayNotHasKey('password', $payload);
         $this->assertSame(hash('sha256', 'tab-1'), $payload['origin']);
         $this->assertSame(['uid' => 5, 'full_name' => 'Mario Rossi'], $payload['actor']);
         $this->assertSame('2026-12-03 10:00:00.000001', $payload['as_of']);
         $this->assertSame(['index' => 1, 'total' => 1], $payload['batch']);
         $this->assertSame([[
-            'sid' => 7,
+            'sid' => '7',
             'status' => 'TRANSLATED',
             'translation' => 'target 7',
             'version_number' => 3,
+            'revision_number' => 2,
             'locked' => false,
             'warning' => false,
             'autopropagated_from' => 0,
@@ -141,8 +145,8 @@ class SegmentsUpdatedNotifierTest extends AbstractTest
     }
 
     /**
-     * A replace all on the whole job and its undo write across chunks; each chunk has its own room
-     * and its own password.
+     * A replace all on the whole job and its undo write across chunks. Every chunk shares the job
+     * room, so each message names the chunk its segments belong to.
      */
     #[Test]
     public function sendsEachSegmentToTheRoomOfTheChunkThatOwnsIt(): void
@@ -152,7 +156,11 @@ class SegmentsUpdatedNotifierTest extends AbstractTest
         $notifier->notify(42, SegmentsUpdatedMessage::ACTION_REPLACE_ALL, [600, 3, 501, 500, 2000]);
 
         $this->assertSame([[1, [3, 500]], [501, [600, 501]]], $notifier->reads);
-        $this->assertSame(['chunk:42:1', 'chunk:42:501'], array_map(static fn(array $m): string => $m['data']['room'], $this->published));
+        $this->assertSame([SocketRooms::job(42), SocketRooms::job(42)], array_map(static fn(array $m): string => $m['data']['room'], $this->published));
+        $this->assertSame(
+            [[1, 500], [501, 1000]],
+            array_map(static fn(array $m): array => [$m['data']['payload']['job_first_segment'], $m['data']['payload']['job_last_segment']], $this->published)
+        );
         $this->assertSame(
             $this->published[0]['data']['payload']['action_id'],
             $this->published[1]['data']['payload']['action_id'],

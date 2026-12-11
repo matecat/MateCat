@@ -9,7 +9,7 @@ import {createAdapter} from '@socket.io/redis-adapter';
 import jwt from 'jsonwebtoken';
 import {Redis} from 'ioredis';
 import {Reader} from './amq/AMQconnector.js';
-import {MessageHandler, MESSAGE_NAME, GLOBAL_MESSAGES, CHUNK_ROOM_PATTERN, jobRoom, projectRoom, allowsUnverifiedRooms} from './amq/MessageHandler.js';
+import {MessageHandler, MESSAGE_NAME, GLOBAL_MESSAGES, JOB_ROOM_HASH_PATTERN, jobRoom, projectRoom, allowsUnverifiedRooms} from './amq/MessageHandler.js';
 import {logger, getWebSocketClientAddress} from './utils.js';
 
 /**
@@ -24,8 +24,8 @@ export const verifiedRoomsFromClaims = (claims) => {
   if (Number.isInteger(claims?.id_project) && claims.id_project > 0) {
     rooms.push(projectRoom(claims.id_project));
   }
-  if (typeof claims?.chunk_room === 'string' && CHUNK_ROOM_PATTERN.test(claims.chunk_room)) {
-    rooms.push(claims.chunk_room);
+  if (typeof claims?.room === 'string' && JOB_ROOM_HASH_PATTERN.test(claims.room)) {
+    rooms.push(claims.room);
   }
   return rooms;
 };

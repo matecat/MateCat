@@ -11,6 +11,7 @@ vi.mock('../src/utils.js', () => ({
   getWebSocketClientAddress: vi.fn(() => '1.2.3.4'),
 }));
 
+const ROOM = 'A1B2'.repeat(16);
 const SECRET = 'test-secret-key';
 
 function signToken(payload) {
@@ -268,27 +269,28 @@ describe('verified rooms', () => {
     },
   });
 
-  test('builds the job, project and chunk rooms from the signed claims', () => {
-    expect(verifiedRoomsFromClaims({uid: 42, id_job: 99, id_project: 7, chunk_room: 'chunk:99:1000'}))
-        .toEqual(['job:99', 'project:7', 'chunk:99:1000']);
+  test('builds the job, project and hashed job rooms from the signed claims', () => {
+    expect(verifiedRoomsFromClaims({uid: 42, id_job: 99, id_project: 7, room: ROOM}))
+        .toEqual(['job:99', 'project:7', ROOM]);
   });
 
   test.each([
     ['no job claims', {uid: 42}],
     ['string ids', {uid: 42, id_job: '99', id_project: '7'}],
-    ['a malformed chunk room', {uid: 42, chunk_room: 'chunk:99'}],
-    ['a chunk room that is another kind of room', {uid: 42, chunk_room: 'job:99'}],
+    ['the old chunk room claim', {uid: 42, chunk_room: 'chunk:99:1000'}],
+    ['a room that is another kind of room', {uid: 42, room: 'job:99'}],
+    ['a malformed hash', {uid: 42, room: 'A1B2'.repeat(15)}],
   ])('gives no room for %s', (_label, claims) => {
     expect(verifiedRoomsFromClaims(claims)).toEqual([]);
   });
 
   test('takes the rooms from the token, not from the headers the browser sends', async () => {
-    const socket = socketWithToken({uid: 42, id_job: 99, id_project: 7, chunk_room: 'chunk:99:1000'}, {'x-jobid': '5', 'x-projectid': '6'});
+    const socket = socketWithToken({uid: 42, id_job: 99, id_project: 7, room: ROOM}, {'x-jobid': '5', 'x-projectid': '6'});
 
     const err = await runMiddleware(createAuthMiddleware(SECRET, log, false), socket);
 
     expect(err).toBeUndefined();
-    expect(socket.verifiedRooms).toEqual(['job:99', 'project:7', 'chunk:99:1000']);
+    expect(socket.verifiedRooms).toEqual(['job:99', 'project:7', ROOM]);
     expect(socket.jobId).toBeUndefined();
     expect(socket.projectId).toBeUndefined();
   });
@@ -387,7 +389,7 @@ describe('Application.start', () => {
       id: 'sock-2',
       user_id: '42',
       uuid: 'u-abc',
-      verifiedRooms: ['job:99', 'project:7', 'chunk:99:1000'],
+      verifiedRooms: ['job:99', 'project:7', ROOM],
       clientAddress: null,
       join: vi.fn(),
       emit: vi.fn(),
@@ -396,7 +398,7 @@ describe('Application.start', () => {
 
     connectionHandler(socket);
 
-    expect(socket.join).toHaveBeenCalledWith(['42', 'u-abc', 'job:99', 'project:7', 'chunk:99:1000']);
+    expect(socket.join).toHaveBeenCalledWith(['42', 'u-abc', 'job:99', 'project:7', ROOM]);
   });
 
   test('connection handler skips jobId room when absent', () => {

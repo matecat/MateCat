@@ -33,14 +33,14 @@ export const MESSAGE_NAME = 'message';
 export const GLOBAL_MESSAGES = 'global_messages';
 
 /*
- * Room names. A job, project or chunk room is joined only from the claims of the socket token,
- * which PHP signs after checking the job password (LoginController::socketToken()), and PHP names
- * the chunk room itself (SocketRooms::chunk()). The prefixes keep a job id from colliding with a
- * user id, which shared the bare-number room space before.
+ * Room names. A job, project or hashed job room is joined only from the claims of the socket token,
+ * which PHP signs after checking a job password (LoginController::socketToken()). PHP names the
+ * hashed job room itself (SocketRooms::job()): an HMAC of the job id, which node never computes. The
+ * prefixes keep a job id from colliding with a user id, which shared the bare-number room space before.
  */
 export const jobRoom = (idJob) => 'job:' + idJob;
 export const projectRoom = (idProject) => 'project:' + idProject;
-export const CHUNK_ROOM_PATTERN = /^chunk:\d+:\d+$/;
+export const JOB_ROOM_HASH_PATTERN = /^[0-9A-F]{64}$/;
 
 /**
  * True while the server still joins sockets to the bare job and project ids the browser sends,
@@ -100,10 +100,11 @@ export class MessageHandler {
         break;
       case SEGMENTS_UPDATED_TYPE:
       case SEGMENT_ISSUES_UPDATED_TYPE:
-        // These carry translation text, so they go only to the verified room of the chunk: never to
-        // a legacy room, which any logged-in user can join by sending a job id.
-        if (typeof message.data.room !== 'string' || !CHUNK_ROOM_PATTERN.test(message.data.room)) {
-          logger.error('Missing or invalid chunk room in AMQ message', {type: message._type, room: message.data.room});
+        // These carry translation text, so they go only to the hashed room of the job, which a tab
+        // joins only by proving a job password: never to a legacy room, which any logged-in user can
+        // join by sending a job id.
+        if (typeof message.data.room !== 'string' || !JOB_ROOM_HASH_PATTERN.test(message.data.room)) {
+          logger.error('Missing or invalid job room in AMQ message', {type: message._type, room: message.data.room});
           return;
         }
         room = message.data.room;

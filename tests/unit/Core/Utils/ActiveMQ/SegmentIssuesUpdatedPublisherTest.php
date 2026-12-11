@@ -13,6 +13,7 @@ use Utils\ActiveMQ\NotificationContext;
 use Utils\ActiveMQ\SegmentIssuesUpdatedMessage;
 use Utils\ActiveMQ\SegmentIssuesUpdatedPublisher;
 use Utils\ActiveMQ\SocketActor;
+use Utils\ActiveMQ\SocketRooms;
 use Utils\Logger\MatecatLogger;
 
 class SegmentIssuesUpdatedPublisherTest extends AbstractTest
@@ -60,7 +61,7 @@ class SegmentIssuesUpdatedPublisherTest extends AbstractTest
         $this->assertCount(1, array_unique(array_column($payloads, 'action_id')));
         $this->assertSame('2026-12-03 10:00:00.000002', $payloads[0]['as_of']);
         $this->assertSame(hash('sha256', 'tab-1'), $payloads[0]['origin']);
-        $this->assertSame('chunk:42:1000', $published[0]['data']['room']);
+        $this->assertSame(SocketRooms::job(42), $published[0]['data']['room']);
         $this->assertSame(42, $published[0]['data']['id_job']);
     }
 

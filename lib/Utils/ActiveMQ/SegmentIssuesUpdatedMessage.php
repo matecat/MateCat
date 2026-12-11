@@ -8,7 +8,8 @@ use Model\Jobs\JobStruct;
  * Builds the socket notification sent when an issue of a segment is added, edited, deleted or
  * commented, so every tab open on the chunk shows the segment's issues without a reload.
  *
- * Routed like segments_updated, to the room of the chunk (`data.room`).
+ * Routed like segments_updated, to the room of the job (`data.room`); the segment range tells the
+ * tabs of the other chunks to ignore it.
  */
 final class SegmentIssuesUpdatedMessage
 {
@@ -23,7 +24,7 @@ final class SegmentIssuesUpdatedMessage
     public const string ACTION_DELETED_BY_STATUS = 'deleted_by_status';
 
     /**
-     * @param JobStruct $chunk the chunk, as resolved by its translate password
+     * @param JobStruct $chunk the chunk the segment belongs to
      * @param string $action one of the ACTION_* constants
      * @param array<string, mixed>|null $issue the issue as GET /translation-issues renders it; null when deleted
      *
@@ -47,16 +48,19 @@ final class SegmentIssuesUpdatedMessage
             '_type' => self::TYPE,
             'data' => [
                 'id_job' => (int)$chunk->id,
-                'room' => SocketRooms::chunk($chunk),
+                'room' => SocketRooms::job((int)$chunk->id),
                 'payload' => [
                     'action' => $action,
                     'action_id' => $actionId,
                     'id_job' => (int)$chunk->id,
-                    'password' => $chunk->password,
+                    // The chunk of the segments, by its range: every chunk of the job shares the room.
+                    'job_first_segment' => $chunk->job_first_segment,
+                    'job_last_segment' => $chunk->job_last_segment,
                     'origin' => $origin,
                     'actor' => $actor?->toArray(),
                     'as_of' => $asOf,
-                    'id_segment' => $idSegment,
+                    // A string, like `sid` in segments_updated: the editor keys split segments as "<sid>-<n>".
+                    'id_segment' => (string)$idSegment,
                     'id_issue' => $idIssue,
                     'old_id_issue' => $oldIdIssue,
                     'issue' => $issue,

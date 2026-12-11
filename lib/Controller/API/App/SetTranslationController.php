@@ -54,6 +54,7 @@ use ReflectionException;
 use RuntimeException;
 use Throwable;
 use TypeError;
+use Utils\ActiveMQ\DatabaseClock;
 use Utils\ActiveMQ\NotificationContext;
 use Utils\ActiveMQ\SegmentsUpdatedMessage;
 use Utils\Constants\EngineConstants;
@@ -201,26 +202,47 @@ class SetTranslationController extends AbstractStatefulKleinController
          * REPEATABLE-READ offering a row level lock for this id_segment
          *
          */
-        [$new_translation, $old_translation, $propagationTotal] = $db->transaction(function () use ($translation, $err_json, $check): array {
+        [$new_translation, $old_translation, $propagationTotal, $asOf] = $db->transaction(function () use ($translation, $err_json, $check): array {
             $translations    = $this->buildNewTranslation($translation, $err_json, $check);
             $new_translation = $translations['new'];
             $old_translation = $translations['old'];
 
             $propagationTotal = $this->persistTranslation($new_translation, $old_translation, $translation, $err_json, $check);
 
-            return [$new_translation, $old_translation, $propagationTotal];
+            return [$new_translation, $old_translation, $propagationTotal, $this->readSavedAsOf()];
         });
 
         // Everything below reports work that is already durable, so it stays outside the scope where
         // the commit used to put it. The try/catch that used to wrap the whole method existed only to
         // roll back; the scope does that itself and re-throws the original.
         $result = $this->buildResult($new_translation, $old_translation, $propagationTotal, $check);
+        $result['as_of'] = $asOf;
 
         $this->finalizeTranslation($new_translation, $old_translation, $propagationTotal, $result);
 
         $this->publishSavedSegment((int)$new_translation->id_segment);
 
         $this->response->json($result);
+    }
+
+    /**
+     * When the segment was saved, on the clock of `as_of` in segments_updated. The tab's own echo is
+     * skipped by its origin, so without this the tab would hold no `as_of` for the segment and apply
+     * an older remote update that arrives after its own save.
+     *
+     * Read inside the save's transaction, on the primary, while the segment's row lock is held: a
+     * competing save of the segment commits after this one and reads a later clock, so the tab never
+     * drops it as stale. A clock that cannot be read gives null; it must not abort the save.
+     */
+    protected function readSavedAsOf(): ?string
+    {
+        try {
+            return DatabaseClock::now($this->getDatabase());
+        } catch (Throwable $e) {
+            $this->logger->error('Cannot read the database clock for the saved segment: ' . $e->getMessage());
+
+            return null;
+        }
     }
 
     /**

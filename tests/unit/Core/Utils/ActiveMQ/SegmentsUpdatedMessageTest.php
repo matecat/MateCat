@@ -9,6 +9,7 @@ use Utils\ActiveMQ\SegmentIssuesUpdatedMessage;
 use Utils\ActiveMQ\SegmentsUpdatedMessage;
 use Utils\ActiveMQ\SocketActor;
 use Utils\ActiveMQ\SocketRooms;
+use Utils\Registry\AppConfig;
 
 class SegmentsUpdatedMessageTest extends AbstractTest
 {
@@ -19,10 +20,11 @@ class SegmentsUpdatedMessageTest extends AbstractTest
 
     /**
      * The node server routes on `data.room` and forwards only `data.payload`, so the payload carries
-     * everything the browser reads.
+     * everything the browser reads. Every chunk of the job shares the room, so the payload names the
+     * chunk by its segment range and never carries its password.
      */
     #[Test]
-    public function buildsTheEnvelopeTheNodeServerRoutesToTheChunkRoom(): void
+    public function buildsTheEnvelopeTheNodeServerRoutesToTheJobRoom(): void
     {
         $message = SegmentsUpdatedMessage::build(
             $this->chunk(),
@@ -40,13 +42,14 @@ class SegmentsUpdatedMessageTest extends AbstractTest
             '_type' => 'segments_updated',
             'data' => [
                 'id_job' => 42,
-                'room' => 'chunk:42:1000',
+                'room' => SocketRooms::job(42),
                 'payload' => [
                     'action' => 'replace_all',
                     'action_id' => 'action-1',
                     'batch' => ['index' => 2, 'total' => 3],
                     'id_job' => 42,
-                    'password' => 'chunkpw',
+                    'job_first_segment' => 1000,
+                    'job_last_segment' => 1999,
                     'origin' => 'origin-hash',
                     'actor' => ['uid' => 5, 'full_name' => 'Mario Rossi'],
                     'as_of' => '2026-12-03 10:00:00.123456',
@@ -76,14 +79,20 @@ class SegmentsUpdatedMessageTest extends AbstractTest
     }
 
     /**
-     * The room name must never carry the password: it shows up in the node server's logs.
+     * The room is an HMAC of the job id keyed with the server secret, uppercase hex: the node server
+     * accepts no other shape, and nobody can guess it from a job id.
      */
     #[Test]
-    public function namesTheChunkRoomWithoutThePassword(): void
+    public function namesTheJobRoomWithAKeyedHashOfTheJobId(): void
     {
-        $this->assertSame('chunk:42:1000', SocketRooms::chunk($this->chunk()));
-        $this->assertStringNotContainsString('chunkpw', SocketRooms::chunk($this->chunk()));
+        $this->assertSame(
+            strtoupper(hash_hmac('sha256', '42' . AppConfig::$AUTHSECRET, AppConfig::$AUTHSECRET)),
+            SocketRooms::job(42)
+        );
+        $this->assertMatchesRegularExpression('/^[0-9A-F]{64}$/', SocketRooms::job(42));
+        $this->assertNotSame(SocketRooms::job(42), SocketRooms::job(43));
     }
+
 
     /**
      * The action names are a contract with the browser, so a rename must break a test.
@@ -116,7 +125,7 @@ class SegmentsUpdatedMessageTest extends AbstractTest
     }
 
     #[Test]
-    public function buildsTheIssueEnvelopeForTheChunkRoom(): void
+    public function buildsTheIssueEnvelopeForTheJobRoom(): void
     {
         $message = SegmentIssuesUpdatedMessage::build(
             $this->chunk(),
@@ -132,16 +141,17 @@ class SegmentsUpdatedMessageTest extends AbstractTest
         );
 
         $this->assertSame('segment_issues_updated', $message['_type']);
-        $this->assertSame('chunk:42:1000', $message['data']['room']);
+        $this->assertSame(SocketRooms::job(42), $message['data']['room']);
         $this->assertSame([
             'action' => 'update',
             'action_id' => 'action-1',
             'id_job' => 42,
-            'password' => 'chunkpw',
+            'job_first_segment' => 1000,
+            'job_last_segment' => 1999,
             'origin' => 'origin-hash',
             'actor' => ['uid' => 5, 'full_name' => 'Mario Rossi'],
             'as_of' => '2026-12-03 10:00:00.000000',
-            'id_segment' => 1001,
+            'id_segment' => '1001',
             'id_issue' => 77,
             'old_id_issue' => 76,
             'issue' => ['id' => 77],

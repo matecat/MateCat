@@ -25,6 +25,7 @@ use RuntimeException;
 use Utils\ActiveMQ\AMQHandler;
 use Utils\ActiveMQ\SegmentIssuesUpdatedMessage;
 use Utils\ActiveMQ\SegmentIssuesUpdatedPublisher;
+use Utils\ActiveMQ\SocketRooms;
 use Utils\Logger\MatecatLogger;
 
 /**
@@ -259,7 +260,7 @@ class ReviewedWordCountModelTest extends AbstractTest
 
         $messages = $stomp->bodiesOfType(SegmentIssuesUpdatedMessage::TYPE);
         $this->assertCount(2, $messages);
-        $this->assertSame('chunk:99:1', $messages[0]['data']['room']);
+        $this->assertSame(SocketRooms::job(99), $messages[0]['data']['room']);
         $this->assertSame([7, 8], array_column(array_column(array_column($messages, 'data'), 'payload'), 'id_issue'));
         $this->assertSame(1, $model->socketQueueHandlerCalls, 'Both messages share one broker handler');
     }
@@ -749,6 +750,7 @@ class ReviewedWordCountModelTest extends AbstractTest
         $chunk->id = 99;
         $chunk->password = 'test_password';
         $chunk->job_first_segment = 1;
+        $chunk->job_last_segment = 100;
         $chunk->source = 'en-US';
         $chunk->target = 'it-IT';
         $chunk->method('getProject')->willReturn($project);

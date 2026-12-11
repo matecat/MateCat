@@ -9,7 +9,8 @@ use Model\Jobs\JobStruct;
  * content just changed, so every tab open on the chunk shows them without a reload.
  *
  * One save sends one segment; an action that writes many sends them in batches. The node server
- * routes it to the room of the chunk (`data.room`) and forwards only `data.payload`.
+ * routes it to the room of the job (`data.room`) and forwards only `data.payload`. Every chunk of the
+ * job hears it, so the payload carries the chunk's segment range and never its password.
  *
  * Messages are not delivered in order: the node server runs several consumers on one queue. The
  * browser groups batches by `action_id`, and applies a segment only when `as_of` is newer than the
@@ -58,13 +59,15 @@ final class SegmentsUpdatedMessage
             '_type' => self::TYPE,
             'data' => [
                 'id_job' => (int)$chunk->id,
-                'room' => SocketRooms::chunk($chunk),
+                'room' => SocketRooms::job((int)$chunk->id),
                 'payload' => [
                     'action' => $action,
                     'action_id' => $actionId,
                     'batch' => ['index' => $batchIndex, 'total' => $batchTotal],
                     'id_job' => (int)$chunk->id,
-                    'password' => $chunk->password,
+                    // The chunk of the segments, by its range: every chunk of the job shares the room.
+                    'job_first_segment' => $chunk->job_first_segment,
+                    'job_last_segment' => $chunk->job_last_segment,
                     'origin' => $origin,
                     'actor' => $actor?->toArray(),
                     'as_of' => $asOf,
