@@ -12,6 +12,7 @@ namespace Plugins\Features\TranslationVersions;
 
 use Model\Propagation\PropagationResult;
 use Model\Translations\SegmentTranslationStruct;
+use Utils\ActiveMQ\NotificationContext;
 
 interface VersionHandlerInterface
 {
@@ -31,11 +32,13 @@ interface VersionHandlerInterface
 
      /**
       * @param SegmentTranslationStruct $translationStruct
+      * @param NotificationContext $notificationContext who saved the translation, for the live
+      *                                                     notification of the propagated segments
       *
       * @return PropagationResult Always an object. An implementation that propagates nothing returns
       *                           `PropagationResult::empty()` rather than an array missing every key,
       *                           so callers never guard on presence.
       */
-     public function propagateTranslation(SegmentTranslationStruct $translationStruct): PropagationResult;
+     public function propagateTranslation(SegmentTranslationStruct $translationStruct, NotificationContext $notificationContext = new NotificationContext()): PropagationResult;
 
 }

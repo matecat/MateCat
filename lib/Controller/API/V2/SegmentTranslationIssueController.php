@@ -9,6 +9,7 @@ use Controller\API\Commons\Validators\LoginValidator;
 use Controller\API\Commons\Validators\ProjectAccessValidator;
 use Controller\API\Commons\Validators\SegmentTranslationIssueValidator;
 use Controller\Traits\ChunkNotFoundHandlerTrait;
+use Controller\Traits\PublishesSocketNotificationsTrait;
 use Exception;
 use Model\Exceptions\NotFoundException;
 use Model\Exceptions\ValidationError;
@@ -28,6 +29,7 @@ use Plugins\Features\TranslationVersions\Model\TranslationVersionDao;
 use RuntimeException;
 use Throwable;
 use TypeError;
+use Utils\ActiveMQ\SegmentIssuesUpdatedMessage;
 use Utils\Constants\SourcePages;
 use View\API\V2\Json\SegmentTranslationIssue as TranslationIssueFormatter;
 use View\API\V2\Json\TranslationIssueComment;
@@ -35,6 +37,7 @@ use View\API\V2\Json\TranslationIssueComment;
 class SegmentTranslationIssueController extends AbstractStatefulKleinController {
 
     use ChunkNotFoundHandlerTrait;
+    use PublishesSocketNotificationsTrait;
 
     /**
      * @var SegmentTranslationIssueValidator
@@ -115,6 +118,16 @@ class SegmentTranslationIssueController extends AbstractStatefulKleinController 
 
         $json     = new TranslationIssueFormatter(new EntryCommentDao($this->getDatabase()));
         $rendered = $json->renderItem( $struct );
+
+        // An issue read back from the database always has its id; the cast only narrows ?int.
+        // @infection-ignore CastInt
+        $this->publishSegmentIssuesUpdated(
+            $this->chunk,
+            SegmentIssuesUpdatedMessage::ACTION_ADD,
+            $struct->id_segment,
+            (int)$struct->id,
+            issue: $rendered
+        );
 
         $this->response->json( [ 'issue' => $rendered ] );
     }
@@ -228,6 +241,17 @@ class SegmentTranslationIssueController extends AbstractStatefulKleinController 
         $json = new TranslationIssueFormatter(new EntryCommentDao($this->getDatabase()));
         $rendered = $json->renderItem( $struct );
 
+        // An issue read back from the database always has its id; the cast only narrows ?int.
+        // @infection-ignore CastInt
+        $this->publishSegmentIssuesUpdated(
+            $this->chunk,
+            SegmentIssuesUpdatedMessage::ACTION_UPDATE,
+            $struct->id_segment,
+            (int)$struct->id,
+            (int)$data['id_issue'],
+            $rendered
+        );
+
         $this->response->json( [ 'issue' => $rendered ] );
     }
 
@@ -259,6 +283,15 @@ class SegmentTranslationIssueController extends AbstractStatefulKleinController 
 
             $model->delete();
         });
+
+        // An issue read back from the database always has its id; the cast only narrows ?int.
+        // @infection-ignore CastInt
+        $this->publishSegmentIssuesUpdated(
+            $this->chunk,
+            SegmentIssuesUpdatedMessage::ACTION_DELETE,
+            $issue->id_segment,
+            (int)$issue->id
+        );
 
         $this->response->code( 200 );
     }
@@ -303,6 +336,16 @@ class SegmentTranslationIssueController extends AbstractStatefulKleinController 
 
         $json = new TranslationIssueFormatter(new EntryCommentDao($this->getDatabase()));
         $rendered = $json->renderItem( $entry );
+
+        // An issue read back from the database always has its id; the cast only narrows ?int.
+        // @infection-ignore CastInt
+        $this->publishSegmentIssuesUpdated(
+            $this->chunk,
+            SegmentIssuesUpdatedMessage::ACTION_COMMENT,
+            $entry->id_segment,
+            (int)$entry->id,
+            issue: $rendered
+        );
 
         $response = [ 'comment' => $rendered ];
 

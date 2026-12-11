@@ -23,6 +23,9 @@ use Throwable;
 use TypeError;
 use Utils\ActiveMQ\AMQHandler;
 use Utils\ActiveMQ\BulkActionCompletedMessage;
+use Utils\ActiveMQ\NotificationContext;
+use Utils\ActiveMQ\SegmentsUpdatedMessage;
+use Utils\ActiveMQ\SocketActor;
 use Utils\Logger\MatecatLogger;
 use Utils\TaskRunner\Commons\AbstractElement;
 use Utils\TaskRunner\Commons\AbstractWorker;
@@ -136,6 +139,21 @@ class BulkSegmentStatusChangeWorker extends AbstractWorker
             return array_column($new_translations, 'id_segment');
         });
 
+        // NotificationContext takes ?string, and these files coerce scalars: the cast only documents it.
+        // @infection-ignore CastString
+        $clientId = $client_id ? (string)$client_id : null;
+
+        if ($writtenIds !== []) {
+            // A chunk read back from the database always has its id; the cast only narrows ?int.
+            // @infection-ignore CastInt
+            $this->createSegmentsUpdatedNotifier()->notify(
+                (int)$chunk->id,
+                SegmentsUpdatedMessage::ACTION_BULK_STATUS_CHANGE,
+                $writtenIds,
+                new NotificationContext($clientId, SocketActor::fromUser($user)),
+            );
+        }
+
         // Sent on every completion, a no-op included, so a tab waiting for the write to land is
         // always released. The per-client message below predates it: it keeps its shape and carries
         // the written ids too.
@@ -144,7 +162,7 @@ class BulkSegmentStatusChangeWorker extends AbstractWorker
             BulkActionCompletedMessage::ACTION_BULK_STATUS_CHANGE,
             $writtenIds,
             $status,
-            $client_id ? (string)$client_id : null,
+            $clientId,
         ));
 
         if ($writtenIds === [] || !$client_id) {

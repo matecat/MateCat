@@ -1,6 +1,6 @@
 import jwt from 'jsonwebtoken';
 import {describe, test, expect, beforeEach, vi} from 'vitest';
-import {createAuthMiddleware, Application} from '../src/Application.js';
+import {createAuthMiddleware, Application, verifiedRoomsFromClaims, isValidClientId} from '../src/Application.js';
 
 vi.mock('../src/utils.js', () => ({
   logger: {
@@ -11,6 +11,7 @@ vi.mock('../src/utils.js', () => ({
   getWebSocketClientAddress: vi.fn(() => '1.2.3.4'),
 }));
 
+const ROOM = 'A1B2'.repeat(16);
 const SECRET = 'test-secret-key';
 
 function signToken(payload) {
@@ -107,6 +108,43 @@ describe('createAuthMiddleware', () => {
     expect(err.message).toBe('Authentication error invalid iss claim');
   });
 
+  test.each([
+    ['a user id room', '42'],
+    ['a job room', 'A1B2'.repeat(16)],
+    ['a prefixed job room', 'job:99'],
+    ['a project room', 'project:7'],
+  ])('rejects a uuid that names %s, before checking the token', async (_label, uuid) => {
+    const token = signToken({iss: 'matecat', matecat: {uid: 1}});
+    const socket = mockSocket({
+      handshake: {
+        headers: {'x-token': token, 'x-userid': '1', 'x-uuid': uuid},
+        auth: {},
+        address: '127.0.0.1',
+      },
+    });
+
+    const err = await runMiddleware(socket);
+    expect(err).toBeInstanceOf(Error);
+    expect(err.message).toBe('Authentication error invalid uuid');
+    expect(socket.uuid).toBeUndefined();
+  });
+
+  test.each([
+    ['a v4 uuid', '0b6f6c1e-2d3a-4c5b-8e9f-0a1b2c3d4e5f'],
+    ['the aligner fallback id', '1797004088123-9f3a2b7c'],
+    ['a lowercase 64-hex string', 'a1b2'.repeat(16)],
+  ])('accepts %s as a client id', (_label, uuid) => {
+    expect(isValidClientId(uuid)).toBe(true);
+  });
+
+  test.each([
+    ['empty', ''],
+    ['too long', 'a'.repeat(129)],
+    ['spaces', 'a b'],
+  ])('refuses a client id that is %s', (_label, uuid) => {
+    expect(isValidClientId(uuid)).toBe(false);
+  });
+
   test('rejects uid mismatch', async () => {
     const token = signToken({iss: 'matecat', matecat: {uid: 42}});
     const socket = mockSocket({
@@ -139,7 +177,43 @@ describe('createAuthMiddleware', () => {
 
     const err = await runMiddleware(socket);
     expect(err).toBeUndefined();
-    expect(socket.jobId).toBe('55');
+    expect(socket.jobId).toBe('legacy-job:55');
+  });
+
+  test.each([
+    ['a job room hash', 'A1B2'.repeat(16)],
+    ['a verified job room', 'job:99'],
+    ['a non-numeric id', '55abc'],
+    ['zero', '0'],
+  ])('joins no legacy room when x-jobid or x-projectid is %s', async (_label, id) => {
+    const token = signToken({iss: 'matecat', matecat: {uid: 1}});
+    const socket = mockSocket({
+      handshake: {
+        headers: {'x-token': token, 'x-userid': '1', 'x-uuid': 'u1', 'x-jobid': id, 'x-projectid': id},
+        auth: {},
+        address: '127.0.0.1',
+      },
+    });
+
+    const err = await runMiddleware(socket);
+    expect(err).toBeUndefined();
+    expect(socket.jobId).toBeUndefined();
+    expect(socket.projectId).toBeUndefined();
+  });
+
+  test('joins the uid from the signed claim, not the header', async () => {
+    const token = signToken({iss: 'matecat', matecat: {uid: 1}});
+    const socket = mockSocket({
+      handshake: {
+        headers: {'x-token': token, 'x-userid': '1' + 'A1B2'.repeat(16), 'x-uuid': 'u1'},
+        auth: {},
+        address: '127.0.0.1',
+      },
+    });
+
+    const err = await runMiddleware(socket);
+    expect(err).toBeUndefined();
+    expect(socket.user_id).toBe('1');
   });
 
   test('does not set jobId when x-jobid absent', async () => {
@@ -174,7 +248,7 @@ describe('createAuthMiddleware', () => {
 
     const err = await runMiddleware(socket);
     expect(err).toBeUndefined();
-    expect(socket.projectId).toBe('123');
+    expect(socket.projectId).toBe('legacy-project:123');
   });
 
   test('does not set projectId when x-projectid absent', async () => {
@@ -257,6 +331,54 @@ function buildApp(deps) {
   return {app, deps: d};
 }
 
+describe('verified rooms', () => {
+  const log = {error: vi.fn(), info: vi.fn(), debug: vi.fn()};
+  const runMiddleware = (middleware, socket) => new Promise((resolve) => middleware(socket, resolve));
+  const socketWithToken = (claims, extraHeaders = {}) => mockSocket({
+    handshake: {
+      headers: {'x-token': signToken({iss: 'matecat', matecat: claims}), 'x-userid': '42', 'x-uuid': 'tab-1', ...extraHeaders},
+      auth: {},
+      address: '127.0.0.1',
+    },
+  });
+
+  test('builds the job, project and hashed job rooms from the signed claims', () => {
+    expect(verifiedRoomsFromClaims({uid: 42, id_job: 99, id_project: 7, room: ROOM}))
+        .toEqual(['job:99', 'project:7', ROOM]);
+  });
+
+  test.each([
+    ['no job claims', {uid: 42}],
+    ['string ids', {uid: 42, id_job: '99', id_project: '7'}],
+    ['the old chunk room claim', {uid: 42, chunk_room: 'chunk:99:1000'}],
+    ['a room that is another kind of room', {uid: 42, room: 'job:99'}],
+    ['a malformed hash', {uid: 42, room: 'A1B2'.repeat(15)}],
+  ])('gives no room for %s', (_label, claims) => {
+    expect(verifiedRoomsFromClaims(claims)).toEqual([]);
+  });
+
+  test('takes the rooms from the token, not from the headers the browser sends', async () => {
+    const socket = socketWithToken({uid: 42, id_job: 99, id_project: 7, room: ROOM}, {'x-jobid': '5', 'x-projectid': '6'});
+
+    const err = await runMiddleware(createAuthMiddleware(SECRET, log, false), socket);
+
+    expect(err).toBeUndefined();
+    expect(socket.verifiedRooms).toEqual(['job:99', 'project:7', ROOM]);
+    expect(socket.jobId).toBeUndefined();
+    expect(socket.projectId).toBeUndefined();
+  });
+
+  test('still records the unverified ids while unverified rooms are allowed', async () => {
+    const socket = socketWithToken({uid: 42}, {'x-jobid': '5', 'x-projectid': '6'});
+
+    await runMiddleware(createAuthMiddleware(SECRET, log, true), socket);
+
+    expect(socket.verifiedRooms).toEqual([]);
+    expect(socket.jobId).toBe('legacy-job:5');
+    expect(socket.projectId).toBe('legacy-project:6');
+  });
+});
+
 describe('Application constructor', () => {
   test('creates Redis clients', () => {
     const {deps} = buildApp();
@@ -329,6 +451,27 @@ describe('Application.start', () => {
     expect(socket.emit).toHaveBeenCalledWith('message', expect.objectContaining({
       data: expect.objectContaining({_type: 'ack', clientId: 'u-abc'}),
     }));
+  });
+
+  test('connection handler joins the verified rooms', () => {
+    const {app, deps} = buildApp();
+    app.start();
+
+    const connectionHandler = deps._ioServer.on.mock.calls.find(c => c[0] === 'connection')[1];
+    const socket = {
+      id: 'sock-2',
+      user_id: '42',
+      uuid: 'u-abc',
+      verifiedRooms: ['job:99', 'project:7', ROOM],
+      clientAddress: null,
+      join: vi.fn(),
+      emit: vi.fn(),
+      on: vi.fn(),
+    };
+
+    connectionHandler(socket);
+
+    expect(socket.join).toHaveBeenCalledWith(['42', 'u-abc', 'job:99', 'project:7', ROOM]);
   });
 
   test('connection handler skips jobId room when absent', () => {

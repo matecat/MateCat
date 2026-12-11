@@ -9,10 +9,40 @@ import {createAdapter} from '@socket.io/redis-adapter';
 import jwt from 'jsonwebtoken';
 import {Redis} from 'ioredis';
 import {Reader} from './amq/AMQconnector.js';
-import {MessageHandler, MESSAGE_NAME, GLOBAL_MESSAGES} from './amq/MessageHandler.js';
+import {MessageHandler, MESSAGE_NAME, GLOBAL_MESSAGES, JOB_ROOM_HASH_PATTERN, jobRoom, projectRoom, legacyJobRoom, legacyProjectRoom, allowsUnverifiedRooms} from './amq/MessageHandler.js';
 import {logger, getWebSocketClientAddress} from './utils.js';
 
-export const createAuthMiddleware = (authSecretKey, log) => {
+/**
+ * The rooms the socket token entitles the socket to, from the claims PHP signed after checking the
+ * job password. An absent or malformed claim gives no room.
+ */
+export const verifiedRoomsFromClaims = (claims) => {
+  const rooms = [];
+  if (Number.isInteger(claims?.id_job) && claims.id_job > 0) {
+    rooms.push(jobRoom(claims.id_job));
+  }
+  if (Number.isInteger(claims?.id_project) && claims.id_project > 0) {
+    rooms.push(projectRoom(claims.id_project));
+  }
+  if (typeof claims?.room === 'string' && JOB_ROOM_HASH_PATTERN.test(claims.room)) {
+    rooms.push(claims.room);
+  }
+  return rooms;
+};
+
+/**
+ * The tab's id becomes the name of its private room, and the client chooses it. So it must not be
+ * able to name a room the socket was not granted: a bare number is a user's room, a 64-character
+ * uppercase hex string is a job room, and job: / project: rooms carry a colon. Letters, digits and
+ * dashes only, which covers a UUID and the aligner's fallback id.
+ */
+export const isValidClientId = (uuid) =>
+    typeof uuid === 'string'
+    && /^[A-Za-z0-9-]{1,128}$/.test(uuid)
+    && !/^\d+$/.test(uuid)
+    && !JOB_ROOM_HASH_PATTERN.test(uuid);
+
+export const createAuthMiddleware = (authSecretKey, log, allowUnverifiedRooms = true) => {
   return (socket, next) => {
     let auth = null;
 
@@ -32,6 +62,11 @@ export const createAuthMiddleware = (authSecretKey, log) => {
       auth = socket.handshake.auth;
     } else {
       return next(new Error('Authentication not provided'));
+    }
+
+    if (!isValidClientId(auth['x-uuid'].toString())) {
+      log.error(['Authentication error invalid uuid']);
+      return next(new Error('Authentication error invalid uuid'));
     }
 
     jwt.verify(
@@ -57,13 +92,18 @@ export const createAuthMiddleware = (authSecretKey, log) => {
             ]);
             return next(new Error('Authentication error invalid user id'));
           }
-          socket.user_id = auth['x-userid'].toString();
+          // The uid from the signed claim, never the header: parseInt() accepts '42abc', which would
+          // then be joined as a room name.
+          socket.user_id = String(decoded[decoded.iss].uid);
           socket.uuid = auth['x-uuid'].toString();
-          if (auth['x-jobid']) {
-            socket.jobId = auth['x-jobid'].toString();
+          socket.verifiedRooms = verifiedRoomsFromClaims(decoded[decoded.iss]);
+          // Legacy, unverified: the ids the browser sends, in their own namespace. Kept only during
+          // the rollout.
+          if (allowUnverifiedRooms && auth['x-jobid']) {
+            socket.jobId = legacyJobRoom(auth['x-jobid']) ?? undefined;
           }
-          if (auth['x-projectid']) {
-            socket.projectId = auth['x-projectid'].toString();
+          if (allowUnverifiedRooms && auth['x-projectid']) {
+            socket.projectId = legacyProjectRoom(auth['x-projectid']) ?? undefined;
           }
           next();
         },
@@ -110,7 +150,7 @@ export class Application {
     socketSetupWorker(this._socketIOServer);
     this.logger.info(['Worker started', this.options.workerId]);
 
-    this._socketIOServer.use(createAuthMiddleware(this.options.authSecretKey, this.logger));
+    this._socketIOServer.use(createAuthMiddleware(this.options.authSecretKey, this.logger, allowsUnverifiedRooms(this)));
 
     this._Reader = new ReaderClass(
         amqParameters.read_queue,
@@ -124,7 +164,7 @@ export class Application {
 
       this.setClientIpAddressOnSocket(socket);
 
-      socket.join([socket.user_id, socket.uuid]);
+      socket.join([socket.user_id, socket.uuid, ...(socket.verifiedRooms ?? [])]);
       if (socket.jobId) {
         socket.join(socket.jobId);
       }
@@ -137,6 +177,7 @@ export class Application {
         'uuid': socket.uuid,
         'jobId': socket.jobId,
         'projectId': socket.projectId,
+        'verifiedRooms': socket.verifiedRooms,
       });
 
       this.logger.debug({

@@ -15,20 +15,28 @@ use Controller\Abstracts\Authentication\SessionTokenStoreHandler;
 use Controller\Traits\RateLimiterTrait;
 use Exception;
 use Klein\Response;
+use Model\Exceptions\NotFoundException;
+use Model\Jobs\JobStruct;
 use Model\Teams\TeamDao;
 use Model\Users\RedeemableProject;
 use Model\Users\UserDao;
 use ReflectionException;
 use Throwable;
 use TypeError;
+use Utils\ActiveMQ\SocketRooms;
 use Utils\Registry\AppConfig;
+use Utils\Tools\CatUtils;
 use Utils\Tools\SimpleJWT;
 use Utils\Tools\Utils;
 
 class LoginController extends AbstractStatefulKleinController
 {
-
     use RateLimiterTrait;
+
+    // Klein keys its headers as the server hands them over (HTTP_X_JOB_ID becomes X-Job-Id) and
+    // looks them up case-sensitively, so these must be spelled the same way. Clients may send any case.
+    public const string SOCKET_JOB_ID_HEADER = 'X-Job-Id';
+    public const string SOCKET_JOB_PASSWORD_HEADER = 'X-Job-Password';
 
     /**
      * @throws ReflectionException
@@ -190,10 +198,24 @@ class LoginController extends AbstractStatefulKleinController
             return;
         }
 
+        $claims = ["uid" => $uid];
+
+        // The rooms of the job the editor is open on (see SocketRooms). The claims are optional: a page
+        // with no job sends no headers and gets only its uid. An id or password that no longer matches
+        // (rotated, split, merged) gives a token without the rooms, never an error: the editor retries
+        // a failed token every two seconds, forever, and would lose its logout and global messages.
+        $chunk = $this->resolveSocketChunk();
+        if ($chunk !== null) {
+            // A loaded chunk always has its id; the cast only narrows ?int.
+            // @infection-ignore CastInt
+            $idJob = (int)$chunk->id;
+            $claims['id_job'] = $idJob;
+            $claims['id_project'] = $chunk->id_project;
+            $claims['room'] = SocketRooms::job($idJob);
+        }
+
         $jwt = new SimpleJWT(
-            [
-                "uid" => $uid
-            ],
+            $claims,
             AppConfig::MATECAT_USER_AGENT . AppConfig::$BUILD_NUMBER,
             AppConfig::$AUTHSECRET,
             60
@@ -201,6 +223,36 @@ class LoginController extends AbstractStatefulKleinController
 
         $this->response->header(AppConfig::$XSRF_TOKEN, $jwt->jsonSerialize());
         $this->response->code(200);
+    }
+
+    /**
+     * The chunk named by the `X-Job-Id` and `X-Job-Password` request headers, when the password is
+     * its translate password or one of its review passwords. Headers rather than the query string,
+     * so the password stays out of the access logs.
+     *
+     * @throws Exception
+     */
+    private function resolveSocketChunk(): ?JobStruct
+    {
+        $idJob = (int)$this->request->headers()->get(self::SOCKET_JOB_ID_HEADER);
+        $password = (string)$this->request->headers()->get(self::SOCKET_JOB_PASSWORD_HEADER);
+
+        if ($idJob <= 0 || $password === '') {
+            return null;
+        }
+
+        try {
+            $chunk = (new CatUtils($this->getDatabase()))->getJobFromIdAndAnyPassword($idJob, $password);
+        } catch (NotFoundException) {
+            // A review password whose chunk is gone: no rooms, never an error.
+            $chunk = null;
+        }
+
+        if ($chunk === null) {
+            $this->logger->debug('Socket token minted without job rooms: the job id and password do not match', ['id_job' => $idJob]);
+        }
+
+        return $chunk;
     }
 
 }

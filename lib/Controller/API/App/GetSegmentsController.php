@@ -10,9 +10,7 @@ use Controller\API\Commons\Validators\LoginValidator;
 use DomainException;
 use Exception;
 use InvalidArgumentException;
-use Matecat\ICU\MessagePatternValidator;
 use Matecat\Locales\Languages;
-use Matecat\SubFiltering\MateCatFilter;
 use Model\Conversion\ZipArchiveHandler;
 use Model\Exceptions\NotFoundException as ModelNotFoundException;
 use Model\Exceptions\ValidationError;
@@ -31,11 +29,11 @@ use Model\Segments\SegmentDao;
 use Model\Segments\SegmentMetadataCollection;
 use Model\Segments\SegmentMetadataDao;
 use Model\Segments\SegmentNoteDao;
+use Model\Segments\SegmentRenderer;
 use Model\Segments\SegmentUIStruct;
 use PDOException;
 use ReflectionException;
 use RuntimeException;
-use Utils\LQA\ICUSourceSegmentDetector;
 use Model\Projects\ProjectDao;
 use Utils\TaskRunner\Exceptions\EndQueueException;
 use Utils\TaskRunner\Exceptions\ReQueueException;
@@ -129,6 +127,15 @@ class GetSegmentsController extends KleinController
             $segmentMetadataMap = $this->createSegmentMetadataDao()->getAllInRange($start, $stop);
         }
 
+        // The renderer takes a bool, and these files coerce scalars: the cast only documents it.
+        // @infection-ignore CastBool
+        $renderer = new SegmentRenderer(
+            $featureSet,
+            $job,
+            (bool)$icu_enabled,
+            $this->createJobMetadataDao()->getSubfilteringCustomHandlers($jobId, $jobPassword)
+        );
+
         foreach ($data as $seg) {
             $id_file = $seg['id_file'];
 
@@ -158,51 +165,7 @@ class GetSegmentsController extends KleinController
 
             $seg['parsed_time_to_edit'] = CatUtils::parse_time_to_edit($seg['time_to_edit']);
 
-            ($seg['source_chunk_lengths'] === null ? $seg['source_chunk_lengths'] = '[]' : null);
-            ($seg['target_chunk_lengths'] === null ? $seg['target_chunk_lengths'] = '{"len":[0],"statuses":["DRAFT"]}' : null);
-            $seg['source_chunk_lengths'] = json_decode($seg['source_chunk_lengths'], true);
-            $seg['target_chunk_lengths'] = json_decode($seg['target_chunk_lengths'], true);
-
-            // inject original data ref map (FOR XLIFF 2.0)
-            $data_ref_map = json_decode($seg['data_ref_map'] ?? '', true);
-            $seg['data_ref_map'] = $data_ref_map;
-
-            $string_contains_icu = false;
-            if ($icu_enabled) {
-                $analyzer = new MessagePatternValidator(
-                    language: $job->source,
-                    patternString: $seg['segment']
-                );
-                $string_contains_icu = ICUSourceSegmentDetector::sourceContainsIcu($analyzer, $icu_enabled);
-            }
-
-            $jobMetadata = $this->createJobMetadataDao();
-            $Filter = MateCatFilter::getInstance(
-                $featureSet,
-                $job->source,
-                $job->target,
-                $data_ref_map ?? [],
-                $jobMetadata->getSubfilteringCustomHandlers($jobId, $jobPassword),
-                $string_contains_icu
-            );
-
-            if (!$Filter instanceof MateCatFilter) {
-                throw new RuntimeException('Expected MateCatFilter instance');
-            }
-
-            $seg['icu'] = $string_contains_icu;
-
-            $seg['segment'] = $Filter->fromLayer0ToLayer1(
-                CatUtils::reApplySegmentSplit($seg['segment'], $seg['source_chunk_lengths']) ?? ''
-            );
-
-            $seg['translation'] = $Filter->fromLayer0ToLayer1(
-            // When the query for segments is performed, a condition is added to get NULL instead of the translation when the status is NEW
-                CatUtils::reApplySegmentSplit($seg['translation'], $seg['target_chunk_lengths']['len']) ?? ''
-            );
-
-            $seg['translation'] = $Filter->fromLayer1ToLayer2($Filter->realignIDInLayer1($seg['segment'], $seg['translation']));
-            $seg['segment'] = $Filter->fromLayer1ToLayer2($seg['segment']);
+            $renderer->render($seg);
 
             $segmentMetadata = $segmentMetadataMap[(int)$seg['sid']] ?? new SegmentMetadataCollection([]);
             $seg['metadata'] = $segmentMetadata->jsonSerialize();

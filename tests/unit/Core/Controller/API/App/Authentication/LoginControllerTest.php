@@ -11,11 +11,14 @@ use Controller\Services\RateLimiterService;
 use Klein\Request;
 use Klein\Response;
 use Matecat\TestHelpers\AbstractTest;
+use Matecat\TestHelpers\ControllerSeedFragments;
 use Model\Users\UserDao;
 use Model\Users\UserStruct;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
 use ReflectionClass;
+use Utils\ActiveMQ\SocketRooms;
 use Utils\Logger\MatecatLogger;
 use Utils\Registry\AppConfig;
 use Utils\Session\ArraySessionStore;
@@ -27,6 +30,8 @@ class TestableLoginController extends LoginController
     public ?UserDao $mockUserDao = null;
     private ?RateLimiterService $injectedRateLimiter = null;
     public bool $logoutCalled = false;
+    /** @var list<array{0: mixed, 1: mixed}> the level and message of every log call */
+    public array $logged = [];
 
     public function __construct()
     {
@@ -40,7 +45,7 @@ class TestableLoginController extends LoginController
         $ref = new ReflectionClass(KleinController::class);
         $ref->getProperty('request')->setValue($this, $request);
         $ref->getProperty('response')->setValue($this, $response);
-        $ref->getProperty('logger')->setValue($this, $this->createStubLogger());
+        $ref->getProperty('logger')->setValue($this, $this->createRecordingLogger());
 
         $this->injectedRateLimiter = $rateLimiter;
     }
@@ -82,11 +87,19 @@ class TestableLoginController extends LoginController
         return (new ReflectionClass(KleinController::class))->getProperty('response')->getValue($this);
     }
 
-    private function createStubLogger(): MatecatLogger
+    private function createRecordingLogger(): MatecatLogger
     {
-        return (new class extends MatecatLogger {
-            public function __construct()
+        $logged = &$this->logged;
+
+        return (new class ($logged) extends MatecatLogger {
+            /** @param list<array{0: mixed, 1: mixed}> $logged */
+            public function __construct(private array &$logged)
             {
+            }
+
+            public function log(mixed $level, mixed $message, array $context = []): void
+            {
+                $this->logged[] = [$level, $message];
             }
         });
     }
@@ -94,6 +107,10 @@ class TestableLoginController extends LoginController
 
 class LoginControllerTest extends AbstractTest
 {
+    use ControllerSeedFragments;
+
+    /** Reserved ID block for the socket-room tests (Playbook §4). */
+    private const int BASE = 9_075_000;
     private TestableLoginController $controller;
     private Request|MockObject $request;
     private Response $response;
@@ -415,5 +432,161 @@ class LoginControllerTest extends AbstractTest
         // the ring-proven user, so a token can never name an account this request did not prove.
         $jwt = SimpleJWT::getValidatedInstanceFromString($token, AppConfig::$AUTHSECRET);
         $this->assertSame(42, $jwt['uid']);
+    }
+
+    // ─── socketToken: job rooms ──────────────────────────────────────
+
+    /**
+     * Seeds a job with a translate password and a review password, and points the controller at the
+     * test database with the given handshake headers.
+     *
+     * @return array{0: int, 1: int} the job id and the project id
+     */
+    private function seedJobAndSendHeaders(?string $idJob, ?string $password): array
+    {
+        $owner = $this->ownerEmail(self::BASE);
+        $this->cleanFragments(self::BASE);
+        $this->seedProject(self::BASE, $owner);
+        $this->seedJob(self::BASE, $owner, 'jobpw');
+        $this->seedQaModel(self::BASE);
+        $this->seedChunkReview(self::BASE, 'jobpw', 'revpw');
+
+        $server = [];
+        if ($idJob !== null) {
+            $server['HTTP_X_JOB_ID'] = $idJob;
+        }
+        if ($password !== null) {
+            $server['HTTP_X_JOB_PASSWORD'] = $password;
+        }
+        $this->controller->initWith(new Request([], [], [], $server), $this->response, $this->rateLimiter);
+        (new ReflectionClass(KleinController::class))->getProperty('database')->setValue($this->controller, obtainTestDatabase());
+
+        $this->sessionStore->set('uid', 42);
+        $this->controller->markAuthenticated(true, 42);
+
+        return [$this->jobId(self::BASE), $this->projectId(self::BASE)];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function mintedClaims(): array
+    {
+        $this->controller->socketToken();
+        $this->assertSame(200, $this->controller->getResponse()->code(), 'A token is always minted for a logged user');
+
+        $token = $this->controller->getResponse()->headers()->get(AppConfig::$XSRF_TOKEN);
+        $this->assertIsString($token);
+
+        return SimpleJWT::getValidatedInstanceFromString($token, AppConfig::$AUTHSECRET)->getPayload();
+    }
+
+    #[Test]
+    public function socketToken_names_the_rooms_of_the_job_proven_by_its_translate_password(): void
+    {
+        [$idJob, $idProject] = $this->seedJobAndSendHeaders((string)$this->jobId(self::BASE), 'jobpw');
+
+        try {
+            $claims = $this->mintedClaims();
+        } finally {
+            $this->cleanFragments(self::BASE);
+        }
+
+        $this->assertSame($idJob, $claims['id_job']);
+        $this->assertSame($idProject, $claims['id_project']);
+        $this->assertSame([], $this->controller->logged);
+        $this->assertSame(SocketRooms::job($idJob), $claims['room']);
+        $this->assertArrayNotHasKey('chunk_room', $claims);
+    }
+
+    /**
+     * A reviewer opens the job with the review password: it proves the same job, so the tab joins
+     * the same room as the translator's, and the room never carries either password.
+     */
+    #[Test]
+    public function socketToken_names_the_rooms_of_the_job_proven_by_its_review_password(): void
+    {
+        [$idJob] = $this->seedJobAndSendHeaders((string)$this->jobId(self::BASE), 'revpw');
+
+        try {
+            $claims = $this->mintedClaims();
+        } finally {
+            $this->cleanFragments(self::BASE);
+        }
+
+        $this->assertSame($idJob, $claims['id_job']);
+        $this->assertSame(SocketRooms::job($idJob), $claims['room']);
+        $this->assertArrayNotHasKey('chunk_room', $claims);
+        $this->assertStringNotContainsString('revpw', json_encode($claims));
+        $this->assertStringNotContainsString('jobpw', json_encode($claims));
+    }
+
+    /**
+     * A wrong or rotated password still gets a token, without rooms: an error here would send the
+     * editor into its two-second retry loop and cost it its logout and global messages.
+     */
+    #[Test]
+    public function socketToken_names_no_job_rooms_when_the_password_does_not_match(): void
+    {
+        $this->seedJobAndSendHeaders((string)$this->jobId(self::BASE), 'wrong');
+
+        try {
+            $claims = $this->mintedClaims();
+        } finally {
+            $this->cleanFragments(self::BASE);
+        }
+
+        $this->assertSame(42, $claims['uid']);
+        $this->assertArrayNotHasKey('id_job', $claims);
+        $this->assertArrayNotHasKey('room', $claims);
+        // The mismatch is logged, once: it is the trace of a rotated password or a split job.
+        $this->assertCount(1, $this->controller->logged);
+    }
+
+    /**
+     * The job id and password are both required: either one missing or malformed gives a token
+     * without rooms, and no lookup is even attempted (a lookup that failed would log it).
+     *
+     * @return array<string, array{0: ?string, 1: ?string}>
+     */
+    public static function incompleteHandshakes(): array
+    {
+        return [
+            'no password' => ['JOB', null],
+            'empty password' => ['JOB', ''],
+            'job id zero' => ['0', 'jobpw'],
+            'job id not a number' => ['abc', 'jobpw'],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('incompleteHandshakes')]
+    public function socketToken_names_no_job_rooms_for_an_incomplete_handshake(?string $idJob, ?string $password): void
+    {
+        $this->seedJobAndSendHeaders($idJob === 'JOB' ? (string)$this->jobId(self::BASE) : $idJob, $password);
+
+        try {
+            $claims = $this->mintedClaims();
+        } finally {
+            $this->cleanFragments(self::BASE);
+        }
+
+        $this->assertArrayNotHasKey('id_job', $claims);
+        $this->assertSame([], $this->controller->logged);
+    }
+
+    #[Test]
+    public function socketToken_names_no_job_rooms_without_the_handshake_headers(): void
+    {
+        $this->seedJobAndSendHeaders(null, null);
+
+        try {
+            $claims = $this->mintedClaims();
+        } finally {
+            $this->cleanFragments(self::BASE);
+        }
+
+        $this->assertArrayNotHasKey('id_job', $claims);
+        $this->assertArrayNotHasKey('id_project', $claims);
     }
 }

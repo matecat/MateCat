@@ -128,6 +128,7 @@ class GetSearchControllerTest extends AbstractTest
 
         $userProp = $this->reflector->getProperty('user');
         $userProp->setValue($this->controller, $user);
+        $this->reflector->getProperty('userIsLogged')->setValue($this->controller, true);
 
         $logProp = $this->reflector->getProperty('logger');
         $logProp->setValue($this->controller, $this->createMock(MatecatLogger::class));

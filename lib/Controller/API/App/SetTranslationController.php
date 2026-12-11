@@ -6,6 +6,7 @@ use Controller\Abstracts\AbstractStatefulKleinController;
 use Controller\API\Commons\Exceptions\AuthenticationError;
 use Controller\API\Commons\Validators\ChunkPasswordValidator;
 use Controller\API\Commons\Validators\LoginValidator;
+use Controller\Traits\PublishesSocketNotificationsTrait;
 use DivisionByZeroError;
 use DomainException;
 use Exception;
@@ -53,6 +54,9 @@ use ReflectionException;
 use RuntimeException;
 use Throwable;
 use TypeError;
+use Utils\ActiveMQ\DatabaseClock;
+use Utils\ActiveMQ\NotificationContext;
+use Utils\ActiveMQ\SegmentsUpdatedMessage;
 use Utils\Constants\EngineConstants;
 use Utils\Constants\JobStatus;
 use Utils\Constants\ProjectStatus;
@@ -71,6 +75,8 @@ use Utils\Tools\Utils;
 
 class SetTranslationController extends AbstractStatefulKleinController
 {
+    use PublishesSocketNotificationsTrait;
+
     /**
      * Whether the stored source of this segment is valid ICU. Decided in validateTheRequest()
      * and read by setSubFilteringBehavior() and setQaChecks(), which run later in the same
@@ -140,6 +146,9 @@ class SetTranslationController extends AbstractStatefulKleinController
      * @var ?VersionHandlerInterface
      */
     protected ?VersionHandlerInterface $VersionsHandler = null;
+
+    /** When the save was written, read under its row lock (readSavedAsOf()); returned as `as_of`. */
+    private ?string $savedAsOf = null;
 
     protected function registerValidators(): void
     {
@@ -213,7 +222,39 @@ class SetTranslationController extends AbstractStatefulKleinController
 
         $this->finalizeTranslation($new_translation, $old_translation, $propagationTotal, $result);
 
+        $this->publishSavedSegment((int)$new_translation->id_segment);
+
         $this->response->json($result);
+    }
+
+    /**
+     * When the segment was saved, on the clock of `as_of` in segments_updated. The tab's own echo is
+     * skipped by its origin, so without this the tab would hold no `as_of` for the segment and apply
+     * an older remote update that arrives after its own save.
+     *
+     * Read at the end of persistTranslation(), inside the save's transaction, on the primary, while
+     * the segment's row lock is held: a
+     * competing save of the segment commits after this one and reads a later clock, so the tab never
+     * drops it as stale. A clock that cannot be read gives null; it must not abort the save.
+     */
+    protected function readSavedAsOf(): ?string
+    {
+        try {
+            return DatabaseClock::now($this->getDatabase());
+        } catch (Throwable $e) {
+            $this->logger->error('Cannot read the database clock for the saved segment: ' . $e->getMessage());
+
+            return null;
+        }
+    }
+
+    /**
+     * Every other tab on the chunk shows the saved segment. The propagated repetitions follow in
+     * their own message, once the propagation worker has written them.
+     */
+    protected function publishSavedSegment(int $idSegment): void
+    {
+        $this->publishSegmentsUpdated($this->chunk, SegmentsUpdatedMessage::ACTION_SET_TRANSLATION, [$idSegment]);
     }
 
     /**
@@ -449,7 +490,10 @@ class SetTranslationController extends AbstractStatefulKleinController
             $TPropagation['match_type'] = $oldTranslation['match_type'];
             $TPropagation['locked'] = $oldTranslation['locked'];
 
-            $propagationTotal = $versionsHandler->propagateTranslation($TPropagation);
+            $propagationTotal = $versionsHandler->propagateTranslation(
+                $TPropagation,
+                $this->requestNotificationContext()
+            );
         }
 
         if ($this->isSplittedSegment()) {
@@ -485,6 +529,9 @@ class SetTranslationController extends AbstractStatefulKleinController
             $this->data['project'],
             isAReplaceAllEvent: false
         ));
+
+        // The last write of the save, still inside its transaction and under the segment's row lock.
+        $this->savedAsOf = $this->readSavedAsOf();
 
         return $propagationTotal;
     }
@@ -534,6 +581,7 @@ class SetTranslationController extends AbstractStatefulKleinController
         $translationDate = date_create($newTranslation['translation_date']);
         $result['version'] = $translationDate !== false ? $translationDate->getTimestamp() : time();
         $result['translation'] = $this->getTranslationObject($newTranslation);
+        $result['as_of'] = $this->savedAsOf;
 
         /* FIXME: added for code compatibility with front-end. Remove. */
         $_warn = $check->getWarnings();

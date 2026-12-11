@@ -1,5 +1,8 @@
 import {describe, test, expect, beforeEach, afterEach, vi} from 'vitest';
 import {MessageHandler, notifyUpgrade} from '../src/amq/MessageHandler.js';
+import {logger} from '../src/utils.js';
+
+const ROOM = 'A1B2'.repeat(16);
 
 vi.mock('../src/utils.js', () => ({
   logger: {
@@ -46,23 +49,23 @@ describe('MessageHandler.onReceive', () => {
     );
   });
 
-  test('routes comment to id_job room', () => {
+  test('routes comment to the verified job room and the legacy room', () => {
     handler.onReceive({
       _type: 'comment',
       data: {id_job: 99, payload: {text: 'hi'}},
     });
     expect(app.sendRoomNotifications).toHaveBeenCalledWith(
-        '99', 'message', {data: {text: 'hi', _type: 'comment'}},
+        ['job:99', 'legacy-job:99'], 'message', {data: {text: 'hi', _type: 'comment'}},
     );
   });
 
-  test('routes quota_exceeded to id_job room', () => {
+  test('routes quota_exceeded to the verified job room and the legacy room', () => {
     handler.onReceive({
       _type: 'quota_exceeded',
       data: {id_job: 77, payload: {limit: 100}},
     });
     expect(app.sendRoomNotifications).toHaveBeenCalledWith(
-        '77', 'message', {data: {limit: 100, _type: 'quota_exceeded'}},
+        ['job:77', 'legacy-job:77'], 'message', {data: {limit: 100, _type: 'quota_exceeded'}},
     );
   });
 
@@ -84,23 +87,32 @@ describe('MessageHandler.onReceive', () => {
     expect(app.sendRoomNotifications).not.toHaveBeenCalled();
   });
 
-  test('routes segment_disabled to id_project room', () => {
+  test('logs only the type of a message it cannot route, never its data', () => {
+    logger.error.mockClear();
+    handler.onReceive({
+      _type: 'some_future_event',
+      data: {payload: {segments: [{translation: 'secret text'}]}},
+    });
+    expect(logger.error).toHaveBeenCalledWith('Missing id_client in AMQ message', {type: 'some_future_event'});
+  });
+
+  test('routes segment_disabled to the verified project room and the legacy room', () => {
     handler.onReceive({
       _type: 'segment_disabled',
       data: {id_project: 55, payload: {id_segment: 7, id_job: 99, disabled: true}},
     });
     expect(app.sendRoomNotifications).toHaveBeenCalledWith(
-        '55', 'message', {data: {id_segment: 7, id_job: 99, disabled: true, _type: 'segment_disabled'}},
+        ['project:55', 'legacy-project:55'], 'message', {data: {id_segment: 7, id_job: 99, disabled: true, _type: 'segment_disabled'}},
     );
   });
 
-  test('routes segment_enabled to id_project room', () => {
+  test('routes segment_enabled to the verified project room and the legacy room', () => {
     handler.onReceive({
       _type: 'segment_enabled',
       data: {id_project: 55, payload: {id_segment: 7, id_job: 99, disabled: false}},
     });
     expect(app.sendRoomNotifications).toHaveBeenCalledWith(
-        '55', 'message', {data: {id_segment: 7, id_job: 99, disabled: false, _type: 'segment_enabled'}},
+        ['project:55', 'legacy-project:55'], 'message', {data: {id_segment: 7, id_job: 99, disabled: false, _type: 'segment_enabled'}},
     );
   });
 
@@ -120,23 +132,23 @@ describe('MessageHandler.onReceive', () => {
     expect(app.sendRoomNotifications).not.toHaveBeenCalled();
   });
 
-  test('routes bulk_action_completed to the id_job room', () => {
+  test('routes bulk_action_completed to the job rooms', () => {
     handler.onReceive({
       _type: 'bulk_action_completed',
       data: {
         id_job: 99,
-        payload: {action: 'replace_all', id_job: 99, job_first_segment: 1, job_last_segment: 9, origin: 'h', segment_ids: [1, 2], status: null},
+        payload: {action: 'replace_all', id_job: 99, job_first_segment: 1, job_last_segment: 9, origin: 'hash', segment_ids: [1, 2], status: null},
       },
     });
     expect(app.sendRoomNotifications).toHaveBeenCalledTimes(1);
     expect(app.sendRoomNotifications).toHaveBeenCalledWith(
-        '99', 'message', {
+        ['job:99', 'legacy-job:99'], 'message', {
           data: {
             action: 'replace_all',
             id_job: 99,
             job_first_segment: 1,
             job_last_segment: 9,
-            origin: 'h',
+            origin: 'hash',
             segment_ids: [1, 2],
             status: null,
             _type: 'bulk_action_completed',
@@ -150,6 +162,38 @@ describe('MessageHandler.onReceive', () => {
       _type: 'bulk_action_completed',
       data: {id_client: 'tab-1', payload: {action: 'replace_all', segment_ids: []}},
     });
+    expect(app.sendRoomNotifications).not.toHaveBeenCalled();
+  });
+
+  test('routes job events to the verified room only once unverified rooms are turned off', () => {
+    app.options = {allowUnverifiedRooms: false};
+    handler.onReceive({_type: 'comment', data: {id_job: 99, payload: {text: 'hi'}}});
+    handler.onReceive({_type: 'segment_disabled', data: {id_project: 55, payload: {id_segment: 7}}});
+    expect(app.sendRoomNotifications).toHaveBeenNthCalledWith(1, ['job:99'], 'message', expect.anything());
+    expect(app.sendRoomNotifications).toHaveBeenNthCalledWith(2, ['project:55'], 'message', expect.anything());
+  });
+
+  test.each(['segments_updated', 'segment_issues_updated'])(
+      'routes %s to the hashed job room PHP names, never to a legacy room', (type) => {
+        handler.onReceive({
+          _type: type,
+          data: {id_job: 99, room: ROOM, payload: {id_job: 99, job_first_segment: 1, job_last_segment: 9}},
+        });
+        expect(app.sendRoomNotifications).toHaveBeenCalledTimes(1);
+        expect(app.sendRoomNotifications).toHaveBeenCalledWith(
+            ROOM, 'message', {data: {id_job: 99, job_first_segment: 1, job_last_segment: 9, _type: type}},
+        );
+      });
+
+  test.each([
+    ['missing', undefined],
+    ['a bare job id', '99'],
+    ['a job room', 'job:99'],
+    ['the old chunk room', 'chunk:99:1000'],
+    ['a lowercase hash', 'a1b2'.repeat(16)],
+    ['a short hash', 'A1B2'.repeat(15)],
+  ])('drops segments_updated whose room is %s', (_label, room) => {
+    handler.onReceive({_type: 'segments_updated', data: {id_job: 99, room, payload: {segments: []}}});
     expect(app.sendRoomNotifications).not.toHaveBeenCalled();
   });
 

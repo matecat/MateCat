@@ -15,6 +15,8 @@ use PDOException;
 use Stomp\Transport\Message;
 use Throwable;
 use Utils\ActiveMQ\AMQHandler;
+use Utils\ActiveMQ\SegmentsUpdatedNotifier;
+use Utils\ActiveMQ\SocketQueue;
 use Utils\Logger\LoggerFactory;
 use Utils\Logger\MatecatLogger;
 use Utils\Registry\AppConfig;
@@ -236,6 +238,24 @@ abstract class AbstractWorker
                 'type' => $message['_type'] ?? null,
             ]);
         }
+    }
+
+    /**
+     * The notifier for the segments the worker writes. It never throws, for the reason given on
+     * publishCompletion(), and reuses one broker connection for all the batches of one action.
+     * Override in tests to record the notifications instead of reading the database.
+     */
+    protected function createSegmentsUpdatedNotifier(): SegmentsUpdatedNotifier
+    {
+        $handler = null;
+
+        return new SegmentsUpdatedNotifier(
+            $this->database,
+            function (array $message) use (&$handler): void {
+                SocketQueue::publish($handler ??= $this->_getAmqHandlerForPublish(), $message);
+            },
+            $this->logger
+        );
     }
 
     /**

@@ -8,8 +8,10 @@ use InvalidArgumentException;
 use Klein\Request;
 use Matecat\SubFiltering\MateCatFilter;
 use Matecat\TestHelpers\AbstractTest;
+use Matecat\TestHelpers\RecordingSegmentsUpdatedNotifier;
 use Model\Analysis\Constants\InternalMatchesConstants;
 use Model\DataAccess\Database;
+use Model\DataAccess\IDatabase;
 use Model\DataAccess\ShapelessConcreteStruct;
 use Model\FeaturesBase\FeatureSet;
 use Model\FeaturesBase\Hook\Event\Run\PostAddSegmentTranslationEvent;
@@ -22,6 +24,7 @@ use Model\Propagation\PropagationResult;
 use Model\Segments\SegmentStruct;
 use Plugins\Features\TranslationVersions\StoreTranslationEventParams;
 use Model\Translations\SegmentTranslationStruct;
+use PDOException;
 use PHPUnit\Framework\Attributes\Test;
 use Predis\Client;
 use ReflectionClass;
@@ -30,11 +33,15 @@ use ReflectionMethod;
 use ReflectionProperty;
 use RuntimeException;
 use Utils\ActiveMQ\AMQHandler;
+use Utils\ActiveMQ\SegmentsUpdatedMessage;
+use Utils\ActiveMQ\SegmentsUpdatedNotifier;
 use Utils\ActiveMQ\WorkerClient;
 use Utils\Constants\EngineConstants;
 use Utils\Constants\SourcePages;
 use Utils\Constants\TranslationStatus;
+use Utils\ActiveMQ\NotificationContext;
 use Utils\Logger\LoggerFactory;
+use Utils\Logger\MatecatLogger;
 use Utils\LQA\QA;
 use Utils\Registry\AppConfig;
 
@@ -77,6 +84,29 @@ class TestableSetTranslationController extends SetTranslationController
     protected function getOldTranslation(): SegmentTranslationStruct
     {
         return $this->stubbedOldTranslation;
+    }
+}
+
+/**
+ * Records what the controller asks the notifier to send.
+ */
+class NotifyingSetTranslationController extends SetTranslationController
+{
+    public RecordingSegmentsUpdatedNotifier $notifier;
+
+    protected function createSegmentsUpdatedNotifier(): SegmentsUpdatedNotifier
+    {
+        return $this->notifier;
+    }
+
+    public function publishSaved(int $idSegment): void
+    {
+        $this->publishSavedSegment($idSegment);
+    }
+
+    public function savedAsOf(): ?string
+    {
+        return $this->readSavedAsOf();
     }
 }
 
@@ -227,6 +257,62 @@ class SetTranslationControllerTest extends AbstractTest
             'Vas a recibir un crédito de hasta ' . $sourceTag . '*',
             $filter->fromLayer1ToLayer0($check->getTrgNormalized())
         );
+    }
+
+    /**
+     * The other tabs on the chunk get the saved segment, tagged with the tab that saved it.
+     */
+    #[Test]
+    public function publishSavedSegmentTellsTheChunkWhichSegmentWasSaved(): void
+    {
+        $reflection = new ReflectionClass(NotifyingSetTranslationController::class);
+        $controller = $reflection->newInstanceWithoutConstructor();
+        $controller->notifier = new RecordingSegmentsUpdatedNotifier(obtainTestDatabase(), LoggerFactory::getLogger());
+        $this->setNamedProperty($controller, 'request', new Request(['client_id' => 'tab-1']));
+        $this->setNamedProperty($controller, 'userIsLogged', false);
+        $chunk = new \Model\Jobs\JobStruct();
+        $chunk->id = 881002;
+        $this->setNamedProperty($controller, 'chunk', $chunk);
+
+        $controller->publishSaved(1234);
+
+        self::assertSame([[
+            'id_job' => 881002,
+            'action' => SegmentsUpdatedMessage::ACTION_SET_TRANSLATION,
+            'segment_ids' => [1234],
+            'client_id' => 'tab-1',
+            'actor' => null,
+        ]], $controller->notifier->calls);
+    }
+
+    /**
+     * The response carries when the save was committed, on the clock of `as_of` in the socket
+     * events, so the tab can tell an older remote update from a newer one.
+     */
+    #[Test]
+    public function readSavedAsOfReadsTheDatabaseClock(): void
+    {
+        $controller = (new ReflectionClass(NotifyingSetTranslationController::class))->newInstanceWithoutConstructor();
+        $this->setNamedProperty($controller, 'database', obtainTestDatabase());
+
+        self::assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{6}$/', (string)$controller->savedAsOf());
+    }
+
+    /**
+     * The save is already committed: a clock that cannot be read must not fail the response.
+     */
+    #[Test]
+    public function readSavedAsOfGivesNullAndLogsWhenTheClockCannotBeRead(): void
+    {
+        $controller = (new ReflectionClass(NotifyingSetTranslationController::class))->newInstanceWithoutConstructor();
+        $database = $this->createStub(IDatabase::class);
+        $database->method('getConnection')->willThrowException(new PDOException('gone away'));
+        $this->setNamedProperty($controller, 'database', $database);
+        $logger = $this->createMock(MatecatLogger::class);
+        $logger->expects($this->once())->method('error')->with($this->stringContains('gone away'));
+        $this->setNamedProperty($controller, 'logger', $logger);
+
+        self::assertNull($controller->savedAsOf());
     }
 
     #[Test]
@@ -1448,11 +1534,15 @@ class SetTranslationControllerTest extends AbstractTest
         $qa = $this->createStub(QA::class);
         $qa->method('getWarnings')->willReturn([(object)['outcome' => 1]]);
 
+        $this->setNamedProperty($controller, 'savedAsOf', '2026-12-11 10:00:00.000001');
+
         $method = $this->getAccessibleMethod('buildResult');
         $result = $method->invoke($controller, $newTranslation, $oldTranslation, PropagationResult::empty(), $qa);
 
         self::assertSame(1, $result['code']);
         self::assertSame('OK', $result['data']);
+        // The clock persistTranslation() read under the row lock, for ordering the tab's own save.
+        self::assertSame('2026-12-11 10:00:00.000001', $result['as_of']);
         self::assertSame(1, $result['warning']['cod']);
         self::assertSame('42', (string)$result['warning']['id']);
         self::assertSame(42, $result['translation']['sid']);
@@ -2210,7 +2300,7 @@ class SetTranslationControllerTest extends AbstractTest
             {
             }
 
-            public function propagateTranslation(SegmentTranslationStruct $translationStruct): PropagationResult
+            public function propagateTranslation(SegmentTranslationStruct $translationStruct, NotificationContext $notificationContext = new NotificationContext()): PropagationResult
             {
                 return PropagationResult::empty();
             }
@@ -2267,6 +2357,9 @@ class SetTranslationControllerTest extends AbstractTest
         $result = $method->invoke($controller, $new, $old, 'nuova', '', $qa);
 
         self::assertEquals(PropagationResult::empty(), $result);
+        // The clock is read as the last write of the save, for the response's `as_of`.
+        $savedAsOf = (new \ReflectionProperty(SetTranslationController::class, 'savedAsOf'))->getValue($controller);
+        self::assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{6}$/', (string)$savedAsOf);
 
         $stored = (new \Model\Translations\SegmentTranslationDao(obtainTestDatabase()))->findBySegmentAndJob($segmentId, $jobId);
         self::assertInstanceOf(SegmentTranslationStruct::class, $stored);
@@ -2319,12 +2412,14 @@ class SetTranslationControllerTest extends AbstractTest
             {
             }
 
-            public function propagateTranslation(SegmentTranslationStruct $translationStruct): PropagationResult
+            public function propagateTranslation(SegmentTranslationStruct $translationStruct, NotificationContext $notificationContext = new NotificationContext()): PropagationResult
             {
                 return $this->propagation;
             }
         };
         $this->setNamedProperty($controller, 'VersionsHandler', $versionsHandler);
+        $this->setNamedProperty($controller, 'request', new Request([], [], [], [], [], null));
+        $this->setNamedProperty($controller, 'userIsLogged', false);
 
         $featureSet = $this->createStub(FeatureSet::class);
         $this->setNamedProperty($controller, 'featureSet', $featureSet);
@@ -2789,7 +2884,7 @@ class SetTranslationControllerTest extends AbstractTest
             {
             }
 
-            public function propagateTranslation(SegmentTranslationStruct $translationStruct): PropagationResult
+            public function propagateTranslation(SegmentTranslationStruct $translationStruct, NotificationContext $notificationContext = new NotificationContext()): PropagationResult
             {
                 return PropagationResult::empty();
             }
@@ -3041,6 +3136,9 @@ class SetTranslationControllerTest extends AbstractTest
             '});',
             'buildResult',
             'finalizeTranslation',
+            // The other tabs hear about the save only once it is committed, and before the response.
+            'publishSavedSegment(',
+            '$this->response->json(',
         ];
         $lastPos = 0;
         foreach ($expectedCalls as $call) {
