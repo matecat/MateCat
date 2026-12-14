@@ -1,9 +1,9 @@
 import CreateProjectActions from '../actions/CreateProjectActions'
 import {projectCreationStatus} from '../api/projectCreationStatus'
 import ModalsActions from '../actions/ModalsActions'
-import AlertModal from '../components/modals/AlertModal'
 import CommonUtils from './commonUtils'
 import UserStore from '../stores/UserStore'
+import WarningModal from '../components/modals/WarningModal'
 
 export const handleCreationStatus = (id_project, password) => {
   projectCreationStatus(id_project, password)
@@ -27,7 +27,7 @@ const postProjectCreation = (data) => {
     //A project now are never EMPTY, it is not created anymore
     if (data.status === 'EMPTY') {
       ModalsActions.showModalComponent(
-        AlertModal,
+        WarningModal,
         {
           text: 'No text to translate in the file(s).<br />Perhaps it is a scanned file or an image?',
           buttonText: 'Continue',

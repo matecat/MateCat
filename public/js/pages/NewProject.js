@@ -10,7 +10,7 @@ import usePortal from '../hooks/usePortal'
 import Header from '../components/header/Header'
 import {Select} from '../components/common/Select'
 import ModalsActions from '../actions/ModalsActions'
-import AlertModal from '../components/modals/AlertModal'
+import WarningModal from '../components/modals/WarningModal'
 import {getTmKeysUser} from '../api/getTmKeysUser'
 import SettingsIcon from '../../img/icons/SettingsIcon'
 import IconWarning from '../../img/icons/IconWarning'
@@ -319,11 +319,11 @@ const NewProject = () => {
   const swapLanguages = () => {
     if (targetLangs.length > 1) {
       ModalsActions.showModalComponent(
-        AlertModal,
+        WarningModal,
         {
-          text: 'Cannot swap languages when multiple target languages are selected!',
+          text: "You can't swap source and target when more than one target language is selected.",
         },
-        'Warning',
+        "Can't swap languages",
       )
     } else {
       prevSourceLang.current = sourceLang

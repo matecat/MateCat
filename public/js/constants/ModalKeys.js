@@ -8,6 +8,7 @@ export const MODAL_KEY = {
   ONBOARDING: 'OnBoarding',
   DOWNLOAD_ALERT: 'DownloadAlert',
   ALERT: 'Alert',
+  WARNING: 'Warning',
   REVISION_FEEDBACK: 'RevisionFeedback',
   COPY_SOURCE: 'CopySource',
   UNLOCK_ALL_SEGMENTS: 'UnlockAllSegments',

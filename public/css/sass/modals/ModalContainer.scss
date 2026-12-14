@@ -94,6 +94,11 @@
   color: colors.$red400;
 }
 
+.matecat-modal-icon-warning {
+  background-color: rgba(colors.$orange400, 0.11);
+  color: colors.$warning;
+}
+
 .matecat-modal .matecat-modal-header .matecat-modal-supporting,
 .matecat-modal-overlay .matecat-modal-header .matecat-modal-supporting {
   margin: 0;

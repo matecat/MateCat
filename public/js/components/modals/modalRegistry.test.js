@@ -2,6 +2,7 @@ import {MODAL_KEY} from '../../constants/ModalKeys'
 import {resolveModal} from './modalRegistry'
 import ConfirmMessageModal from './ConfirmMessageModal'
 import AlertModal from './AlertModal'
+import WarningModal from './WarningModal'
 
 describe('modalRegistry', () => {
   afterEach(() => jest.restoreAllMocks())
@@ -9,6 +10,7 @@ describe('modalRegistry', () => {
   test('resolves a known modal key to its component', () => {
     expect(resolveModal(MODAL_KEY.CONFIRM_MESSAGE)).toBe(ConfirmMessageModal)
     expect(resolveModal(MODAL_KEY.ALERT)).toBe(AlertModal)
+    expect(resolveModal(MODAL_KEY.WARNING)).toBe(WarningModal)
   })
 
   test('logs an error and returns undefined for an unknown string key', () => {
