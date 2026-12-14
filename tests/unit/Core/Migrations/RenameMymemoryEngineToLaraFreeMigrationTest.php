@@ -50,7 +50,8 @@ class RenameMymemoryEngineToLaraFreeMigrationTest extends AbstractTest
 
     protected function tearDown(): void
     {
-        $database = $this->realSqlDb();
+        // Not realSqlDb(): after a skipped setUp it would open a connection only to roll it back.
+        $database = $this->realSqlConnection;
         if ($database instanceof Database) {
             $database->rollback();
         }
