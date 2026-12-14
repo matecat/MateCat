@@ -52,9 +52,9 @@ export const TEMPLATE_PROPS_BY_TAB = {
 
 export const DEFAULT_ENGINE_MEMORY = {
   id: 1,
-  name: 'ModernMT Lite',
+  name: 'Lara (free)',
   description:
-    "Smart machine translation that learns from your corrections for enhanced quality and productivity thanks to ModernMT's basic features.",
+    'Free version of Lara that adapts to your translation memories and learns from your corrections. For even better quality, upgrade to Lara to unlock glossaries, different translation styles and alternative translations. <a href="https://app.laratranslate.com/pricing" target="blank">Click here</a>.',
   default: true,
   engine_type: 'MMTLite',
 }
