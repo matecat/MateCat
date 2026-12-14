@@ -16,6 +16,7 @@ export const ModalContainer = ({
   showHeader,
   styleBody,
   isCloseButtonDisabled,
+  headerIcon,
 }) => {
   const ref = useRef(null)
 
@@ -73,7 +74,14 @@ export const ModalContainer = ({
       <div className="matecat-modal-content" style={styleContainer}>
         {showHeader && (
           <div className="matecat-modal-header">
-            <h2>{title}</h2>
+            {headerIcon ? (
+              <div className="matecat-modal-title">
+                {headerIcon}
+                <h2>{title}</h2>
+              </div>
+            ) : (
+              <h2>{title}</h2>
+            )}
             {!isCloseButtonDisabled && (
               <Button
                 type={BUTTON_TYPE.ICON}

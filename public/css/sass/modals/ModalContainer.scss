@@ -63,6 +63,34 @@
   word-break: break-word;
 }
 
+.matecat-modal .matecat-modal-header .matecat-modal-title,
+.matecat-modal-overlay .matecat-modal-header .matecat-modal-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+// An alert's text reads as the header's supporting text: 8px below the title
+.matecat-modal .matecat-modal-header:has(+ .matecat-modal-body .alert_modal) {
+  padding-bottom: 8px;
+}
+
+// Decorative icon next to the title
+.matecat-modal-icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+
+.matecat-modal-icon-critical {
+  background-color: rgba(colors.$red400, 0.06);
+  color: colors.$red400;
+}
+
 .matecat-modal .matecat-modal-header .matecat-modal-supporting,
 .matecat-modal-overlay .matecat-modal-header .matecat-modal-supporting {
   margin: 0;

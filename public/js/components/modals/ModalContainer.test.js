@@ -20,6 +20,25 @@ describe('ModalContainer', () => {
     expect(screen.getByTestId('close-button')).toBeInTheDocument()
   })
 
+  test('renders the header icon next to the title', () => {
+    render(
+      <ModalContainer
+        title="Modal title"
+        showHeader
+        onClose={jest.fn()}
+        headerIcon={<span data-testid="header-icon" />}
+      >
+        <div>body</div>
+      </ModalContainer>,
+    )
+
+    const icon = screen.getByTestId('header-icon')
+    expect(icon.parentElement).toHaveClass('matecat-modal-title')
+    expect(icon.parentElement).toContainElement(
+      screen.getByRole('heading', {name: 'Modal title'}),
+    )
+  })
+
   test('hides the header entirely when showHeader is false', () => {
     render(
       <ModalContainer

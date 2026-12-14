@@ -1,6 +1,7 @@
 import PropTypes from 'prop-types'
 import React from 'react'
 import {Button, BUTTON_TYPE} from '../common/Button/Button'
+import IconErrorOutline from '../../../img/icons/IconErrorOutline'
 
 const allowHTML = (string) => {
   return {__html: string}
@@ -31,7 +32,7 @@ const AlertModal = ({
           </div>
           <div className="modal-grid__footer">
             <Button type={BUTTON_TYPE.PRIMARY} onClick={() => closeModal()}>
-              {buttonText ? buttonText : 'Ok'}
+              {buttonText ? buttonText : 'Got it'}
             </Button>
           </div>
         </div>
@@ -42,6 +43,17 @@ const AlertModal = ({
 
 AlertModal.propTypes = {
   text: PropTypes.node,
+  successCallback: PropTypes.func,
+  closeOnSuccess: PropTypes.bool,
+  onClose: PropTypes.func,
+  buttonText: PropTypes.string,
 }
+
+// Shown by ModalContainer next to the title
+AlertModal.headerIcon = (
+  <span className="matecat-modal-icon matecat-modal-icon-critical">
+    <IconErrorOutline size={24} />
+  </span>
+)
 
 export default AlertModal
