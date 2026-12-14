@@ -96,6 +96,12 @@
   text-align: left;
 }
 
+// Without the shared header the body is the top of the modal too
+.matecat-modal .matecat-modal-body:first-child,
+.matecat-modal-overlay .matecat-modal-body:first-child {
+  border-radius: 16px;
+}
+
 .matecat-modal .matecat-modal-body h1,
 .matecat-modal-overlay .matecat-modal-body h1 {
   text-align: center;

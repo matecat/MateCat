@@ -67,7 +67,14 @@ let ModalsActions = {
     )
   },
   openSuccessModal: (props) => {
-    ModalsActions.showModalComponent(MODAL_KEY.SUCCESS, props, props.title)
+    ModalsActions.showModalComponent(
+      MODAL_KEY.SUCCESS,
+      props,
+      props.title,
+      {width: '560px'},
+      null,
+      false,
+    )
   },
   openResetPassword: ({setNewPassword = false} = {}) => {
     ModalsActions.showModalComponent(

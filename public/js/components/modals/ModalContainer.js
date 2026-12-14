@@ -81,7 +81,6 @@ export const ModalContainer = ({
                 mode={BUTTON_MODE.GHOST}
                 onClick={handleClose}
                 className="matecat-modal-close"
-                className="matecat-modal-close"
                 data-testid="close-button"
               >
                 <IconClose size={24} />

@@ -184,6 +184,7 @@ describe('ApplicationWrapper', () => {
     expect(ModalsActions.openSuccessModal).toHaveBeenCalledWith({
       title: 'Registration complete',
       text: 'You are now logged in and ready to use Matecat.',
+      confirmText: 'Start translating',
     })
   })
 
