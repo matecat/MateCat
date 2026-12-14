@@ -48,9 +48,7 @@ export const Lara = ({
               200+ languages
             </a>
           </strong>
-          . <br />
-          Lara is only available for machine translation post-editing,
-          pre-translation is always performed with ModernMT Lite.
+          .
         </p>
         <br />
         <Button
