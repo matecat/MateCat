@@ -14,6 +14,7 @@ import SegmentStore from './stores/SegmentStore'
 import CatToolActions from './actions/CatToolActions'
 import CommonUtils from './utils/commonUtils'
 import {setTranslation} from './api/setTranslation'
+import {recordAsOf} from './sse/segmentSyncState'
 
 // Saves not sent yet, in the order they were made; a segment has at most one
 let setTranslationQueue = []
@@ -326,6 +327,10 @@ const isConnectionLost = (error) => !error?.response && !error?.errors
 const setTranslation_success = (response, item) => {
   const {segment, status} = item
 
+  // Read inside the save while the segment was locked: any write that commits after this one carries
+  // a later as_of, so a remote event at or before it is older than the text the user just saved
+  recordAsOf(segment.original_sid ?? segment.sid, response.as_of)
+
   SegmentActions.setStatus(segment.sid, null, status)
   SegmentActions.setSavedTranslation(segment.sid, segment.translation)
   CatToolActions.setProgress(response)
@@ -432,6 +437,10 @@ export const translationIsToSaveBeforeClose = (segment) => {
 }
 const alreadyInSetTranslationTail = (sid) =>
   setTranslationQueue.some((item) => item.segment.sid === sid)
+/** Whether a save of this segment is waiting in the queue or on its way. */
+export const isSegmentSavePending = (sid) =>
+  alreadyInSetTranslationTail(sid) || inFlightItem?.segment?.sid === sid
+
 export const isTranslationTailEmpty = () => {
   // A save on its way is not saved yet: leaving the page now would lose it
   return !inFlightItem && setTranslationQueue.length === 0

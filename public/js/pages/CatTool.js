@@ -704,6 +704,7 @@ function CatTool() {
       <SocketListener
         isAuthenticated={isUserLogged}
         userId={isUserLogged ? userInfo.user.uid : null}
+        jobPassword={config.currentPassword}
       />
       <div className="main-container">
         <div data-mount="review-side-panel"></div>

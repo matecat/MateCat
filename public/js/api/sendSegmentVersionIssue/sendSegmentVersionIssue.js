@@ -18,6 +18,8 @@ export const sendSegmentVersionIssue = async ({
   // No revision_number: the phase the issue belongs to is derived server side from this password.
   const dataParams = {
     ...issueDetails,
+    // Names this tab in the segment_issues_updated echo
+    ...(config.id_client && {client_id: config.id_client}),
   }
   const formData = new FormData()
 

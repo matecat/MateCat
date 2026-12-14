@@ -32,6 +32,13 @@
   }
 }
 
+// Buttons a notification offers, below its text: a span, since the text is rendered inside a <p>
+.notification-item-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+
 .notifications-position {
   position: fixed;
   width: variables.$notifications-width;

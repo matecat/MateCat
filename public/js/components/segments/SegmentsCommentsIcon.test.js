@@ -40,6 +40,25 @@ const renderIcon = (segment, comments) => {
 describe('SegmentsCommentsIcon', () => {
   const baseSegment = {sid: '10-1', original_sid: 10, splitted: false}
 
+  test('updates the badge when a comment arrives from another tab', () => {
+    renderIcon(
+      {sid: '10', original_sid: '10', splitted: false},
+      {total: 0, active: 0},
+    )
+    const onAddComment = CommentsStore.addListener.mock.calls.find(
+      ([type]) => type === 'ADD_COMMENT',
+    )[1]
+
+    // The socket sends the segment id as a number, the store holds it as a string
+    CommentsStore.getCommentsCountBySegment.mockReturnValue({
+      total: 1,
+      active: 1,
+    })
+    act(() => onAddComment(10))
+
+    expect(screen.getByText('1')).toBeInTheDocument()
+  })
+
   test('renders nothing when there are no comments', () => {
     const {container} = renderIcon(baseSegment, null)
     expect(container).toBeEmptyDOMElement()

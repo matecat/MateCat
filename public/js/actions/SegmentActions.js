@@ -53,6 +53,8 @@ import {
   addLexiqaHighlight,
   setSegmentWarnings,
   setSegmentAsTagged,
+  setRemoteSegments,
+  replaceSegmentRows,
 } from './segmentDispatchActions'
 import CatToolActions from './CatToolActions'
 import OfflineUtils from '../utils/offlineUtils'
@@ -307,6 +309,10 @@ const SegmentActions = {
   removeClassToSegment,
 
   setStatus,
+
+  setRemoteSegments,
+
+  replaceSegmentRows,
 
   setSegmentDisabled,
 

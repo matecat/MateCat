@@ -337,6 +337,52 @@ const SegmentStore = assign({}, EventEmitter.prototype, {
     )
   },
 
+  /**
+   * The state another tab saved, as the server sent it. Unlike setStatus, which stamps this page's
+   * own revision phase, the status is mapped exactly as a page load maps it (normalizeSplittedSegments):
+   * an approval made at revise step 1 stays APPROVED on a revise 2 page.
+   */
+  setRemoteState(sid, {status, revisionNumber, autopropagatedFrom}) {
+    const index = this.getSegmentIndex(sid)
+    if (index === -1) return
+    const splitted = this._segments.getIn([index, 'splitted'])
+    const approvedAtRevise2 =
+      revisionNumber === REVISE_STEP_NUMBER.REVISE2 &&
+      status.toUpperCase() === SEGMENTS_STATUS.APPROVED &&
+      (!splitted || config.word_count_type === JOB_WORD_CONT_TYPE.RAW)
+    this._segments = this._segments
+      .setIn(
+        [index, 'status'],
+        approvedAtRevise2 ? SEGMENTS_STATUS.APPROVED2 : status,
+      )
+      .setIn([index, 'revision_number'], revisionNumber)
+    // A split part is never a propagation source or target (normalizeSplittedSegments sets 0)
+    if (!splitted) {
+      this._segments = this._segments.setIn(
+        [index, 'autopropagated_from'],
+        autopropagatedFrom || 0,
+      )
+    }
+  },
+
+  /**
+   * Replaces every row of the whole segment `sid` with the segment as the server renders it, split
+   * into its parts the way a page load splits it. For a segment split or joined in another tab,
+   * whose rows no longer line up with the parts this page holds.
+   *
+   * @returns {boolean} whether the segment was loaded here
+   */
+  replaceSegmentRows(sid, segment) {
+    const isRow = (row) => String(row.get('original_sid')) === String(sid)
+    const first = this._segments.findIndex(isRow)
+    if (first === -1) return false
+    const rows = fromJS(this.normalizeSplittedSegments([{...segment}]))
+    this._segments = this._segments
+      .filterNot(isRow)
+      .splice(first, 0, ...rows.toArray())
+    return true
+  },
+
   setDisabledMetadata(sid, disabled) {
     const index = this.getSegmentIndex(sid)
     if (index === -1) return
@@ -1444,6 +1490,52 @@ AppDispatcher.register(function (action) {
         SegmentStore._segments,
       )
       break
+    case SegmentConstants.REPLACE_SEGMENT_ROWS:
+      if (SegmentStore.replaceSegmentRows(action.sid, action.segment)) {
+        SegmentStore.emitChange(
+          SegmentConstants.RENDER_SEGMENTS,
+          SegmentStore._segments,
+        )
+      }
+      break
+    case SegmentConstants.SET_REMOTE_SEGMENTS: {
+      // A bulk action from another tab sends up to 100 segments: one list render for all of them
+      // Segments shown untagged until now: their source view puts the tags back on SET_SEGMENT_TAGGED
+      const untagged = action.segments.filter(
+        ({sid}) => SegmentStore.getSegmentByIdToJS(sid)?.tagged === false,
+      )
+      action.segments.forEach(({sid, translation, state}) => {
+        // The original first, so the store does not count the new text as a change of the user's
+        SegmentStore.updateOriginalTranslation(sid, translation)
+        SegmentStore.setSavedTranslation(sid, translation)
+        SegmentStore.replaceTranslation(sid, translation)
+        SegmentStore.setSegmentAsTagged(sid)
+        SegmentStore.setRemoteState(sid, state)
+        SegmentStore.modifiedTranslation(sid, false)
+      })
+      action.segments.forEach(({sid, translation, state}) => {
+        // The editor stays mounted on a closed segment and keeps its own content
+        SegmentStore.emitChange(
+          SegmentConstants.REPLACE_TRANSLATION,
+          sid,
+          translation,
+        )
+        // The propagation header keeps its own copy of the flag
+        SegmentStore.emitChange(
+          SegmentConstants.SET_SEGMENT_PROPAGATION,
+          sid,
+          Boolean(state.autopropagatedFrom),
+        )
+      })
+      untagged.forEach(({sid}) =>
+        SegmentStore.emitChange(SegmentConstants.SET_SEGMENT_TAGGED, sid),
+      )
+      SegmentStore.emitChange(
+        SegmentConstants.RENDER_SEGMENTS,
+        SegmentStore._segments,
+      )
+      break
+    }
     case SegmentConstants.SET_SEGMENT_DISABLED:
       SegmentStore.setDisabledMetadata(action.id, action.disabled)
       SegmentStore.emitChange(

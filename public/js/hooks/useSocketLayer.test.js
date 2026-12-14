@@ -93,6 +93,10 @@ describe('useSocketLayer', () => {
       useSocketLayer(connectionParams, options, true, eventHandlers),
     )
     await waitFor(() => expect(io).toHaveBeenCalledTimes(1))
+    // An established connection, which then drops
+    act(() => {
+      fakeSocket.__handlers['connect']()
+    })
 
     const error = new Error('boom')
     act(() => {
@@ -108,15 +112,13 @@ describe('useSocketLayer', () => {
     })
     await waitFor(() => expect(io).toHaveBeenCalledTimes(2))
 
-    // By the time the delayed reconnect's socket actually connects, the retry
-    // ref was already nulled out by the timeout callback itself, so a single
-    // retry cycle does not fire "reconnected" (see the next test for the case
-    // that does: a second failure occurring while the reconnect is in flight).
+    // The connection dropped, so connecting again is a reconnection: the tab
+    // resyncs what it missed while it was down
     act(() => {
       fakeSocket.__handlers['connect']()
     })
     expect(result.current.connectionState).toBe(ConnectionStates.OPEN)
-    expect(eventHandlers.reconnected).not.toHaveBeenCalled()
+    expect(eventHandlers.reconnected).toHaveBeenCalledTimes(1)
   })
 
   test('a second failure while reconnecting keeps the retry ref set until the delayed connect succeeds', async () => {
@@ -134,6 +136,9 @@ describe('useSocketLayer', () => {
       useSocketLayer(connectionParams, options, true, eventHandlers),
     )
     await waitFor(() => expect(io).toHaveBeenCalledTimes(1))
+    act(() => {
+      fakeSocket.__handlers['connect']()
+    })
 
     // First failure schedules the retry timeout
     act(() => {
@@ -165,6 +170,27 @@ describe('useSocketLayer', () => {
       fakeSocket.__handlers['connect']()
     })
     expect(eventHandlers.reconnected).toHaveBeenCalled()
+  })
+
+  test('a first connection that fails and is retried is not a reconnection', async () => {
+    const eventHandlers = {disconnected: jest.fn(), reconnected: jest.fn()}
+    renderHook(() =>
+      useSocketLayer(connectionParams, options, true, eventHandlers),
+    )
+    await waitFor(() => expect(io).toHaveBeenCalledTimes(1))
+
+    act(() => {
+      fakeSocket.__handlers['connect_error'](new Error('down'))
+    })
+    await act(async () => {
+      jest.advanceTimersByTime(2000)
+    })
+    await waitFor(() => expect(io).toHaveBeenCalledTimes(2))
+    act(() => {
+      fakeSocket.__handlers['connect']()
+    })
+
+    expect(eventHandlers.reconnected).not.toHaveBeenCalled()
   })
 
   test('disconnect event triggers reconnect flow', async () => {

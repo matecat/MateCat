@@ -17,8 +17,12 @@ export const deleteSegmentIssue = async ({
   password = config.currentPassword,
 }) => {
   // No revision_number: the phase is derived server side from this password.
+  // A DELETE has no body: client_id names this tab in the segment_issues_updated echo
+  const query = config.id_client
+    ? `?client_id=${encodeURIComponent(config.id_client)}`
+    : ''
   const response = await fetch(
-    `${getMatecatApiDomain()}api/v2/jobs/${idJob}/${password}/segments/${idSegment}/translation-issues/${idIssue}`,
+    `${getMatecatApiDomain()}api/v2/jobs/${idJob}/${password}/segments/${idSegment}/translation-issues/${idIssue}${query}`,
     {
       method: 'DELETE',
       credentials: 'include',

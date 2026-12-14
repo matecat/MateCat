@@ -10,9 +10,26 @@ import {ApplicationWrapperContext} from '../components/common/ApplicationWrapper
 import UserActions from '../actions/UserActions'
 import {v4 as uuidV4} from 'uuid'
 import Cookies from 'js-cookie'
+import PropTypes from 'prop-types'
+import {
+  handleSegmentsUpdated,
+  handleSegmentIssuesUpdated,
+  resyncLoadedSegments,
+  setOwnUid,
+  startSegmentSync,
+} from './segmentSync'
+import {registerClientId} from './segmentSyncState'
 
-const SocketListener = ({isAuthenticated, userId}) => {
+const SocketListener = ({isAuthenticated, userId, jobPassword}) => {
   const {forceLogout} = useContext(ApplicationWrapperContext)
+
+  // Only the editor passes a job password, and only the editor follows segment writes
+  useEffect(() => {
+    if (!jobPassword) return
+    setOwnUid(userId)
+    startSegmentSync()
+  }, [jobPassword, userId])
+
   const eventHandlers = {
     disconnected: () => {
       // Results sent while the stream is down are lost: stop waiting for them.
@@ -24,9 +41,12 @@ const SocketListener = ({isAuthenticated, userId}) => {
       TranslationMatches.clearAllPendingContributions()
       SegmentActions.clearAllPendingGlossaryRequests()
       CatToolActions.clientReconnect()
+      // Writes made while the socket was down are not replayed
+      if (jobPassword) resyncLoadedSegments()
     },
     ack: ({clientId, serverVersion}) => {
       config.id_client = clientId
+      registerClientId(clientId)
       CatToolActions.clientConnected(clientId)
       if (serverVersion !== config.build_number) {
         const notification = {
@@ -58,6 +78,12 @@ const SocketListener = ({isAuthenticated, userId}) => {
     },
     concordance: (data) => {
       SegmentActions.setConcordanceResult(data.id_segment, data)
+    },
+    segments_updated: (data) => {
+      if (jobPassword) handleSegmentsUpdated(data)
+    },
+    segment_issues_updated: (data) => {
+      if (jobPassword) handleSegmentIssuesUpdated(data)
     },
     bulk_segment_status_change: (data) => {
       SegmentActions.bulkChangeStatusCallback(data.segment_ids, data.status)
@@ -279,6 +305,7 @@ const SocketListener = ({isAuthenticated, userId}) => {
       uuidV4: uuidV4(),
       jobId: config.id_job,
       projectId: config.id_project,
+      jobPassword,
     },
     isAuthenticated,
     eventHandlers,
@@ -295,6 +322,12 @@ const SocketListener = ({isAuthenticated, userId}) => {
   }, [connectionState, connectionError])
 
   return null // No rendering needed
+}
+
+SocketListener.propTypes = {
+  isAuthenticated: PropTypes.bool,
+  userId: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
+  jobPassword: PropTypes.string,
 }
 
 export default SocketListener

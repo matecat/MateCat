@@ -212,6 +212,8 @@ const SegmentUtils = {
       id_segment: segment.sid,
       id_job: config.id_job,
       password: config.currentPassword,
+      // Names this tab in the segments_updated echo, so the tab recognises its own save
+      client_id: config.id_client,
       status: status ? status : segment.status,
       translation: translation,
       segment: segmentSource,

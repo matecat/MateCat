@@ -40,6 +40,8 @@ export const replaceAllIntoSegments = async ({
     replace,
     inCurrentChunkOnly: true, // replace is fixed in context of current chunk
     includeLocked,
+    // Names this tab in the segments_updated echo
+    ...(config.id_client && {client_id: config.id_client}),
   }
   const formData = new FormData()
 

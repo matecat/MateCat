@@ -1,0 +1,529 @@
+import React from 'react'
+import AppDispatcher from '../stores/AppDispatcher'
+import SegmentConstants from '../constants/SegmentConstants'
+import SegmentStore from '../stores/SegmentStore'
+import SegmentActions from '../actions/SegmentActions'
+import CatToolActions from '../actions/CatToolActions'
+import SearchUtils from '../components/header/cattol/search/searchUtils'
+import {splittedTranslationPlaceholder} from '../constants/Constants'
+import {isSegmentSavePending} from '../setTranslationUtil'
+import {getSegments} from '../api/getSegments'
+import {removeNotification} from '../actions/notificationActions'
+import {
+  Button,
+  BUTTON_SIZE,
+  BUTTON_TYPE,
+} from '../components/common/Button/Button'
+import {getLastAsOf, recordAsOf, hasOwnOrigin} from './segmentSyncState'
+
+/**
+ * Keeps the segments of this tab in step with the writes made in other tabs of the same job, from
+ * the segments_updated and segment_issues_updated socket events. See the contract in
+ * MateCat-docs frontend/work_in_progress/2026-12-03-realtime-segment-sync-socket-contract.md.
+ */
+
+const FOOTER_REFRESH_MS = 1000
+const ISSUES_REFRESH_MS = 500
+
+// Remote states held back because the user was working on the segment, by whole segment id
+const pending = new Map()
+let coEditingNoticeShown = false
+let ownUid = null
+
+export const setOwnUid = (uid) => {
+  ownUid = uid == null ? null : Number(uid)
+}
+
+/** Whether the event belongs to the chunk open in this page. */
+export const isForOpenChunk = (event, pageConfig = config) =>
+  Number(event?.id_job) === Number(pageConfig.id_job) &&
+  // job_last_segment is not compared: config.last_job_segment is set only once files-info has
+  // loaded, and the first segment alone already tells the chunks of a job apart
+  Number(event?.job_first_segment) === Number(pageConfig.first_job_segment)
+
+const wholeSegmentId = (sid) => String(sid).split('-')[0]
+
+/**
+ * The store segments that make up the whole segment `sid`: itself, or the parts of a split segment.
+ */
+const findParts = (sid) => {
+  const group = SegmentStore.getSegmentsSplitGroup(sid)
+  if (group && group.length > 0) return group
+  const segment = SegmentStore.getSegmentByIdToJS(sid)
+  return segment ? [segment] : []
+}
+
+// The editor writes what the user types to the store within 100ms (a debounced updateTranslation),
+// which marks the segment modified while its text differs from the saved one
+const hasUnsavedText = (part) =>
+  Boolean(part.modified) && part.translation !== part.savedTranslation
+
+/**
+ * Whether the user has work in this store segment that a remote state would overwrite. Being open
+ * is not enough: the search, for one, opens the segment of each result without anything typed in it.
+ * In an open segment an emptied target is part of an edit in progress; in a closed one it is never
+ * saved, so it would hold every remote state back for good.
+ */
+const isBusy = (part) =>
+  isSegmentSavePending(part.sid) ||
+  (part.opened
+    ? hasUnsavedText(part)
+    : hasUnsavedText(part) && part.translation !== '')
+
+/**
+ * Decides what to do with each segment of a segments_updated event, without touching the store.
+ *
+ * @returns {{apply: Array, conflicts: Array, held: Array, ownWhileBusy: Array}} each item is
+ *   {sid, segment, parts}. ownWhileBusy: the tab's own committed write on a segment the user is
+ *   still on, which is not applied but whose as_of must be kept (see handleSegmentsUpdated).
+ */
+export const planSegmentsUpdate = (
+  event,
+  {
+    findParts: find = findParts,
+    isBusy: busy = isBusy,
+    lastAsOf = getLastAsOf,
+  } = {},
+) => {
+  const plan = {apply: [], conflicts: [], held: [], ownWhileBusy: []}
+  const own = hasOwnOrigin(event.origin)
+  for (const segment of event.segments ?? []) {
+    const sid = wholeSegmentId(segment.sid)
+    const parts = find(sid)
+    if (parts.length === 0) continue
+    const last = lastAsOf(sid)
+    if (last && event.as_of <= last) continue
+    const item = {sid, segment, parts}
+    if (parts.some(busy)) {
+      // The tab's own write is never a conflict: it is the committed state of what the user typed
+      if (own) {
+        plan.ownWhileBusy.push(item)
+      } else {
+        plan.conflicts.push(item)
+        plan.held.push(item)
+      }
+      continue
+    }
+    plan.apply.push(item)
+  }
+  return plan
+}
+
+/**
+ * The store updates for one whole segment, or null when the remote state cannot be mapped onto the
+ * parts this tab holds: the split points changed in the other tab, and the next load fixes them.
+ */
+const toStoreUpdates = ({segment, parts}) => {
+  const revisionNumber = segment.revision_number ?? null
+  const translation = segment.translation ?? ''
+  if (parts.length === 1 && !parts[0].splitted) {
+    // Split in the other tab, whole here: the marker must never reach this tab's editor
+    if (translation.includes(splittedTranslationPlaceholder)) return null
+    return [
+      {
+        sid: parts[0].sid,
+        translation,
+        state: {
+          status: segment.status,
+          revisionNumber,
+          autopropagatedFrom: Number(segment.autopropagated_from) || 0,
+        },
+      },
+    ]
+  }
+  const translations = translation.split(splittedTranslationPlaceholder)
+  if (translations.length !== parts.length) return null
+  const statuses = segment.target_chunk_lengths?.statuses ?? []
+  return parts.map((part, i) => ({
+    sid: part.sid,
+    translation: translations[i] ?? '',
+    state: {status: statuses[i] ?? segment.status, revisionNumber},
+  }))
+}
+
+/**
+ * Applies the items that map onto this tab's segments, in one store update.
+ *
+ * @returns {Array} the items applied
+ */
+const applyItems = (items) => {
+  const applied = []
+  const updates = []
+  items.forEach((item) => {
+    const itemUpdates = toStoreUpdates(item)
+    if (!itemUpdates) return
+    applied.push(item)
+    updates.push(...itemUpdates)
+  })
+  if (updates.length > 0) SegmentActions.setRemoteSegments(updates)
+  return applied
+}
+
+const notifyCoEditing = (event) => {
+  if (coEditingNoticeShown || !event.actor) return
+  if (ownUid !== null && Number(event.actor.uid) === ownUid) return
+  coEditingNoticeShown = true
+  CatToolActions.addNotification({
+    uid: 'co-editing-in-progress',
+    title: 'Co-editing in progress',
+    text: "Someone else is working on this link. You'll see their changes live, and we'll alert you if they edit a segment you're working on.",
+    type: 'info',
+    autoDismiss: false,
+  })
+}
+
+const conflictUid = (sid) => 'remote-change-' + sid
+
+const CONFLICT_LEAD = {
+  other: "Someone else has just changed the segment you're working on.",
+  sameUser: 'This segment has just been changed in another tab.',
+  preTranslation: 'This segment has just been pre-translated.',
+  offline: 'This segment was changed while you were offline.',
+}
+
+/** Who made the change that conflicts with the user's work, as the conflict notice tells it. */
+const conflictKind = (event) => {
+  // No actor: the TM analysis pre-translated the job
+  if (!event.actor) return 'preTranslation'
+  if (ownUid !== null && Number(event.actor.uid) === ownUid) return 'sameUser'
+  return 'other'
+}
+
+const notifyConflict = (kind, sid) => {
+  CatToolActions.addNotification({
+    uid: conflictUid(sid),
+    title: 'Conflicting edit on this segment',
+    // Inline content only: the notification renders the text inside a <p>
+    text: (
+      <>
+        {CONFLICT_LEAD[kind]} Load the new version to continue from it. Your
+        unsaved changes to this segment will be lost.
+        <span className="notification-item-actions">
+          <Button
+            type={BUTTON_TYPE.PRIMARY}
+            size={BUTTON_SIZE.SMALL}
+            onClick={() => loadLatestVersion(sid)}
+          >
+            Load new version
+          </Button>
+        </span>
+      </>
+    ),
+    type: 'warning',
+    autoDismiss: false,
+  })
+}
+
+const notifySearchStale = () => {
+  if (!SearchUtils.searchOpen) return
+  CatToolActions.addNotification({
+    uid: 'search-results-stale',
+    title: 'Search results may be out of date',
+    text: 'Text in this job has just been replaced elsewhere. Run the search again to see the current results.',
+    type: 'warning',
+  })
+}
+
+let footerTimer = null
+const refreshStatisticsSoon = () => {
+  if (footerTimer) return
+  footerTimer = setTimeout(() => {
+    footerTimer = null
+    CatToolActions.updateFooterStatistics()
+    CatToolActions.reloadSegmentFilter()
+  }, FOOTER_REFRESH_MS)
+}
+
+/** Keeps a remote state back until the user leaves the segment, unless a newer one is held. */
+const holdBack = (sid, segment, asOf, kind) => {
+  const previous = pending.get(sid)
+  if (!previous || previous.asOf < asOf) {
+    pending.set(sid, {segment, asOf, kind})
+  }
+}
+
+export const handleSegmentsUpdated = (event) => {
+  if (!isForOpenChunk(event)) return
+  const own = hasOwnOrigin(event.origin)
+  const plan = planSegmentsUpdate(event)
+  const applied = applyItems(plan.apply)
+  applied.forEach(({sid}) => {
+    recordAsOf(sid, event.as_of)
+    pending.delete(sid)
+  })
+  plan.apply
+    .filter((item) => !applied.includes(item))
+    .forEach(({sid}) =>
+      reloadSplitSegment(sid, event.as_of, conflictKind(event)),
+    )
+  // Read after the tab's own commit, so newer than any remote state read before it: keeping its
+  // as_of stops such a state, held back meanwhile, from replacing the saved text when the user leaves
+  plan.ownWhileBusy.forEach(({sid}) => recordAsOf(sid, event.as_of))
+  plan.held.forEach(({sid, segment}) =>
+    holdBack(sid, segment, event.as_of, conflictKind(event)),
+  )
+  plan.conflicts.forEach(({sid}) => notifyConflict(conflictKind(event), sid))
+  if (own) return
+  notifyCoEditing(event)
+  if (event.action === 'replace_all' || event.action === 'undo_replace_all') {
+    notifySearchStale()
+  }
+  // The tab's own save already refreshed the statistics from its response
+  if (plan.apply.length > 0) refreshStatisticsSoon()
+}
+
+/**
+ * Applies the remote states held back while the user worked on a segment, once the user has left
+ * it. A save the user made meanwhile is newer and wins: its as_of is the floor.
+ */
+export const flushPending = () => {
+  const ready = []
+  for (const [sid, {segment, asOf, kind}] of pending) {
+    const last = getLastAsOf(sid)
+    const parts = findParts(sid)
+    if ((last && asOf <= last) || parts.length === 0) {
+      pending.delete(sid)
+      // The user's own later save won: there is no other version left to load
+      removeNotification({uid: conflictUid(sid)})
+      continue
+    }
+    if (parts.some(isBusy)) continue
+    ready.push({sid, segment, parts, asOf, kind})
+    pending.delete(sid)
+  }
+  const applied = applyItems(ready)
+  applied.forEach(({sid, asOf}) => {
+    recordAsOf(sid, asOf)
+    // The notice offered to load this version: it is on screen now
+    removeNotification({uid: conflictUid(sid)})
+  })
+  ready
+    .filter((item) => !applied.includes(item))
+    .forEach(({sid, asOf, kind}) => reloadSplitSegment(sid, asOf, kind))
+  if (applied.length > 0) refreshStatisticsSoon()
+}
+
+const RESYNC_STEP = 40
+const LOAD_STEP = 10
+const SAVE_WAIT_MS = 200
+const SAVE_WAIT_ATTEMPTS = 50
+
+/**
+ * Resolves true once no save of these parts is queued or on its way, false if one still is after
+ * about ten seconds: reading then would let that save commit over what was just shown.
+ */
+const waitForSaves = (parts) =>
+  new Promise((resolve) => {
+    let attempts = 0
+    const check = () => {
+      if (!parts.some((part) => isSegmentSavePending(part.sid))) {
+        resolve(true)
+      } else if (++attempts >= SAVE_WAIT_ATTEMPTS) {
+        resolve(false)
+      } else {
+        setTimeout(check, SAVE_WAIT_MS)
+      }
+    }
+    check()
+  })
+
+const loading = new Set()
+
+/** The whole segment `sid` as the server holds it now, or undefined. */
+const fetchSegment = async (sid) => {
+  const response = await getSegments({
+    jid: config.id_job,
+    password: config.password,
+    step: LOAD_STEP,
+    segment: sid,
+    where: 'center',
+  })
+  return Object.values(response?.data?.files ?? {})
+    .flatMap((file) => file.segments ?? [])
+    .find((item) => wholeSegmentId(item.sid) === sid)
+}
+
+/**
+ * Replaces the rows of a segment split or merged in another tab: a remote state cannot be mapped
+ * onto parts this tab no longer shares. A segment that was open stays open, on its first part.
+ */
+const replaceRows = (sid, segment, parts) => {
+  const wasOpen = parts.some((part) => part.opened)
+  SegmentActions.replaceSegmentRows(sid, segment)
+  if (wasOpen) SegmentActions.openSegment(findParts(sid)[0]?.sid ?? sid)
+}
+
+/** Reads the segment again and replaces its rows, when its split points changed elsewhere. */
+const reloadSplitSegment = async (sid, asOf, kind) => {
+  if (loading.has(sid)) return
+  loading.add(sid)
+  try {
+    const segment = await fetchSegment(sid)
+    const parts = findParts(sid)
+    if (!segment || parts.length === 0) return
+    if (parts.some(isBusy)) {
+      // The user started working on it meanwhile: hold it back, and let the notice offer it
+      holdBack(sid, segment, asOf, kind)
+      notifyConflict(kind, sid)
+      return
+    }
+    replaceRows(sid, segment, parts)
+    recordAsOf(sid, asOf)
+    pending.delete(sid)
+    removeNotification({uid: conflictUid(sid)})
+    refreshStatisticsSoon()
+  } catch {
+    // The next page load shows the new split points
+  } finally {
+    loading.delete(sid)
+  }
+}
+
+/**
+ * The conflict notice's "Load new version" button: replaces the segment the user is on with the version the server
+ * holds now, keeping it open. It first lets any save of the segment finish, then reads the segment
+ * again rather than applying the event it received: a save made just before the click may commit
+ * after that event, and only the server knows which write is the last.
+ *
+ * @returns {Promise<boolean>} whether the segment was replaced
+ */
+export const loadLatestVersion = async (sid) => {
+  if (loading.has(sid)) return false
+  loading.add(sid)
+  try {
+    const held = pending.get(sid)
+    if (!(await waitForSaves(findParts(sid)))) {
+      throw new Error('A save of the segment is still pending')
+    }
+    const segment = await fetchSegment(sid)
+    const parts = findParts(sid)
+    if (!segment || parts.length === 0) throw new Error('Segment not found')
+    if (applyItems([{sid, segment, parts}]).length === 0) {
+      // Split or merged in the other tab
+      replaceRows(sid, segment, parts)
+    }
+    // What was just read is at least as new as the state held back when the user clicked
+    if (held) recordAsOf(sid, held.asOf)
+    // A newer state may have come in while loading, and the read may predate it: keep it held, with
+    // its notice, so it is still applied when the user leaves the segment
+    if (pending.get(sid) === held) {
+      pending.delete(sid)
+      removeNotification({uid: conflictUid(sid)})
+    }
+    refreshStatisticsSoon()
+    return true
+  } catch {
+    CatToolActions.addNotification({
+      uid: conflictUid(sid),
+      title: "Couldn't load the new version",
+      text: 'Refresh the page as soon as you can to see the latest version of this segment. If you save it before then, you will overwrite that version.',
+      type: 'error',
+      autoDismiss: false,
+    })
+    return false
+  } finally {
+    loading.delete(sid)
+  }
+}
+
+/** The text of the whole segment as this tab last saved or loaded it. */
+const lastSavedText = (parts) =>
+  parts
+    .map((part) => part.savedTranslation ?? '')
+    .join(splittedTranslationPlaceholder)
+
+/**
+ * After a reconnect: writes made while the socket was down are not replayed, so read again the
+ * segments around the one the user is on. A segment the user is working on is left as it is, and
+ * gets the conflict notice when the server text is no longer the one this tab last saved.
+ * get-segments carries no as_of, so nothing is held back for when the user leaves it.
+ */
+export const resyncLoadedSegments = () => {
+  const around =
+    SegmentStore.getCurrentSegmentId() ?? SegmentStore.getFirstSegmentId()
+  if (!around) return Promise.resolve()
+  return getSegments({
+    jid: config.id_job,
+    password: config.password,
+    step: RESYNC_STEP,
+    segment: wholeSegmentId(around),
+    where: 'center',
+  })
+    .then(({data} = {}) => {
+      const items = []
+      Object.values(data?.files ?? {}).forEach(({segments}) => {
+        ;(segments ?? []).forEach((segment) => {
+          const sid = wholeSegmentId(segment.sid)
+          const parts = findParts(sid)
+          if (parts.length === 0) return
+          if (parts.some(isBusy)) {
+            // A save still on its way would make the server text differ for no conflict
+            const saving = parts.some((part) => isSegmentSavePending(part.sid))
+            if (
+              !saving &&
+              (segment.translation ?? '') !== lastSavedText(parts)
+            ) {
+              notifyConflict('offline', sid)
+            }
+            return
+          }
+          items.push({sid, segment, parts})
+        })
+      })
+      const applied = applyItems(items)
+      // Fresher than anything held back while the socket was down
+      applied.forEach(({sid}) => pending.delete(sid))
+      items
+        .filter((item) => !applied.includes(item))
+        .forEach(({sid}) => reloadSplitSegment(sid, undefined, 'offline'))
+      if (applied.length > 0) refreshStatisticsSoon()
+    })
+    .catch(() => {})
+}
+
+const issuesTimers = new Map()
+export const handleSegmentIssuesUpdated = (event) => {
+  if (!isForOpenChunk(event)) return
+  // The tab that changed the issue refreshed its panel from the response already
+  if (hasOwnOrigin(event.origin)) return
+  notifyCoEditing(event)
+  const sid = wholeSegmentId(event.id_segment)
+  // A status change that removed five issues sends five messages: refresh once
+  clearTimeout(issuesTimers.get(sid))
+  issuesTimers.set(
+    sid,
+    setTimeout(() => {
+      issuesTimers.delete(sid)
+      if (findParts(sid).length > 0)
+        SegmentActions.getSegmentVersionsIssues(sid)
+      CatToolActions.reloadQualityReport()
+    }, ISSUES_REFRESH_MS),
+  )
+}
+
+// Leaving a segment, or the save that follows, is when a held-back state can be applied
+let dispatchToken = null
+export const startSegmentSync = () => {
+  if (dispatchToken) return
+  dispatchToken = AppDispatcher.register((action) => {
+    if (
+      action.actionType === SegmentConstants.CLOSE_SEGMENT ||
+      action.actionType === SegmentConstants.OPEN_SEGMENT ||
+      action.actionType === SegmentConstants.SET_SEGMENT_STATUS
+    ) {
+      if (pending.size > 0) setTimeout(flushPending)
+    }
+  })
+}
+
+/** Test helper: forget everything this module holds. */
+export const resetSegmentSync = () => {
+  pending.clear()
+  coEditingNoticeShown = false
+  ownUid = null
+  clearTimeout(footerTimer)
+  footerTimer = null
+  issuesTimers.forEach((timer) => clearTimeout(timer))
+  issuesTimers.clear()
+  loading.clear()
+}
