@@ -288,6 +288,15 @@ describe('segments_updated', () => {
     expect(segment('101').translation).toBe('Old 101')
   })
 
+  it("refreshes the statistics for the echo of this tab's own propagation", () => {
+    // The worker propagates after the save response, which carried the statistics without it
+    handleSegmentsUpdated(event({origin: ownOrigin, action: 'propagation'}))
+    jest.advanceTimersByTime(1000)
+
+    expect(segment('101').translation).toBe('New 101')
+    expect(CatToolActions.updateFooterStatistics).toHaveBeenCalledTimes(1)
+  })
+
   it("does not refresh the statistics for the echo of this tab's own save", () => {
     handleSegmentsUpdated(event({origin: ownOrigin}))
     jest.advanceTimersByTime(1000)

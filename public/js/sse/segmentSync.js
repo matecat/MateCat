@@ -263,12 +263,18 @@ export const handleSegmentsUpdated = (event) => {
     holdBack(sid, segment, event.as_of, conflictKind(event)),
   )
   plan.conflicts.forEach(({sid}) => notifyConflict(conflictKind(event), sid))
-  if (own) return
+  if (own) {
+    // A save refreshed the statistics from its own response. The other actions, propagation for
+    // one, are written by a worker after that response, so only their echo brings fresh numbers
+    if (event.action !== 'set_translation' && plan.apply.length > 0) {
+      refreshStatisticsSoon()
+    }
+    return
+  }
   notifyCoEditing(event)
   if (event.action === 'replace_all' || event.action === 'undo_replace_all') {
     notifySearchStale()
   }
-  // The tab's own save already refreshed the statistics from its response
   if (plan.apply.length > 0) refreshStatisticsSoon()
 }
 
