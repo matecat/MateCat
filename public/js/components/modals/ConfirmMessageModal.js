@@ -48,7 +48,7 @@ const ConfirmMessageModal = (props) => {
             )}
             {props.successCallback || props.successText ? (
               <Button
-                type={BUTTON_TYPE.PRIMARY}
+                type={props.successType ?? BUTTON_TYPE.PRIMARY}
                 onClick={() => {
                   if (props.closeOnSuccess) props.onClose()
                   props.successCallback?.()
@@ -67,6 +67,8 @@ const ConfirmMessageModal = (props) => {
 }
 ConfirmMessageModal.propTypes = {
   text: PropTypes.node,
+  // Type of the confirm button, primary by default
+  successType: PropTypes.oneOf(Object.values(BUTTON_TYPE)),
 }
 
 export default ConfirmMessageModal
