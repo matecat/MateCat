@@ -172,7 +172,7 @@ describe('useSocketLayer', () => {
     expect(eventHandlers.reconnected).toHaveBeenCalled()
   })
 
-  test('a first connection that fails and is retried is not a reconnection', async () => {
+  test('a first connection that fails and is retried reads what was missed meanwhile', async () => {
     const eventHandlers = {disconnected: jest.fn(), reconnected: jest.fn()}
     renderHook(() =>
       useSocketLayer(connectionParams, options, true, eventHandlers),
@@ -190,7 +190,8 @@ describe('useSocketLayer', () => {
       fakeSocket.__handlers['connect']()
     })
 
-    expect(eventHandlers.reconnected).not.toHaveBeenCalled()
+    // The page loaded its segments before the socket was up
+    expect(eventHandlers.reconnected).toHaveBeenCalledTimes(1)
   })
 
   test('disconnect event triggers reconnect flow', async () => {

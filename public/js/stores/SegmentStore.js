@@ -380,6 +380,10 @@ const SegmentStore = assign({}, EventEmitter.prototype, {
     this._segments = this._segments
       .filterNot(isRow)
       .splice(first, 0, ...rows.toArray())
+    // The old rows were the ones selected; the new ones come in unselected
+    this.segmentsInBulk = this.segmentsInBulk.filter(
+      (id) => String(id).split('-')[0] !== String(sid),
+    )
     return true
   },
 
@@ -1493,6 +1497,10 @@ AppDispatcher.register(function (action) {
     case SegmentConstants.REPLACE_SEGMENT_ROWS:
       if (SegmentStore.replaceSegmentRows(action.sid, action.segment)) {
         SegmentStore.emitChange(
+          SegmentConstants.SET_BULK_SELECTION_SEGMENTS,
+          SegmentStore.segmentsInBulk,
+        )
+        SegmentStore.emitChange(
           SegmentConstants.RENDER_SEGMENTS,
           SegmentStore._segments,
         )
@@ -1509,8 +1517,16 @@ AppDispatcher.register(function (action) {
         SegmentStore.updateOriginalTranslation(sid, translation)
         SegmentStore.setSavedTranslation(sid, translation)
         SegmentStore.replaceTranslation(sid, translation)
-        SegmentStore.setSegmentAsTagged(sid)
         SegmentStore.setRemoteState(sid, state)
+        // As a page load decides it, from the new status and text: a draft with no tags yet keeps
+        // tag projection on
+        if (
+          !SegmentStore.hasSegmentTagProjectionEnabled(
+            SegmentStore.getSegmentByIdToJS(sid),
+          )
+        ) {
+          SegmentStore.setSegmentAsTagged(sid)
+        }
         SegmentStore.modifiedTranslation(sid, false)
       })
       action.segments.forEach(({sid, translation, state}) => {
@@ -1527,9 +1543,11 @@ AppDispatcher.register(function (action) {
           Boolean(state.autopropagatedFrom),
         )
       })
-      untagged.forEach(({sid}) =>
-        SegmentStore.emitChange(SegmentConstants.SET_SEGMENT_TAGGED, sid),
-      )
+      untagged
+        .filter(({sid}) => SegmentStore.getSegmentByIdToJS(sid)?.tagged)
+        .forEach(({sid}) =>
+          SegmentStore.emitChange(SegmentConstants.SET_SEGMENT_TAGGED, sid),
+        )
       SegmentStore.emitChange(
         SegmentConstants.RENDER_SEGMENTS,
         SegmentStore._segments,

@@ -1,3 +1,5 @@
+import SHA256 from 'crypto-js/sha256'
+
 /**
  * What real-time segment sync remembers for the life of the page. Kept apart from segmentSync.js,
  * which imports the save queue, so that the save queue can record its own as_of without a circular
@@ -6,8 +8,9 @@
 
 // The newest as_of applied to each whole segment id: an event at or before it is stale
 const lastAsOf = new Map()
-// sha256 of every id_client this tab has had. The id changes on each reconnect, and a save still in
-// flight carries the old one: forgetting it would make that save's echo look like another user's.
+// sha256 of every id_client this tab has had. The id is stable across reconnects; a new one comes only
+// if the socket listener mounts again, and a save still in flight then carries the old one: forgetting
+// it would make that save's echo look like another user's.
 const ownOrigins = new Set()
 
 const wholeSegmentId = (sid) => String(sid).split('-')[0]
@@ -25,22 +28,14 @@ export const recordAsOf = (sid, asOf) => {
 export const hasOwnOrigin = (origin) =>
   typeof origin === 'string' && ownOrigins.has(origin)
 
-const toHex = (buffer) =>
-  Array.from(new Uint8Array(buffer))
-    .map((byte) => byte.toString(16).padStart(2, '0'))
-    .join('')
-
 /**
  * Adds the sha256 of a new id_client to the tab's own origins. The server sends the hash, never the
- * raw id, because the raw id is the name of the tab's private room.
+ * raw id, because the raw id is the name of the tab's private room. crypto-js rather than SubtleCrypto,
+ * which browsers withhold from pages served over plain http.
  */
-export const registerClientId = async (clientId) => {
-  if (!clientId || !globalThis.crypto?.subtle) return
-  const digest = await globalThis.crypto.subtle.digest(
-    'SHA-256',
-    new TextEncoder().encode(String(clientId)),
-  )
-  ownOrigins.add(toHex(digest))
+export const registerClientId = (clientId) => {
+  if (!clientId) return
+  ownOrigins.add(SHA256(String(clientId)).toString())
 }
 
 /** Test helper: forget everything. */

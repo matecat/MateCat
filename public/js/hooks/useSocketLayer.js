@@ -32,7 +32,6 @@ const useSocketLayer = (
   // Set when the connection drops: the retry timer clears retryingInterval before it reconnects, so
   // that ref cannot tell a reconnection from the first connection
   const wasDisconnected = useRef(false)
-  const hasConnected = useRef(false)
 
   const dispatchEventNotification = (type, payload) => {
     const event = new CustomEvent(type, {detail: payload})
@@ -57,8 +56,9 @@ const useSocketLayer = (
   }
 
   const reconnect = () => {
-    // A first connection that fails and is retried is not a reconnection: nothing was missed yet
-    if (hasConnected.current) wasDisconnected.current = true
+    // A retry after a failed first connection counts too: the page loaded its segments before the
+    // socket was up, so writes made meanwhile were missed
+    wasDisconnected.current = true
     eventHandlers['disconnected'] ? eventHandlers['disconnected']() : null
     // Attempt to reconnect every 5 seconds
     if (!retryingInterval.current) {
@@ -88,7 +88,6 @@ const useSocketLayer = (
         clearTimeout(retryingInterval.current) // Clear the timeout if it was active
         retryingInterval.current = null
       }
-      hasConnected.current = true
       if (wasDisconnected.current) {
         wasDisconnected.current = false
         eventHandlers['reconnected'] ? eventHandlers['reconnected']() : null

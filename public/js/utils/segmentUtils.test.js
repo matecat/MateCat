@@ -323,6 +323,22 @@ test('createSetTranslationRequest builds the payload from segment, config, and c
   })
 })
 
+test('createSetTranslationRequest names this tab with the client id from config', () => {
+  SegmentStore.getStartEditTime.mockReturnValue(0)
+  global.config.id_client = 'client-abc'
+
+  const request = SegmentUtils.createSetTranslationRequest({
+    translation: 'hola',
+    segment: 'hello',
+    original_sid: 1,
+    sid: 1,
+    status: 'DRAFT',
+    splitted: false,
+  })
+
+  expect(request.client_id).toBe('client-abc')
+})
+
 test('createSetTranslationRequest merges split translations and statuses when the segment is split', () => {
   SegmentStore.getStartEditTime.mockReturnValue(0)
   SegmentStore.getSegmentsInSplit.mockReturnValue([

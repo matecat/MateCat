@@ -144,6 +144,7 @@ beforeEach(async () => {
     password: 'translate-pw',
     currentPassword: 'translate-pw',
     revisionNumber: undefined,
+    isReview: false,
     status_labels: {NEW: 'new', DRAFT: 'draft'},
   }
   resetSegmentSync()
@@ -261,6 +262,17 @@ describe('segments_updated', () => {
     expect(segment('101').revision_number).toBe(2)
   })
 
+  it('keeps tag projection on for a draft that is still without tags', () => {
+    setSegmentFlag('101', 'tagged', false)
+    jest
+      .spyOn(SegmentStore, 'hasSegmentTagProjectionEnabled')
+      .mockReturnValue(true)
+
+    handleSegmentsUpdated(event())
+
+    expect(segment('101').tagged).toBe(false)
+  })
+
   it('tells the source view of a segment shown untagged to put its tags back', () => {
     setSegmentFlag('101', 'tagged', false)
     const onTagged = jest.fn()
@@ -286,6 +298,41 @@ describe('segments_updated', () => {
     )
 
     expect(segment('101').translation).toBe('Old 101')
+  })
+
+  it('refreshes the statistics when its own propagation wrote only segments not loaded here', () => {
+    handleSegmentsUpdated(
+      event({
+        origin: ownOrigin,
+        action: 'propagation',
+        segments: [{...event().segments[0], sid: '150'}],
+      }),
+    )
+    jest.advanceTimersByTime(1000)
+
+    expect(CatToolActions.updateFooterStatistics).toHaveBeenCalledTimes(1)
+  })
+
+  it('closes the conflict notice when a newer change is applied to the segment', () => {
+    jest.spyOn(notificationActions, 'removeNotification')
+    setSegmentFlag('101', 'opened', true)
+    setSegmentFlag('101', 'modified', true)
+    setSegmentFlag('101', 'translation', 'My unsaved text')
+    handleSegmentsUpdated(event())
+    // The user undoes the typing and stays on the segment
+    setSegmentFlag('101', 'translation', segment('101').savedTranslation)
+
+    handleSegmentsUpdated(
+      event({
+        as_of: '2026-12-14 10:00:05.000000',
+        segments: [{...event().segments[0], translation: 'Newer 101'}],
+      }),
+    )
+
+    expect(segment('101').translation).toBe('Newer 101')
+    expect(notificationActions.removeNotification).toHaveBeenCalledWith({
+      uid: 'remote-change-101',
+    })
   })
 
   it("refreshes the statistics for the echo of this tab's own propagation", () => {
@@ -433,6 +480,47 @@ describe('segments_updated', () => {
         // The user has typed in the open segment
         setSegmentFlag('101', 'modified', true)
         setSegmentFlag('101', 'translation', 'My unsaved text')
+      })
+
+      it('can be reached with the keyboard', () => {
+        handleSegmentsUpdated(event())
+
+        render(<p>{conflictNotice().text}</p>)
+
+        expect(
+          screen.getByRole('button', {name: 'Load new version'}),
+        ).toHaveAttribute('tabindex', '0')
+      })
+
+      it('keeps what the user typed after clicking, while the version was loading', async () => {
+        mswServer.use(
+          http.post('/api/app/get-segments', () => {
+            // The user types again while the request is on its way
+            setSegmentFlag('101', 'translation', 'Typed after the click')
+            return HttpResponse.json({
+              errors: [],
+              data: {
+                where: 'center',
+                files: {
+                  1: {
+                    segments: [
+                      makeSegment(101, {translation: 'Server version'}),
+                    ],
+                  },
+                },
+              },
+            })
+          }),
+        )
+        handleSegmentsUpdated(event())
+
+        const loaded = await loadLatestVersion('101')
+
+        expect(loaded).toBe(false)
+        expect(segment('101').translation).toBe('Typed after the click')
+        expect(notificationTitles()).not.toContain(
+          "Couldn't load the new version",
+        )
       })
 
       it('replaces the open segment with what the server holds now', async () => {
@@ -643,6 +731,10 @@ describe('segment_issues_updated', () => {
     ...overrides,
   })
 
+  beforeEach(() => {
+    config.isReview = true
+  })
+
   it('refreshes the issues of the segment once for a burst of messages', () => {
     handleSegmentIssuesUpdated(issuesEvent({id_issue: 5}))
     handleSegmentIssuesUpdated(issuesEvent({id_issue: 6}))
@@ -651,6 +743,26 @@ describe('segment_issues_updated', () => {
     expect(SegmentActions.getSegmentVersionsIssues).toHaveBeenCalledTimes(1)
     expect(SegmentActions.getSegmentVersionsIssues).toHaveBeenCalledWith('101')
     expect(CatToolActions.reloadQualityReport).toHaveBeenCalledTimes(1)
+  })
+
+  it('reloads the quality report once for a burst on several segments', () => {
+    // A bulk approve deletes the issues of every segment it changes, one message each
+    handleSegmentIssuesUpdated(issuesEvent({id_segment: '100'}))
+    handleSegmentIssuesUpdated(issuesEvent({id_segment: '101'}))
+    jest.advanceTimersByTime(500)
+
+    expect(SegmentActions.getSegmentVersionsIssues).toHaveBeenCalledTimes(2)
+    expect(CatToolActions.reloadQualityReport).toHaveBeenCalledTimes(1)
+  })
+
+  it('fetches nothing on a translate page, which shows no issues', () => {
+    config.isReview = false
+
+    handleSegmentIssuesUpdated(issuesEvent())
+    jest.advanceTimersByTime(500)
+
+    expect(SegmentActions.getSegmentVersionsIssues).not.toHaveBeenCalled()
+    expect(CatToolActions.reloadQualityReport).not.toHaveBeenCalled()
   })
 
   it("ignores the echo of this tab's own issue change", () => {
@@ -716,6 +828,61 @@ describe('resync after a reconnect', () => {
 
     expect(segment('100').translation).toBe('Changed while offline')
     expect(segment('101').translation).toBe('My unsaved text')
+  })
+
+  it('does not put back an older text over a live update that came in during the read', async () => {
+    mswServer.use(
+      http.post('/api/app/get-segments', () => {
+        // Read by the server before this live update was written
+        handleSegmentsUpdated(
+          event({
+            segments: [
+              {...event().segments[0], sid: '100', translation: 'Live update'},
+            ],
+          }),
+        )
+        return HttpResponse.json({
+          errors: [],
+          data: {
+            where: 'center',
+            files: {
+              1: {segments: [makeSegment(100, {translation: 'Older read'})]},
+            },
+          },
+        })
+      }),
+    )
+
+    await resyncLoadedSegments()
+
+    expect(segment('100').translation).toBe('Live update')
+  })
+
+  it('refreshes the issues and the quality report on a revise page', async () => {
+    config.isReview = true
+
+    await resyncLoadedSegments()
+
+    await waitFor(() =>
+      expect(CatToolActions.reloadQualityReport).toHaveBeenCalledTimes(1),
+    )
+  })
+
+  it('closes the conflict notice of a segment it brings up to date', async () => {
+    jest.spyOn(notificationActions, 'removeNotification')
+    setSegmentFlag('101', 'opened', true)
+    setSegmentFlag('101', 'modified', true)
+    setSegmentFlag('101', 'translation', 'My unsaved text')
+    handleSegmentsUpdated(event())
+    // The user undoes the typing, without leaving the segment
+    setSegmentFlag('101', 'translation', segment('101').savedTranslation)
+
+    await resyncLoadedSegments()
+
+    expect(segment('101').translation).toBe('Also changed')
+    expect(notificationActions.removeNotification).toHaveBeenCalledWith({
+      uid: 'remote-change-101',
+    })
   })
 
   it('warns about the segment being edited when it changed while the socket was down', async () => {
@@ -797,6 +964,64 @@ describe('a segment split or merged in another tab', () => {
     )
   })
 
+  it('reads the segment again when a second split arrives during the first read', async () => {
+    const threeParts = ['One', 'Two', 'Three'].join(
+      splittedTranslationPlaceholder,
+    )
+    const threePartSegment = makeSegment(101, {
+      segment: ['S a', 'S b', 'S c'].join(splittedTranslationPlaceholder),
+      translation: threeParts,
+      target_chunk_lengths: {
+        len: [0, 3, 6],
+        statuses: ['TRANSLATED', 'TRANSLATED', 'TRANSLATED'],
+      },
+    })
+    let calls = 0
+    mswServer.use(
+      http.post('/api/app/get-segments', () => {
+        calls += 1
+        if (calls === 1) {
+          // Split again in the other tab while this read is on its way
+          handleSegmentsUpdated(
+            event({
+              as_of: '2026-12-14 10:00:05.000000',
+              segments: [{...event().segments[0], translation: threeParts}],
+            }),
+          )
+        }
+        const segment =
+          calls === 1
+            ? makeSegment(101, {
+                segment: splitSource,
+                translation: splitTranslation,
+                target_chunk_lengths: {
+                  len: [0, 12],
+                  statuses: ['TRANSLATED', 'TRANSLATED'],
+                },
+              })
+            : threePartSegment
+        return HttpResponse.json({
+          errors: [],
+          data: {where: 'center', files: {1: {segments: [segment]}}},
+        })
+      }),
+    )
+
+    handleSegmentsUpdated(splitEvent())
+
+    await waitFor(() => expect(segment('101-3')?.translation).toBe('Three'))
+    expect(calls).toBe(2)
+  })
+
+  it('drops the old segment from the bulk selection', async () => {
+    SegmentStore.segmentsInBulk = ['101', '100']
+
+    handleSegmentsUpdated(splitEvent())
+
+    await waitFor(() => expect(segment('101-1')?.translation).toBe('Part one'))
+    expect(SegmentStore.segmentsInBulk).toEqual(['100'])
+  })
+
   it('shows the new parts in place of the old segment', async () => {
     handleSegmentsUpdated(splitEvent())
 
@@ -829,6 +1054,28 @@ describe('a segment split or merged in another tab', () => {
   })
 })
 
+describe('a page served over plain http', () => {
+  it("still recognises this tab's own echo, with no SubtleCrypto", async () => {
+    const {crypto} = globalThis
+    Object.defineProperty(globalThis, 'crypto', {value: {}, configurable: true})
+    resetSegmentSyncState()
+    await registerClientId(OWN_CLIENT_ID)
+    Object.defineProperty(globalThis, 'crypto', {
+      value: crypto,
+      configurable: true,
+    })
+    setSegmentFlag('101', 'opened', true)
+    setSegmentFlag('101', 'modified', true)
+    setSegmentFlag('101', 'translation', 'My unsaved text')
+
+    handleSegmentsUpdated(event({origin: ownOrigin}))
+
+    expect(notificationTitles()).not.toContain(
+      'Conflicting edit on this segment',
+    )
+  })
+})
+
 describe('the conflict notice for a TM pre-translation', () => {
   it('says the segment was pre-translated', () => {
     setSegmentFlag('101', 'opened', true)
@@ -843,6 +1090,25 @@ describe('the conflict notice for a TM pre-translation', () => {
     render(<p>{notice.text}</p>)
     expect(screen.getByText(/has just been pre-translated/)).toBeInTheDocument()
     expect(screen.queryByText(/Someone else/)).not.toBeInTheDocument()
+  })
+})
+
+describe('a change by a user who is not logged in', () => {
+  it('is worded as someone else, and announces co-editing', () => {
+    setSegmentFlag('101', 'opened', true)
+    setSegmentFlag('101', 'modified', true)
+    setSegmentFlag('101', 'translation', 'My unsaved text')
+
+    handleSegmentsUpdated(event({actor: null}))
+
+    const notice = CatToolActions.addNotification.mock.calls
+      .map(([n]) => n)
+      .find((n) => n.title === 'Conflicting edit on this segment')
+    render(<p>{notice.text}</p>)
+    expect(
+      screen.getByText(/Someone else has just changed/),
+    ).toBeInTheDocument()
+    expect(notificationTitles()).toContain('Co-editing in progress')
   })
 })
 

@@ -7,6 +7,15 @@ import SegmentActions from '../actions/SegmentActions'
 import TranslationMatches from '../components/segments/utils/translationMatches'
 import UserActions from '../actions/UserActions'
 import Cookies from 'js-cookie'
+import SHA256 from 'crypto-js/sha256'
+import {http, HttpResponse} from 'msw'
+import {waitFor} from '@testing-library/react'
+import {mswServer} from '../../mocks/mswServer'
+import AppDispatcher from '../stores/AppDispatcher'
+import SegmentConstants from '../constants/SegmentConstants'
+import SegmentStore from '../stores/SegmentStore'
+import {resetSegmentSync} from './segmentSync'
+import {hasOwnOrigin, resetSegmentSyncState} from './segmentSyncState'
 import {ApplicationWrapperContext} from '../components/common/ApplicationWrapper/ApplicationWrapperContext'
 
 jest.mock('../hooks/useSocketLayer', () => ({
@@ -244,6 +253,122 @@ describe('SocketListener', () => {
           type: 'warning',
         }),
       )
+    })
+  })
+
+  describe('segment sync', () => {
+    const segmentsUpdated = {
+      _type: 'segments_updated',
+      action: 'set_translation',
+      action_id: 'a1',
+      batch: {index: 1, total: 1},
+      id_job: 7,
+      job_first_segment: 100,
+      job_last_segment: 199,
+      origin: 'someone-elses-hash',
+      actor: {uid: 2, full_name: 'Other translator'},
+      as_of: '2026-12-14 10:00:00.000001',
+      segments: [],
+    }
+
+    beforeEach(() => {
+      global.config = {
+        ...global.config,
+        basepath: '/',
+        id_job: '7',
+        first_job_segment: '100',
+        password: 'translate-pw',
+        source_code: 'it-IT',
+        target_code: 'en-GB',
+        tag_projection_languages: {},
+      }
+      resetSegmentSync()
+      resetSegmentSyncState()
+      SegmentStore.removeAllSegments()
+    })
+
+    test('the editor, which has a job password, follows the writes of other people', () => {
+      renderComponent({jobPassword: 'translate-pw'})
+
+      eventHandlers.segments_updated(segmentsUpdated)
+
+      expect(CatToolActions.addNotification).toHaveBeenCalledWith(
+        expect.objectContaining({uid: 'co-editing-in-progress'}),
+      )
+    })
+
+    test('a page without a job password ignores them', () => {
+      renderComponent()
+
+      eventHandlers.segments_updated(segmentsUpdated)
+
+      expect(CatToolActions.addNotification).not.toHaveBeenCalled()
+    })
+
+    describe('after a reconnection', () => {
+      let requested
+
+      beforeEach(() => {
+        requested = 0
+        mswServer.use(
+          http.post('*/api/app/get-segments', () => {
+            requested++
+            return HttpResponse.json({files: {}})
+          }),
+        )
+        AppDispatcher.dispatch({
+          actionType: SegmentConstants.ADD_SEGMENTS,
+          segments: [
+            {
+              jid: '7',
+              id_file: '1',
+              sid: '100',
+              segment: 'Source',
+              segment_hash: 'hash100',
+              translation: 'Target',
+              status: 'TRANSLATED',
+              warning: '0',
+              source_chunk_lengths: [],
+              target_chunk_lengths: {len: [0], statuses: ['TRANSLATED']},
+              readonly: 'false',
+              autopropagated_from: '0',
+              repetitions_in_chunk: '1',
+              notes: null,
+              version_number: '0',
+              metadata: [],
+            },
+          ],
+          where: 'center',
+        })
+      })
+
+      test('the editor reads the loaded segments again', async () => {
+        renderComponent({jobPassword: 'translate-pw'})
+
+        eventHandlers.reconnected()
+
+        await waitFor(() => expect(requested).toBe(1))
+      })
+
+      test('a page without a job password does not', async () => {
+        renderComponent()
+
+        eventHandlers.reconnected()
+        // Gives a request that was wrongly sent the time to leave
+        await new Promise((resolve) => setTimeout(resolve, 50))
+
+        expect(requested).toBe(0)
+      })
+    })
+
+    test('the ack makes this tab recognise the echo of its own writes', () => {
+      renderComponent({jobPassword: 'translate-pw'})
+      const ownOrigin = SHA256('client-abc').toString()
+      expect(hasOwnOrigin(ownOrigin)).toBe(false)
+
+      eventHandlers.ack({clientId: 'client-abc', serverVersion: 42})
+
+      expect(hasOwnOrigin(ownOrigin)).toBe(true)
     })
   })
 })

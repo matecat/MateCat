@@ -60,6 +60,24 @@ test('prefers explicit idJob and password over config defaults', async () => {
   expect(form.get('password')).toBe('other')
 })
 
+test('sends the client id of this tab only when one is set', async () => {
+  const forms = []
+  mswServer.use(
+    http.post(url, async ({request}) => {
+      forms.push(await request.formData())
+      return HttpResponse.json({total: 0})
+    }),
+  )
+
+  config.id_client = 'client-abc'
+  await replaceAllIntoSegments({replace: 'x'})
+  delete config.id_client
+  await replaceAllIntoSegments({replace: 'x'})
+
+  expect(forms[0].get('client_id')).toBe('client-abc')
+  expect(forms[1].get('client_id')).toBeNull()
+})
+
 test('rejects with the response on a non-ok status', async () => {
   mswServer.use(http.post(url, () => new HttpResponse(null, {status: 500})))
 
