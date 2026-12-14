@@ -22,7 +22,7 @@ const AlertModal = ({
     <div className="message-modal">
       <div className="matecat-modal-middle">
         <div className={'modal-grid alert_modal'}>
-          <div className="matecat-modal-body" style={{fontSize: '18px'}}>
+          <div className="matecat-modal-body">
             {typeof text === 'string' ? (
               <p dangerouslySetInnerHTML={allowHTML(text)} />
             ) : (

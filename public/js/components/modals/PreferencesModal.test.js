@@ -178,9 +178,9 @@ test('reset password link only shows when the user has a password, and triggers 
 test('clicking Logout calls the context logout function', async () => {
   const logout = jest.fn()
   renderModal({logout})
-  await waitFor(() => screen.getByText('Logout'))
+  await waitFor(() => screen.getByText('Log out'))
 
-  fireEvent.click(screen.getByText('Logout'))
+  fireEvent.click(screen.getByText('Log out'))
   expect(logout).toHaveBeenCalledTimes(1)
 })
 
@@ -220,9 +220,7 @@ test('canceling the name edit restores the original values without calling the A
   const [firstNameInput] = screen.getAllByRole('textbox')
   fireEvent.change(firstNameInput, {target: {value: 'Changed'}})
 
-  const buttons = screen.getAllByRole('button')
-  const cancelIconButton = buttons[buttons.length - 1]
-  fireEvent.click(cancelIconButton)
+  fireEvent.click(screen.getByTestId('cancel-edit-name'))
 
   expect(screen.getByText('John Doe')).toBeInTheDocument()
   expect(modifyUserInfo).not.toHaveBeenCalled()

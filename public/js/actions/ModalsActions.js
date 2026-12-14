@@ -56,8 +56,8 @@ let ModalsActions = {
   },
   openPreferencesModal: ({showGDriveMessage = false} = {}) => {
     const style = {
-      width: '700px',
-      maxWidth: '700px',
+      width: '560px',
+      maxWidth: '560px',
     }
     ModalsActions.showModalComponent(
       MODAL_KEY.PREFERENCES,

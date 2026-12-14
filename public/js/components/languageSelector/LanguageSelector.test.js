@@ -40,23 +40,28 @@ describe('LanguageSelector', () => {
 
   test('renders the from-language name and the target-language search', () => {
     const {container} = renderComponent()
-    expect(container.querySelector('.language-from')).toHaveTextContent(
-      /Italian/,
-    )
     expect(
-      container.querySelector('.language-search .tag'),
-    ).toHaveTextContent(/French/)
+      container.querySelector('.matecat-modal-supporting'),
+    ).toHaveTextContent('From: Italian')
+    expect(container.querySelector('.language-search .tag')).toHaveTextContent(
+      /French/,
+    )
   })
 
   test('shows the selected-language count in the footer', () => {
     renderComponent()
-    expect(screen.getByText('1')).toBeInTheDocument()
-    expect(screen.getByText('Language selected')).toBeInTheDocument()
+    expect(screen.getByText('1 language selected')).toBeInTheDocument()
   })
 
   test('pluralizes the footer label when 0 or more than 1 language is selected', () => {
     renderComponent({selectedLanguagesFromDropdown: ['fr-FR', 'de-DE']})
-    expect(screen.getByText('Languages selected')).toBeInTheDocument()
+    expect(screen.getByText('2 languages selected')).toBeInTheDocument()
+  })
+
+  test('clicking "Cancel" calls onClose', () => {
+    const {props} = renderComponent()
+    fireEvent.click(screen.getByRole('button', {name: 'Cancel'}))
+    expect(props.onClose).toHaveBeenCalled()
   })
 
   test('clicking the modal overlay calls onClose', () => {
@@ -93,7 +98,7 @@ describe('LanguageSelector', () => {
     ])
   })
 
-  test('the uncheck-all icon appears only when at least one language is selected, and clicking it resets the selection', () => {
+  test('the clear-all button appears only when at least one language is selected, and clicking it resets the selection', () => {
     const {container} = renderComponent()
     expect(container.querySelector('.uncheck-all')).toBeInTheDocument()
     fireEvent.click(container.querySelector('.uncheck-all'))
@@ -106,7 +111,7 @@ describe('LanguageSelector', () => {
       (el) => el.textContent.includes('German'),
     )
     fireEvent.click(item)
-    expect(container.querySelector('.badge')).toHaveTextContent('1')
+    expect(screen.getByText('1 language selected')).toBeInTheDocument()
   })
 
   test('shows recently used languages from localStorage and applies them on click', () => {
@@ -114,12 +119,12 @@ describe('LanguageSelector', () => {
     renderComponent({selectedLanguagesFromDropdown: []})
     expect(screen.getByText('Recently used:')).toBeInTheDocument()
     fireEvent.click(screen.getByText('German', {selector: '.language-name'}))
-    expect(screen.getByText('1')).toBeInTheDocument()
+    expect(screen.getByText('1 language selected')).toBeInTheDocument()
   })
 
   test('shows the "All languages" reset button while a search query is active, and it clears the query', () => {
     renderComponent()
-    fireEvent.change(screen.getByPlaceholderText('Search...'), {
+    fireEvent.change(screen.getByPlaceholderText('Search languages…'), {
       target: {value: 'ger'},
     })
     expect(screen.getByText('All languages')).toBeInTheDocument()

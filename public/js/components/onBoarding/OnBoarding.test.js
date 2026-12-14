@@ -33,7 +33,9 @@ jest.mock('../../utils/commonUtils', () => ({
 jest.mock('../../api/loginUser', () => ({loginUser: jest.fn()}))
 jest.mock('../../api/registerUser', () => ({registerUser: jest.fn()}))
 jest.mock('../../api/resetPasswordUser', () => ({resetPasswordUser: jest.fn()}))
-jest.mock('../../api/setNewUserPassword', () => ({setNewUserPassword: jest.fn()}))
+jest.mock('../../api/setNewUserPassword', () => ({
+  setNewUserPassword: jest.fn(),
+}))
 jest.mock('../../api/forgotPassword', () => ({forgotPassword: jest.fn()}))
 jest.mock('../../api/resendEmailConfirmation', () => ({
   resendEmailConfirmation: jest.fn(),
@@ -68,14 +70,9 @@ describe('OnBoarding', () => {
     expect(screen.queryByLabelText('Current password')).not.toBeInTheDocument()
   })
 
-  test('does not render the back button outside the forgotPassword step', () => {
-    const {container} = render(<OnBoarding />)
-    expect(container.querySelector('.button-back')).not.toBeInTheDocument()
-  })
-
-  test('renders the back button on the forgotPassword step and returns to Login', () => {
-    const {container} = render(<OnBoarding step="forgotPassword" />)
-    fireEvent.click(container.querySelector('.button-back'))
+  test('"Back to sign in" on the forgotPassword step returns to Login', () => {
+    render(<OnBoarding step="forgotPassword" />)
+    fireEvent.click(screen.getByRole('button', {name: 'Back to sign in'}))
     expect(screen.getByText('Sign in to Matecat')).toBeInTheDocument()
   })
 
@@ -116,9 +113,16 @@ describe('OnBoarding', () => {
     // duration of the assertion so the expected error doesn't leak into
     // the test run's console output.
     jest.useFakeTimers()
-    const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {})
+    const consoleError = jest
+      .spyOn(console, 'error')
+      .mockImplementation(() => {})
     let closed = false
-    window.open = jest.fn(() => ({focus: jest.fn(), get closed() { return closed }}))
+    window.open = jest.fn(() => ({
+      focus: jest.fn(),
+      get closed() {
+        return closed
+      },
+    }))
     const {container} = render(<OnBoarding />)
     fireEvent.click(container.querySelector('.login-social-buttons button'))
     closed = true
@@ -138,7 +142,9 @@ describe('OnBoarding', () => {
     // socialLogin must bail out before touching newWindow.focus or starting
     // the closed-window polling interval.
     jest.useFakeTimers()
-    const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {})
+    const consoleError = jest
+      .spyOn(console, 'error')
+      .mockImplementation(() => {})
     window.open = jest.fn(() => null)
     const {container} = render(<OnBoarding />)
     // The social buttons are icon-only, with no accessible name to query by.

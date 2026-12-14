@@ -4,6 +4,7 @@ import {EMAIL_PATTERN} from '../../constants/Constants'
 import {INPUT_TYPE, Input} from '../common/Input/Input'
 import {
   BUTTON_HTML_TYPE,
+  BUTTON_MODE,
   BUTTON_SIZE,
   BUTTON_TYPE,
   Button,
@@ -31,35 +32,38 @@ const ForgotPassword = () => {
       })
   }
 
+  const goToLogin = () => setStep(ONBOARDING_STEP.LOGIN)
+
   return (
     <div className="forgotpassword-component">
-      <h2>Forgot password</h2>
       {showSuccess ? (
         <>
-          <p>
-            Success! Check your email and click the link to reset your password.
-          </p>
-          <div className="forgotpassword-form">
-            <Button
-              type={BUTTON_TYPE.PRIMARY}
-              size={BUTTON_SIZE.MEDIUM}
-              htmlType={BUTTON_HTML_TYPE.SUBMIT}
-              onClick={() => setStep(ONBOARDING_STEP.LOGIN)}
-            >
+          <div className="forgotpassword-header">
+            <h2>Forgot password</h2>
+            <p>
+              Success! Check your email and click the link to reset your
+              password.
+            </p>
+          </div>
+          <div className="forgotpassword-footer">
+            <Button type={BUTTON_TYPE.PRIMARY} onClick={goToLogin}>
               Back to sign in
             </Button>
           </div>
         </>
       ) : (
-        <>
-          <p>
-            Enter your email address below and we’ll send you a password reset
-            link.
-          </p>
-          <form
-            className="forgotpassword-form"
-            onSubmit={handleSubmit(handleFormSubmit)}
-          >
+        <form
+          className="forgotpassword-form"
+          onSubmit={handleSubmit(handleFormSubmit)}
+        >
+          <div className="forgotpassword-header">
+            <h2>Forgot password</h2>
+            <p>
+              Enter your email address and we&apos;ll send you a link to reset
+              your password.
+            </p>
+          </div>
+          <div className="forgotpassword-body">
             <fieldset>
               <Controller
                 control={control}
@@ -79,23 +83,32 @@ const ForgotPassword = () => {
                   <Input
                     type={INPUT_TYPE.EMAIL}
                     label="Email"
+                    placeholder="Enter your email"
                     {...{name, value, onChange, error}}
                   />
                 )}
               />
             </fieldset>
+            {errorMessage && (
+              <span className="form-errorMessage">{errorMessage}</span>
+            )}
+          </div>
+          <div className="forgotpassword-footer">
+            <Button
+              type={BUTTON_TYPE.DEFAULT}
+              mode={BUTTON_MODE.GHOST}
+              onClick={goToLogin}
+            >
+              Back to sign in
+            </Button>
             <Button
               type={BUTTON_TYPE.PRIMARY}
-              size={BUTTON_SIZE.MEDIUM}
               htmlType={BUTTON_HTML_TYPE.SUBMIT}
             >
               Send link
             </Button>
-            {errorMessage && (
-              <span className="form-errorMessage">{errorMessage}</span>
-            )}
-          </form>
-        </>
+          </div>
+        </form>
       )}
     </div>
   )

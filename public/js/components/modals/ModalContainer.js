@@ -73,20 +73,18 @@ export const ModalContainer = ({
       <div className="matecat-modal-content" style={styleContainer}>
         {showHeader && (
           <div className="matecat-modal-header">
-            <div className="modal-logo" />
-
-            <div>
-              <h2>{title}</h2>
-            </div>
+            <h2>{title}</h2>
             {!isCloseButtonDisabled && (
               <Button
                 type={BUTTON_TYPE.ICON}
                 size={BUTTON_SIZE.ICON_STANDARD}
                 mode={BUTTON_MODE.GHOST}
                 onClick={handleClose}
+                className="matecat-modal-close"
+                className="matecat-modal-close"
                 data-testid="close-button"
               >
-                <IconClose size={20} />
+                <IconClose size={24} />
               </Button>
             )}
           </div>

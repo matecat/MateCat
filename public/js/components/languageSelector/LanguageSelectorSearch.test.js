@@ -27,7 +27,7 @@ describe('LanguageSelectorSearch', () => {
   // instances, so this is the only test allowed to dispatch it.
   test('resets highlight when clicking outside (document mousedown)', () => {
     const {container} = renderComponent()
-    const input = screen.getByPlaceholderText('Search...')
+    const input = screen.getByPlaceholderText('Search languages…')
 
     fireEvent.keyDown(input, {key: 'Backspace'})
     expect(container.querySelector('.tag.highlightDelete')).toBeInTheDocument()
@@ -52,7 +52,7 @@ describe('LanguageSelectorSearch', () => {
 
   test('typing in the search input calls onQueryChange', () => {
     const {props} = renderComponent()
-    const input = screen.getByPlaceholderText('Search...')
+    const input = screen.getByPlaceholderText('Search languages…')
     fireEvent.change(input, {target: {value: 'ita'}})
     expect(props.onQueryChange).toHaveBeenCalledWith('ita')
   })
@@ -69,7 +69,7 @@ describe('LanguageSelectorSearch', () => {
 
   test('first backspace on an empty input highlights the last tag without deleting it', () => {
     const {container, props} = renderComponent()
-    const input = screen.getByPlaceholderText('Search...')
+    const input = screen.getByPlaceholderText('Search languages…')
 
     fireEvent.keyDown(input, {key: 'Backspace'})
 
@@ -81,24 +81,28 @@ describe('LanguageSelectorSearch', () => {
 
   test('second consecutive backspace deletes the last selected language', () => {
     const {container, props} = renderComponent()
-    const input = screen.getByPlaceholderText('Search...')
+    const input = screen.getByPlaceholderText('Search languages…')
 
     fireEvent.keyDown(input, {key: 'Backspace'})
     fireEvent.keyDown(input, {key: 'Backspace'})
 
     expect(props.onDeleteLanguage).toHaveBeenCalledWith(languages[1])
-    expect(container.querySelector('.tag.highlightDelete')).not.toBeInTheDocument()
+    expect(
+      container.querySelector('.tag.highlightDelete'),
+    ).not.toBeInTheDocument()
   })
 
   test('highlight resets when the querySearch prop changes', () => {
     const {container, rerender, props} = renderComponent()
-    const input = screen.getByPlaceholderText('Search...')
+    const input = screen.getByPlaceholderText('Search languages…')
 
     fireEvent.keyDown(input, {key: 'Backspace'})
     expect(container.querySelector('.tag.highlightDelete')).toBeInTheDocument()
 
     rerender(<LanguageSelectorSearch {...props} querySearch="f" />)
 
-    expect(container.querySelector('.tag.highlightDelete')).not.toBeInTheDocument()
+    expect(
+      container.querySelector('.tag.highlightDelete'),
+    ).not.toBeInTheDocument()
   })
 })
