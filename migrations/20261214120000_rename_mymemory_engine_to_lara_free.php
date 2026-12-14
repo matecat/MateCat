@@ -14,7 +14,7 @@ class RenameMymemoryEngineToLaraFree extends AbstractMatecatMigration
         SET name = 'Lara (free)',
             description = 'Free version of Lara that adapts to your translation memories and learns from your corrections. For even better quality, upgrade to Lara to unlock glossaries, different translation styles and alternative translations. <a href="https://app.laratranslate.com/pricing" target="blank">Click here</a>.'
         WHERE id = 1
-          AND class_load = 'MyMemory';
+          AND class_load IN ('MyMemory', 'Utils\\Engines\\MyMemory');
         SQL,
     ];
 
@@ -24,7 +24,7 @@ class RenameMymemoryEngineToLaraFree extends AbstractMatecatMigration
         SET name = 'ModernMT Lite',
             description = 'Smart machine translation that learns from your corrections for enhanced quality and productivity thanks to ModernMT’s basic features.'
         WHERE id = 1
-          AND class_load = 'MyMemory';
+          AND class_load IN ('MyMemory', 'Utils\\Engines\\MyMemory');
         SQL,
     ];
 }
