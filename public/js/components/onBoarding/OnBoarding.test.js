@@ -61,7 +61,9 @@ describe('OnBoarding', () => {
 
   test('renders the PasswordReset step when step="passwordReset"', () => {
     render(<OnBoarding step="passwordReset" />)
-    expect(screen.getByText('Reset password')).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', {name: 'Reset password'}),
+    ).toBeInTheDocument()
     expect(screen.getByLabelText('Current password')).toBeInTheDocument()
   })
 
