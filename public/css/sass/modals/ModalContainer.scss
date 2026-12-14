@@ -70,8 +70,11 @@
   gap: 12px;
 }
 
-// An alert's text reads as the header's supporting text: 8px below the title
-.matecat-modal .matecat-modal-header:has(+ .matecat-modal-body .alert_modal) {
+// Text at the top of the body that reads as the header's supporting text:
+// 8px below the title
+.matecat-modal .matecat-modal-header:has(+ .matecat-modal-body .alert_modal),
+.matecat-modal
+  .matecat-modal-header:has(+ .matecat-modal-body .matecat-modal-supporting) {
   padding-bottom: 8px;
 }
 

@@ -1006,7 +1006,7 @@ const NewProject = () => {
                     SupportedFilesModal,
                     {supportedFiles: supportedFiles},
                     'Supported file formats',
-                    {width: '80%', maxWidth: '1400px'},
+                    {width: '90%', maxWidth: '720px'},
                   )
                 }}
               >
