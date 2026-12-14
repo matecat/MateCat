@@ -198,6 +198,50 @@ class EnginesV2ControllerTest extends AbstractTest
      * @throws Exception
      */
     #[Test]
+    public function listEngines_never_exposes_engine_credentials(): void
+    {
+        $lara = $this->makeEngine(9049021, 'Lara', 'Lara');
+        $lara->extra_parameters = (string)json_encode([
+            'Lara-AccessKeyId' => 'lara-id-9049021',
+            'Lara-AccessKeySecret' => 'lara-secret-9049021',
+            'MMT-License' => 'mmt-license-9049021',
+        ]);
+        $intento = $this->makeEngine(9049022, 'Intento', 'Intento');
+        $intento->extra_parameters = (string)json_encode([
+            'apikey' => 'intento-key-9049022',
+            'providerkey' => 'intento-provider-key-9049022',
+            'provider' => 'ai.text.translate.deepl.api',
+        ]);
+        $this->stubEngineRows([$lara, $intento]);
+
+        $captured = null;
+        $response = $this->createMock(Response::class);
+        $response->expects(self::once())
+            ->method('json')
+            ->with(self::callback(function ($payload) use (&$captured) {
+                $captured = $payload;
+
+                return is_array($payload);
+            }));
+        $this->reflector->getProperty('response')->setValue($this->controller, $response);
+
+        $this->controller->listEngines();
+
+        $json = (string)json_encode($captured);
+        foreach (['lara-id-9049021', 'lara-secret-9049021', 'mmt-license-9049021', 'intento-key-9049022', 'intento-provider-key-9049022'] as $secret) {
+            self::assertStringNotContainsString($secret, $json);
+        }
+        self::assertIsArray($captured);
+        self::assertSame([], $captured[0]['extra']);
+        self::assertSame(['provider' => 'ai.text.translate.deepl.api'], $captured[1]['extra']);
+    }
+
+    /**
+     * @throws ReflectionException
+     * @throws MockObjectException
+     * @throws Exception
+     */
+    #[Test]
     public function listEngines_renders_empty_payload_when_user_has_no_engines(): void
     {
         $this->stubEngineRows([]);
