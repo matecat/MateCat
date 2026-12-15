@@ -220,20 +220,41 @@ class SetTranslationController extends AbstractStatefulKleinController
         // Everything below reports work that is already durable, so it stays outside the scope where
         // the commit used to put it. The try/catch that used to wrap the whole method existed only to
         // roll back; the scope does that itself and re-throws the original.
-        //
-        // The hand-offs of the committed save come first, so a later failure cannot skip them. A
-        // broker failure still lets the TM contribution and the job completion run before it
-        // reaches the editor.
-        $this->publishSavedSegment((int)$new_translation->id_segment);
+        $this->response->json($this->finishCommittedSave($new_translation, $old_translation, $propagationTotal, $check));
+    }
+
+    /**
+     * The work that follows a committed save, and the response. The hand-offs of the save come
+     * first, so a later failure cannot skip them; a broker failure still lets the TM contribution
+     * and the job completion run before it reaches the editor.
+     *
+     * @return array<string, mixed>
+     * @throws AuthenticationError
+     * @throws EndQueueException
+     * @throws NotFoundException
+     * @throws ReQueueException
+     * @throws ReflectionException
+     * @throws ValidationError
+     * @throws Exception
+     * @throws DivisionByZeroError
+     * @throws TypeError
+     */
+    private function finishCommittedSave(
+        SegmentTranslationStruct $newTranslation,
+        SegmentTranslationStruct $oldTranslation,
+        PropagationResult $propagationTotal,
+        QA $check
+    ): array {
+        $this->publishSavedSegment($newTranslation->id_segment);
         try {
             $this->enqueuePropagation($propagationTotal);
         } finally {
-            $result = $this->buildResult($new_translation, $old_translation, $propagationTotal, $check);
+            $result = $this->buildResult($newTranslation, $oldTranslation, $propagationTotal, $check);
 
-            $this->finalizeTranslation($new_translation, $old_translation, $propagationTotal, $result);
+            $this->finalizeTranslation($newTranslation, $oldTranslation, $propagationTotal, $result);
         }
 
-        $this->response->json($result);
+        return $result;
     }
 
     /**

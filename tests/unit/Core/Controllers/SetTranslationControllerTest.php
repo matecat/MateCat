@@ -302,6 +302,131 @@ class SetTranslationControllerTest extends AbstractTest
     }
 
     /**
+     * After the commit: the other tabs, the repetitions, then the response, the TM contribution
+     * and the job completion.
+     */
+    #[Test]
+    public function finishCommittedSavePublishesEnqueuesAndBuildsTheResponse(): void
+    {
+        [$handler, $stomp] = RecordingStatefulStomp::handler();
+        $this->pointThePropagationQueueAt($handler);
+        $controller = $this->finishingController($this->expectsOneCommittedEvent());
+        $propagation = PropagationResult::empty()->withWorkerTask(['id_segment' => 42]);
+
+        $result = $this->getAccessibleMethod('finishCommittedSave')
+            ->invoke($controller, $this->savedTranslation(), $this->draftTranslation(), $propagation, $this->cleanCheck());
+
+        self::assertSame([42], $controller->notifier->calls[0]['segment_ids']);
+        self::assertCount(1, $stomp->sentMessages);
+        self::assertSame('OK', $result['data']);
+        self::assertSame($propagation, $result['propagation']);
+    }
+
+    /**
+     * The save is committed when the broker fails: the response, the TM contribution and the job
+     * completion still run before the failure reaches the editor.
+     */
+    #[Test]
+    public function finishCommittedSaveFinishesTheSaveBeforeABrokerFailureReachesTheEditor(): void
+    {
+        $this->pointThePropagationQueueAt(UnreachableStatefulStomp::handler()[0]);
+        $controller = $this->finishingController($this->expectsOneCommittedEvent());
+
+        try {
+            $this->getAccessibleMethod('finishCommittedSave')->invoke(
+                $controller,
+                $this->savedTranslation(),
+                $this->draftTranslation(),
+                PropagationResult::empty()->withWorkerTask(['id_segment' => 42]),
+                $this->cleanCheck(),
+            );
+        } catch (ConnectionException $e) {
+        }
+
+        self::assertInstanceOf(ConnectionException::class, $e ?? null, 'The broker failure must reach the editor');
+        self::assertSame([42], $controller->notifier->calls[0]['segment_ids']);
+    }
+
+    private function cleanCheck(): QA
+    {
+        $check = $this->createStub(QA::class);
+        $check->method('getWarnings')->willReturn([(object)['outcome' => 0]]);
+
+        return $check;
+    }
+
+    private function expectsOneCommittedEvent(): FeatureSet
+    {
+        $featureSet = $this->createMock(FeatureSet::class);
+        $featureSet->expects(self::once())->method('dispatch')
+            ->with(self::isInstanceOf(SetTranslationCommittedEvent::class))
+            ->willReturnArgument(0);
+
+        return $featureSet;
+    }
+
+    /**
+     * A controller holding a committed draft save of segment 42, as translate() leaves it.
+     */
+    private function finishingController(FeatureSet $featureSet): NotifyingSetTranslationController
+    {
+        $reflection = new ReflectionClass(NotifyingSetTranslationController::class);
+        $controller = $reflection->newInstanceWithoutConstructor();
+        $reflection->getProperty('database')->setValue($controller, obtainTestDatabase());
+        $controller->notifier = new RecordingSegmentsUpdatedNotifier(obtainTestDatabase(), LoggerFactory::getLogger());
+
+        $chunk = new \Model\Jobs\JobStruct();
+        $chunk->id = 9001;
+        $chunk->password = 'pw9001';
+        $chunk->new_words = 1;
+        $chunk->draft_words = 2;
+        $chunk->new_raw_words = 1;
+        $chunk->draft_raw_words = 2;
+
+        $this->setNamedProperty($controller, 'chunk', $chunk);
+        $this->setNamedProperty($controller, 'request', new Request(['client_id' => 'tab-1']));
+        $this->setNamedProperty($controller, 'userIsLogged', false);
+        $this->setNamedProperty($controller, 'user', new \Model\Users\UserStruct());
+        $this->setNamedProperty($controller, 'featureSet', $featureSet);
+        $this->setNamedProperty($controller, 'filter', MateCatFilter::getInstance(new FeatureSet(obtainTestDatabase()), 'en-US', 'it-IT', []));
+        $this->setProperty($controller, [
+            'chunk' => $chunk,
+            'project' => ['status_analysis' => 'DONE'],
+            'id_job' => '9001',
+            'password' => 'pw9001',
+            'id_segment' => '42',
+            'segment' => new SegmentStruct(),
+            'status' => TranslationStatus::STATUS_DRAFT,
+            'sourcePage' => SourcePages::SOURCE_PAGE_TRANSLATE,
+            'propagate' => false,
+            'context_before' => '',
+            'context_after' => '',
+        ]);
+
+        return $controller;
+    }
+
+    private function savedTranslation(): SegmentTranslationStruct
+    {
+        $translation = new SegmentTranslationStruct();
+        $translation->id_segment = 42;
+        $translation->status = TranslationStatus::STATUS_DRAFT;
+        $translation->translation = 'ciao';
+        $translation->translation_date = '2025-01-01 00:00:00';
+        $translation->version_number = 1;
+
+        return $translation;
+    }
+
+    private function draftTranslation(): SegmentTranslationStruct
+    {
+        $translation = new SegmentTranslationStruct();
+        $translation->status = TranslationStatus::STATUS_DRAFT;
+
+        return $translation;
+    }
+
+    /**
      * The repetitions are handed to the worker once the save has committed, by the controller that
      * owns the save: the DAO that builds the task cannot tell whether it is inside a transaction.
      */
@@ -3207,15 +3332,8 @@ class SetTranslationControllerTest extends AbstractTest
             'persistTranslation',
             // The commit is where the closure returns, so the anchor is the line that closes it.
             '});',
-            // The two hand-offs of the committed save: the other tabs, then the repetitions. Both
-            // after the commit, and before anything that could fail and skip them. A broker failure
-            // must not skip the TM contribution and the job completion either.
-            'publishSavedSegment(',
-            'enqueuePropagation(',
-            '} finally {',
-            'buildResult',
-            'finalizeTranslation',
-            '$this->response->json(',
+            // Everything after the commit, in its own method: see the finishCommittedSave tests.
+            '$this->response->json($this->finishCommittedSave(',
         ];
         $lastPos = 0;
         foreach ($expectedCalls as $call) {
