@@ -673,13 +673,13 @@ export const handleSegmentIssuesUpdated = (event) => {
   if (!isForOpenChunk(event)) return
   // The tab that changed the issue refreshed its panel from the response already
   if (hasOwnOrigin(event.origin)) return
+  // Issues are shown on revise pages only: a translate page has nothing to update or tell
+  if (!config.isReview) return
   // An issue always has an author: no actor here means a write this tab cannot attribute
   if (event.actor) {
     notifyCoEditing(event)
     markIssueChange(event)
   }
-  // Issues are shown, and the save path refreshes them, on revise pages only
-  if (!config.isReview) return
   const sid = wholeSegmentId(event.id_segment)
   // A status change that removed five issues sends five messages: refresh once
   clearTimeout(issuesTimers.get(sid))

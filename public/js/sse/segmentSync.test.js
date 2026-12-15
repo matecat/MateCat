@@ -1285,6 +1285,27 @@ describe('a change by a user who is not logged in', () => {
 })
 
 describe('an issue changed by someone else', () => {
+  beforeEach(() => {
+    config.isReview = true
+  })
+
+  it('tells and marks nothing on a translate page, which does not show issues', () => {
+    config.isReview = false
+    handleSegmentIssuesUpdated({
+      _type: 'segment_issues_updated',
+      action: 'add',
+      id_job: 7,
+      job_first_segment: 100,
+      origin: 'someone-elses-hash',
+      actor: {uid: 2, full_name: 'Reviser'},
+      id_segment: '101',
+      id_issue: 5,
+    })
+
+    expect(notificationTitles()).not.toContain('Co-editing in progress')
+    expect(getRemoteUpdate('101')).toBeUndefined()
+  })
+
   it('tells the user once that someone else is working on the link', () => {
     const issueEvent = {
       _type: 'segment_issues_updated',
@@ -1525,6 +1546,7 @@ describe('remote update marks', () => {
     })
 
     beforeEach(() => {
+      config.isReview = true
       config.lqa_flat_categories = [{id: '3', label: 'Style'}]
     })
 
