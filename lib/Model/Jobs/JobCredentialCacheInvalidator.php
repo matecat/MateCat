@@ -8,6 +8,7 @@ use Model\Projects\ProjectDao;
 use PDOException;
 use ReflectionException;
 use TypeError;
+use Utils\ActiveMQ\JobRoomRevoker;
 
 /**
  * Evicts every cached read a rotated job credential is the key or the content of.
@@ -25,6 +26,9 @@ use TypeError;
  * - a review password is one column of one phase row, so rotating it leaves the other phases and the
  *   job row alone. Beyond its own keys only the two entries that carry it in their value go: the
  *   list of review links and the review link the editor of that phase is handed.
+ *
+ * Both end by dropping every socket from the job room (JobRoomRevoker), which any password of the job
+ * lets a tab into.
  */
 readonly class JobCredentialCacheInvalidator
 {
@@ -33,6 +37,7 @@ readonly class JobCredentialCacheInvalidator
         private ChunkReviewDao $chunkReviewDao,
         private ProjectDao $projectDao,
         private MetadataDao $jobMetadataDao,
+        private JobRoomRevoker $roomRevoker,
     ) {
     }
 
@@ -50,6 +55,25 @@ readonly class JobCredentialCacheInvalidator
     public function sweepAfterJobPasswordRotation(JobStruct $chunk, string $oldPassword, string $newPassword): void
     {
         $idJob = $chunk->id ?? throw new TypeError('JobStruct::$id cannot be null');
+
+        try {
+            $this->evictJobPasswordReads($chunk, $idJob, $oldPassword, $newPassword);
+        } finally {
+            // A socket in the job room is not a cached read, but it was let in by a password just like
+            // one, and it would keep receiving the job's translations on the rotated one. Revoked even
+            // when an eviction fails: revoke() never throws.
+            $this->roomRevoker->revoke($idJob);
+        }
+    }
+
+    /**
+     * @throws Exception
+     * @throws PDOException
+     * @throws ReflectionException
+     * @throws TypeError
+     */
+    private function evictJobPasswordReads(JobStruct $chunk, int $idJob, string $oldPassword, string $newPassword): void
+    {
 
         $this->jobDao->destroyCache($chunk, $oldPassword);
 
@@ -102,6 +126,23 @@ readonly class JobCredentialCacheInvalidator
     public function sweepAfterReviewPasswordRotation(JobStruct $chunk, int $sourcePage, string $oldPassword, string $newPassword): void
     {
         $idJob = $chunk->id ?? throw new TypeError('JobStruct::$id cannot be null');
+
+        try {
+            $this->evictReviewPasswordReads($chunk, $idJob, $sourcePage, $oldPassword, $newPassword);
+        } finally {
+            // A review password lets a tab into the same job room as the job password.
+            $this->roomRevoker->revoke($idJob);
+        }
+    }
+
+    /**
+     * @throws Exception
+     * @throws PDOException
+     * @throws ReflectionException
+     * @throws TypeError
+     */
+    private function evictReviewPasswordReads(JobStruct $chunk, int $idJob, int $sourcePage, string $oldPassword, string $newPassword): void
+    {
         $jobPassword = (string)$chunk->password;
 
         foreach ($this->credentials($oldPassword, $newPassword) as $password) {

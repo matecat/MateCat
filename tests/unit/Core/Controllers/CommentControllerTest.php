@@ -7,6 +7,7 @@ use InvalidArgumentException;
 use Klein\Request;
 use Klein\Response;
 use Matecat\TestHelpers\AbstractTest;
+use Matecat\TestHelpers\RecordingStatefulStomp;
 use Model\Comments\CommentDao;
 use Model\Comments\CommentStruct;
 use Model\DataAccess\Database;
@@ -818,6 +819,79 @@ class CommentControllerTest extends AbstractTest
 
         $this->assertFailsOnUnreachableBroker(
             fn() => $this->invokePrivate('enqueueDeleteCommentMessage', ['1886428338', 'client-test', 1886428330, 7, 1, '1'])
+        );
+    }
+
+    #[Test]
+    public function enqueueComment_names_the_tab_by_the_hash_of_its_id(): void
+    {
+        $comment = new CommentStruct();
+        $comment->id = 123;
+        $comment->id_segment = 1;
+        $comment->id_job = 1886428338;
+        $comment->source_page = 1;
+        $comment->full_name = 'John Doe';
+        $comment->message = 'hello';
+        $comment->message_type = 1;
+        $comment->timestamp = time();
+        $comment->create_date = date('Y-m-d H:i:s');
+
+        [$this->controller->fakeQueueHandler, $stomp] = RecordingStatefulStomp::handler();
+
+        $this->invokePrivate('enqueueComment', [$comment, 1886428330, '1886428338', 'client-test']);
+        $sent = $stomp->decodedBodies();
+
+        $this->assertCount(1, $sent);
+        // Node routes a comment to the job room by its type and id_job.
+        $this->assertSame('comment', $sent[0]['_type']);
+        $this->assertSame('1886428338', $sent[0]['data']['id_job']);
+        $payload = $sent[0]['data']['payload'];
+        // The tab tells its own comment apart by the hash; the raw id is its private room's name.
+        $this->assertSame(hash('sha256', 'client-test'), $payload['origin']);
+        $this->assertSame(123, $payload['id']);
+        $this->assertSame('hello', $payload['message']);
+        $this->assertNotContains('client-test', $payload);
+    }
+
+    /**
+     * The comment is saved before it is published: a byte sequence that is not UTF-8 is replaced in
+     * the notification rather than failing a request whose write already happened.
+     */
+    #[Test]
+    public function enqueueComment_publishes_a_message_that_is_not_valid_utf8(): void
+    {
+        $comment = new CommentStruct();
+        $comment->id = 123;
+        $comment->id_segment = 1;
+        $comment->id_job = 1886428338;
+        $comment->source_page = 1;
+        $comment->full_name = 'John Doe';
+        $comment->message = "caf\xE9";
+        $comment->message_type = 1;
+        $comment->timestamp = time();
+        $comment->create_date = date('Y-m-d H:i:s');
+
+        [$this->controller->fakeQueueHandler, $stomp] = RecordingStatefulStomp::handler();
+
+        $this->invokePrivate('enqueueComment', [$comment, 1886428330, '1886428338', 'client-test']);
+
+        $this->assertSame("caf\u{FFFD}", $stomp->decodedBodies()[0]['data']['payload']['message']);
+    }
+
+    #[Test]
+    public function enqueueDeleteCommentMessage_names_the_tab_by_the_hash_of_its_id(): void
+    {
+        [$this->controller->fakeQueueHandler, $stomp] = RecordingStatefulStomp::handler();
+
+        $this->invokePrivate('enqueueDeleteCommentMessage', ['1886428338', 'client-test', 1886428330, 7, 1, '1']);
+        $sent = $stomp->decodedBodies();
+
+        $this->assertCount(1, $sent);
+        $this->assertSame('comment', $sent[0]['_type']);
+        $this->assertSame('1886428338', $sent[0]['data']['id_job']);
+        $this->assertSame(
+            ['message_type' => '2', 'id' => 7, 'id_segment' => 1, 'source_page' => 1, 'origin' => hash('sha256', 'client-test')],
+            $sent[0]['data']['payload'],
         );
     }
 

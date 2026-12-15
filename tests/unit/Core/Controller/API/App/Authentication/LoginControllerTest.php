@@ -490,12 +490,18 @@ class LoginControllerTest extends AbstractTest
     {
         [$idJob, $idProject] = $this->seedJobAndSendHeaders((string)$this->jobId(self::BASE), 'jobpw');
 
+        $before = (int)floor(microtime(true) * 1000);
         try {
             $claims = $this->mintedClaims();
         } finally {
             $this->cleanFragments(self::BASE);
         }
+        $after = (int)floor(microtime(true) * 1000);
 
+        // To the millisecond: node drops the rooms of a token issued before the room's last revocation.
+        $this->assertIsInt($claims['room_issued_at']);
+        $this->assertGreaterThanOrEqual($before, $claims['room_issued_at']);
+        $this->assertLessThanOrEqual($after, $claims['room_issued_at']);
         $this->assertSame($idJob, $claims['id_job']);
         $this->assertSame($idProject, $claims['id_project']);
         $this->assertSame([], $this->controller->logged);
@@ -543,6 +549,7 @@ class LoginControllerTest extends AbstractTest
         $this->assertSame(42, $claims['uid']);
         $this->assertArrayNotHasKey('id_job', $claims);
         $this->assertArrayNotHasKey('room', $claims);
+        $this->assertArrayNotHasKey('room_issued_at', $claims);
         // The mismatch is logged, once: it is the trace of a rotated password or a split job.
         $this->assertCount(1, $this->controller->logged);
     }
@@ -615,6 +622,7 @@ class LoginControllerTest extends AbstractTest
         $this->assertSame(42, $claims['uid']);
         $this->assertArrayNotHasKey('id_job', $claims);
         $this->assertArrayNotHasKey('room', $claims);
+        $this->assertArrayNotHasKey('room_issued_at', $claims);
         $this->assertCount(1, $this->controller->logged);
         $this->assertSame(Level::Error, $this->controller->logged[0][0]);
         $this->assertStringContainsString('lock wait timeout', $this->controller->logged[0][1]);
@@ -639,6 +647,7 @@ class LoginControllerTest extends AbstractTest
         }
 
         $this->assertArrayNotHasKey('room', $claims);
+        $this->assertArrayNotHasKey('room_issued_at', $claims);
     }
 
     #[Test]
@@ -684,6 +693,7 @@ class LoginControllerTest extends AbstractTest
 
         $this->assertSame(42, $claims['uid']);
         $this->assertArrayNotHasKey('room', $claims);
+        $this->assertArrayNotHasKey('room_issued_at', $claims);
         $this->assertCount(1, $this->controller->logged);
         $this->assertSame(Level::Warning, $this->controller->logged[0][0]);
     }

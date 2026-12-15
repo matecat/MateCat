@@ -73,6 +73,8 @@ class BulkSegmentStatusChangeWorker extends AbstractWorker
         $chunk = $this->createJobStruct($params['chunk']);
         $status = $params['destination_status'];
         $client_id = $params['client_id'];
+        // Absent from a message enqueued before the editor sent one.
+        $requestId = is_string($params['request_id'] ?? null) ? $params['request_id'] : null;
         // The enqueuing controller is authenticated, so the row exists at publish time; it can only
         // be gone if the account was deleted while the message sat in the queue. Fail the message
         // instead of carrying on unattributed — every chunk-review update below is booked to this
@@ -163,6 +165,7 @@ class BulkSegmentStatusChangeWorker extends AbstractWorker
             $writtenIds,
             $status,
             $clientId,
+            $requestId,
         ));
 
         if ($writtenIds === [] || !$client_id) {

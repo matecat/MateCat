@@ -109,9 +109,12 @@ class BulkSegmentStatusChangeWorkerTest extends AbstractTest
         return $worker;
     }
 
-    private function createQueueElement(?string $clientId = 'client1'): QueueElement
+    private function createQueueElement(?string $clientId = 'client1', ?string $requestId = 'req-1'): QueueElement
     {
         $params = new Params();
+        if ($requestId !== null) {
+            $params->request_id = $requestId;
+        }
         $params->chunk = ['id' => 1, 'password' => 'abc'];
         $params->destination_status = 'TRANSLATED';
         $params->client_id = $clientId;
@@ -217,6 +220,7 @@ class BulkSegmentStatusChangeWorkerTest extends AbstractTest
                     'job_first_segment' => 1,
                     'job_last_segment' => 100,
                     'origin' => hash('sha256', 'client1'),
+                    'request_id' => 'req-1',
                     // 10, 20 and 30 were requested; only 10 has a row in the chunk, so only 10 was written.
                     'segment_ids' => [10],
                     'status' => 'TRANSLATED',
@@ -233,6 +237,24 @@ class BulkSegmentStatusChangeWorkerTest extends AbstractTest
                 'payload' => ['segment_ids' => [10], 'status' => 'TRANSLATED'],
             ],
         ], $legacy);
+    }
+
+    /**
+     * A message enqueued before the editor sent a request id carries none: the completion still goes
+     * out, naming no request.
+     */
+    #[Test]
+    public function processAnnouncesTheCompletionOfAMessageWithoutARequestId(): void
+    {
+        $this->stmtStub->method('fetchAll')->willReturn([]);
+
+        $worker = $this->createWorker();
+        $published = $this->recordPublishes($worker);
+
+        $worker->process($this->createQueueElement(requestId: null));
+
+        $this->assertCount(1, $published);
+        $this->assertNull($published[0]['data']['payload']['request_id']);
     }
 
     /**

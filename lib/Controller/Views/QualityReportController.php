@@ -50,6 +50,10 @@ class QualityReportController extends BaseKleinViewController implements IContro
 
             'id_job' => $jobStruct->id,
             'password' => $jobStruct->password,
+            // The chunk's segment range: a split job shares one socket room, and the page keeps only
+            // the events of its own chunk, as the cattool does.
+            'first_job_segment' => $jobStruct->job_first_segment,
+            'last_job_segment' => $jobStruct->job_last_segment,
 
             'brPlaceholdEnabled' => true,
             'lfPlaceholder' => CatUtils::lfPlaceholder,

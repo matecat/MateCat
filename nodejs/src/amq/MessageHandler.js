@@ -24,6 +24,7 @@ const SEGMENT_ENABLED_TYPE = 'segment_enabled';
 const BULK_ACTION_COMPLETED_TYPE = 'bulk_action_completed';
 const SEGMENTS_UPDATED_TYPE = 'segments_updated';
 const SEGMENT_ISSUES_UPDATED_TYPE = 'segment_issues_updated';
+const JOB_ROOM_REVOKED_TYPE = 'job_room_revoked';
 
 const LOGOUT = 'logout';
 const UPGRADE = 'upgrade';
@@ -56,6 +57,19 @@ export const JOB_ROOM_HASH_PATTERN = /^[0-9A-F]{64}$/;
  * unverified. Legacy events then go to both the verified and the bare room, so a tab that has not
  * yet sent the job password keeps receiving them. Turned off in config once every tab sends it.
  */
+/**
+ * The hashed job room PHP named in the message (SocketRooms::job()), or null, logged, when it names
+ * anything else: these messages must never reach a room a client can join without a job password.
+ */
+const hashedJobRoom = (message) => {
+  const room = message.data.room;
+  if (typeof room !== 'string' || !JOB_ROOM_HASH_PATTERN.test(room)) {
+    logger.error('Missing or invalid job room in AMQ message', {type: message._type, room});
+    return null;
+  }
+  return room;
+};
+
 export const allowsUnverifiedRooms = (application) => application?.options?.allowUnverifiedRooms !== false;
 
 export class MessageHandler {
@@ -69,6 +83,25 @@ export class MessageHandler {
    */
   withLegacyRoom = (verifiedRoom, legacyRoom) => {
     return allowsUnverifiedRooms(this.application) && legacyRoom ? [verifiedRoom, legacyRoom] : [verifiedRoom];
+  };
+
+  /**
+   * Records the revocation first, so a socket that reconnects at once is already checked against it,
+   * then tells the room and disconnects it. A failed record still disconnects: the room is emptied, and
+   * only a token minted before the rotation could join it again.
+   */
+  revokeRoom = (room, message) => {
+    const revokedAt = Number(message.data.revoked_at);
+    const recorded = Number.isFinite(revokedAt) && this.application.roomRevocations
+        ? this.application.roomRevocations.record(room, revokedAt)
+        : Promise.reject(new Error('No revocation time to record'));
+
+    return recorded
+        .catch((err) => logger.error(['Job room revocation not recorded', {room}, err]))
+        .then(() => {
+          this.application.sendRoomNotifications(room, MESSAGE_NAME, {data: message.data.payload});
+          this.application.disconnectRoom(room);
+        });
   };
 
   onReceive = (message) => {
@@ -113,12 +146,19 @@ export class MessageHandler {
         // These carry translation text, so they go only to the hashed room of the job, which a tab
         // joins only by proving a job password: never to a legacy room, which any logged-in user can
         // join by sending a job id.
-        if (typeof message.data.room !== 'string' || !JOB_ROOM_HASH_PATTERN.test(message.data.room)) {
-          logger.error('Missing or invalid job room in AMQ message', {type: message._type, room: message.data.room});
+        room = hashedJobRoom(message);
+        if (!room) {
           return;
         }
-        room = message.data.room;
         break;
+      case JOB_ROOM_REVOKED_TYPE:
+        // A password of the job changed (see JobRoomRevokedMessage): tell the room, then empty it.
+        room = hashedJobRoom(message);
+        if (!room) {
+          return;
+        }
+        logger.info(['Revoking the job room', {type: message._type, room}]);
+        return this.revokeRoom(room, message);
       case GLOBAL_MESSAGES:
         this.application.sendBroadcastServiceMessage(
             MESSAGE_NAME,

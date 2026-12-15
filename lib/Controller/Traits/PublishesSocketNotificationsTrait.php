@@ -2,6 +2,7 @@
 
 namespace Controller\Traits;
 
+use Controller\API\Commons\SocketRequestContext;
 use Model\Jobs\JobStruct;
 use Stomp\Exception\ConnectionException;
 use JsonException;
@@ -42,7 +43,8 @@ trait PublishesSocketNotificationsTrait
             $action,
             $segmentIds,
             $status,
-            $this->requestClientId(),
+            SocketRequestContext::clientId($this->request),
+            SocketRequestContext::requestId($this->request),
         );
 
         try {
@@ -129,19 +131,9 @@ trait PublishesSocketNotificationsTrait
     private function requestNotificationContext(): NotificationContext
     {
         return new NotificationContext(
-            $this->requestClientId(),
+            SocketRequestContext::clientId($this->request),
             $this->isLoggedIn() ? SocketActor::fromUser($this->getUser()) : null,
         );
-    }
-
-    /**
-     * The id the editor tab sends with its request, so it can tell its own notifications apart.
-     */
-    private function requestClientId(): ?string
-    {
-        $clientId = $this->request->param('client_id');
-
-        return is_string($clientId) && $clientId !== '' ? $clientId : null;
     }
 
     /**

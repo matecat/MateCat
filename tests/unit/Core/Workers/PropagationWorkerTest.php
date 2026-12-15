@@ -157,6 +157,8 @@ class PropagationWorkerTest extends AbstractTest
                     'job_first_segment' => 100,
                     'job_last_segment' => 400,
                     'origin' => null,
+                    // Propagation follows a single save, not a request the editor split up.
+                    'request_id' => null,
                     'segment_ids' => [200, 300],
                     'status' => 'TRANSLATED',
                 ],

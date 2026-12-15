@@ -11,6 +11,7 @@ import {Redis} from 'ioredis';
 import {Reader} from './amq/AMQconnector.js';
 import {MessageHandler, MESSAGE_NAME, GLOBAL_MESSAGES, JOB_ROOM_HASH_PATTERN, jobRoom, projectRoom, legacyJobRoom, legacyProjectRoom, allowsUnverifiedRooms} from './amq/MessageHandler.js';
 import {logger, getWebSocketClientAddress} from './utils.js';
+import {RoomRevocations} from './RoomRevocations.js';
 
 /**
  * The rooms the socket token entitles the socket to, from the claims PHP signed after checking the
@@ -62,10 +63,10 @@ const isWellFormedHandshake = (auth) =>
     && isOptionalHandshakeId(auth['x-jobid'])
     && isOptionalHandshakeId(auth['x-projectid']);
 
-export const createAuthMiddleware = (authSecretKey, log, allowUnverifiedRooms = true) => {
+export const createAuthMiddleware = (authSecretKey, log, allowUnverifiedRooms = true, revocations = null) => {
   return (socket, next) => {
     try {
-      authenticate(socket, next, authSecretKey, log, allowUnverifiedRooms);
+      authenticate(socket, next, authSecretKey, log, allowUnverifiedRooms, revocations);
     } catch (err) {
       // Refuse the handshake rather than let the throw end the worker. authenticate() calls next()
       // only as its last step, so it has not been called yet.
@@ -75,7 +76,7 @@ export const createAuthMiddleware = (authSecretKey, log, allowUnverifiedRooms = 
   };
 };
 
-const authenticate = (socket, next, authSecretKey, log, allowUnverifiedRooms) => {
+const authenticate = (socket, next, authSecretKey, log, allowUnverifiedRooms, revocations) => {
   let auth = null;
 
   if (
@@ -139,7 +140,32 @@ const authenticate = (socket, next, authSecretKey, log, allowUnverifiedRooms) =>
   if (allowUnverifiedRooms && auth['x-projectid']) {
     socket.projectId = legacyProjectRoom(auth['x-projectid']) ?? undefined;
   }
-  next();
+
+  const claims = decoded[decoded.iss];
+  if (!revocations || typeof claims.room !== 'string' || !socket.verifiedRooms.includes(claims.room)) {
+    return next();
+  }
+  dropRoomsOfARevokedToken(socket, next, claims, revocations, log);
+};
+
+/**
+ * The job rooms of a token minted before the job room was last revoked were granted by a password
+ * that may since have been rotated: the socket keeps its user and tab rooms, and loses those. Fails
+ * closed: when the revocation cannot be read, the job rooms are dropped too.
+ */
+const dropRoomsOfARevokedToken = (socket, next, claims, revocations, log) => {
+  revocations.revokedAt(claims.room)
+      .then((revokedAt) => {
+        if (revokedAt !== null && !(Number(claims.room_issued_at) > revokedAt)) {
+          log.info(['Socket joined without its job rooms: the token predates the last revocation']);
+          socket.verifiedRooms = [];
+        }
+      })
+      .catch((err) => {
+        log.error(['Socket joined without its job rooms: the revocation could not be read', err]);
+        socket.verifiedRooms = [];
+      })
+      .finally(() => next());
 };
 
 export class Application {
@@ -181,7 +207,8 @@ export class Application {
     socketSetupWorker(this._socketIOServer);
     this.logger.info(['Worker started', this.options.workerId]);
 
-    this._socketIOServer.use(createAuthMiddleware(this.options.authSecretKey, this.logger, allowsUnverifiedRooms(this)));
+    this.roomRevocations = new RoomRevocations(this.pubGlobalMessageClient);
+    this._socketIOServer.use(createAuthMiddleware(this.options.authSecretKey, this.logger, allowsUnverifiedRooms(this), this.roomRevocations));
 
     this._Reader = new ReaderClass(
         amqParameters.read_queue,
@@ -263,6 +290,17 @@ export class Application {
    */
   sendRoomNotifications = (room, type, message) => {
     this._socketIOServer.to(room).emit(type, message);
+  };
+
+  /**
+   * Disconnects every socket in the room, on every worker (the Redis adapter relays it). The
+   * underlying connection stays open, so a message emitted to the room just before still arrives
+   * first; the client then reconnects, and its handshake decides again which rooms it joins.
+   *
+   * @param room
+   */
+  disconnectRoom = (room) => {
+    this._socketIOServer.in(room).disconnectSockets(false);
   };
 
   /**

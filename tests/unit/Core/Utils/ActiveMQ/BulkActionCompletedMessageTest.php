@@ -29,6 +29,7 @@ class BulkActionCompletedMessageTest extends AbstractTest
             [3, 1, 2],
             'APPROVED',
             'tab-1',
+            'req-1',
         );
 
         $this->assertSame([
@@ -41,6 +42,8 @@ class BulkActionCompletedMessageTest extends AbstractTest
                     'job_first_segment' => 1000,
                     'job_last_segment' => 1999,
                     'origin' => hash('sha256', 'tab-1'),
+                    // Echoed as sent: the tab matches it to the request it made.
+                    'request_id' => 'req-1',
                     'segment_ids' => [3, 1, 2],
                     'status' => 'APPROVED',
                 ],
@@ -59,6 +62,7 @@ class BulkActionCompletedMessageTest extends AbstractTest
 
         $this->assertNull($payload['status']);
         $this->assertNull($payload['origin']);
+        $this->assertNull($payload['request_id']);
         $this->assertSame([], $payload['segment_ids']);
     }
 

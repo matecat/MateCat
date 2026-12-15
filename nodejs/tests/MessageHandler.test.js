@@ -16,6 +16,8 @@ function mockApp() {
   return {
     sendBroadcastServiceMessage: vi.fn(),
     sendRoomNotifications: vi.fn(),
+    disconnectRoom: vi.fn(),
+    roomRevocations: {record: vi.fn(() => Promise.resolve('OK'))},
     _socketIOServer: {disconnectSockets: vi.fn()},
   };
 }
@@ -223,6 +225,59 @@ describe('MessageHandler.onReceive', () => {
   ])('drops segments_updated whose room is %s', (_label, room) => {
     handler.onReceive({_type: 'segments_updated', data: {id_job: 99, room, payload: {segments: []}}});
     expect(app.sendRoomNotifications).not.toHaveBeenCalled();
+  });
+
+  test('records the revocation, tells the job room its password changed, then disconnects it', async () => {
+    await handler.onReceive({_type: 'job_room_revoked', data: {room: ROOM, revoked_at: 1765800000123, payload: {id_job: 99}}});
+
+    // Recorded before anyone is disconnected, so a socket that reconnects at once is checked against it.
+    expect(app.roomRevocations.record).toHaveBeenCalledWith(ROOM, 1765800000123);
+    expect(app.roomRevocations.record.mock.invocationCallOrder[0])
+        .toBeLessThan(app.disconnectRoom.mock.invocationCallOrder[0]);
+    expect(app.sendRoomNotifications).toHaveBeenCalledTimes(1);
+    expect(app.sendRoomNotifications).toHaveBeenCalledWith(
+        ROOM, 'message', {data: {id_job: 99, _type: 'job_room_revoked'}},
+    );
+    expect(app.disconnectRoom).toHaveBeenCalledTimes(1);
+    expect(app.disconnectRoom).toHaveBeenCalledWith(ROOM);
+    // Told first: a socket disconnected before the message would never learn why.
+    expect(app.sendRoomNotifications.mock.invocationCallOrder[0])
+        .toBeLessThan(app.disconnectRoom.mock.invocationCallOrder[0]);
+  });
+
+  test('still empties the room when the revocation cannot be recorded', async () => {
+    logger.error.mockClear();
+    app.roomRevocations.record = vi.fn(() => Promise.reject(new Error('redis down')));
+
+    await handler.onReceive({_type: 'job_room_revoked', data: {room: ROOM, revoked_at: 1765800000123, payload: {id_job: 99}}});
+
+    expect(logger.error).toHaveBeenCalledWith(['Job room revocation not recorded', {room: ROOM}, expect.any(Error)]);
+    expect(app.disconnectRoom).toHaveBeenCalledWith(ROOM);
+  });
+
+  test('still empties the room when the message names no revocation time', async () => {
+    logger.error.mockClear();
+
+    await handler.onReceive({_type: 'job_room_revoked', data: {room: ROOM, payload: {id_job: 99}}});
+
+    expect(app.roomRevocations.record).not.toHaveBeenCalled();
+    expect(logger.error).toHaveBeenCalledWith(['Job room revocation not recorded', {room: ROOM}, expect.any(Error)]);
+    expect(app.disconnectRoom).toHaveBeenCalledWith(ROOM);
+  });
+
+  test.each([
+    ['missing', undefined],
+    ['a job room', 'job:99'],
+    ['a user room', '42'],
+    ['a lowercase hash', 'a1b2'.repeat(16)],
+  ])('revokes no room when the room is %s', (_label, room) => {
+    handler.onReceive({_type: 'job_room_revoked', data: {room, payload: {id_job: 99}}});
+
+    expect(app.sendRoomNotifications).not.toHaveBeenCalled();
+    expect(app.disconnectRoom).not.toHaveBeenCalled();
+    expect(logger.error).toHaveBeenCalledWith(
+        'Missing or invalid job room in AMQ message', {type: 'job_room_revoked', room},
+    );
   });
 
   test('broadcasts GLOBAL_MESSAGES', () => {

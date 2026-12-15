@@ -24,6 +24,7 @@ use Model\Users\UserDao;
 use ReflectionException;
 use Throwable;
 use TypeError;
+use Utils\ActiveMQ\SocketClock;
 use Utils\ActiveMQ\SocketRooms;
 use Utils\Registry\AppConfig;
 use Utils\Tools\CatUtils;
@@ -226,6 +227,9 @@ class LoginController extends AbstractStatefulKleinController
             $claims['id_job'] = $idJob;
             $claims['id_project'] = $chunk->id_project;
             $claims['room'] = SocketRooms::job($idJob);
+            // To the millisecond, unlike `iat`: node drops the rooms of a token issued before the last
+            // revocation of the room (JobRoomRevokedMessage).
+            $claims['room_issued_at'] = SocketClock::nowMs();
         }
 
         $jwt = new SimpleJWT(

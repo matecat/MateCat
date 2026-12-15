@@ -704,7 +704,7 @@ class CopyAllSourceToTargetControllerTest extends AbstractTest
             ['source' => 'New one', 'status' => 'NEW'],
             ['source' => 'Already done', 'status' => 'TRANSLATED', 'translation' => 'Fatto'],
         ])[0];
-        $this->setRequestParams(['client_id' => 'tab-1']);
+        $this->setRequestParams(['client_id' => 'tab-1', 'request_id' => 'req-1']);
 
         $this->controller->copy();
 
@@ -725,6 +725,7 @@ class CopyAllSourceToTargetControllerTest extends AbstractTest
         // The job room spans every chunk of a split job: the chunk password must not reach it.
         $this->assertStringNotContainsString(self::JOB_PASSWORD, json_encode($message));
         $this->assertSame(hash('sha256', 'tab-1'), $message['data']['payload']['origin']);
+        $this->assertSame('req-1', $message['data']['payload']['request_id']);
         $this->assertNull($message['data']['payload']['status']);
 
         $segmentIds = $message['data']['payload']['segment_ids'];

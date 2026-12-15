@@ -1,6 +1,7 @@
 import jwt from 'jsonwebtoken';
 import {describe, test, expect, beforeEach, vi} from 'vitest';
 import {createAuthMiddleware, Application, verifiedRoomsFromClaims, isValidClientId} from '../src/Application.js';
+import {RoomRevocations} from '../src/RoomRevocations.js';
 
 vi.mock('../src/utils.js', () => ({
   logger: {
@@ -591,6 +592,108 @@ describe('Application.start', () => {
     expect(socket.join).toHaveBeenCalledTimes(2);
     expect(socket.join).toHaveBeenCalledWith(['1', 'u-y']);
     expect(socket.join).toHaveBeenCalledWith('99');
+  });
+});
+
+describe('job room revocation at the handshake', () => {
+  const log = {error: vi.fn(), info: vi.fn()};
+  const runMiddleware = (middleware, socket) => new Promise((resolve) => middleware(socket, resolve));
+  const socketWithToken = (claims) => mockSocket({
+    handshake: {
+      headers: {'x-token': signToken({iss: 'matecat', matecat: claims}), 'x-userid': '42', 'x-uuid': 'tab-1'},
+      auth: {},
+      address: '127.0.0.1',
+    },
+  });
+  const jobClaims = (issuedAt) => ({uid: 42, id_job: 99, id_project: 55, room: ROOM, room_issued_at: issuedAt});
+  const revokedAt = (value) => ({revokedAt: vi.fn(() => value)});
+
+  test('keeps the job rooms of a token issued after the last revocation', async () => {
+    const revocations = revokedAt(Promise.resolve(1000));
+    const socket = socketWithToken(jobClaims(1001));
+
+    const err = await runMiddleware(createAuthMiddleware(SECRET, log, true, revocations), socket);
+
+    expect(err).toBeUndefined();
+    expect(revocations.revokedAt).toHaveBeenCalledWith(ROOM);
+    expect(socket.verifiedRooms).toEqual(['job:99', 'project:55', ROOM]);
+  });
+
+  test.each([
+    ['before the revocation', 999],
+    ['in the same millisecond', 1000],
+    ['with no issue time', undefined],
+  ])('drops the job rooms of a token issued %s, and keeps the user', async (_label, issuedAt) => {
+    const socket = socketWithToken(jobClaims(issuedAt));
+
+    const err = await runMiddleware(createAuthMiddleware(SECRET, log, true, revokedAt(Promise.resolve(1000))), socket);
+
+    expect(err).toBeUndefined();
+    expect(socket.verifiedRooms).toEqual([]);
+    expect(socket.user_id).toBe('42');
+  });
+
+  test('keeps the job rooms when the room was not revoked lately', async () => {
+    const socket = socketWithToken(jobClaims(5));
+
+    await runMiddleware(createAuthMiddleware(SECRET, log, true, revokedAt(Promise.resolve(null))), socket);
+
+    expect(socket.verifiedRooms).toEqual(['job:99', 'project:55', ROOM]);
+  });
+
+  test('drops the job rooms when the revocation cannot be read', async () => {
+    log.error.mockClear();
+    const socket = socketWithToken(jobClaims(5000));
+
+    const err = await runMiddleware(createAuthMiddleware(SECRET, log, true, revokedAt(Promise.reject(new Error('redis down')))), socket);
+
+    expect(err).toBeUndefined();
+    expect(socket.verifiedRooms).toEqual([]);
+    expect(log.error).toHaveBeenCalledWith(['Socket joined without its job rooms: the revocation could not be read', expect.any(Error)]);
+  });
+
+  test('asks nothing for a token without a job room', async () => {
+    const revocations = revokedAt(Promise.resolve(1000));
+    const socket = socketWithToken({uid: 42});
+
+    const err = await runMiddleware(createAuthMiddleware(SECRET, log, true, revocations), socket);
+
+    expect(err).toBeUndefined();
+    expect(revocations.revokedAt).not.toHaveBeenCalled();
+    expect(socket.verifiedRooms).toEqual([]);
+  });
+});
+
+describe('RoomRevocations', () => {
+  test('keeps the revocation time for twice the token lifetime, and reads it back', async () => {
+    const redis = {set: vi.fn(() => Promise.resolve('OK')), get: vi.fn(() => Promise.resolve('1765800000123'))};
+    const revocations = new RoomRevocations(redis);
+
+    await revocations.record(ROOM, 1765800000123);
+
+    expect(redis.set).toHaveBeenCalledWith('socket_job_room_revoked_at:' + ROOM, '1765800000123', 'PX', 120000);
+    await expect(revocations.revokedAt(ROOM)).resolves.toBe(1765800000123);
+    expect(redis.get).toHaveBeenCalledWith('socket_job_room_revoked_at:' + ROOM);
+  });
+
+  test('answers null for a room not revoked lately', async () => {
+    const revocations = new RoomRevocations({get: vi.fn(() => Promise.resolve(null))});
+
+    await expect(revocations.revokedAt(ROOM)).resolves.toBeNull();
+  });
+});
+
+describe('Application.disconnectRoom', () => {
+  test('disconnects the sockets of the room without closing their connection', () => {
+    const {app} = buildApp();
+    const disconnectSockets = vi.fn();
+    app._socketIOServer.in = vi.fn(() => ({disconnectSockets}));
+
+    app.disconnectRoom('ROOM');
+
+    expect(app._socketIOServer.in).toHaveBeenCalledWith('ROOM');
+    // false: the connection stays open, so the message sent to the room just before is delivered.
+    expect(disconnectSockets).toHaveBeenCalledWith(false);
   });
 });
 
