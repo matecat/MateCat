@@ -297,14 +297,15 @@ class EnginesV2ControllerTest extends AbstractTest
 
     /**
      * ModernMT Full was removed. A row the migration has not deactivated yet still carries its
-     * class_load, and must render as NONE instead of breaking the whole list.
+     * class_load and is read back as the NONE placeholder: the list must leave it out instead of
+     * offering "NONE" as an engine, and must not break.
      *
      * @throws ReflectionException
      * @throws MockObjectException
      * @throws Exception
      */
     #[Test]
-    public function listEngines_renders_an_engine_whose_class_was_removed_as_none(): void
+    public function listEngines_leaves_out_an_engine_whose_class_was_removed(): void
     {
         $this->stubEngineRows([
             $this->makeEngine(9049030, 'Some MT', 'MyMemory'),
@@ -325,8 +326,7 @@ class EnginesV2ControllerTest extends AbstractTest
         $this->controller->listEngines();
 
         self::assertIsArray($captured);
-        self::assertCount(2, $captured);
+        self::assertSame([9049030], array_column($captured, 'id'));
         self::assertSame('MyMemory', $captured[0]['engine_type']);
-        self::assertSame('NONE', $captured[1]['engine_type']);
     }
 }
