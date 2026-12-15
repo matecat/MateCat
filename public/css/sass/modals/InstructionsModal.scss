@@ -101,3 +101,87 @@
   max-height: min(70dvh, 800px);
   overflow-y: auto;
 }
+
+// File notes: the notes of one file, opened from its segment
+.instructions-modal-file {
+  padding: 0 32px 32px;
+  text-align: left;
+
+  .file-notes {
+    display: flex;
+    flex-direction: column;
+    // Header's supporting text, 24px above the notes as in the design
+    gap: 24px;
+  }
+
+  .matecat-modal-supporting {
+    margin: 0;
+    font-size: variables.$font-size-small;
+    line-height: 20px;
+    color: colors.$modalSupportingText;
+  }
+
+  .file-notes-box {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-height: 60vh;
+    padding: 16px;
+    overflow-y: auto;
+    border-radius: 12px;
+    background-color: colors.$grey50;
+  }
+
+  .file-notes-entry {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .file-notes-label {
+    font-size: variables.$font-size-small;
+    line-height: 20px;
+    color: colors.$modalSupportingText;
+  }
+
+  .instructions-text,
+  .file-notes-value {
+    font-size: variables.$font-size-base;
+    line-height: 24px;
+    color: colors.$modalTitle;
+    overflow-wrap: anywhere;
+  }
+
+  // Instructions arrive as markdown rendered to paragraphs and lists; the
+  // global reset strips their spacing and bullets
+  .instructions-text {
+    p,
+    ul,
+    ol {
+      margin: 0 0 12px;
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+    }
+
+    ul,
+    ol {
+      padding-left: 24px;
+    }
+
+    ul {
+      list-style: disc;
+    }
+
+    ol {
+      list-style: decimal;
+    }
+
+    blockquote {
+      margin: 12px 0;
+      padding: 4px 12px;
+      border-left: 4px solid colors.$grey200;
+    }
+  }
+}
