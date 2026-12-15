@@ -15,6 +15,7 @@ const AlertModal = ({
   successText,
   cancelText,
   cancelCallback,
+  successType = BUTTON_TYPE.PRIMARY,
 }) => {
   const closeModal = () => {
     successCallback?.()
@@ -47,7 +48,7 @@ const AlertModal = ({
                 {cancelText ? cancelText : 'Cancel'}
               </Button>
             )}
-            <Button type={BUTTON_TYPE.PRIMARY} onClick={() => closeModal()}>
+            <Button type={successType} onClick={() => closeModal()}>
               {successText ? successText : 'Got it'}
             </Button>
           </div>
@@ -66,6 +67,8 @@ AlertModal.propTypes = {
   // A Cancel button is shown when either is passed; it always closes the modal
   cancelText: PropTypes.string,
   cancelCallback: PropTypes.func,
+  // Button type of the main action, e.g. BUTTON_TYPE.CRITICAL to delete
+  successType: PropTypes.oneOf(Object.values(BUTTON_TYPE)),
 }
 
 // Shown by ModalContainer next to the title

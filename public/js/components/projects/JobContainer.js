@@ -5,6 +5,7 @@ import JobMenu from './JobMenu'
 import Download from '../../../img/icons/Download'
 import CommonUtils from '../../utils/commonUtils'
 import ModalsActions from '../../actions/ModalsActions'
+import {MODAL_KEY} from '../../constants/ModalKeys'
 import ManageActions from '../../actions/ManageActions'
 import {changeJobPassword} from '../../api/changeJobPassword'
 import CatToolActions from '../../actions/CatToolActions'
@@ -306,10 +307,7 @@ export const JobContainer = ({
 
   const deleteJob = () => {
     const props = {
-      text:
-        'You are about to delete this job permanently. This action cannot be undone.</br>' +
-        ' Are you sure you want to proceed?',
-      successText: 'Yes, delete it',
+      text: "This job will be deleted permanently. You won't be able to recover it.",
       successCallback: () => {
         ManageActions.changeJobStatus(project, job, 'delete')
         if (project.get('jobs').size > 1) {
@@ -322,12 +320,11 @@ export const JobContainer = ({
           })
         }
       },
-      cancelCallback: () => {},
     }
     ModalsActions.showModalComponent(
-      ConfirmMessageModal,
+      MODAL_KEY.DELETE,
       props,
-      'Confirmation required',
+      'Delete job permanently?',
     )
   }
 

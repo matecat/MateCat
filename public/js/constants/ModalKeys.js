@@ -9,6 +9,7 @@ export const MODAL_KEY = {
   DOWNLOAD_ALERT: 'DownloadAlert',
   ALERT: 'Alert',
   WARNING: 'Warning',
+  DELETE: 'Delete',
   REVISION_FEEDBACK: 'RevisionFeedback',
   COPY_SOURCE: 'CopySource',
   UNLOCK_ALL_SEGMENTS: 'UnlockAllSegments',
