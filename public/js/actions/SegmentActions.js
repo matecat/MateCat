@@ -1553,7 +1553,10 @@ const SegmentActions = {
         var segment = SegmentStore.getSegmentByIdToJS(item)
         if (segment) {
           SegmentActions.setStatus(item, segment.id_file, status)
-          SegmentActions.modifiedTranslation(item, false)
+          // A draft typed since the bulk was sent stays marked: live sync must not replace it
+          const hasDraft =
+            segment.modified && segment.translation !== segment.savedTranslation
+          if (!hasDraft) SegmentActions.modifiedTranslation(item, false)
           SegmentActions.disableTPOnSegment(segment)
         }
       })

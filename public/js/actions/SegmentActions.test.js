@@ -1887,6 +1887,35 @@ describe('SegmentActions bulk approve/translate', () => {
     statusSpy.mockRestore()
   })
 
+  test('bulkChangeStatusCallback keeps a draft typed since the bulk was sent marked as modified', () => {
+    const statusSpy = jest.spyOn(SegmentActions, 'setStatus').mockReturnValue()
+    const modifiedSpy = jest
+      .spyOn(SegmentActions, 'modifiedTranslation')
+      .mockReturnValue()
+    SegmentStore.getSegmentByIdToJS
+      .mockReturnValueOnce({
+        id_file: 7,
+        modified: true,
+        translation: 'Draft',
+        savedTranslation: 'Saved',
+      })
+      .mockReturnValueOnce({
+        id_file: 7,
+        modified: false,
+        translation: 'Saved',
+        savedTranslation: 'Saved',
+      })
+
+    SegmentActions.bulkChangeStatusCallback(['1', '2'], 'TRANSLATED')
+
+    expect(statusSpy).toHaveBeenCalledWith('1', 7, 'TRANSLATED')
+    expect(statusSpy).toHaveBeenCalledWith('2', 7, 'TRANSLATED')
+    expect(modifiedSpy).not.toHaveBeenCalledWith('1', false)
+    expect(modifiedSpy).toHaveBeenCalledWith('2', false)
+    statusSpy.mockRestore()
+    modifiedSpy.mockRestore()
+  })
+
   test('bulkChangeStatusCallback ignores empty array', () => {
     const statusSpy = jest.spyOn(SegmentActions, 'setStatus').mockReturnValue()
     SegmentActions.bulkChangeStatusCallback([], 'TRANSLATED')
