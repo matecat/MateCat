@@ -12,6 +12,7 @@ import {
 import {
   flushPending,
   handleBulkActionCompleted,
+  handleCommentFromSocket,
   handleSegmentIssuesUpdated,
   handleSegmentsUpdated,
   isForOpenChunk,
@@ -30,6 +31,7 @@ import {
   resetSegmentSyncState,
   setSocketReady,
 } from './segmentSyncState'
+import {getRemoteUpdate} from './remoteUpdates'
 
 import {webcrypto} from 'node:crypto'
 import {http, HttpResponse} from 'msw'
@@ -1341,5 +1343,285 @@ describe('waiting for a bulk status change this tab sent', () => {
     jest.advanceTimersByTime(30000)
 
     await expect(done).resolves.toBe(false)
+  })
+})
+
+describe('remote update marks', () => {
+  const mark = (sid) => getRemoteUpdate(sid)?.change
+
+  it('marks a closed segment changed by another user, with what changed', () => {
+    handleSegmentsUpdated(event())
+
+    expect(mark('101')).toEqual(
+      expect.objectContaining({
+        by: 'user',
+        name: 'Other translator',
+        action: 'set_translation',
+        status: {from: 'TRANSLATED', to: 'APPROVED'},
+        translationChanged: true,
+      }),
+    )
+    expect(mark('100')).toBeUndefined()
+  })
+
+  it('tells the user apart in another tab, and a writer with no name', () => {
+    handleSegmentsUpdated(
+      event({actor: {uid: 1, full_name: 'Me'}, action: 'propagation'}),
+    )
+    handleSegmentsUpdated(
+      event({
+        actor: null,
+        action: 'replace_all',
+        as_of: '2026-12-14 10:00:00.000002',
+        segments: [{...event().segments[0], sid: '100'}],
+      }),
+    )
+
+    expect(mark('101')).toEqual(
+      expect.objectContaining({by: 'self', action: 'propagation'}),
+    )
+    expect(mark('100')).toEqual(
+      expect.objectContaining({by: 'other', action: 'replace_all'}),
+    )
+  })
+
+  it('counts the changes made before the last one', () => {
+    handleSegmentsUpdated(event())
+    handleSegmentsUpdated(
+      event({
+        as_of: '2026-12-14 10:00:00.000002',
+        segments: [{...event().segments[0], translation: 'Newer 101'}],
+      }),
+    )
+
+    expect(getRemoteUpdate('101').earlier).toBe(1)
+    // The status was already the new one before the second change
+    expect(mark('101')).toEqual(
+      expect.objectContaining({status: null, translationChanged: true}),
+    )
+  })
+
+  it.each(['tm_analysis', 'bulk_status_change'])(
+    'does not mark the segments a %s writes',
+    (action) => {
+      handleSegmentsUpdated(event({action}))
+
+      expect(segment('101').translation).toBe('New 101')
+      expect(mark('101')).toBeUndefined()
+    },
+  )
+
+  it("does not mark the echo of this tab's own write", () => {
+    handleSegmentsUpdated(event({origin: ownOrigin}))
+
+    expect(mark('101')).toBeUndefined()
+  })
+
+  it('does not mark a write that changes nothing shown', () => {
+    handleSegmentsUpdated(
+      event({
+        segments: [
+          {
+            ...event().segments[0],
+            status: 'TRANSLATED',
+            translation: 'Old 101',
+          },
+        ],
+      }),
+    )
+
+    expect(mark('101')).toBeUndefined()
+  })
+
+  it('does not mark the open segment, where the change is in view', () => {
+    setSegmentFlag('101', 'opened', true)
+
+    handleSegmentsUpdated(event())
+
+    expect(segment('101').translation).toBe('New 101')
+    expect(mark('101')).toBeUndefined()
+  })
+
+  it('does not mark a change held back as a conflict, nor when it is applied on leaving', () => {
+    setSegmentFlag('101', 'opened', true)
+    setSegmentFlag('101', 'modified', true)
+    setSegmentFlag('101', 'translation', 'My unsaved text')
+
+    handleSegmentsUpdated(event())
+    expect(mark('101')).toBeUndefined()
+
+    setSegmentFlag('101', 'translation', segment('101').savedTranslation)
+    setSegmentFlag('101', 'opened', false)
+    flushPending()
+
+    expect(segment('101').translation).toBe('New 101')
+    expect(mark('101')).toBeUndefined()
+  })
+
+  it('marks the segments a reconnect read finds changed', async () => {
+    jest.useRealTimers()
+    mswServer.use(
+      http.post('/api/app/get-segments', () =>
+        HttpResponse.json({
+          errors: [],
+          data: {
+            where: 'center',
+            files: {
+              1: {
+                segments: [
+                  makeSegment(100, {status: 'APPROVED'}),
+                  makeSegment(101),
+                ],
+              },
+            },
+          },
+        }),
+      ),
+    )
+
+    await resyncLoadedSegments()
+
+    expect(mark('100')).toEqual(
+      expect.objectContaining({
+        by: 'offline',
+        status: {from: 'TRANSLATED', to: 'APPROVED'},
+        translationChanged: false,
+      }),
+    )
+    expect(mark('101')).toBeUndefined()
+  })
+
+  describe('from segment_issues_updated', () => {
+    const issuesEvent = (overrides = {}) => ({
+      _type: 'segment_issues_updated',
+      action: 'add',
+      id_job: 7,
+      job_first_segment: 100,
+      origin: 'someone-elses-hash',
+      actor: {uid: 2, full_name: 'Reviser'},
+      id_segment: '101',
+      id_issue: 5,
+      issue: {id_category: 3, severity: 'Minor'},
+      ...overrides,
+    })
+
+    beforeEach(() => {
+      config.lqa_flat_categories = [{id: '3', label: 'Style'}]
+    })
+
+    it('marks an issue added, with its category and severity', () => {
+      handleSegmentIssuesUpdated(issuesEvent())
+
+      expect(mark('101')).toEqual(
+        expect.objectContaining({
+          by: 'user',
+          name: 'Reviser',
+          notes: ['Issue added: Style, Minor'],
+        }),
+      )
+    })
+
+    it('marks an issue added without details, and an issue deleted', () => {
+      handleSegmentIssuesUpdated(issuesEvent({issue: null}))
+      expect(mark('101').notes).toEqual(['Issue added'])
+
+      handleSegmentIssuesUpdated(
+        issuesEvent({action: 'delete', id_segment: '100'}),
+      )
+      expect(mark('100').notes).toEqual(['Issue deleted'])
+    })
+
+    it.each([
+      ['an update', {action: 'update'}],
+      ['a deletion by a status change', {action: 'deleted_by_status'}],
+      ['the echo of this tab', {origin: 'OWN'}],
+      ['a write with no actor', {actor: null}],
+      ['an open segment', {}, true],
+    ])('does not mark %s', (_, overrides, opened = false) => {
+      if (opened) setSegmentFlag('101', 'opened', true)
+      const origin = overrides.origin === 'OWN' ? {origin: ownOrigin} : {}
+
+      handleSegmentIssuesUpdated(issuesEvent({...overrides, ...origin}))
+
+      expect(mark('101')).toBeUndefined()
+    })
+  })
+
+  describe('from comment messages', () => {
+    const comment = (overrides = {}) => ({
+      id: 9,
+      id_segment: 101,
+      uid: 2,
+      full_name: 'Ann Smith',
+      is_anonymous: 0,
+      message_type: 1,
+      message: 'Please check this',
+      ...overrides,
+    })
+
+    it('marks a comment added by another user, quoting its first line', () => {
+      handleCommentFromSocket(
+        comment({
+          message:
+            '{@3@} the term in this sentence is not the one in the glossary, please fix it\nThanks',
+        }),
+      )
+
+      expect(mark('101')).toEqual(
+        expect.objectContaining({
+          by: 'user',
+          name: 'Ann Smith',
+          action: 'comment',
+        }),
+      )
+      expect(mark('101').notes).toEqual([
+        'Comment added: “the term in this sentence is not the one in the glossary, p…”',
+      ])
+    })
+
+    it('marks a short comment whole, and one with no text', () => {
+      handleCommentFromSocket(comment())
+      expect(mark('101').notes).toEqual(['Comment added: “Please check this”'])
+
+      handleCommentFromSocket(comment({id_segment: 100, message: '{@team@}'}))
+      expect(mark('100').notes).toEqual(['Comment added'])
+    })
+
+    it('marks a thread resolved, by an anonymous user as another user', () => {
+      handleCommentFromSocket(
+        comment({message_type: 2, is_anonymous: 1, full_name: 'Translator'}),
+      )
+
+      expect(mark('101')).toEqual(
+        expect.objectContaining({by: 'other', notes: ['Thread resolved']}),
+      )
+    })
+
+    it.each([
+      ['by the user', {uid: 1}],
+      ['deleted', {message_type: '2', uid: undefined}],
+      ['of another type', {message_type: 3}],
+      ['on a segment not loaded', {id_segment: 999}],
+    ])('does not mark a comment %s', (_, overrides) => {
+      handleCommentFromSocket(comment(overrides))
+
+      expect(mark(String(overrides.id_segment ?? 101))).toBeUndefined()
+    })
+
+    it('does not mark an anonymous comment when the user has no uid either', () => {
+      setOwnUid(null)
+
+      handleCommentFromSocket(comment({uid: null}))
+
+      expect(mark('101')).toBeUndefined()
+    })
+  })
+
+  it('forgets every mark on reset', () => {
+    handleSegmentsUpdated(event())
+
+    resetSegmentSync()
+
+    expect(mark('101')).toBeUndefined()
   })
 })

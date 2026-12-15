@@ -1,4 +1,6 @@
 import {forEach, isUndefined, union} from 'lodash'
+import RemoteUpdateIndicator from './RemoteUpdateIndicator'
+import {clearRemoteUpdate, useRemoteUpdate} from '../../sse/remoteUpdates'
 import React, {
   useState,
   useRef,
@@ -64,6 +66,7 @@ const SegmentComponent = ({
 
   // DOM refs
   const sectionRef = useRef(null)
+  const remoteUpdate = useRemoteUpdate(segment.sid)
   const $sectionRef = useRef(null)
   const timeoutScrollRef = useRef(null)
 
@@ -497,6 +500,13 @@ const SegmentComponent = ({
   // Render helpers
   // ------------------------------------------------------------------
 
+  // Opening the segment shows what changed: the mark is no longer needed
+  useEffect(() => {
+    if (segment.opened) clearRemoteUpdate(segment.sid)
+  }, [segment.opened, segment.sid])
+
+  const showRemoteUpdate = Boolean(remoteUpdate) && !segment.opened
+
   const createSegmentClasses = () => {
     let classes = []
     let splitGroup = segment.split_group || []
@@ -546,6 +556,7 @@ const SegmentComponent = ({
     if (segment.openSplit) classes.push('split-action')
     if (segment.selected) classes.push('segment-selected')
     if (segment.openComments) classes.push('comments-open')
+    if (showRemoteUpdate) classes.push('remote-updated')
 
     return classes
   }
@@ -778,6 +789,7 @@ const SegmentComponent = ({
 
           {segment.opened ? <SegmentFooter /> : null}
         </div>
+        {showRemoteUpdate && <RemoteUpdateIndicator update={remoteUpdate} />}
 
         <div className="segment-side-buttons">
           {config.comments_enabled ? <SegmentsCommentsIcon /> : null}

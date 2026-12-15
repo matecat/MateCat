@@ -18,6 +18,7 @@ import {
   setOwnUid,
   startSegmentSync,
   handleBulkActionCompleted,
+  handleCommentFromSocket,
 } from './segmentSync'
 import {registerClientId, setSocketReady} from './segmentSyncState'
 
@@ -196,6 +197,7 @@ const SocketListener = ({isAuthenticated, userId, jobPassword}) => {
     },
     comment: (data) => {
       CommentsActions.updateCommentsFromSse(data)
+      if (jobPassword) handleCommentFromSocket(data)
     },
     contribution: (data) => {
       TranslationMatches.clearPendingContribution(data.id_segment)

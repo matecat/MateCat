@@ -15,6 +15,7 @@ import AppDispatcher from '../stores/AppDispatcher'
 import SegmentConstants from '../constants/SegmentConstants'
 import SegmentStore from '../stores/SegmentStore'
 import {resetSegmentSync} from './segmentSync'
+import {getRemoteUpdate} from './remoteUpdates'
 import {
   expectOwnBulkCompletions,
   hasOwnOrigin,
@@ -401,6 +402,86 @@ describe('SocketListener', () => {
       eventHandlers.disconnected()
 
       await expect(done).resolves.toBe(false)
+    })
+  })
+
+  describe('comments from other users', () => {
+    const comment = (overrides = {}) => ({
+      id: 9,
+      id_job: 7,
+      id_segment: 100,
+      uid: 7,
+      full_name: 'Ann Smith',
+      is_anonymous: 0,
+      message_type: 1,
+      message: 'Please check this',
+      ...overrides,
+    })
+
+    beforeEach(() => {
+      global.config = {
+        ...global.config,
+        basepath: '/',
+        id_job: '7',
+        first_job_segment: '100',
+        password: 'translate-pw',
+        source_code: 'it-IT',
+        target_code: 'en-GB',
+        tag_projection_languages: {},
+      }
+      resetSegmentSync()
+      resetSegmentSyncState()
+      SegmentStore.removeAllSegments()
+      AppDispatcher.dispatch({
+        actionType: SegmentConstants.ADD_SEGMENTS,
+        segments: [
+          {
+            jid: '7',
+            id_file: '1',
+            sid: '100',
+            segment: 'Source',
+            segment_hash: 'hash100',
+            translation: 'Target',
+            status: 'TRANSLATED',
+            warning: '0',
+            source_chunk_lengths: [],
+            target_chunk_lengths: {len: [0], statuses: ['TRANSLATED']},
+            readonly: 'false',
+            autopropagated_from: '0',
+            repetitions_in_chunk: '1',
+            notes: null,
+            version_number: '0',
+            metadata: [],
+          },
+        ],
+        where: 'center',
+      })
+    })
+
+    test('the editor marks the segment another user comments on', () => {
+      renderComponent({jobPassword: 'translate-pw'})
+
+      eventHandlers.comment(comment())
+
+      expect(getRemoteUpdate('100').change.notes).toEqual([
+        'Comment added: “Please check this”',
+      ])
+    })
+
+    test("the editor does not mark the user's own comment", () => {
+      renderComponent({jobPassword: 'translate-pw'})
+
+      eventHandlers.comment(comment({uid: 42}))
+
+      expect(getRemoteUpdate('100')).toBeUndefined()
+    })
+
+    test('a page without a job password marks nothing', () => {
+      renderComponent()
+
+      eventHandlers.comment(comment())
+
+      expect(getRemoteUpdate('100')).toBeUndefined()
     })
   })
 })

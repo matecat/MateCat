@@ -1,0 +1,97 @@
+@use 'tokens/colors';
+@use 'commons/variables';
+
+.button {
+  position: absolute;
+  // Just left of the 8px status bar
+  top: 8px;
+  right: 20px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background-color: colors.$blue50;
+  color: colors.$blue500;
+  cursor: pointer;
+
+  &:hover {
+    color: colors.$blue600;
+  }
+
+  &:focus-visible {
+    outline: 2px solid colors.$blue500;
+    outline-offset: 1px;
+  }
+}
+
+.tooltip {
+  min-width: 240px;
+  max-width: 360px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: variables.$font-size-small;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+}
+
+.time {
+  flex-shrink: 0;
+  color: colors.$grey500;
+}
+
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.square {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background-color: colors.$grey300;
+
+  &.translated {
+    background-color: colors.$blue500;
+  }
+
+  &.approved {
+    background-color: colors.$green800;
+  }
+
+  &.approved2 {
+    background-color: colors.$purple500;
+  }
+
+  &.rejected {
+    background-color: colors.$orange600;
+  }
+}
+
+.footer {
+  margin-top: 4px;
+  color: colors.$grey500;
+}

@@ -20,6 +20,7 @@ import {
   hasOwnOrigin,
   recordOwnBulkCompletion,
 } from './segmentSyncState'
+import {markRemoteUpdate, resetRemoteUpdates} from './remoteUpdates'
 
 /**
  * Keeps the segments of this tab in step with the writes made in other tabs of the same job, from
@@ -165,6 +166,55 @@ const applyItems = (items) => {
   return applied
 }
 
+// The writes that mark a closed segment as changed by someone else. A pre-translation and a bulk
+// status change touch many segments at once: marking each of them would say nothing
+const MARKED_ACTIONS = new Set([
+  'set_translation',
+  'propagation',
+  'copy_source_to_target',
+  'replace_all',
+  'undo_replace_all',
+])
+
+/** Who made a remote change, as the remote update indicator tells it. */
+const changedBy = (actor) => {
+  if (actor && ownUid !== null && Number(actor.uid) === ownUid) {
+    return {by: 'self'}
+  }
+  if (actor?.full_name) return {by: 'user', name: actor.full_name}
+  return {by: 'other'}
+}
+
+// Split segments are not marked: their parts are rendered under their own ids
+const canMark = (parts) =>
+  parts.length === 1 && !parts[0].splitted && !parts[0].opened
+
+/**
+ * What a remote state changes on a closed segment, read from its parts before the state was
+ * applied, or null when nothing the user sees has changed.
+ */
+const describeChange = ({segment, parts}) => {
+  if (!canMark(parts)) return null
+  const [part] = parts
+  const statusChanged =
+    String(part.status ?? '').toUpperCase() !==
+    String(segment.status ?? '').toUpperCase()
+  const translationChanged =
+    (segment.translation ?? '') !==
+    (part.savedTranslation ?? part.translation ?? '')
+  if (!statusChanged && !translationChanged) return null
+  return {
+    status: statusChanged ? {from: part.status, to: segment.status} : null,
+    translationChanged,
+  }
+}
+
+const markChanged = (items, details) =>
+  items.forEach((item) => {
+    const change = describeChange(item)
+    if (change) markRemoteUpdate(item.sid, {...change, ...details})
+  })
+
 // The TM analysis writes with no actor; a user who is not logged in has no actor either
 const isPreTranslation = (event) => event.action === 'tm_analysis'
 
@@ -268,6 +318,9 @@ export const handleSegmentsUpdated = (event) => {
   const own = hasOwnOrigin(event.origin)
   const plan = planSegmentsUpdate(event)
   const applied = applyItems(plan.apply)
+  if (!own && MARKED_ACTIONS.has(event.action)) {
+    markChanged(applied, {...changedBy(event.actor), action: event.action})
+  }
   applied.forEach(({sid}) => {
     recordAsOf(sid, event.as_of)
     pending.delete(sid)
@@ -557,6 +610,7 @@ const readLoadedSegments = () => {
         })
       })
       const applied = applyItems(items)
+      markChanged(applied, {by: 'offline'})
       // Fresher than anything held back while the socket was down, and on screen now
       applied.forEach(({sid}) => {
         // A state held back while reading may be newer than the read: keep it, with its notice
@@ -584,13 +638,39 @@ const readLoadedSegments = () => {
     )
 }
 
+const issueAddedNote = (issue) => {
+  const category = (config.lqa_flat_categories ?? []).find(
+    ({id}) => String(id) === String(issue?.id_category),
+  )
+  const details = [category?.label, issue?.severity].filter(Boolean)
+  return details.length > 0
+    ? `Issue added: ${details.join(', ')}`
+    : 'Issue added'
+}
+
+const markIssueChange = (event) => {
+  if (event.action !== 'add' && event.action !== 'delete') return
+  const sid = wholeSegmentId(event.id_segment)
+  if (!canMark(findParts(sid))) return
+  markRemoteUpdate(sid, {
+    ...changedBy(event.actor),
+    action: event.action,
+    notes: [
+      event.action === 'add' ? issueAddedNote(event.issue) : 'Issue deleted',
+    ],
+  })
+}
+
 const issuesTimers = new Map()
 export const handleSegmentIssuesUpdated = (event) => {
   if (!isForOpenChunk(event)) return
   // The tab that changed the issue refreshed its panel from the response already
   if (hasOwnOrigin(event.origin)) return
   // An issue always has an author: no actor here means a write this tab cannot attribute
-  if (event.actor) notifyCoEditing(event)
+  if (event.actor) {
+    notifyCoEditing(event)
+    markIssueChange(event)
+  }
   // Issues are shown, and the save path refreshes them, on revise pages only
   if (!config.isReview) return
   const sid = wholeSegmentId(event.id_segment)
@@ -605,6 +685,48 @@ export const handleSegmentIssuesUpdated = (event) => {
     }, ISSUES_REFRESH_MS),
   )
   reloadQualityReportSoon()
+}
+
+const COMMENT_TYPE = {comment: 1, resolve: 2}
+const QUOTE_LENGTH = 60
+
+/** The first line of a comment, without its mention placeholders, cut to fit the tooltip. */
+const quoteComment = (message) => {
+  const line = String(message ?? '')
+    .replace(/{@([0-9]+|team)@}/g, '')
+    .split('\n')
+    .map((text) => text.replace(/\s+/g, ' ').trim())
+    .find(Boolean)
+  if (!line) return ''
+  return line.length > QUOTE_LENGTH
+    ? line.slice(0, QUOTE_LENGTH - 1).trimEnd() + '…'
+    : line
+}
+
+/**
+ * A comment socket message: marks the segment when another user adds a comment or resolves a
+ * thread on it. The message carries no origin, so the user's own comments are told by uid alone.
+ */
+export const handleCommentFromSocket = (data) => {
+  // A deletion carries the type as a string, and nothing about who made it
+  if (!data || data.message_type === '2') return
+  const type = Number(data.message_type)
+  if (type !== COMMENT_TYPE.comment && type !== COMMENT_TYPE.resolve) return
+  if (data.uid == null ? ownUid === null : Number(data.uid) === ownUid) return
+  const sid = wholeSegmentId(data.id_segment)
+  if (!canMark(findParts(sid))) return
+  let note = 'Thread resolved'
+  if (type === COMMENT_TYPE.comment) {
+    const quote = quoteComment(data.message)
+    note = quote ? `Comment added: “${quote}”` : 'Comment added'
+  }
+  markRemoteUpdate(sid, {
+    ...(data.full_name && !Number(data.is_anonymous)
+      ? {by: 'user', name: data.full_name}
+      : {by: 'other'}),
+    action: 'comment',
+    notes: [note],
+  })
 }
 
 /**
@@ -648,4 +770,5 @@ export const resetSegmentSync = () => {
   resyncRunning = null
   resyncQueued = false
   reloadAgain.clear()
+  resetRemoteUpdates()
 }
