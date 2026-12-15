@@ -25,6 +25,7 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
 use ReflectionClass;
 use ReflectionException;
+use ReflectionMethod;
 use Throwable;
 use Utils\ActiveMQ\JobRoomRevoker;
 use Utils\ActiveMQ\SocketRooms;
@@ -797,5 +798,19 @@ class ChangePasswordControllerTest extends AbstractTest
         $this->controller->changePassword();
 
         $this->assertNull($crDao->findByReviewPasswordAndJobId('cp_revpw', $jobId, 3600));
+    }
+
+    /**
+     * The production seam, which the Testable subclass replaces: a password rotation revokes the job
+     * room through the socket queue.
+     *
+     * @throws ReflectionException
+     */
+    #[Test]
+    public function jobRoomRevoker_revokes_through_the_socket_queue(): void
+    {
+        $seam = new ReflectionMethod(ChangePasswordController::class, 'jobRoomRevoker');
+
+        $this->assertEquals(JobRoomRevoker::onSocketQueue(), $seam->invoke($this->controller));
     }
 }
