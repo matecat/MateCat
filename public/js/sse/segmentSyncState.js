@@ -64,29 +64,36 @@ export const setSocketReady = (ready) => {
  * @returns {Promise<boolean>} true once all have arrived; false if the socket is down, goes down, or
  *   they have not arrived in time
  */
-export const expectOwnBulkCompletions = (count, timeoutMs = BULK_WAIT_MS) =>
-  new Promise((resolve) => {
+export const expectOwnBulkCompletions = (count, timeoutMs = BULK_WAIT_MS) => {
+  let waiter
+  const promise = new Promise((resolve) => {
     if (!socketReady || count <= 0) {
       resolve(false)
       return
     }
-    const waiter = {remaining: count, resolve}
+    waiter = {remaining: count, resolve}
     waiter.timer = setTimeout(() => settle(waiter, false), timeoutMs)
     bulkWaiters.push(waiter)
   })
+  // Lets the sender settle its own bulk, not the oldest one
+  promise.waiter = waiter
+  return promise
+}
 
-/** Stops waiting for the oldest bulk status change: its requests failed, so nothing will complete. */
-export const cancelOwnBulkWait = () => {
-  if (bulkWaiters[0]) settle(bulkWaiters[0], false)
+/**
+ * Stops waiting for a bulk status change: its requests failed, so nothing will complete. Without a
+ * waiter, it is the oldest one.
+ */
+export const cancelOwnBulkWait = (waiter = bulkWaiters[0]) => {
+  if (waiter && bulkWaiters.includes(waiter)) settle(waiter, false)
 }
 
 /**
  * Counts one completion of a bulk status change this tab sent: one arrived over the socket, or a
  * request enqueued no work and so will never send one.
  */
-export const recordOwnBulkCompletion = () => {
-  const waiter = bulkWaiters[0]
-  if (!waiter) return
+export const recordOwnBulkCompletion = (waiter = bulkWaiters[0]) => {
+  if (!waiter || !bulkWaiters.includes(waiter)) return
   waiter.remaining -= 1
   if (waiter.remaining === 0) settle(waiter, true)
 }

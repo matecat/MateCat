@@ -133,6 +133,7 @@ const RemoteUpdateIndicator = ({update}) => {
     // The segments scroll under a tooltip placed on the page: close it instead
     const close = () => {
       setHovered(false)
+      setFocused(false)
       setPinned(false)
     }
     window.addEventListener('scroll', close, true)

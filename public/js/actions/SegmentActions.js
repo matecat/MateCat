@@ -1487,25 +1487,32 @@ const SegmentActions = {
       Math.ceil(segmentsArray.length / BULK_STATUS_CHUNK_SIZE),
     )
   },
-  approveFilteredSegments: function (segmentsArray) {
+  approveFilteredSegments: function (segmentsArray, waiter) {
     return SegmentActions.changeFilteredSegmentsStatus(
       segmentsArray,
       approveSegments,
+      waiter,
     )
   },
-  translateFilteredSegments: function (segmentsArray) {
+  translateFilteredSegments: function (segmentsArray, waiter) {
     return SegmentActions.changeFilteredSegmentsStatus(
       segmentsArray,
       translateSegments,
+      waiter,
     )
   },
   /**
    * Sends the bulk status change in chunks, one after the other, and reports once, at the end, every
-   * segment the server left unchanged.
+   * segment the server left unchanged. `waiter` is the one expectBulkStatusChange returned for it
+   * (`promise.waiter`), so a refusal or failure settles this bulk and not the oldest one.
    *
    * @returns {Promise<Array>} the ids of the segments the server did not change
    */
-  changeFilteredSegmentsStatus: async function (segmentsArray, request) {
+  changeFilteredSegmentsStatus: async function (
+    segmentsArray,
+    request,
+    waiter,
+  ) {
     const unchangeable = []
     try {
       for (let i = 0; i < segmentsArray.length; i += BULK_STATUS_CHUNK_SIZE) {
@@ -1514,11 +1521,11 @@ const SegmentActions = {
         const refused = response?.unchangeble_segments ?? []
         unchangeable.push(...refused)
         // The server enqueues no work for a chunk it refused whole, so no completion will come
-        if (refused.length >= chunk.length) recordOwnBulkCompletion()
+        if (refused.length >= chunk.length) recordOwnBulkCompletion(waiter)
       }
     } catch (error) {
       // A failed request completes nothing: stop the bulk bar waiting for it
-      cancelOwnBulkWait()
+      cancelOwnBulkWait(waiter)
       throw error
     }
     // The footer statistics are not refreshed here: the request only queues the change, and the

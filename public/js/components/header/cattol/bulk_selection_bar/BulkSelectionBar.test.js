@@ -7,6 +7,7 @@ import SegmentConstants from '../../../../constants/SegmentConstants'
 import SegmentActions from '../../../../actions/SegmentActions'
 import CatToolActions from '../../../../actions/CatToolActions'
 import ModalsActions from '../../../../actions/ModalsActions'
+import {removeNotification} from '../../../../actions/notificationActions'
 
 jest.mock('../../../../actions/SegmentActions', () => ({
   __esModule: true,
@@ -25,6 +26,11 @@ jest.mock('../../../../actions/CatToolActions', () => ({
     onRender: jest.fn(),
     reloadQualityReport: jest.fn(),
   },
+}))
+
+jest.mock('../../../../actions/notificationActions', () => ({
+  __esModule: true,
+  removeNotification: jest.fn(),
 }))
 
 jest.mock('../../../../actions/ModalsActions', () => ({
@@ -110,7 +116,10 @@ test('shows the plural label and translates the filtered segments when marking a
   fireEvent.click(screen.getByText('MARK AS TRANSLATED'))
   await act(async () => confirmBulkModal())
 
-  expect(SegmentActions.translateFilteredSegments).toHaveBeenCalledWith([1, 2])
+  expect(SegmentActions.translateFilteredSegments).toHaveBeenCalledWith(
+    [1, 2],
+    undefined,
+  )
   expect(CatToolActions.onRender).toHaveBeenCalledWith({segmentToOpen: 1})
   expect(SegmentActions.removeSegmentsOnBulk).toHaveBeenCalledTimes(1)
 })
@@ -123,7 +132,10 @@ test('approves the filtered segments and reloads the quality report when reviewi
   fireEvent.click(screen.getByText('MARK AS APPROVED'))
   await act(async () => confirmBulkModal())
 
-  expect(SegmentActions.approveFilteredSegments).toHaveBeenCalledWith([5, 6])
+  expect(SegmentActions.approveFilteredSegments).toHaveBeenCalledWith(
+    [5, 6],
+    undefined,
+  )
   expect(CatToolActions.onRender).toHaveBeenCalledWith({segmentToOpen: 5})
   expect(CatToolActions.reloadQualityReport).toHaveBeenCalledTimes(1)
   expect(SegmentActions.removeSegmentsOnBulk).toHaveBeenCalledTimes(1)
@@ -191,6 +203,41 @@ describe('with the socket up', () => {
       .map(([n]) => n)
       .find((n) => n.title === 'Segment status changed')
     expect(done.text).toBe('The status of 1 segment has been changed.')
+  })
+
+  test('replaces the progress notice with a success notice of its own, which dismisses itself', async () => {
+    SegmentActions.expectBulkStatusChange.mockResolvedValue(true)
+    SegmentActions.translateFilteredSegments.mockResolvedValue([])
+    render(<BulkSelectionBar isReview={false} active={true} />)
+    setSegments([1, 2])
+
+    fireEvent.click(screen.getByText('MARK AS TRANSLATED'))
+    await act(async () => confirmBulkModal())
+
+    const notices = CatToolActions.addNotification.mock.calls.map(([n]) => n)
+    const progress = notices.find((n) => n.title === 'Changing segment status')
+    const done = notices.find((n) => n.title === 'Segment status changed')
+    expect(done.uid).not.toBe(progress.uid)
+    expect(done.autoDismiss).not.toBe(false)
+    expect(removeNotification).toHaveBeenCalledWith({uid: progress.uid})
+  })
+
+  test('hands the waiter of its own bulk to the request', async () => {
+    const waiter = {}
+    SegmentActions.expectBulkStatusChange.mockReturnValue(
+      Object.assign(Promise.resolve(true), {waiter}),
+    )
+    SegmentActions.translateFilteredSegments.mockResolvedValue([])
+    render(<BulkSelectionBar isReview={false} active={true} />)
+    setSegments([1, 2])
+
+    fireEvent.click(screen.getByText('MARK AS TRANSLATED'))
+    await act(async () => confirmBulkModal())
+
+    expect(SegmentActions.translateFilteredSegments).toHaveBeenCalledWith(
+      [1, 2],
+      waiter,
+    )
   })
 
   test('gives each bulk its own notice, so one finishing cannot replace the other', async () => {
@@ -335,6 +382,7 @@ describe('BulkSelectionBar refused bulk actions', () => {
 
     expect(SegmentActions.approveFilteredSegments).toHaveBeenCalledWith(
       SELECTED_SEGMENTS,
+      undefined,
     )
     expect(errorNotifications()).toHaveLength(0)
   })

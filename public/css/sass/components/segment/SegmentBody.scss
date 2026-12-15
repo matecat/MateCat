@@ -232,7 +232,7 @@ section.readonly .status-container a.status:hover {
 }
 
 // Room for the remote update mark (RemoteUpdateIndicator), which sits over the top right of the target
-section.remote-updated .target {
+section.remote-updated .text .target.item {
   padding-right: 28px;
 }
 .status-container {

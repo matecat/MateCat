@@ -93,6 +93,16 @@ describe('RemoteUpdateIndicator', () => {
     expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
   })
 
+  it('closes a keyboard-focused tooltip when the page scrolls', () => {
+    render(<RemoteUpdateIndicator update={update()} />)
+
+    fireEvent.focus(button())
+    expect(screen.getByRole('tooltip')).toBeInTheDocument()
+    fireEvent.scroll(window)
+
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
+  })
+
   it('tells who changed the status and the text, and when', () => {
     render(
       <RemoteUpdateIndicator

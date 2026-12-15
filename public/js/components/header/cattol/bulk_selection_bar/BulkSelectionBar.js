@@ -129,8 +129,8 @@ const BulkSelectionBar = ({isReview, active, onActiveChange = () => {}}) => {
     })
     let changed = segments.length
     const request = isReview
-      ? SegmentActions.approveFilteredSegments(segments)
-      : SegmentActions.translateFilteredSegments(segments)
+      ? SegmentActions.approveFilteredSegments(segments, completed.waiter)
+      : SegmentActions.translateFilteredSegments(segments, completed.waiter)
     request
       .then((unchangeable = []) => {
         // The segments the server refused keep their status, and have their own warning
@@ -140,8 +140,10 @@ const BulkSelectionBar = ({isReview, active, onActiveChange = () => {}}) => {
       })
       .then((viaSocket) => {
         if (viaSocket && changed > 0) {
+          // A fresh uid: the progress notice keeps its instance, and its timer never started
+          removeNotification({uid: noticeUid})
           CatToolActions.addNotification({
-            uid: noticeUid,
+            uid: `${noticeUid}-done`,
             title: 'Segment status changed',
             text: `The status of ${countSegments(changed)} has been changed.`,
             type: 'success',

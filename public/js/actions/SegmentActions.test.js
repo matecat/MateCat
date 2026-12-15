@@ -2251,6 +2251,48 @@ describe('expectBulkStatusChange', () => {
     await expect(done).resolves.toBe(false)
   })
 
+  it('settles the bulk whose request was refused whole, not the oldest one in flight', async () => {
+    setSocketReady(true)
+    let firstDone = null
+    const first = SegmentActions.expectBulkStatusChange([1])
+    first.then((value) => {
+      firstDone = value
+    })
+    const second = SegmentActions.expectBulkStatusChange([2])
+
+    await SegmentActions.changeFilteredSegmentsStatus(
+      [2],
+      () => Promise.resolve({unchangeble_segments: [2]}),
+      second.waiter,
+    )
+    await Promise.resolve()
+
+    await expect(second).resolves.toBe(true)
+    expect(firstDone).toBeNull()
+  })
+
+  it('cancels the bulk whose request failed, not the oldest one in flight', async () => {
+    setSocketReady(true)
+    let firstDone = null
+    const first = SegmentActions.expectBulkStatusChange([1])
+    first.then((value) => {
+      firstDone = value
+    })
+    const second = SegmentActions.expectBulkStatusChange([2])
+
+    await expect(
+      SegmentActions.changeFilteredSegmentsStatus(
+        [2],
+        () => Promise.reject(new Error('down')),
+        second.waiter,
+      ),
+    ).rejects.toThrow('down')
+    await Promise.resolve()
+
+    await expect(second).resolves.toBe(false)
+    expect(firstDone).toBeNull()
+  })
+
   it('does not wait without a socket, so the bulk bar reads the segments again', async () => {
     await expect(SegmentActions.expectBulkStatusChange([1, 2])).resolves.toBe(
       false,
