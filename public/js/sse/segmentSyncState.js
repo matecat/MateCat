@@ -75,7 +75,15 @@ export const expectOwnBulkCompletions = (count, timeoutMs = BULK_WAIT_MS) =>
     bulkWaiters.push(waiter)
   })
 
-/** Counts one completion of a bulk status change this tab sent. */
+/** Stops waiting for the oldest bulk status change: its requests failed, so nothing will complete. */
+export const cancelOwnBulkWait = () => {
+  if (bulkWaiters[0]) settle(bulkWaiters[0], false)
+}
+
+/**
+ * Counts one completion of a bulk status change this tab sent: one arrived over the socket, or a
+ * request enqueued no work and so will never send one.
+ */
 export const recordOwnBulkCompletion = () => {
   const waiter = bulkWaiters[0]
   if (!waiter) return

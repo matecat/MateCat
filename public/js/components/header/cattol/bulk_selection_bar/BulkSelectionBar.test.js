@@ -178,6 +178,39 @@ describe('with the socket up', () => {
     expect(order).toEqual(['wait', 'send'])
   })
 
+  test('counts only the segments the server changed', async () => {
+    SegmentActions.expectBulkStatusChange.mockResolvedValue(true)
+    SegmentActions.translateFilteredSegments.mockResolvedValue([2])
+    render(<BulkSelectionBar isReview={false} active={true} />)
+    setSegments([1, 2])
+
+    fireEvent.click(screen.getByText('MARK AS TRANSLATED'))
+    await act(async () => confirmBulkModal())
+
+    const done = CatToolActions.addNotification.mock.calls
+      .map(([n]) => n)
+      .find((n) => n.title === 'Segment status changed')
+    expect(done.text).toBe('The status of 1 segment has been changed.')
+  })
+
+  test('gives each bulk its own notice, so one finishing cannot replace the other', async () => {
+    SegmentActions.translateFilteredSegments.mockResolvedValue()
+    render(<BulkSelectionBar isReview={false} active={true} />)
+    setSegments([1])
+    fireEvent.click(screen.getByText('MARK AS TRANSLATED'))
+    await act(async () => confirmBulkModal())
+    setSegments([2])
+    fireEvent.click(screen.getByText('MARK AS TRANSLATED'))
+    await act(async () => confirmBulkModal())
+
+    const uids = CatToolActions.addNotification.mock.calls
+      .map(([n]) => n)
+      .filter((n) => n.title === 'Changing segment status')
+      .map((n) => n.uid)
+    expect(uids).toHaveLength(2)
+    expect(uids[0]).not.toBe(uids[1])
+  })
+
   test('reads the segments again when the completion does not come', async () => {
     SegmentActions.translateFilteredSegments.mockResolvedValue()
     render(<BulkSelectionBar isReview={false} active={true} />)

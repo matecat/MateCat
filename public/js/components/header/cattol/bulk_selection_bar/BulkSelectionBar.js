@@ -34,6 +34,10 @@ const listSegments = (segments) =>
       } more`
     : segments.join(', ')
 
+let bulkNoticeCount = 0
+const countSegments = (count) =>
+  count === 1 ? '1 segment' : `${count} segments`
+
 const BulkSelectionBar = ({isReview, active, onActiveChange = () => {}}) => {
   const [selection, setSelection] = useState({count: 0, segmentsArray: []})
   const [changingStatus, setChangingStatus] = useState(false)
@@ -103,8 +107,6 @@ const BulkSelectionBar = ({isReview, active, onActiveChange = () => {}}) => {
     })
   }
 
-  const BULK_NOTICE_UID = 'bulk-status-change'
-
   /**
    * The request only queues the change: a worker writes it afterwards. Reading the segments again
    * right away would show the old statuses, so the page waits for the completion the socket sends,
@@ -114,39 +116,44 @@ const BulkSelectionBar = ({isReview, active, onActiveChange = () => {}}) => {
   const performBulkStatusChange = () => {
     const segments = selection.segmentsArray
     const firstSegment = segmentsArrayRef.current[0]
+    // Its own notice: a second bulk sent while this one is still completing must not replace it
+    const noticeUid = `bulk-status-change-${++bulkNoticeCount}`
     setChangingStatus(true)
     const completed = SegmentActions.expectBulkStatusChange(segments)
     CatToolActions.addNotification({
-      uid: BULK_NOTICE_UID,
+      uid: noticeUid,
       title: 'Changing segment status',
-      text: `Changing the status of ${segments.length} segments. Please don't edit them until this is done: we'll tell you when it's finished.`,
+      text: `Changing the status of ${countSegments(segments.length)}. Please don't edit them until this is done: we'll tell you when it's finished.`,
       type: 'info',
       autoDismiss: false,
     })
+    let changed = segments.length
     const request = isReview
       ? SegmentActions.approveFilteredSegments(segments)
       : SegmentActions.translateFilteredSegments(segments)
     request
-      .then(() => {
+      .then((unchangeable = []) => {
+        // The segments the server refused keep their status, and have their own warning
+        changed = segments.length - (unchangeable?.length ?? 0)
         onClickBack()
         return completed
       })
       .then((viaSocket) => {
-        if (viaSocket) {
+        if (viaSocket && changed > 0) {
           CatToolActions.addNotification({
-            uid: BULK_NOTICE_UID,
+            uid: noticeUid,
             title: 'Segment status changed',
-            text: `The status of ${segments.length} segments has been changed.`,
+            text: `The status of ${countSegments(changed)} has been changed.`,
             type: 'success',
           })
         } else {
-          removeNotification({uid: BULK_NOTICE_UID})
-          CatToolActions.onRender({segmentToOpen: firstSegment})
+          removeNotification({uid: noticeUid})
+          if (!viaSocket) CatToolActions.onRender({segmentToOpen: firstSegment})
         }
         if (isReview) CatToolActions.reloadQualityReport()
       })
       .catch((error) => {
-        removeNotification({uid: BULK_NOTICE_UID})
+        removeNotification({uid: noticeUid})
         onBulkFailed(error)
       })
   }

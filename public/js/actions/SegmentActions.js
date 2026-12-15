@@ -32,7 +32,11 @@ import {addClassToSegment, removeClassToSegment} from './segmentClassActions'
 import {getSegmentsQa, startSegmentQACheck} from './segmentQaActions'
 import {disableTPOnSegment} from './tagProjectionActions'
 import TranslationMatches from '../components/segments/utils/translationMatches'
-import {expectOwnBulkCompletions} from '../sse/segmentSyncState'
+import {
+  cancelOwnBulkWait,
+  expectOwnBulkCompletions,
+  recordOwnBulkCompletion,
+} from '../sse/segmentSyncState'
 import {
   setStatus,
   setSegmentDisabled,
@@ -1503,11 +1507,19 @@ const SegmentActions = {
    */
   changeFilteredSegmentsStatus: async function (segmentsArray, request) {
     const unchangeable = []
-    for (let i = 0; i < segmentsArray.length; i += BULK_STATUS_CHUNK_SIZE) {
-      const response = await request(
-        segmentsArray.slice(i, i + BULK_STATUS_CHUNK_SIZE),
-      )
-      unchangeable.push(...(response?.unchangeble_segments ?? []))
+    try {
+      for (let i = 0; i < segmentsArray.length; i += BULK_STATUS_CHUNK_SIZE) {
+        const chunk = segmentsArray.slice(i, i + BULK_STATUS_CHUNK_SIZE)
+        const response = await request(chunk)
+        const refused = response?.unchangeble_segments ?? []
+        unchangeable.push(...refused)
+        // The server enqueues no work for a chunk it refused whole, so no completion will come
+        if (refused.length >= chunk.length) recordOwnBulkCompletion()
+      }
+    } catch (error) {
+      // A failed request completes nothing: stop the bulk bar waiting for it
+      cancelOwnBulkWait()
+      throw error
     }
     // The footer statistics are not refreshed here: the request only queues the change, and the
     // statistics are right once the worker has committed it (see bulkChangeStatusCallback)

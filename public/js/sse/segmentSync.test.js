@@ -906,6 +906,39 @@ describe('resync after a reconnect', () => {
     )
   })
 
+  it('keeps a change held back during the read, newer than the one held before it', async () => {
+    jest.spyOn(notificationActions, 'removeNotification')
+    setSegmentFlag('101', 'modified', true)
+    setSegmentFlag('101', 'translation', 'My unsaved text')
+    handleSegmentsUpdated(event())
+    mswServer.use(
+      http.post('/api/app/get-segments', () => {
+        // Someone changes it again while the read is on its way...
+        handleSegmentsUpdated(
+          event({
+            as_of: '2026-12-14 10:00:05.000000',
+            segments: [{...event().segments[0], translation: 'Newer 101'}],
+          }),
+        )
+        // ...and the user undoes the typing before the read comes back
+        setSegmentFlag('101', 'translation', segment('101').savedTranslation)
+        return HttpResponse.json({
+          errors: [],
+          data: {
+            where: 'center',
+            files: {1: {segments: [makeSegment(101, {translation: 'Read'})]}},
+          },
+        })
+      }),
+    )
+
+    await resyncLoadedSegments()
+
+    expect(notificationActions.removeNotification).not.toHaveBeenCalledWith({
+      uid: 'remote-change-101',
+    })
+  })
+
   it('closes the conflict notice of a segment it brings up to date', async () => {
     jest.spyOn(notificationActions, 'removeNotification')
     setSegmentFlag('101', 'opened', true)
@@ -1079,6 +1112,56 @@ describe('a segment split or merged in another tab', () => {
 
     await waitFor(() => expect(segment('101-2')?.translation).toBe('Part two'))
     expect(calls).toBe(2)
+  })
+
+  it('keeps a newer change held back while it was reading, with its notice', async () => {
+    jest.spyOn(notificationActions, 'removeNotification')
+    let calls = 0
+    mswServer.use(
+      http.post('/api/app/get-segments', () => {
+        calls += 1
+        // Meanwhile the user types in the segment and someone else changes it again
+        if (calls === 1) {
+          setSegmentFlag('101', 'modified', true)
+          setSegmentFlag('101', 'translation', 'My unsaved text')
+          handleSegmentsUpdated(
+            event({
+              as_of: '2026-12-14 10:00:05.000000',
+              segments: [{...event().segments[0], translation: 'Newer 101'}],
+            }),
+          )
+          // ...then undoes the typing before the read comes back
+          setSegmentFlag('101', 'translation', segment('101').savedTranslation)
+        }
+        return HttpResponse.json({
+          errors: [],
+          data: {
+            where: 'center',
+            files: {
+              1: {
+                segments: [
+                  makeSegment(101, {
+                    segment: splitSource,
+                    translation: splitTranslation,
+                    target_chunk_lengths: {
+                      len: [0, 12],
+                      statuses: ['TRANSLATED', 'TRANSLATED'],
+                    },
+                  }),
+                ],
+              },
+            },
+          },
+        })
+      }),
+    )
+
+    handleSegmentsUpdated(splitEvent())
+
+    await waitFor(() => expect(segment('101-1')?.translation).toBe('Part one'))
+    expect(notificationActions.removeNotification).not.toHaveBeenCalledWith({
+      uid: 'remote-change-101',
+    })
   })
 
   it('drops the old segment from the bulk selection', async () => {

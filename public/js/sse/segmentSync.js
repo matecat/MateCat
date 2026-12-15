@@ -407,6 +407,7 @@ const reloadSplitSegment = async (sid, asOf, kind) => {
   loading.add(sid)
   try {
     const seq = applySeq
+    const heldAtStart = pending.get(sid)
     const segment = await fetchSegment(sid)
     const parts = findParts(sid)
     // A newer state reached the store while reading: the read must not put the older one back
@@ -419,8 +420,11 @@ const reloadSplitSegment = async (sid, asOf, kind) => {
     }
     replaceRows(sid, segment, parts)
     recordAsOf(sid, asOf)
-    pending.delete(sid)
-    removeNotification({uid: conflictUid(sid)})
+    // A state held back while reading may be newer than the read: keep it, with its notice
+    if (pending.get(sid) === heldAtStart) {
+      pending.delete(sid)
+      removeNotification({uid: conflictUid(sid)})
+    }
     refreshStatisticsSoon()
   } catch (error) {
     // The next page load shows the new split points
@@ -522,6 +526,7 @@ const readLoadedSegments = () => {
     SegmentStore.getCurrentSegmentId() ?? SegmentStore.getFirstSegmentId()
   if (!around) return Promise.resolve()
   const seq = applySeq
+  const heldAtStart = new Map(pending)
   return getSegments({
     jid: config.id_job,
     password: config.password,
@@ -554,6 +559,8 @@ const readLoadedSegments = () => {
       const applied = applyItems(items)
       // Fresher than anything held back while the socket was down, and on screen now
       applied.forEach(({sid}) => {
+        // A state held back while reading may be newer than the read: keep it, with its notice
+        if (pending.get(sid) !== heldAtStart.get(sid)) return
         pending.delete(sid)
         removeNotification({uid: conflictUid(sid)})
       })

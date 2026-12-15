@@ -2212,6 +2212,45 @@ describe('expectBulkStatusChange', () => {
     expect(completed).toBe(true)
   })
 
+  it('stops waiting for a request the server refused whole, which completes nothing', async () => {
+    setSocketReady(true)
+    const done = SegmentActions.expectBulkStatusChange([1, 2])
+
+    await SegmentActions.changeFilteredSegmentsStatus([1, 2], () =>
+      Promise.resolve({unchangeble_segments: [1, 2]}),
+    )
+
+    await expect(done).resolves.toBe(true)
+  })
+
+  it('still waits for a request the server accepted in part', async () => {
+    setSocketReady(true)
+    let completed = null
+    SegmentActions.expectBulkStatusChange([1, 2]).then((value) => {
+      completed = value
+    })
+
+    await SegmentActions.changeFilteredSegmentsStatus([1, 2], () =>
+      Promise.resolve({unchangeble_segments: [2]}),
+    )
+    await Promise.resolve()
+
+    expect(completed).toBeNull()
+  })
+
+  it('stops waiting when a request fails', async () => {
+    setSocketReady(true)
+    const done = SegmentActions.expectBulkStatusChange([1, 2])
+
+    await expect(
+      SegmentActions.changeFilteredSegmentsStatus([1, 2], () =>
+        Promise.reject(new Error('down')),
+      ),
+    ).rejects.toThrow('down')
+
+    await expect(done).resolves.toBe(false)
+  })
+
   it('does not wait without a socket, so the bulk bar reads the segments again', async () => {
     await expect(SegmentActions.expectBulkStatusChange([1, 2])).resolves.toBe(
       false,
