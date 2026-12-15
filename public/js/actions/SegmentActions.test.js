@@ -215,6 +215,11 @@ import {sendSegmentVersionIssueComment} from '../api/sendSegmentVersionIssueComm
 import {getTagProjection} from '../api/getTagProjection'
 import {setCurrentSegment} from '../api/setCurrentSegment'
 import {getTranslationMismatches} from '../api/getTranslationMismatches'
+import {
+  recordOwnBulkCompletion,
+  resetSegmentSyncState,
+  setSocketReady,
+} from '../sse/segmentSyncState'
 import * as SetTranslationUtil from '../setTranslationUtil'
 import SegmentFilterUtil from '../components/header/cattol/segment_filter/segment_filter'
 
@@ -2181,5 +2186,35 @@ describe('SegmentActions.setCurrentSegment', () => {
     expect(() => SegmentActions.setCurrentSegment(undefined)).not.toThrow()
     expect(setLastSegmentFromLocalStorage).not.toHaveBeenCalled()
     expect(setCurrentSegment).not.toHaveBeenCalled()
+  })
+})
+
+describe('expectBulkStatusChange', () => {
+  afterEach(() => resetSegmentSyncState())
+
+  it('waits for one completion per request of 100 segments', async () => {
+    setSocketReady(true)
+    const segments = Array.from({length: 150}, (_, i) => i + 1)
+    let completed = null
+
+    SegmentActions.expectBulkStatusChange(segments).then((value) => {
+      completed = value
+    })
+    recordOwnBulkCompletion()
+    await Promise.resolve()
+
+    // 150 segments go out in two requests: one completion is not enough
+    expect(completed).toBeNull()
+
+    recordOwnBulkCompletion()
+    await Promise.resolve()
+
+    expect(completed).toBe(true)
+  })
+
+  it('does not wait without a socket, so the bulk bar reads the segments again', async () => {
+    await expect(SegmentActions.expectBulkStatusChange([1, 2])).resolves.toBe(
+      false,
+    )
   })
 })
