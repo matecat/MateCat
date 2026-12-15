@@ -13,7 +13,7 @@ afterEach(() => {
   sessionStorage.clear()
 })
 
-test('choosing "ALL new segments" confirms, persists the checkbox and closes the modal', () => {
+test('choosing "All new segments" confirms, persists the checkbox and closes the modal', () => {
   const confirmCopyAllSources = jest.fn()
   const abortCopyAllSources = jest.fn()
   render(
@@ -23,8 +23,8 @@ test('choosing "ALL new segments" confirms, persists the checkbox and closes the
     />,
   )
 
-  fireEvent.click(screen.getByLabelText(/Don't show this dialog again/))
-  fireEvent.click(screen.getByText('ALL new segments'))
+  fireEvent.click(screen.getByLabelText(/Don't show again for this job/))
+  fireEvent.click(screen.getByText('All new segments'))
 
   expect(confirmCopyAllSources).toHaveBeenCalledTimes(1)
   expect(abortCopyAllSources).not.toHaveBeenCalled()
@@ -52,4 +52,20 @@ test('choosing "This segment only" aborts and closes the modal without checking 
   expect(confirmCopyAllSources).not.toHaveBeenCalled()
   expect(sessionStorage.getItem(COPY_SOURCE_COOKIE)).toBeNull()
   expect(ModalsActions.onCloseModal).toHaveBeenCalledTimes(1)
+})
+
+test('shows the text as supporting text with the actions next to the checkbox', () => {
+  render(
+    <CopySourceModal
+      confirmCopyAllSources={jest.fn()}
+      abortCopyAllSources={jest.fn()}
+    />,
+  )
+
+  expect(screen.getByText(/You can copy the source text/)).toHaveClass(
+    'matecat-modal-supporting',
+  )
+  expect(
+    screen.getByRole('button', {name: 'All new segments'}).parentElement,
+  ).toHaveClass('modal-grid__footer-actions')
 })

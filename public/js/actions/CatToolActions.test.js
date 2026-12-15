@@ -62,6 +62,7 @@ jest.mock('../constants/ModalKeys', () => ({
     COPY_SOURCE: 'CopySource',
     REVISION_FEEDBACK: 'RevisionFeedback',
     CONFIRM_MESSAGE: 'ConfirmMessage',
+    WARNING: 'Warning',
   },
   COPY_SOURCE_COOKIE: 'copySourceCookie',
 }))
@@ -366,10 +367,13 @@ describe('CatToolActions simple dispatch methods', () => {
     expect(ModalsActions.showModalComponent).toHaveBeenCalledWith(
       'RevisionFeedback',
       expect.objectContaining({feedback: 'great job', revisionNumber: 2}),
-      'Feedback submission',
+      'Leave your feedback',
+      {width: '560px'},
     )
 
     const props = ModalsActions.showModalComponent.mock.calls[0][1]
+    // A centred modal, not the overlay at the bottom left
+    expect(props.overlay).toBeUndefined()
     props.onCloseCallback()
     expect(CommonUtils.addInSessionStorage).toHaveBeenCalledWith(
       'feedback-modal',
@@ -609,8 +613,11 @@ describe('CatToolActions.showLaraQuotaExceeded', () => {
     CatToolActions.showLaraQuotaExceeded()
 
     expect(ModalsActions.showModalComponent).toHaveBeenCalledWith(
-      'ConfirmMessage',
-      expect.objectContaining({successText: 'Upgrade your plan'}),
+      'Warning',
+      expect.objectContaining({
+        successText: 'Upgrade your plan',
+        cancelText: 'Dismiss',
+      }),
       'Lara Free Plan Limit Reached',
     )
     const props = ModalsActions.showModalComponent.mock.calls[0][1]
@@ -629,10 +636,15 @@ describe('CatToolActions.showLaraQuotaExceeded', () => {
     CatToolActions.showLaraQuotaExceeded()
 
     expect(ModalsActions.showModalComponent).toHaveBeenCalledWith(
-      'ConfirmMessage',
-      expect.objectContaining({successText: null, successCallback: null}),
+      'Warning',
+      expect.objectContaining({closeOnSuccess: true}),
       'Lara Free Plan Limit Reached',
     )
+    // Only the default "Got it": no upgrade action and no Dismiss next to it
+    const props = ModalsActions.showModalComponent.mock.calls[0][1]
+    expect(props.successText).toBeUndefined()
+    expect(props.successCallback).toBeUndefined()
+    expect(props.cancelText).toBeUndefined()
   })
 
   test('does not show modal again when already dismissed', () => {

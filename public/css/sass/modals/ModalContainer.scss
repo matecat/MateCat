@@ -274,3 +274,23 @@
 .matecat-modal-content .matecat-modal-middle {
   padding: 0 32px;
 }
+
+// Footer with a "don't show again" checkbox on the left and the actions on the
+// right (copy source, unedited fuzzy match)
+.message-modal .modal-grid .modal-grid__footer-split {
+  justify-content: space-between;
+  align-items: center;
+}
+
+.modal-grid__footer-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.modal-grid__footer-checkbox + label {
+  font-size: variables.$font-size-base;
+  font-weight: variables.$font-weight-medium;
+  line-height: 24px;
+  color: colors.$modalTitle;
+  white-space: nowrap;
+}

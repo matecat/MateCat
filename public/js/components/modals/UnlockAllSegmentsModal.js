@@ -30,40 +30,47 @@ export const UnlockAllSegmentsModal = () => {
     }
   }
 
+  const cancel = () => {
+    SegmentStore.consecutiveUnlockSegments = []
+    checkboxCheck()
+    ModalsActions.onCloseModal()
+  }
+
   return (
     <div className="message-modal">
       <div className="matecat-modal-middle">
-        <div className={'modal-grid'}>
-          <div className="modal-grid__body" style={{fontSize: '18px'}}>
-            Would you like to unlock all locked segments?
-          </div>
-          <div className="modal-buttons">
-            <Button
-              mode={BUTTON_MODE.OUTLINE}
-              onClick={() => {
-                SegmentStore.consecutiveUnlockSegments = []
-                checkboxCheck()
-                ModalsActions.onCloseModal()
-              }}
-            >
-              Cancel
-            </Button>
-            <Button type={BUTTON_TYPE.PRIMARY} onClick={successCallback}>
-              Confirm
-            </Button>
-          </div>
+        <div className="modal-grid">
           <div className="modal-grid__body">
+            <p className="matecat-modal-supporting">
+              You&apos;ve unlocked several segments in a row. Do you want to
+              unlock all locked segments in this job?
+            </p>
+          </div>
+          <div className="modal-grid__footer modal-grid__footer-split">
             <Checkbox
               id="checkbox_unlock"
-              label="Don't show this dialog again for the current job"
+              className="modal-grid__footer-checkbox"
+              label="Don't show again for this job"
+              size={CHECKBOX_SIZE.SMALL}
               value={
                 dontShowAgain
                   ? CHECKBOX_STATE.CHECKED
                   : CHECKBOX_STATE.UNCHECKED
               }
-              size={CHECKBOX_SIZE.SMALL}
               onChange={(isChecked) => setDontShowAgain(isChecked)}
             />
+            <div className="modal-grid__footer-actions">
+              <Button
+                type={BUTTON_TYPE.DEFAULT}
+                mode={BUTTON_MODE.GHOST}
+                onClick={cancel}
+              >
+                Cancel
+              </Button>
+              <Button type={BUTTON_TYPE.PRIMARY} onClick={successCallback}>
+                Unlock all
+              </Button>
+            </div>
           </div>
         </div>
       </div>

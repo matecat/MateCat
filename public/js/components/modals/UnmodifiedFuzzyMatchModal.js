@@ -38,7 +38,7 @@ export const UnmodifiedFuzzyMatchModal = ({
   }
 
   return (
-    <div className="message-modal unmodified-fuzzy-match-modal">
+    <div className="message-modal">
       <div className="matecat-modal-middle">
         <div className="modal-grid">
           <div className="modal-grid__body">
@@ -48,10 +48,10 @@ export const UnmodifiedFuzzyMatchModal = ({
               Are you sure you want to proceed?
             </p>
           </div>
-          <div className="modal-grid__footer">
+          <div className="modal-grid__footer modal-grid__footer-split">
             <Checkbox
               id="checkbox_unmodified_fuzzy"
-              className="unmodified-fuzzy-match-modal__checkbox"
+              className="modal-grid__footer-checkbox"
               label="Don't show again for this job"
               size={CHECKBOX_SIZE.SMALL}
               value={
@@ -61,7 +61,7 @@ export const UnmodifiedFuzzyMatchModal = ({
               }
               onChange={(isChecked) => setDontShowAgain(isChecked)}
             />
-            <div className="unmodified-fuzzy-match-modal__actions">
+            <div className="modal-grid__footer-actions">
               <Button
                 type={BUTTON_TYPE.DEFAULT}
                 mode={BUTTON_MODE.GHOST}

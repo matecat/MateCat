@@ -287,7 +287,7 @@ describe('SegmentActions.handleClickOnReadOnly', () => {
     SegmentActions.handleClickOnReadOnly(segment)
 
     expect(ModalsActions.showModalComponent).toHaveBeenCalledWith(
-      'Alert',
+      'Warning',
       expect.any(Object),
       'Locked segment',
     )
@@ -1321,7 +1321,7 @@ describe('SegmentActions copySource flows', () => {
     expect(ModalsActions.showModalComponent).toHaveBeenCalledWith(
       'CopySource',
       expect.any(Object),
-      'Copy source to ALL segments',
+      'Copy source to all new segments?',
     )
   })
 
@@ -1932,7 +1932,7 @@ describe('SegmentActions lock/unlock', () => {
     expect(ModalsActions.showModalComponent).toHaveBeenCalledWith(
       'UnlockAllSegments',
       {},
-      'Unlock all locked segments',
+      'Unlock all locked segments?',
     )
   })
 

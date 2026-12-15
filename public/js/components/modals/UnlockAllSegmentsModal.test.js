@@ -23,8 +23,8 @@ test('confirming unlocks the locked segments, persists the checkbox and closes t
   getFilteredSegments.mockResolvedValue({segment_ids: [1, 2, 3]})
   render(<UnlockAllSegmentsModal />)
 
-  fireEvent.click(screen.getByLabelText(/Don't show this dialog again/))
-  fireEvent.click(screen.getByText('Confirm'))
+  fireEvent.click(screen.getByLabelText(/Don't show again for this job/))
+  fireEvent.click(screen.getByText('Unlock all'))
 
   await waitFor(() =>
     expect(SegmentActions.unlockSegments).toHaveBeenCalledWith([1, 2, 3]),
@@ -51,4 +51,15 @@ test('canceling clears consecutive unlocks and closes the modal without unlockin
   expect(
     localStorage.getItem(HIDE_UNLOCK_ALL_SEGMENTS_MODAL_STORAGE),
   ).toBeNull()
+})
+
+test('shows the text as supporting text with the actions next to the checkbox', () => {
+  render(<UnlockAllSegmentsModal />)
+
+  expect(screen.getByText(/unlocked several segments in a row/)).toHaveClass(
+    'matecat-modal-supporting',
+  )
+  expect(
+    screen.getByRole('button', {name: 'Unlock all'}).parentElement,
+  ).toHaveClass('modal-grid__footer-actions')
 })
