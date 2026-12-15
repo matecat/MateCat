@@ -21,16 +21,24 @@ import {
   handleCommentFromSocket,
 } from './segmentSync'
 import {registerClientId, setSocketReady} from './segmentSyncState'
+import {handleQualityReportEvent, scheduleRefresh} from './qualityReportSync'
 
-const SocketListener = ({isAuthenticated, userId, jobPassword}) => {
+const SocketListener = ({
+  isAuthenticated,
+  userId,
+  jobPassword,
+  qualityReport,
+}) => {
   const {forceLogout} = useContext(ApplicationWrapperContext)
+  // The quality report joins the job room too, but follows the writes with its own handlers
+  const editorSync = Boolean(jobPassword) && !qualityReport
 
-  // Only the editor passes a job password, and only the editor follows segment writes
+  // Only the editor follows segment writes into SegmentStore
   useEffect(() => {
-    if (!jobPassword) return
+    if (!editorSync) return
     setOwnUid(userId)
     startSegmentSync()
-  }, [jobPassword, userId])
+  }, [editorSync, userId])
 
   const eventHandlers = {
     disconnected: () => {
@@ -45,7 +53,8 @@ const SocketListener = ({isAuthenticated, userId, jobPassword}) => {
       SegmentActions.clearAllPendingGlossaryRequests()
       CatToolActions.clientReconnect()
       // Writes made while the socket was down are not replayed
-      if (jobPassword) resyncLoadedSegments()
+      if (qualityReport) scheduleRefresh()
+      else if (jobPassword) resyncLoadedSegments()
     },
     ack: ({clientId, serverVersion}) => {
       config.id_client = clientId
@@ -84,13 +93,16 @@ const SocketListener = ({isAuthenticated, userId, jobPassword}) => {
       SegmentActions.setConcordanceResult(data.id_segment, data)
     },
     segments_updated: (data) => {
-      if (jobPassword) handleSegmentsUpdated(data)
+      if (qualityReport) handleQualityReportEvent(data)
+      else if (jobPassword) handleSegmentsUpdated(data)
     },
     segment_issues_updated: (data) => {
-      if (jobPassword) handleSegmentIssuesUpdated(data)
+      if (qualityReport) handleQualityReportEvent(data)
+      else if (jobPassword) handleSegmentIssuesUpdated(data)
     },
     bulk_action_completed: (data) => {
-      if (jobPassword) handleBulkActionCompleted(data)
+      if (qualityReport) handleQualityReportEvent(data)
+      else if (jobPassword) handleBulkActionCompleted(data)
     },
     bulk_segment_status_change: (data) => {
       SegmentActions.bulkChangeStatusCallback(data.segment_ids, data.status)
@@ -197,7 +209,7 @@ const SocketListener = ({isAuthenticated, userId, jobPassword}) => {
     },
     comment: (data) => {
       CommentsActions.updateCommentsFromSse(data)
-      if (jobPassword) handleCommentFromSocket(data)
+      if (editorSync) handleCommentFromSocket(data)
     },
     contribution: (data) => {
       TranslationMatches.clearPendingContribution(data.id_segment)
@@ -336,6 +348,7 @@ SocketListener.propTypes = {
   isAuthenticated: PropTypes.bool,
   userId: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
   jobPassword: PropTypes.string,
+  qualityReport: PropTypes.bool,
 }
 
 export default SocketListener

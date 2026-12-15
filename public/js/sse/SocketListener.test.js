@@ -22,6 +22,7 @@ import {
   resetSegmentSyncState,
 } from './segmentSyncState'
 import {ApplicationWrapperContext} from '../components/common/ApplicationWrapper/ApplicationWrapperContext'
+import {handleQualityReportEvent, scheduleRefresh} from './qualityReportSync'
 
 jest.mock('../hooks/useSocketLayer', () => ({
   __esModule: true,
@@ -37,6 +38,7 @@ jest.mock('../hooks/useSocketLayer', () => ({
 jest.mock('../actions/CatToolActions')
 jest.mock('../actions/SegmentActions')
 jest.mock('../actions/UserActions')
+jest.mock('./qualityReportSync')
 
 describe('SocketListener', () => {
   const forceLogout = jest.fn()
@@ -312,6 +314,75 @@ describe('SocketListener', () => {
       expect(CatToolActions.addNotification).not.toHaveBeenCalled()
     })
 
+    describe('on the quality report', () => {
+      const issuesUpdated = {
+        id_job: 7,
+        job_first_segment: 100,
+        action: 'issue_added',
+        id_segment: 150,
+      }
+      const bulkCompleted = {
+        id_job: 7,
+        job_first_segment: 100,
+        action: 'bulk_status',
+        segment_ids: [150],
+        status: 'APPROVED',
+      }
+
+      test('joins the job room with the job password', () => {
+        renderComponent({jobPassword: 'qr-pw', qualityReport: true})
+
+        expect(useSocketLayer).toHaveBeenLastCalledWith(
+          expect.any(Object),
+          expect.objectContaining({jobId: '7', jobPassword: 'qr-pw'}),
+          true,
+          expect.any(Object),
+        )
+      })
+
+      test('hands the writes to the report instead of the editor', () => {
+        renderComponent({jobPassword: 'qr-pw', qualityReport: true})
+
+        eventHandlers.segments_updated(segmentsUpdated)
+        eventHandlers.segment_issues_updated(issuesUpdated)
+        eventHandlers.bulk_action_completed(bulkCompleted)
+
+        expect(handleQualityReportEvent.mock.calls).toEqual([
+          [segmentsUpdated],
+          [issuesUpdated],
+          [bulkCompleted],
+        ])
+        expect(CatToolActions.addNotification).not.toHaveBeenCalled()
+      })
+
+      test('a reconnection refreshes the report and reads no editor segments', async () => {
+        let requested = 0
+        mswServer.use(
+          http.post('*/api/app/get-segments', () => {
+            requested++
+            return HttpResponse.json({files: {}})
+          }),
+        )
+        renderComponent({jobPassword: 'qr-pw', qualityReport: true})
+
+        eventHandlers.reconnected()
+        await new Promise((resolve) => setTimeout(resolve, 50))
+
+        expect(scheduleRefresh).toHaveBeenCalledTimes(1)
+        expect(requested).toBe(0)
+      })
+
+      test('the editor does not hand its writes to the report', () => {
+        renderComponent({jobPassword: 'translate-pw'})
+
+        eventHandlers.segments_updated(segmentsUpdated)
+        eventHandlers.reconnected()
+
+        expect(handleQualityReportEvent).not.toHaveBeenCalled()
+        expect(scheduleRefresh).not.toHaveBeenCalled()
+      })
+    })
+
     describe('after a reconnection', () => {
       let requested
 
@@ -478,6 +549,14 @@ describe('SocketListener', () => {
 
     test('a page without a job password marks nothing', () => {
       renderComponent()
+
+      eventHandlers.comment(comment())
+
+      expect(getRemoteUpdate('100')).toBeUndefined()
+    })
+
+    test('the quality report marks nothing', () => {
+      renderComponent({jobPassword: 'qr-pw', qualityReport: true})
 
       eventHandlers.comment(comment())
 

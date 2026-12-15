@@ -9,8 +9,9 @@ import {QualityReport} from './QualityReport'
 import AppDispatcher from '../stores/AppDispatcher'
 import QualityReportConstants from '../constants/QualityReportConstants'
 import {showReleaseAnnouncement} from '../components/releaseAnnouncements/releaseAnnouncements'
+import SocketListener from '../sse/SocketListener'
 
-jest.mock('../sse/SocketListener', () => () => null)
+jest.mock('../sse/SocketListener', () => jest.fn(() => null))
 jest.mock('../components/releaseAnnouncements/releaseAnnouncements', () => ({
   showReleaseAnnouncement: jest.fn(),
 }))
@@ -1326,6 +1327,10 @@ test('renders properly', async () => {
 
   expect(showReleaseAnnouncement).toHaveBeenCalledTimes(1)
   expect(showReleaseAnnouncement.mock.calls[0][0]).toBe('qualityReport')
+  // Joins the job room like the editor, and follows its writes as a report
+  expect(SocketListener.mock.lastCall[0]).toEqual(
+    expect.objectContaining({jobPassword: '184031c05e34', qualityReport: true}),
+  )
 
   act(() => {
     AppDispatcher.dispatch({
