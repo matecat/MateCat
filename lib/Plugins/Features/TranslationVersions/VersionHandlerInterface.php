@@ -37,7 +37,9 @@ interface VersionHandlerInterface
       *
       * @return PropagationResult Always an object. An implementation that propagates nothing returns
       *                           `PropagationResult::empty()` rather than an array missing every key,
-      *                           so callers never guard on presence.
+      *                           so callers never guard on presence. Its `workerTask`, when set, is not
+      *                           enqueued here: the caller must enqueue it once the save commits, or
+      *                           the repetitions are never written.
       */
      public function propagateTranslation(SegmentTranslationStruct $translationStruct, NotificationContext $notificationContext = new NotificationContext()): PropagationResult;
 

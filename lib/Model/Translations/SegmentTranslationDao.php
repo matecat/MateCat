@@ -16,9 +16,7 @@ use Model\Propagation\PropagationTotalStruct;
 use PDO;
 use PDOException;
 use ReflectionException;
-use Utils\ActiveMQ\WorkerClient;
 use Utils\ActiveMQ\NotificationContext;
-use Utils\AsyncTasks\Workers\PropagationWorker;
 use Utils\Autopropagation\PropagationAnalyser;
 use Utils\Constants\SegmentSize;
 use Utils\Constants\TranslationStatus;
@@ -702,16 +700,10 @@ class SegmentTranslationDao extends AbstractDao
                     'notification' => $notificationContext->toArray(),
                 ];
 
-                // Enqueued once the save commits. Called from inside the save's transaction, an
-                // immediate enqueue let the worker propagate a translation the save then rolled back,
-                // or run before the commit made it visible. Outside a transaction it runs now.
-                $persistent = WorkerClient::$_HANDLER->persistent;
-                // enqueue() falls back to the same handler's flag, so dropping the option changes
-                // nothing while the handler stays the same.
-                // @infection-ignore ArrayItemRemoval
-                $this->database->onCommit(
-                    static fn() => WorkerClient::enqueue('PROPAGATION', PropagationWorker::class, $propagationObject, ['persistent' => $persistent])
-                );
+                // Not enqueued here: called from inside the save's transaction, an immediate enqueue
+                // let the worker propagate a translation the save then rolled back, and one deferred
+                // to the commit is lost without a word when the broker fails. The result carries it
+                // to the owner of the save, which enqueues it after the commit.
             }
         } catch (PDOException $e) {
             throw new Exception(
@@ -726,7 +718,9 @@ class SegmentTranslationDao extends AbstractDao
             $propagationTotal = new PropagationTotalStruct();
         }
 
-        return (new PropagationApi($propagationTotal))->render();
+        $result = (new PropagationApi($propagationTotal))->render();
+
+        return isset($propagationObject) ? $result->withWorkerTask($propagationObject) : $result;
     }
 
     /**

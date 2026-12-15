@@ -146,7 +146,7 @@ class BulkSegmentStatusChangeWorker extends AbstractWorker
         if ($writtenIds !== []) {
             // A chunk read back from the database always has its id; the cast only narrows ?int.
             // @infection-ignore CastInt
-            $this->createSegmentsUpdatedNotifier()->notify(
+            $this->segmentsUpdatedNotifier()->notify(
                 (int)$chunk->id,
                 SegmentsUpdatedMessage::ACTION_BULK_STATUS_CHANGE,
                 $writtenIds,

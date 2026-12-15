@@ -46,7 +46,20 @@ class SegmentsUpdatedNotifier
     ) {
     }
 
-    /** @var array<int, array{0: FeatureSet, 1: bool}> the project-level renderer settings, per project */
+    /**
+     * How many projects' settings the notifier keeps. A worker keeps its notifier for its whole life,
+     * so a cache of every project it ever saw would only grow; TM analysis interleaves the segments of
+     * the projects it analyses at once, so a single entry would be rebuilt at every turn.
+     */
+    protected const int PROJECT_SETTINGS_CACHE_SIZE = 8;
+
+    /**
+     * How long, in seconds, a project's settings are reused. The worker outlives any change to a
+     * project's features or ICU flag, so an entry must expire rather than wait to be pushed out.
+     */
+    protected const int PROJECT_SETTINGS_TTL = 60;
+
+    /** @var array<int, array{0: FeatureSet, 1: bool, 2: int}> the project-level renderer settings and their expiry, per project, oldest first */
     private array $projectSettings = [];
 
     /**
@@ -191,12 +204,20 @@ class SegmentsUpdatedNotifier
         // @infection-ignore CastInt
         $idProject = (int)$project->id;
 
-        // A per-project cache: computing it again gives the same values, only slower.
-        // @infection-ignore AssignCoalesce
-        [$featureSet, $icuEnabled] = $this->projectSettings[$idProject] ??= [
-            FeatureSet::forProject($project, $this->database),
-            (new ProjectMetadataDao($this->database))->isIcuEnabled($idProject),
-        ];
+        $cached = $this->projectSettings[$idProject] ?? null;
+        if ($cached === null || $cached[2] <= time()) {
+            // Re-added at the end, so a refreshed project is the newest.
+            unset($this->projectSettings[$idProject]);
+            if (count($this->projectSettings) >= static::PROJECT_SETTINGS_CACHE_SIZE) {
+                unset($this->projectSettings[array_key_first($this->projectSettings)]);
+            }
+            $this->projectSettings[$idProject] = [
+                FeatureSet::forProject($project, $this->database),
+                (new ProjectMetadataDao($this->database))->isIcuEnabled($idProject),
+                time() + static::PROJECT_SETTINGS_TTL,
+            ];
+        }
+        [$featureSet, $icuEnabled] = $this->projectSettings[$idProject];
 
         // A loaded chunk always has its id and password; the casts only narrow.
         // @infection-ignore CastInt,CastString

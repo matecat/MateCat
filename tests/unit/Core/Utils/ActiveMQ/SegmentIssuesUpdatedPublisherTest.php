@@ -18,14 +18,30 @@ use Utils\Logger\MatecatLogger;
 
 class SegmentIssuesUpdatedPublisherTest extends AbstractTest
 {
+    /** @var list<bool> for each clock read, whether a transaction was open */
+    private array $clockReadsInTransaction = [];
+
     private function database(): IDatabase
     {
+        $inTransaction = false;
         $stmt = $this->createStub(PDOStatement::class);
-        $stmt->method('fetchColumn')->willReturn('2026-12-03 10:00:00.000002');
+        $stmt->method('fetchColumn')->willReturnCallback(function () use (&$inTransaction): string {
+            $this->clockReadsInTransaction[] = $inTransaction;
+
+            return '2026-12-03 10:00:00.000002';
+        });
         $pdo = $this->createStub(PDO::class);
         $pdo->method('query')->willReturn($stmt);
         $database = $this->createStub(IDatabase::class);
         $database->method('getConnection')->willReturn($pdo);
+        $database->method('transaction')->willReturnCallback(static function (callable $work) use (&$inTransaction): mixed {
+            $inTransaction = true;
+            try {
+                return $work();
+            } finally {
+                $inTransaction = false;
+            }
+        });
         // No transaction open: onCommit() runs the callback at once, as Database does.
         $database->method('onCommit')->willReturnCallback(static fn(callable $callback) => $callback());
 
@@ -60,6 +76,8 @@ class SegmentIssuesUpdatedPublisherTest extends AbstractTest
         $this->assertSame([7, 8], array_column($payloads, 'id_issue'));
         $this->assertCount(1, array_unique(array_column($payloads, 'action_id')));
         $this->assertSame('2026-12-03 10:00:00.000002', $payloads[0]['as_of']);
+        // Read once, on the primary: only a transaction is routed there.
+        $this->assertSame([true], $this->clockReadsInTransaction);
         $this->assertSame(hash('sha256', 'tab-1'), $payloads[0]['origin']);
         $this->assertSame(SocketRooms::job(42), $published[0]['data']['room']);
         $this->assertSame(42, $published[0]['data']['id_job']);

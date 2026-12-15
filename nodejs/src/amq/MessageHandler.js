@@ -74,7 +74,7 @@ export class MessageHandler {
   onReceive = (message) => {
 
     if (!message?.data?.payload) {
-      logger.error('Malformed AMQ message: missing data.payload', {message});
+      logger.error('Malformed AMQ message: missing data.payload', {type: message?._type});
       return;
     }
 
@@ -94,7 +94,8 @@ export class MessageHandler {
       case BULK_ACTION_COMPLETED_TYPE:
         // Every tab on the job, not only the one that started the action.
         if (!message.data.id_job) {
-          logger.error('Missing id_job in AMQ message', {type: message._type, data: message.data});
+          // The type only: a comment or segment payload carries user text, which must not reach the logs.
+          logger.error('Missing id_job in AMQ message', {type: message._type});
           return;
         }
         room = this.withLegacyRoom(jobRoom(message.data.id_job), legacyJobRoom(message.data.id_job));
@@ -102,7 +103,7 @@ export class MessageHandler {
       case SEGMENT_DISABLED_TYPE:
       case SEGMENT_ENABLED_TYPE:
         if (!message.data.id_project) {
-          logger.error('Missing id_project in AMQ message', {type: message._type, data: message.data});
+          logger.error('Missing id_project in AMQ message', {type: message._type});
           return;
         }
         room = this.withLegacyRoom(projectRoom(message.data.id_project), legacyProjectRoom(message.data.id_project));
@@ -135,12 +136,8 @@ export class MessageHandler {
         break;
     }
 
-    logger.debug([
-      "Sending message to room",
-      MESSAGE_NAME,
-      room,
-      {data: message.data.payload}
-    ]);
+    // The type and the room only: the payload carries translations, comments and user names.
+    logger.debug(['Sending message to room', MESSAGE_NAME, room, {type: message._type}]);
 
     this.application.sendRoomNotifications(
       room,

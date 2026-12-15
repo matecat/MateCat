@@ -266,7 +266,7 @@ class TMAnalysisWorker extends AbstractWorker
                 // notify() takes ints and intvals the ids, and these files coerce scalars: the casts
                 // only document it.
                 // @infection-ignore CastInt
-                $this->createSegmentsUpdatedNotifier()->notify(
+                $this->segmentsUpdatedNotifier()->notify(
                     (int)$params->id_job,
                     SegmentsUpdatedMessage::ACTION_TM_ANALYSIS,
                     [(int)$params->id_segment],

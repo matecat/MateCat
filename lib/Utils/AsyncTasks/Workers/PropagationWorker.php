@@ -182,7 +182,7 @@ class PropagationWorker extends AbstractWorker
 
             // notify() takes an int, and these files coerce scalars: the cast only documents it.
             // @infection-ignore CastInt
-            $this->createSegmentsUpdatedNotifier()->notify(
+            $this->segmentsUpdatedNotifier()->notify(
                 (int)$propagatorSegment['id_job'],
                 SegmentsUpdatedMessage::ACTION_PROPAGATION,
                 $propagatedIds,

@@ -9,6 +9,7 @@ use InvalidArgumentException;
 use Klein\Request;
 use Klein\Response;
 use Matecat\TestHelpers\AbstractTest;
+use Matecat\TestHelpers\FailingFeatureSet;
 use Matecat\TestHelpers\RecordingStatefulStomp;
 use Model\DataAccess\IDatabase;
 use Model\FeaturesBase\FeatureSet;
@@ -57,24 +58,6 @@ class SpyFeatureSet extends FeatureSet
     public function dispatch(object $event): object
     {
         $this->dispatched[] = $event;
-
-        return parent::dispatch($event);
-    }
-}
-
-/**
- * Fails on one event class, so tests can drive the controller's dispatch-failure branches. Anything else
- * keeps the real (empty feature list) behaviour.
- */
-class FailingFeatureSet extends FeatureSet
-{
-    public string $failOn = '';
-
-    public function dispatch(object $event): object
-    {
-        if ($this->failOn !== '' && $event instanceof $this->failOn) {
-            throw new RuntimeException('feature handler blew up');
-        }
 
         return parent::dispatch($event);
     }

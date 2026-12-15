@@ -35,6 +35,8 @@ class RateLimiterServiceTest extends AbstractTest
             md5('default-max' . '/route'),
             md5('penalty-test' . '/route'),
             md5('weight-test' . '/route'),
+            md5('limited-test' . '/route'),
+            md5('increment-test' . '/route'),
         ];
         $this->redis->del($keys);
         parent::tearDown();
@@ -227,5 +229,35 @@ class RateLimiterServiceTest extends AbstractTest
         $ttl = $this->redis->ttl($key);
         $this->assertGreaterThanOrEqual(61, $ttl);
         $this->assertLessThanOrEqual(120, $ttl);
+    }
+
+    #[Test]
+    public function isLimitedReadsTheCounterWithoutAddingToIt(): void
+    {
+        $key = md5('limited-test' . '/route');
+        $this->redis->del([$key]);
+
+        $this->assertFalse($this->service->isLimited('limited-test', '/route', 2), 'No counter yet');
+
+        $this->redis->set($key, 1);
+        $this->assertFalse($this->service->isLimited('limited-test', '/route', 2), 'Below the cap');
+
+        $this->redis->set($key, 2);
+        $this->assertTrue($this->service->isLimited('limited-test', '/route', 2), 'At the cap');
+        $this->assertSame(2, (int)$this->redis->get($key), 'Reading must not count');
+    }
+
+    #[Test]
+    public function incrementCountsWithoutAVerdictAndOpensTheWindowOnce(): void
+    {
+        $key = md5('increment-test' . '/route');
+        $this->redis->del([$key]);
+
+        $this->assertSame(1, $this->service->increment('increment-test', '/route', 1));
+        $this->assertGreaterThan(0, $this->redis->ttl($key), 'The first hit opens the window');
+
+        $this->redis->expire($key, 5);
+        $this->assertSame(3, $this->service->increment('increment-test', '/route', 2));
+        $this->assertLessThanOrEqual(5, $this->redis->ttl($key), 'A later hit leaves the window as it is');
     }
 }

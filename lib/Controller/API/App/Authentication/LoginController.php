@@ -12,6 +12,7 @@ use Controller\Abstracts\AbstractStatefulKleinController;
 use Controller\Abstracts\Authentication\AuthCookie;
 use Controller\Abstracts\Authentication\AuthenticationHelper;
 use Controller\Abstracts\Authentication\SessionTokenStoreHandler;
+use Controller\Services\RateLimiterService;
 use Controller\Traits\RateLimiterTrait;
 use Exception;
 use Klein\Response;
@@ -37,6 +38,19 @@ class LoginController extends AbstractStatefulKleinController
     // looks them up case-sensitively, so these must be spelled the same way. Clients may send any case.
     public const string SOCKET_JOB_ID_HEADER = 'X-Job-Id';
     public const string SOCKET_JOB_PASSWORD_HEADER = 'X-Job-Password';
+
+    /**
+     * The token tells whether a job id and password match (the claims are readable by anyone), so
+     * the failed matches of one user on one job are capped per rate-limiter window (61-120s). A
+     * legitimate tab with a rotated password fails once per reconnect; past the cap it gets no rooms
+     * without a lookup, which is what a mismatch gives it anyway. Per job, so the stale tabs of one
+     * job never cost the user's tabs on another job their rooms.
+     */
+    public const int SOCKET_JOB_MAX_FAILED_MATCHES = 10;
+    private const string SOCKET_JOB_MATCH_ROUTE = '/api/app/user/login/socket#job-password';
+
+    /** Injected by the tests; built on first use otherwise. */
+    protected ?RateLimiterService $socketJobMatchLimiter = null;
 
     /**
      * @throws ReflectionException
@@ -204,7 +218,7 @@ class LoginController extends AbstractStatefulKleinController
         // with no job sends no headers and gets only its uid. An id or password that no longer matches
         // (rotated, split, merged) gives a token without the rooms, never an error: the editor retries
         // a failed token every two seconds, forever, and would lose its logout and global messages.
-        $chunk = $this->resolveSocketChunk();
+        $chunk = $this->resolveSocketChunk($uid);
         if ($chunk !== null) {
             // A loaded chunk always has its id; the cast only narrows ?int.
             // @infection-ignore CastInt
@@ -229,10 +243,8 @@ class LoginController extends AbstractStatefulKleinController
      * The chunk named by the `X-Job-Id` and `X-Job-Password` request headers, when the password is
      * its translate password or one of its review passwords. Headers rather than the query string,
      * so the password stays out of the access logs.
-     *
-     * @throws Exception
      */
-    private function resolveSocketChunk(): ?JobStruct
+    private function resolveSocketChunk(int $uid): ?JobStruct
     {
         $idJob = (int)$this->request->headers()->get(self::SOCKET_JOB_ID_HEADER);
         $password = (string)$this->request->headers()->get(self::SOCKET_JOB_PASSWORD_HEADER);
@@ -241,18 +253,43 @@ class LoginController extends AbstractStatefulKleinController
             return null;
         }
 
+        // Any failure, a database or Redis error included, gives a token without the rooms, never an
+        // error: see socketToken().
         try {
-            $chunk = (new CatUtils($this->getDatabase()))->getJobFromIdAndAnyPassword($idJob, $password);
+            $limiter = $this->socketJobMatchLimiter ?? new RateLimiterService();
+            $limiterKey = 'uid:' . $uid . ':job:' . $idJob;
+
+            if ($limiter->isLimited($limiterKey, self::SOCKET_JOB_MATCH_ROUTE, self::SOCKET_JOB_MAX_FAILED_MATCHES)) {
+                $this->logger->warning('Socket token minted without job rooms: too many failed job password matches', ['id_job' => $idJob, 'uid' => $uid]);
+
+                return null;
+            }
+
+            $chunk = $this->findSocketChunk($idJob, $password);
+            if ($chunk === null) {
+                $this->logger->debug('Socket token minted without job rooms: the job id and password do not match', ['id_job' => $idJob]);
+                $limiter->increment($limiterKey, self::SOCKET_JOB_MATCH_ROUTE, 1);
+            }
+
+            return $chunk;
+        } catch (Throwable $e) {
+            $this->logger->error('Socket token minted without job rooms: the job lookup failed: ' . $e->getMessage(), ['id_job' => $idJob]);
+
+            return null;
+        }
+    }
+
+    /**
+     * @throws Exception
+     */
+    private function findSocketChunk(int $idJob, string $password): ?JobStruct
+    {
+        try {
+            return (new CatUtils($this->getDatabase()))->getJobFromIdAndAnyPassword($idJob, $password);
         } catch (NotFoundException) {
             // A review password whose chunk is gone: no rooms, never an error.
-            $chunk = null;
+            return null;
         }
-
-        if ($chunk === null) {
-            $this->logger->debug('Socket token minted without job rooms: the job id and password do not match', ['id_job' => $idJob]);
-        }
-
-        return $chunk;
     }
 
 }

@@ -45,8 +45,12 @@ class TestableTMAnalysisWorker extends TMAnalysisWorker
         return $this->fixedConfig;
     }
 
+    public int $notifiersCreated = 0;
+
     protected function createSegmentsUpdatedNotifier(): SegmentsUpdatedNotifier
     {
+        $this->notifiersCreated++;
+
         return $this->notifier;
     }
 }
@@ -639,6 +643,17 @@ class TMAnalysisWorkerTest extends AbstractTest
      */
     private function notificationsForAnalysis(?string $status, int $updateRes): array
     {
+        $worker = $this->analysingWorker($status, $updateRes);
+        $worker->process($this->makeQueueElement());
+
+        return $worker->notifier->calls;
+    }
+
+    /**
+     * A worker whose match pre-translates the segment when $status is given.
+     */
+    private function analysingWorker(?string $status, int $updateRes): TestableTMAnalysisWorker
+    {
         $redis     = $this->createStub(AnalysisRedisService::class);
         $engine    = $this->createStub(EngineService::class);
         $processor = $this->createStub(MatchProcessorService::class);
@@ -658,10 +673,22 @@ class TMAnalysisWorkerTest extends AbstractTest
             ->willReturnCallback(static fn(array $d): array => $status === null ? $d : $d + ['status' => $status]);
         $updater->method('setAnalysisValue')->willReturn($updateRes);
 
-        $worker = $this->buildWorker(redis: $redis, updater: $updater, engine: $engine, processor: $processor);
+        return $this->buildWorker(redis: $redis, updater: $updater, engine: $engine, processor: $processor);
+    }
+
+    /**
+     * Every pre-translated segment is notified, through the one notifier the worker keeps: a new one
+     * per segment opened a broker connection and loaded the project's features each time.
+     */
+    #[Test]
+    public function process_notifies_every_segment_through_one_notifier(): void
+    {
+        $worker = $this->analysingWorker('APPROVED', 1);
+        $worker->process($this->makeQueueElement());
         $worker->process($this->makeQueueElement());
 
-        return $worker->notifier->calls;
+        $this->assertCount(2, $worker->notifier->calls);
+        $this->assertSame(1, $worker->notifiersCreated);
     }
 
     /**

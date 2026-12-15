@@ -12,8 +12,11 @@ use Klein\Request;
 use Klein\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Matecat\TestHelpers\ControllerSeedFragments;
+use Model\DataAccess\IDatabase;
 use Model\Users\UserDao;
 use Model\Users\UserStruct;
+use Monolog\Level;
+use PDOException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -48,6 +51,7 @@ class TestableLoginController extends LoginController
         $ref->getProperty('logger')->setValue($this, $this->createRecordingLogger());
 
         $this->injectedRateLimiter = $rateLimiter;
+        $this->socketJobMatchLimiter = $rateLimiter;
     }
 
     public function checkAndIncrementRateLimit(Response $response, string $identifier, string $route, int $maxRetries = 10, ?RateLimiterService $limiterService = null, int $weight = 1): ?Response
@@ -588,5 +592,99 @@ class LoginControllerTest extends AbstractTest
 
         $this->assertArrayNotHasKey('id_job', $claims);
         $this->assertArrayNotHasKey('id_project', $claims);
+    }
+
+    // ─── socketToken: failures and the failed-match cap ──────────────
+
+    /**
+     * A database error while checking the headers still mints a token, without rooms: an error here
+     * would send the editor into its retry loop and cost it its logout and global messages.
+     */
+    #[Test]
+    public function socketToken_names_no_job_rooms_when_the_job_lookup_fails(): void
+    {
+        $this->seedJobAndSendHeaders((string)$this->jobId(self::BASE), 'jobpw');
+        $this->cleanFragments(self::BASE);
+
+        $database = $this->createStub(IDatabase::class);
+        $database->method('getConnection')->willThrowException(new PDOException('lock wait timeout'));
+        (new ReflectionClass(KleinController::class))->getProperty('database')->setValue($this->controller, $database);
+
+        $claims = $this->mintedClaims();
+
+        $this->assertSame(42, $claims['uid']);
+        $this->assertArrayNotHasKey('id_job', $claims);
+        $this->assertArrayNotHasKey('room', $claims);
+        $this->assertCount(1, $this->controller->logged);
+        $this->assertSame(Level::Error, $this->controller->logged[0][0]);
+        $this->assertStringContainsString('lock wait timeout', $this->controller->logged[0][1]);
+    }
+
+    /**
+     * Each mismatch spends one unit of the user's budget on that job; a match spends nothing.
+     */
+    #[Test]
+    public function socketToken_counts_a_failed_match_against_the_user_on_that_job(): void
+    {
+        $limiter = $this->createMock(RateLimiterService::class);
+        $limiter->expects($this->once())->method('increment')->with('uid:42:job:' . $this->jobId(self::BASE), $this->isString(), 1);
+        $this->rateLimiter = $limiter;
+
+        $this->seedJobAndSendHeaders((string)$this->jobId(self::BASE), 'wrong');
+
+        try {
+            $claims = $this->mintedClaims();
+        } finally {
+            $this->cleanFragments(self::BASE);
+        }
+
+        $this->assertArrayNotHasKey('room', $claims);
+    }
+
+    #[Test]
+    public function socketToken_does_not_count_a_match(): void
+    {
+        $limiter = $this->createMock(RateLimiterService::class);
+        $limiter->expects($this->never())->method('increment');
+        $this->rateLimiter = $limiter;
+
+        $this->seedJobAndSendHeaders((string)$this->jobId(self::BASE), 'jobpw');
+
+        try {
+            $claims = $this->mintedClaims();
+        } finally {
+            $this->cleanFragments(self::BASE);
+        }
+
+        $this->assertArrayHasKey('room', $claims);
+    }
+
+    /**
+     * Past the cap the password is not even checked, so the token stops telling a right guess from
+     * a wrong one; it still carries the uid.
+     */
+    #[Test]
+    public function socketToken_checks_no_password_once_the_user_is_over_the_cap_on_that_job(): void
+    {
+        $limiter = $this->createMock(RateLimiterService::class);
+        $limiter->expects($this->once())->method('isLimited')
+            ->with('uid:42:job:' . $this->jobId(self::BASE), $this->isString(), LoginController::SOCKET_JOB_MAX_FAILED_MATCHES)
+            ->willReturn(true);
+        $limiter->expects($this->never())->method('increment');
+        $this->rateLimiter = $limiter;
+
+        // The right password: refused all the same, without a lookup.
+        $this->seedJobAndSendHeaders((string)$this->jobId(self::BASE), 'jobpw');
+
+        try {
+            $claims = $this->mintedClaims();
+        } finally {
+            $this->cleanFragments(self::BASE);
+        }
+
+        $this->assertSame(42, $claims['uid']);
+        $this->assertArrayNotHasKey('room', $claims);
+        $this->assertCount(1, $this->controller->logged);
+        $this->assertSame(Level::Warning, $this->controller->logged[0][0]);
     }
 }

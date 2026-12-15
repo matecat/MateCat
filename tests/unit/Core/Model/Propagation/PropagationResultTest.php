@@ -121,4 +121,24 @@ class PropagationResultTest extends AbstractTest
 
         $this->assertSame(['totals', 'propagated_ids', 'segments_for_propagation'], array_keys($decoded));
     }
+
+    /**
+     * The worker task rides along to the owner of the save, never to the browser: the response
+     * keeps the legacy three keys, and the task holds the job and the project.
+     */
+    #[Test]
+    public function theWorkerTaskTravelsWithTheResultButNeverIntoTheResponse(): void
+    {
+        $result = new PropagationResult(['total' => 1], ['101'], ['propagated' => []]);
+        $this->assertNull($result->workerTask);
+
+        $withTask = $result->withWorkerTask(['id_segment' => 7]);
+
+        $this->assertSame(['id_segment' => 7], $withTask->workerTask);
+        $this->assertSame(['total' => 1], $withTask->totals);
+        $this->assertSame(['101'], $withTask->propagatedIds);
+        $this->assertSame(['propagated' => []], $withTask->segmentsForPropagation);
+        $this->assertNull($result->workerTask, 'The original is left as it was');
+        $this->assertSame($result->jsonSerialize(), $withTask->jsonSerialize());
+    }
 }

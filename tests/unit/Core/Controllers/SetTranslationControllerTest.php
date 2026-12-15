@@ -9,6 +9,8 @@ use Klein\Request;
 use Matecat\SubFiltering\MateCatFilter;
 use Matecat\TestHelpers\AbstractTest;
 use Matecat\TestHelpers\RecordingSegmentsUpdatedNotifier;
+use Matecat\TestHelpers\RecordingStatefulStomp;
+use Matecat\TestHelpers\UnreachableStatefulStomp;
 use Model\Analysis\Constants\InternalMatchesConstants;
 use Model\DataAccess\Database;
 use Model\DataAccess\IDatabase;
@@ -32,10 +34,12 @@ use ReflectionException;
 use ReflectionMethod;
 use ReflectionProperty;
 use RuntimeException;
+use Stomp\Exception\ConnectionException;
 use Utils\ActiveMQ\AMQHandler;
 use Utils\ActiveMQ\SegmentsUpdatedMessage;
 use Utils\ActiveMQ\SegmentsUpdatedNotifier;
 use Utils\ActiveMQ\WorkerClient;
+use Utils\AsyncTasks\Workers\PropagationWorker;
 use Utils\Constants\EngineConstants;
 use Utils\Constants\SourcePages;
 use Utils\Constants\TranslationStatus;
@@ -44,6 +48,7 @@ use Utils\Logger\LoggerFactory;
 use Utils\Logger\MatecatLogger;
 use Utils\LQA\QA;
 use Utils\Registry\AppConfig;
+use Utils\TaskRunner\Commons\Context;
 
 class LocalFakeRedisClient extends Client
 {
@@ -108,6 +113,11 @@ class NotifyingSetTranslationController extends SetTranslationController
     {
         return $this->readSavedAsOf();
     }
+
+    public function enqueue(PropagationResult $propagation): void
+    {
+        $this->enqueuePropagation($propagation);
+    }
 }
 
 /**
@@ -128,6 +138,10 @@ class SetTranslationControllerTest extends AbstractTest
 
     protected function tearDown(): void
     {
+        // A test may point WorkerClient at a recording broker; later tests must not inherit it.
+        disableAmqWorkerClientHelper();
+        unset(WorkerClient::$_QUEUES['PROPAGATION']);
+
         $conn = obtainTestDatabase()->getConnection();
         if ($conn->inTransaction()) {
             obtainTestDatabase()->rollback();
@@ -221,8 +235,10 @@ class SetTranslationControllerTest extends AbstractTest
      * 3. buildNewTranslation()   — Phase 4-6
      * 4. persistTranslation()    — Phase 7-15
      * 5. });                     — Scope closes, and with it the commit
-     * 6. buildResult()           — Phase 16-18
-     * 7. finalizeTranslation()   — Phase 19-20
+     * 6. publishSavedSegment()   — the other tabs
+     * 7. enqueuePropagation()    — the repetitions, now that the save is committed
+     * 8. buildResult()           — Phase 16-18
+     * 9. finalizeTranslation()   — Phase 19-20
      */
     /**
      * XLIFF 2.0: the disp of an inline code must survive the save path of prepareTranslation()
@@ -283,6 +299,63 @@ class SetTranslationControllerTest extends AbstractTest
             'client_id' => 'tab-1',
             'actor' => null,
         ]], $controller->notifier->calls);
+    }
+
+    /**
+     * The repetitions are handed to the worker once the save has committed, by the controller that
+     * owns the save: the DAO that builds the task cannot tell whether it is inside a transaction.
+     */
+    #[Test]
+    public function enqueuePropagationHandsTheTaskToThePropagationQueue(): void
+    {
+        [$handler, $stomp] = RecordingStatefulStomp::handler();
+        $this->pointThePropagationQueueAt($handler);
+
+        $this->propagationController()->enqueue((new PropagationResult([], ['101'], []))->withWorkerTask(['id_segment' => 7, 'execute_update' => true]));
+
+        self::assertCount(1, $stomp->sentMessages);
+        self::assertStringEndsWith('_propagation_test', $stomp->sentMessages[0][0]);
+        $element = json_decode($stomp->sentMessages[0][1]->getBody(), true);
+        self::assertSame(PropagationWorker::class, $element['classLoad']);
+        self::assertSame(['id_segment' => 7, 'execute_update' => true], $element['params']);
+    }
+
+    #[Test]
+    public function enqueuePropagationSendsNothingWithoutRepetitions(): void
+    {
+        [$handler, $stomp] = RecordingStatefulStomp::handler();
+        $this->pointThePropagationQueueAt($handler);
+
+        $this->propagationController()->enqueue(PropagationResult::empty());
+
+        self::assertSame([], $stomp->sentMessages);
+    }
+
+    /**
+     * The save is committed but its repetitions are not: the failure must reach the caller, never be
+     * logged and dropped as a deferred enqueue would.
+     */
+    #[Test]
+    public function enqueuePropagationLetsABrokerFailureReachTheCaller(): void
+    {
+        $this->pointThePropagationQueueAt(UnreachableStatefulStomp::handler()[0]);
+
+        $this->expectException(ConnectionException::class);
+        $this->propagationController()->enqueue(PropagationResult::empty()->withWorkerTask(['id_segment' => 7]));
+    }
+
+    private function propagationController(): NotifyingSetTranslationController
+    {
+        return (new ReflectionClass(NotifyingSetTranslationController::class))->newInstanceWithoutConstructor();
+    }
+
+    /**
+     * Reset in tearDown().
+     */
+    private function pointThePropagationQueueAt(AMQHandler $handler): void
+    {
+        WorkerClient::$_HANDLER = $handler;
+        WorkerClient::$_QUEUES['PROPAGATION'] = Context::buildFromArray(['queue_name' => 'propagation_test', 'max_executors' => 0]);
     }
 
     /**
@@ -3134,10 +3207,14 @@ class SetTranslationControllerTest extends AbstractTest
             'persistTranslation',
             // The commit is where the closure returns, so the anchor is the line that closes it.
             '});',
+            // The two hand-offs of the committed save: the other tabs, then the repetitions. Both
+            // after the commit, and before anything that could fail and skip them. A broker failure
+            // must not skip the TM contribution and the job completion either.
+            'publishSavedSegment(',
+            'enqueuePropagation(',
+            '} finally {',
             'buildResult',
             'finalizeTranslation',
-            // The other tabs hear about the save only once it is committed, and before the response.
-            'publishSavedSegment(',
             '$this->response->json(',
         ];
         $lastPos = 0;

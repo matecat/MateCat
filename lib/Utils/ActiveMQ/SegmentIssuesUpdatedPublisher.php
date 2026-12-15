@@ -68,7 +68,9 @@ class SegmentIssuesUpdatedPublisher
         ?array $issue,
     ): void {
         try {
-            $asOf = DatabaseClock::now($this->database);
+            // Inside a transaction, as SegmentsUpdatedNotifier reads it: only a transaction is sent to
+            // the primary, so every as_of a tab compares comes from the same clock, not a replica's.
+            $asOf = $this->database->transaction(fn(): string => DatabaseClock::now($this->database));
             $actionId = Utils::uuid4();
             $origin = ClientOrigin::fromClientId($context->clientId);
 

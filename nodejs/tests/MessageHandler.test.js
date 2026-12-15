@@ -96,6 +96,34 @@ describe('MessageHandler.onReceive', () => {
     expect(logger.error).toHaveBeenCalledWith('Missing id_client in AMQ message', {type: 'some_future_event'});
   });
 
+  test.each(['segments_updated', 'segment_issues_updated', 'comment'])(
+      'logs the type and room of a routed %s message, never its payload', (type) => {
+        logger.debug.mockClear();
+        handler.onReceive({
+          _type: type,
+          data: {id_job: 99, room: ROOM, payload: {segments: [{translation: 'secret text'}], message: 'secret text'}},
+        });
+        expect(app.sendRoomNotifications).toHaveBeenCalled();
+        expect(JSON.stringify(logger.debug.mock.calls)).not.toContain('secret text');
+        expect(logger.debug).toHaveBeenCalledWith(['Sending message to room', 'message', expect.anything(), {type}]);
+      });
+
+  test.each([
+    ['comment', 'Missing id_job in AMQ message', {payload: {message: 'secret text'}}],
+    ['segment_disabled', 'Missing id_project in AMQ message', {payload: {message: 'secret text'}}],
+  ])('logs only the type of a %s message missing its id', (type, error, data) => {
+    logger.error.mockClear();
+    handler.onReceive({_type: type, data});
+    expect(logger.error).toHaveBeenCalledWith(error, {type});
+  });
+
+  test('logs only the type of a message without a payload, never its data', () => {
+    logger.error.mockClear();
+    handler.onReceive({_type: 'comment', data: {id_job: 99, message: 'secret text', full_name: 'secret name'}});
+    expect(logger.error).toHaveBeenCalledWith('Malformed AMQ message: missing data.payload', {type: 'comment'});
+    expect(JSON.stringify(logger.error.mock.calls)).not.toContain('secret');
+  });
+
   test('routes segment_disabled to the verified project room and the legacy room', () => {
     handler.onReceive({
       _type: 'segment_disabled',

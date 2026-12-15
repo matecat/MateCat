@@ -57,6 +57,8 @@ use TypeError;
 use Utils\ActiveMQ\DatabaseClock;
 use Utils\ActiveMQ\NotificationContext;
 use Utils\ActiveMQ\SegmentsUpdatedMessage;
+use Utils\ActiveMQ\WorkerClient;
+use Utils\AsyncTasks\Workers\PropagationWorker;
 use Utils\Constants\EngineConstants;
 use Utils\Constants\JobStatus;
 use Utils\Constants\ProjectStatus;
@@ -218,11 +220,18 @@ class SetTranslationController extends AbstractStatefulKleinController
         // Everything below reports work that is already durable, so it stays outside the scope where
         // the commit used to put it. The try/catch that used to wrap the whole method existed only to
         // roll back; the scope does that itself and re-throws the original.
-        $result = $this->buildResult($new_translation, $old_translation, $propagationTotal, $check);
-
-        $this->finalizeTranslation($new_translation, $old_translation, $propagationTotal, $result);
-
+        //
+        // The hand-offs of the committed save come first, so a later failure cannot skip them. A
+        // broker failure still lets the TM contribution and the job completion run before it
+        // reaches the editor.
         $this->publishSavedSegment((int)$new_translation->id_segment);
+        try {
+            $this->enqueuePropagation($propagationTotal);
+        } finally {
+            $result = $this->buildResult($new_translation, $old_translation, $propagationTotal, $check);
+
+            $this->finalizeTranslation($new_translation, $old_translation, $propagationTotal, $result);
+        }
 
         $this->response->json($result);
     }
@@ -246,6 +255,25 @@ class SetTranslationController extends AbstractStatefulKleinController
 
             return null;
         }
+    }
+
+    /**
+     * Hands the repetitions to the propagation worker, once the save has committed: the worker must
+     * never write a translation the save rolled back, nor read the segment before the commit.
+     *
+     * A broker failure is thrown, not logged: the save is committed but its repetitions are not, and
+     * only the caller can know. translate() finishes the save first, then the editor reports it as
+     * failed, and saving the segment again propagates again.
+     *
+     * @throws Exception
+     */
+    protected function enqueuePropagation(PropagationResult $propagation): void
+    {
+        if ($propagation->workerTask === null) {
+            return;
+        }
+
+        WorkerClient::enqueue('PROPAGATION', PropagationWorker::class, $propagation->workerTask);
     }
 
     /**
