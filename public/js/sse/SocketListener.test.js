@@ -15,7 +15,11 @@ import AppDispatcher from '../stores/AppDispatcher'
 import SegmentConstants from '../constants/SegmentConstants'
 import SegmentStore from '../stores/SegmentStore'
 import {resetSegmentSync} from './segmentSync'
-import {hasOwnOrigin, resetSegmentSyncState} from './segmentSyncState'
+import {
+  expectOwnBulkCompletions,
+  hasOwnOrigin,
+  resetSegmentSyncState,
+} from './segmentSyncState'
 import {ApplicationWrapperContext} from '../components/common/ApplicationWrapper/ApplicationWrapperContext'
 
 jest.mock('../hooks/useSocketLayer', () => ({
@@ -369,6 +373,32 @@ describe('SocketListener', () => {
       eventHandlers.ack({clientId: 'client-abc', serverVersion: 42})
 
       expect(hasOwnOrigin(ownOrigin)).toBe(true)
+    })
+
+    test("the bulk bar hears when this tab's bulk status change is written", async () => {
+      renderComponent({jobPassword: 'translate-pw'})
+      eventHandlers.ack({clientId: 'client-abc', serverVersion: 42})
+      const done = expectOwnBulkCompletions(1)
+
+      eventHandlers.bulk_action_completed({
+        action: 'bulk_status_change',
+        id_job: config.id_job,
+        job_first_segment: config.first_job_segment,
+        origin: SHA256('client-abc').toString(),
+        segment_ids: [],
+      })
+
+      await expect(done).resolves.toBe(true)
+    })
+
+    test('a dropped connection stops the wait, so the bulk bar reads the segments again', async () => {
+      renderComponent({jobPassword: 'translate-pw'})
+      eventHandlers.ack({clientId: 'client-abc', serverVersion: 42})
+      const done = expectOwnBulkCompletions(1)
+
+      eventHandlers.disconnected()
+
+      await expect(done).resolves.toBe(false)
     })
   })
 })

@@ -38,8 +38,55 @@ export const registerClientId = (clientId) => {
   ownOrigins.add(SHA256(String(clientId)).toString())
 }
 
+// Whether the socket is up and has named this tab, so that its own bulk completions can reach it
+let socketReady = false
+// Bulk status changes this tab sent and still waits for, oldest first
+const bulkWaiters = []
+const BULK_WAIT_MS = 30000
+
+const settle = (waiter, completed) => {
+  clearTimeout(waiter.timer)
+  bulkWaiters.splice(bulkWaiters.indexOf(waiter), 1)
+  waiter.resolve(completed)
+}
+
+export const setSocketReady = (ready) => {
+  socketReady = ready
+  // Completions sent while the socket is down are lost: stop waiting for them
+  if (!ready) [...bulkWaiters].forEach((waiter) => settle(waiter, false))
+}
+
+/**
+ * Waits for the bulk_action_completed messages of `count` bulk status change requests this tab is
+ * about to send, one per request. Call it before sending them: a small bulk can complete before its
+ * response arrives.
+ *
+ * @returns {Promise<boolean>} true once all have arrived; false if the socket is down, goes down, or
+ *   they have not arrived in time
+ */
+export const expectOwnBulkCompletions = (count, timeoutMs = BULK_WAIT_MS) =>
+  new Promise((resolve) => {
+    if (!socketReady || count <= 0) {
+      resolve(false)
+      return
+    }
+    const waiter = {remaining: count, resolve}
+    waiter.timer = setTimeout(() => settle(waiter, false), timeoutMs)
+    bulkWaiters.push(waiter)
+  })
+
+/** Counts one completion of a bulk status change this tab sent. */
+export const recordOwnBulkCompletion = () => {
+  const waiter = bulkWaiters[0]
+  if (!waiter) return
+  waiter.remaining -= 1
+  if (waiter.remaining === 0) settle(waiter, true)
+}
+
 /** Test helper: forget everything. */
 export const resetSegmentSyncState = () => {
   lastAsOf.clear()
   ownOrigins.clear()
+  ;[...bulkWaiters].forEach((waiter) => settle(waiter, false))
+  socketReady = false
 }

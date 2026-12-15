@@ -11,6 +11,7 @@ import {
 } from '../constants/Constants'
 import {
   flushPending,
+  handleBulkActionCompleted,
   handleSegmentIssuesUpdated,
   handleSegmentsUpdated,
   isForOpenChunk,
@@ -23,9 +24,11 @@ import {
 import * as setTranslationUtil from '../setTranslationUtil'
 import * as notificationActions from '../actions/notificationActions'
 import {
+  expectOwnBulkCompletions,
   recordAsOf,
   registerClientId,
   resetSegmentSyncState,
+  setSocketReady,
 } from './segmentSyncState'
 
 import {webcrypto} from 'node:crypto'
@@ -1197,5 +1200,63 @@ describe('an issue changed by someone else', () => {
     expect(
       notificationTitles().filter((t) => t === 'Co-editing in progress'),
     ).toHaveLength(1)
+  })
+})
+
+describe('waiting for a bulk status change this tab sent', () => {
+  const completion = (overrides = {}) => ({
+    _type: 'bulk_action_completed',
+    action: 'bulk_status_change',
+    id_job: 7,
+    job_first_segment: 100,
+    job_last_segment: 199,
+    origin: ownOrigin,
+    segment_ids: [100, 101],
+    status: 'APPROVED',
+    ...overrides,
+  })
+
+  beforeEach(() => setSocketReady(true))
+
+  it('ends once every request has completed', async () => {
+    const done = expectOwnBulkCompletions(2)
+
+    handleBulkActionCompleted(completion())
+    handleBulkActionCompleted(completion({segment_ids: []}))
+
+    await expect(done).resolves.toBe(true)
+  })
+
+  it("counts only this tab's own completions, on its own chunk", async () => {
+    const done = expectOwnBulkCompletions(1)
+
+    handleBulkActionCompleted(completion({origin: 'someone-elses-hash'}))
+    handleBulkActionCompleted(completion({job_first_segment: 200}))
+    handleBulkActionCompleted(completion({action: 'copy_source_to_target'}))
+    jest.advanceTimersByTime(30000)
+
+    await expect(done).resolves.toBe(false)
+  })
+
+  it('gives up at once when the socket is not connected', async () => {
+    setSocketReady(false)
+
+    await expect(expectOwnBulkCompletions(1)).resolves.toBe(false)
+  })
+
+  it('gives up when the socket drops while waiting', async () => {
+    const done = expectOwnBulkCompletions(1)
+
+    setSocketReady(false)
+
+    await expect(done).resolves.toBe(false)
+  })
+
+  it('gives up when the completion is late', async () => {
+    const done = expectOwnBulkCompletions(1)
+
+    jest.advanceTimersByTime(30000)
+
+    await expect(done).resolves.toBe(false)
   })
 })

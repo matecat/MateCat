@@ -14,6 +14,7 @@ jest.mock('../../../../actions/SegmentActions', () => ({
     approveFilteredSegments: jest.fn(),
     translateFilteredSegments: jest.fn(),
     removeSegmentsOnBulk: jest.fn(),
+    expectBulkStatusChange: jest.fn(),
   },
 }))
 
@@ -60,7 +61,12 @@ const cancelBulkModal = () => act(() => latestBulkModalProps().cancelCallback())
 beforeEach(() => {
   global.config = {}
   jest.clearAllMocks()
+  // No socket by default: the page reads the segments again once the request is sent
+  SegmentActions.expectBulkStatusChange.mockResolvedValue(false)
 })
+
+const noticeTitles = () =>
+  CatToolActions.addNotification.mock.calls.map(([n]) => n.title)
 
 test('renders nothing when not active, regardless of selection', () => {
   const {container} = render(<BulkSelectionBar isReview={false} />)
@@ -121,6 +127,68 @@ test('approves the filtered segments and reloads the quality report when reviewi
   expect(CatToolActions.onRender).toHaveBeenCalledWith({segmentToOpen: 5})
   expect(CatToolActions.reloadQualityReport).toHaveBeenCalledTimes(1)
   expect(SegmentActions.removeSegmentsOnBulk).toHaveBeenCalledTimes(1)
+})
+
+describe('with the socket up', () => {
+  test('waits for the completion instead of reading the segments again, and says when it is done', async () => {
+    let complete
+    SegmentActions.expectBulkStatusChange.mockReturnValue(
+      new Promise((resolve) => {
+        complete = resolve
+      }),
+    )
+    SegmentActions.approveFilteredSegments.mockResolvedValue()
+    render(<BulkSelectionBar isReview={true} active={true} />)
+    setSegments([5, 6])
+
+    fireEvent.click(screen.getByText('MARK AS APPROVED'))
+    await act(async () => confirmBulkModal())
+
+    // The worker has not written the change yet: reading now would show the old statuses
+    expect(SegmentActions.expectBulkStatusChange).toHaveBeenCalledWith([5, 6])
+    expect(noticeTitles()).toEqual(['Changing segment status'])
+    expect(CatToolActions.onRender).not.toHaveBeenCalled()
+
+    await act(async () => complete(true))
+
+    expect(noticeTitles()).toEqual([
+      'Changing segment status',
+      'Segment status changed',
+    ])
+    expect(CatToolActions.onRender).not.toHaveBeenCalled()
+    expect(CatToolActions.reloadQualityReport).toHaveBeenCalledTimes(1)
+  })
+
+  test('starts waiting before the request is sent, since a small bulk can complete first', async () => {
+    const order = []
+    SegmentActions.expectBulkStatusChange.mockImplementation(() => {
+      order.push('wait')
+      return Promise.resolve(true)
+    })
+    SegmentActions.translateFilteredSegments.mockImplementation(() => {
+      order.push('send')
+      return Promise.resolve()
+    })
+    render(<BulkSelectionBar isReview={false} active={true} />)
+    setSegments([1])
+
+    fireEvent.click(screen.getByText('MARK AS TRANSLATED'))
+    await act(async () => confirmBulkModal())
+
+    expect(order).toEqual(['wait', 'send'])
+  })
+
+  test('reads the segments again when the completion does not come', async () => {
+    SegmentActions.translateFilteredSegments.mockResolvedValue()
+    render(<BulkSelectionBar isReview={false} active={true} />)
+    setSegments([1, 2])
+
+    fireEvent.click(screen.getByText('MARK AS TRANSLATED'))
+    await act(async () => confirmBulkModal())
+
+    expect(CatToolActions.onRender).toHaveBeenCalledWith({segmentToOpen: 1})
+    expect(noticeTitles()).not.toContain('Segment status changed')
+  })
 })
 
 test('shows a loading state while the status change is in flight', async () => {

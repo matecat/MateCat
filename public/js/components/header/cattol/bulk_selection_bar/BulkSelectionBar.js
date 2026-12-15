@@ -4,6 +4,7 @@ import SegmentActions from '../../../../actions/SegmentActions'
 import SegmentConstants from '../../../../constants/SegmentConstants'
 import SegmentStore from '../../../../stores/SegmentStore'
 import CatToolActions from '../../../../actions/CatToolActions'
+import {removeNotification} from '../../../../actions/notificationActions'
 import ModalsActions from '../../../../actions/ModalsActions'
 import ConfirmMessageModal from '../../../modals/ConfirmMessageModal'
 import {
@@ -102,24 +103,52 @@ const BulkSelectionBar = ({isReview, active, onActiveChange = () => {}}) => {
     })
   }
 
+  const BULK_NOTICE_UID = 'bulk-status-change'
+
+  /**
+   * The request only queues the change: a worker writes it afterwards. Reading the segments again
+   * right away would show the old statuses, so the page waits for the completion the socket sends,
+   * and live updates show the new statuses in place. Without a socket, or if the completion is late,
+   * it reads them again as it used to.
+   */
   const performBulkStatusChange = () => {
+    const segments = selection.segmentsArray
+    const firstSegment = segmentsArrayRef.current[0]
     setChangingStatus(true)
-    if (isReview) {
-      SegmentActions.approveFilteredSegments(selection.segmentsArray)
-        .then(() => {
-          onClickBack()
-          CatToolActions.onRender({segmentToOpen: segmentsArrayRef.current[0]})
-          CatToolActions.reloadQualityReport()
-        })
-        .catch((error) => onBulkFailed(error))
-    } else {
-      SegmentActions.translateFilteredSegments(selection.segmentsArray)
-        .then(() => {
-          CatToolActions.onRender({segmentToOpen: segmentsArrayRef.current[0]})
-          onClickBack()
-        })
-        .catch((error) => onBulkFailed(error))
-    }
+    const completed = SegmentActions.expectBulkStatusChange(segments)
+    CatToolActions.addNotification({
+      uid: BULK_NOTICE_UID,
+      title: 'Changing segment status',
+      text: `Changing the status of ${segments.length} segments. Please don't edit them until this is done: we'll tell you when it's finished.`,
+      type: 'info',
+      autoDismiss: false,
+    })
+    const request = isReview
+      ? SegmentActions.approveFilteredSegments(segments)
+      : SegmentActions.translateFilteredSegments(segments)
+    request
+      .then(() => {
+        onClickBack()
+        return completed
+      })
+      .then((viaSocket) => {
+        if (viaSocket) {
+          CatToolActions.addNotification({
+            uid: BULK_NOTICE_UID,
+            title: 'Segment status changed',
+            text: `The status of ${segments.length} segments has been changed.`,
+            type: 'success',
+          })
+        } else {
+          removeNotification({uid: BULK_NOTICE_UID})
+          CatToolActions.onRender({segmentToOpen: firstSegment})
+        }
+        if (isReview) CatToolActions.reloadQualityReport()
+      })
+      .catch((error) => {
+        removeNotification({uid: BULK_NOTICE_UID})
+        onBulkFailed(error)
+      })
   }
 
   const onClickBulk = () => {

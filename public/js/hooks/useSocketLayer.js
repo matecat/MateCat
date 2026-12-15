@@ -5,7 +5,11 @@ import {io} from 'socket.io-client'
 // Object to represent connection states
 // Events dispatched to their handlers without being kept in state: a bulk action sends them in batches
 // of up to 100 segments, and storing each one would re-render the listener for nothing
-const STATELESS_EVENTS = new Set(['segments_updated', 'segment_issues_updated'])
+const STATELESS_EVENTS = new Set([
+  'segments_updated',
+  'segment_issues_updated',
+  'bulk_action_completed',
+])
 
 export const ConnectionStates = {
   CONNECTING: 'CONNECTING',

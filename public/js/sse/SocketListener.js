@@ -17,8 +17,9 @@ import {
   resyncLoadedSegments,
   setOwnUid,
   startSegmentSync,
+  handleBulkActionCompleted,
 } from './segmentSync'
-import {registerClientId} from './segmentSyncState'
+import {registerClientId, setSocketReady} from './segmentSyncState'
 
 const SocketListener = ({isAuthenticated, userId, jobPassword}) => {
   const {forceLogout} = useContext(ApplicationWrapperContext)
@@ -36,6 +37,7 @@ const SocketListener = ({isAuthenticated, userId, jobPassword}) => {
       TranslationMatches.clearAllPendingContributions()
       SegmentActions.clearAllPendingGlossaryRequests()
       CatToolActions.clientConnected(false)
+      setSocketReady(false)
     },
     reconnected: () => {
       TranslationMatches.clearAllPendingContributions()
@@ -47,6 +49,7 @@ const SocketListener = ({isAuthenticated, userId, jobPassword}) => {
     ack: ({clientId, serverVersion}) => {
       config.id_client = clientId
       registerClientId(clientId)
+      setSocketReady(true)
       CatToolActions.clientConnected(clientId)
       if (serverVersion !== config.build_number) {
         const notification = {
@@ -84,6 +87,9 @@ const SocketListener = ({isAuthenticated, userId, jobPassword}) => {
     },
     segment_issues_updated: (data) => {
       if (jobPassword) handleSegmentIssuesUpdated(data)
+    },
+    bulk_action_completed: (data) => {
+      if (jobPassword) handleBulkActionCompleted(data)
     },
     bulk_segment_status_change: (data) => {
       SegmentActions.bulkChangeStatusCallback(data.segment_ids, data.status)

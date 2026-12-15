@@ -32,6 +32,7 @@ import {addClassToSegment, removeClassToSegment} from './segmentClassActions'
 import {getSegmentsQa, startSegmentQACheck} from './segmentQaActions'
 import {disableTPOnSegment} from './tagProjectionActions'
 import TranslationMatches from '../components/segments/utils/translationMatches'
+import {expectOwnBulkCompletions} from '../sse/segmentSyncState'
 import {
   setStatus,
   setSegmentDisabled,
@@ -1469,6 +1470,17 @@ const SegmentActions = {
       MODAL_KEY.CONFIRM_MESSAGE,
       props,
       'Warning',
+    )
+  },
+  /**
+   * Starts waiting for the completion of the bulk status change about to be sent for these segments,
+   * one per request. Call it before sending: see expectOwnBulkCompletions.
+   *
+   * @returns {Promise<boolean>} whether every request reported its completion over the socket
+   */
+  expectBulkStatusChange: function (segmentsArray) {
+    return expectOwnBulkCompletions(
+      Math.ceil(segmentsArray.length / BULK_STATUS_CHUNK_SIZE),
     )
   },
   approveFilteredSegments: function (segmentsArray) {

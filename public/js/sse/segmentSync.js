@@ -14,7 +14,12 @@ import {
   BUTTON_SIZE,
   BUTTON_TYPE,
 } from '../components/common/Button/Button'
-import {getLastAsOf, recordAsOf, hasOwnOrigin} from './segmentSyncState'
+import {
+  getLastAsOf,
+  recordAsOf,
+  hasOwnOrigin,
+  recordOwnBulkCompletion,
+} from './segmentSyncState'
 
 /**
  * Keeps the segments of this tab in step with the writes made in other tabs of the same job, from
@@ -593,6 +598,16 @@ export const handleSegmentIssuesUpdated = (event) => {
     }, ISSUES_REFRESH_MS),
   )
   reloadQualityReportSoon()
+}
+
+/**
+ * A bulk status change this tab sent has been written: the bulk bar stops waiting once all of its
+ * requests have completed. Other tabs follow the change through segments_updated.
+ */
+export const handleBulkActionCompleted = (event) => {
+  if (!isForOpenChunk(event)) return
+  if (event.action !== 'bulk_status_change') return
+  if (hasOwnOrigin(event.origin)) recordOwnBulkCompletion()
 }
 
 // Leaving a segment, or the save that follows, is when a held-back state can be applied
