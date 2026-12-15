@@ -1,6 +1,6 @@
 // Infection (PHP mutation testing) configuration. Run it through `composer test` or
-// dev-tools/infection/infection.sh, never on its own: the script installs the pinned PHAR
-// and limits the run to the lines changed since the merge base.
+// dev-tools/infection/run.sh, never on its own: it runs infection.sh, which installs the pinned
+// PHAR and limits the run to the lines changed since the merge base.
 {
     "$schema": "https://raw.githubusercontent.com/infection/infection/0.35.15/resources/schema.json",
     // Same scope as the <source> element of phpunit.xml.

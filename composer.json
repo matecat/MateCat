@@ -80,7 +80,7 @@
         ],
         "infection": [
             "Composer\\Config::disableProcessTimeout",
-            "dev-tools/infection/infection.sh"
+            "dev-tools/infection/run.sh"
         ]
     },
     "scripts-descriptions": {

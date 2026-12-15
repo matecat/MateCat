@@ -12,13 +12,6 @@ $klein->with('/api/v3/projects', function () {
     route('/analysis/status/[i:id_project]/[:password]', 'GET', ['\Controller\API\V3\StatusController', 'index']);
 });
 
-$klein->with('/api/v3/projects/[i:id_project]/[:password]', function () {
-    route('/cancel', 'POST', ['Controller\API\V2\ProjectsController', 'cancel']);
-    route('/delete', 'POST', ['Controller\API\V2\ProjectsController', 'delete']);
-    route('/archive', 'POST', ['Controller\API\V2\ProjectsController', 'archive']);
-    route('/active', 'POST', ['Controller\API\V2\ProjectsController', 'active']);
-});
-
 $klein->with('/api/v3/jobs/[i:id_job]/[:password]', function () {
     route('', 'GET', ['\Controller\API\V3\ChunkController', 'show']); //this does not show some info like teams and translators
     route('/quality-report/segments', 'GET', ['Controller\API\V3\QualityReportControllerAPI', 'segments']);
@@ -35,10 +28,7 @@ $klein->with('/api/v3/jobs/[i:id_job]/[:password]', function () {
 
     route('/warnings', 'GET', ['Controller\API\App\GetWarningController', 'global']);
 
-    route('/delete', 'POST', ['Controller\API\V2\JobsController', 'delete']);
-    route('/cancel', 'POST', ['Controller\API\V2\JobsController', 'cancel']);
-    route('/archive', 'POST', ['Controller\API\V2\JobsController', 'archive']);
-    route('/active', 'POST', ['Controller\API\V2\JobsController', 'active']);
+    // delete, cancel, archive and active are registered once, in the [:id_job] block below.
 
     route('/segment/disable/[i:id_segment]', 'POST', ['\Controller\API\V3\CancelRequestController', 'cancelRequest']);
     route('/segment/enable/[i:id_segment]', 'POST', ['\Controller\API\V3\CancelRequestController', 'enableRequest']);
@@ -139,7 +129,7 @@ $klein->with('/api/v3/context-url', function () {
  ***************************************************************************
  */
 
-$klein->with('/api/v3/projects/[:id_project]/[:password]', function () {
+$klein->with('/api/v3/projects/[i:id_project]/[:password]', function () {
     route('', 'GET', ['Controller\API\V2\ProjectsController', 'get']); //this do not show some info like teams and translators
     route('/urls', 'GET', ['Controller\API\V2\UrlsController', 'urls']);
     route('/jobs/[:id_job]/merge', 'POST', ['Controller\API\V2\SplitJobController', 'merge']);
@@ -150,6 +140,7 @@ $klein->with('/api/v3/projects/[:id_project]/[:password]', function () {
     route('/due_date', 'PUT', ['Controller\API\V2\ProjectsController', 'updateDueDate']);
     route('/due_date', 'POST', ['Controller\API\V2\ProjectsController', 'setDueDate']);
     route('/due_date', 'DELETE', ['Controller\API\V2\ProjectsController', 'deleteDueDate']);
+    route('/delete', 'POST', ['Controller\API\V2\ProjectsController', 'delete']);
     route('/cancel', 'POST', ['Controller\API\V2\ProjectsController', 'cancel']);
     route('/archive', 'POST', ['Controller\API\V2\ProjectsController', 'archive']);
     route('/active', 'POST', ['Controller\API\V2\ProjectsController', 'active']);
