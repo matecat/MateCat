@@ -38,6 +38,38 @@ export const registerClientId = (clientId) => {
   ownOrigins.add(SHA256(String(clientId)).toString())
 }
 
+// Counts every write of a segment into the store, so that a read can tell whether the segment changed
+// while it was on its way
+let applySeq = 0
+const appliedAt = new Map()
+
+export const getApplySeq = () => applySeq
+
+export const markApplied = (sid) => appliedAt.set(sid, ++applySeq)
+
+/** Whether `sid` was written into the store after the moment `seq` was taken. */
+export const changedSince = (sid, seq) => (appliedAt.get(sid) ?? 0) > seq
+
+export const clearApplied = () => appliedAt.clear()
+
+// The apply sequence when the latest bulk status change this tab sent for each whole segment started
+const bulkStartedAt = new Map()
+
+/** Remembers that a bulk status change of these segments is about to be sent. */
+export const markBulkStarted = (sids) => {
+  sids.forEach((sid) => bulkStartedAt.set(wholeSegmentId(sid), applySeq))
+}
+
+/**
+ * Whether live sync wrote `sid` into the store after this tab's latest bulk status change of it was
+ * sent: that state is newer than the one the bulk reports. With several bulks of the same segment in
+ * flight the latest start is used, so a row is never kept back from a bulk sent after its live update.
+ */
+export const changedSinceBulkStarted = (sid) => {
+  const id = wholeSegmentId(sid)
+  return bulkStartedAt.has(id) && changedSince(id, bulkStartedAt.get(id))
+}
+
 // Whether the socket is up and has named this tab, so that its own bulk completions can reach it
 let socketReady = false
 // Bulk status changes this tab sent and still waits for, oldest first
@@ -102,6 +134,7 @@ export const recordOwnBulkCompletion = (waiter = bulkWaiters[0]) => {
 export const resetSegmentSyncState = () => {
   lastAsOf.clear()
   ownOrigins.clear()
+  bulkStartedAt.clear()
   ;[...bulkWaiters].forEach((waiter) => settle(waiter, false))
   socketReady = false
 }

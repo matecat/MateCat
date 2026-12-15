@@ -34,7 +34,9 @@ import {disableTPOnSegment} from './tagProjectionActions'
 import TranslationMatches from '../components/segments/utils/translationMatches'
 import {
   cancelOwnBulkWait,
+  changedSinceBulkStarted,
   expectOwnBulkCompletions,
+  markBulkStarted,
   recordOwnBulkCompletion,
 } from '../sse/segmentSyncState'
 import {
@@ -1483,6 +1485,7 @@ const SegmentActions = {
    * @returns {Promise<boolean>} whether every request reported its completion over the socket
    */
   expectBulkStatusChange: function (segmentsArray) {
+    markBulkStarted(segmentsArray)
     return expectOwnBulkCompletions(
       Math.ceil(segmentsArray.length / BULK_STATUS_CHUNK_SIZE),
     )
@@ -1552,7 +1555,10 @@ const SegmentActions = {
       segmentsArray.forEach((item) => {
         var segment = SegmentStore.getSegmentByIdToJS(item)
         if (segment) {
-          SegmentActions.setStatus(item, segment.id_file, status)
+          // A live update applied since the bulk was sent is newer: this tab's own echo of the bulk,
+          // read after the commit, or someone else's later change. Keep it
+          if (!changedSinceBulkStarted(item))
+            SegmentActions.setStatus(item, segment.id_file, status)
           // A draft typed since the bulk was sent stays marked: live sync must not replace it
           const hasDraft =
             segment.modified && segment.translation !== segment.savedTranslation

@@ -216,6 +216,8 @@ import {getTagProjection} from '../api/getTagProjection'
 import {setCurrentSegment} from '../api/setCurrentSegment'
 import {getTranslationMismatches} from '../api/getTranslationMismatches'
 import {
+  clearApplied,
+  markApplied,
   recordOwnBulkCompletion,
   resetSegmentSyncState,
   setSocketReady,
@@ -1922,6 +1924,48 @@ describe('SegmentActions bulk approve/translate', () => {
     expect(statusSpy).not.toHaveBeenCalled()
     expect(CatToolActions.updateFooterStatistics).not.toHaveBeenCalled()
     statusSpy.mockRestore()
+  })
+
+  describe('bulkChangeStatusCallback and live updates', () => {
+    let statusSpy
+    let modifiedSpy
+    beforeEach(() => {
+      SegmentStore.getSegmentByIdToJS.mockReturnValue({id_file: 7})
+      statusSpy = jest.spyOn(SegmentActions, 'setStatus').mockReturnValue()
+      modifiedSpy = jest
+        .spyOn(SegmentActions, 'modifiedTranslation')
+        .mockReturnValue()
+    })
+    afterEach(() => {
+      statusSpy.mockRestore()
+      modifiedSpy.mockRestore()
+      resetSegmentSyncState()
+      clearApplied()
+    })
+
+    test('keeps a status applied live after the bulk was sent, and updates the other rows', () => {
+      SegmentActions.expectBulkStatusChange([1, 2])
+      // Live sync applies another user's change to segment 1 before this tab's bulk reports back
+      markApplied('1')
+
+      SegmentActions.bulkChangeStatusCallback([1, 2], 'TRANSLATED')
+
+      expect(statusSpy).not.toHaveBeenCalledWith(1, 7, 'TRANSLATED')
+      // Only the status is kept: the row has no draft, so it is still marked as saved
+      expect(modifiedSpy).toHaveBeenCalledWith(1, false)
+      expect(statusSpy).toHaveBeenCalledWith(2, 7, 'TRANSLATED')
+      expect(modifiedSpy).toHaveBeenCalledWith(2, false)
+    })
+
+    test('updates a row whose live update arrived before the bulk was sent', () => {
+      markApplied('3')
+      SegmentActions.expectBulkStatusChange([3])
+
+      SegmentActions.bulkChangeStatusCallback([3], 'APPROVED')
+
+      expect(statusSpy).toHaveBeenCalledWith(3, 7, 'APPROVED')
+      expect(modifiedSpy).toHaveBeenCalledWith(3, false)
+    })
   })
 
   test('a bulk request does not refresh the statistics before the worker has changed them', async () => {

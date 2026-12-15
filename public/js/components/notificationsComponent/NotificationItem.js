@@ -69,11 +69,12 @@ const NotificationItem = ({
     }
   }, [])
 
+  // A removal requested before the 50 ms reveal waits for it, so it is not lost.
   useEffect(() => {
-    if (remove && visible) {
+    if (remove && visible && !removed) {
       hideNotification()
     }
-  }, [remove])
+  }, [remove, visible])
 
   const getCssPropertyByPosition = () => {
     let css = {}

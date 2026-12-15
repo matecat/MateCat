@@ -19,6 +19,10 @@ import {
   recordAsOf,
   hasOwnOrigin,
   recordOwnBulkCompletion,
+  getApplySeq,
+  markApplied,
+  changedSince,
+  clearApplied,
 } from './segmentSyncState'
 import {markRemoteUpdate, resetRemoteUpdates} from './remoteUpdates'
 
@@ -144,14 +148,6 @@ const toStoreUpdates = ({segment, parts}) => {
  *
  * @returns {Array} the items applied
  */
-// Counts every write of a segment into the store, so that a read can tell whether the segment changed
-// while it was on its way
-let applySeq = 0
-const appliedAt = new Map()
-const markApplied = (sid) => appliedAt.set(sid, ++applySeq)
-/** Whether `sid` was written into the store after the moment `seq` was taken. */
-const changedSince = (sid, seq) => (appliedAt.get(sid) ?? 0) > seq
-
 const applyItems = (items) => {
   const applied = []
   const updates = []
@@ -466,7 +462,7 @@ const reloadSplitSegment = async (sid, asOf, kind) => {
   }
   loading.add(sid)
   try {
-    const seq = applySeq
+    const seq = getApplySeq()
     const heldAtStart = pending.get(sid)
     const segment = await fetchSegment(sid)
     const parts = findParts(sid)
@@ -510,7 +506,7 @@ export const loadLatestVersion = async (sid) => {
     if (!(await waitForSaves(findParts(sid)))) {
       throw new Error('A save of the segment is still pending')
     }
-    const seq = applySeq
+    const seq = getApplySeq()
     const typed = findParts(sid).map((part) => part.translation)
     const segment = await fetchSegment(sid)
     const parts = findParts(sid)
@@ -585,7 +581,7 @@ const readLoadedSegments = () => {
   const around =
     SegmentStore.getCurrentSegmentId() ?? SegmentStore.getFirstSegmentId()
   if (!around) return Promise.resolve()
-  const seq = applySeq
+  const seq = getApplySeq()
   const heldAtStart = new Map(pending)
   return getSegments({
     jid: config.id_job,
@@ -770,7 +766,7 @@ export const resetSegmentSync = () => {
   footerTimer = null
   issuesTimers.forEach((timer) => clearTimeout(timer))
   issuesTimers.clear()
-  appliedAt.clear()
+  clearApplied()
   clearTimeout(qualityReportTimer)
   qualityReportTimer = null
   loading.clear()
