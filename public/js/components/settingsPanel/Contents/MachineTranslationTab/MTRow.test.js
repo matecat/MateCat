@@ -25,6 +25,52 @@ describe('MTRow', () => {
     expect(screen.getByText('DeepL')).toBeInTheDocument()
   })
 
+  test('opens a link in the description in a new tab without opener access', () => {
+    render(
+      <Wrapper
+        row={{
+          id: 2,
+          name: 'Lara (free)',
+          description:
+            'Upgrade to Lara. <a href="https://app.laratranslate.com/pricing" target="blank">Click here</a>.',
+        }}
+      />,
+    )
+
+    const link = screen.getByRole('link', {name: 'Click here'})
+    expect(link).toHaveAttribute(
+      'href',
+      'https://app.laratranslate.com/pricing',
+    )
+    expect(link).toHaveAttribute('target', '_blank')
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+  })
+
+  test('renders the description without injecting unsafe html', () => {
+    render(
+      <Wrapper
+        row={{
+          id: 2,
+          name: 'DeepL',
+          description:
+            'Accurate<script>window.injected = true</script> <img src="x" alt="injected">translations',
+        }}
+      />,
+    )
+
+    expect(screen.getByText('Accurate translations')).toBeInTheDocument()
+    expect(screen.queryByRole('img')).not.toBeInTheDocument()
+    expect(window.injected).toBeUndefined()
+  })
+
+  test('renders a description that is a react element as is', () => {
+    render(
+      <Wrapper row={{id: 2, name: 'DeepL', description: <em>Custom</em>}} />,
+    )
+
+    expect(screen.getByText('Custom').tagName).toBe('EM')
+  })
+
   test('renders the checkbox unchecked when the row is not the active engine', () => {
     render(<Wrapper row={{id: 2, name: 'DeepL'}} />)
 
@@ -73,7 +119,10 @@ describe('MTRow', () => {
   test('calls deleteMT when the delete button is clicked', () => {
     const deleteMT = jest.fn()
     render(
-      <Wrapper row={{id: 2, name: 'DeepL', default: false}} deleteMT={deleteMT} />,
+      <Wrapper
+        row={{id: 2, name: 'DeepL', default: false}}
+        deleteMT={deleteMT}
+      />,
     )
 
     fireEvent.click(screen.getByTestId('delete-mt'))

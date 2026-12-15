@@ -83,7 +83,11 @@ class KeyCheckController extends KleinController
             throw new AuthenticationError('Unauthorized', 401);
         }
 
-        [$user_api_key, $user_api_secret] = explode('-', $this->params['user_api_key']);
+        // A value without "-" (e.g. "abc") has no secret part: it gets an empty secret and is
+        // refused below with the same 404 as a wrong secret.
+        $parts = explode('-', $this->params['user_api_key']);
+        $user_api_key = $parts[0];
+        $user_api_secret = $parts[1] ?? '';
 
         if ($user_api_key && $user_api_secret) {
             $api_record = $this->getApiKeyDao()->findByKey($user_api_key);

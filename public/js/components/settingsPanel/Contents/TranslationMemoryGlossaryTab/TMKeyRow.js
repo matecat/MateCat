@@ -52,11 +52,32 @@ import {
   DropdownMenu,
 } from '../../../common/DropdownMenu/DropdownMenu'
 import Tooltip from '../../../common/Tooltip'
-import {
-  Checkbox,
-  CHECKBOX_SIZE,
-  CHECKBOX_STATE,
-} from '../../../common/Checkbox'
+import {Checkbox, CHECKBOX_SIZE, CHECKBOX_STATE} from '../../../common/Checkbox'
+
+// The delete footer is handed to the modal / expanded row as a ready-made
+// element, so it never re-renders with TMKeyRow: it keeps its own checked state.
+const DeleteFromLaraCheckbox = ({onChange}) => {
+  const [isChecked, setIsChecked] = useState(false)
+
+  return (
+    <div>
+      <Checkbox
+        value={isChecked ? CHECKBOX_STATE.CHECKED : CHECKBOX_STATE.UNCHECKED}
+        size={CHECKBOX_SIZE.SMALL}
+        onChange={(value) => {
+          setIsChecked(value)
+          onChange(value)
+        }}
+        testId="delete-remove-from-lara"
+      />
+      Permanently delete it from my Lara account
+    </div>
+  )
+}
+
+DeleteFromLaraCheckbox.propTypes = {
+  onChange: PropTypes.func.isRequired,
+}
 
 export const TMKeyRow = ({row, onExpandRow}) => {
   const {isImportTMXInProgress} = useContext(CreateProjectContext)
@@ -66,7 +87,6 @@ export const TMKeyRow = ({row, onExpandRow}) => {
     modifyingCurrentTemplate,
     currentProjectTemplate,
     projectTemplates,
-    portalTarget,
   } = useContext(SettingsPanelContext)
   const {setSpecialRows} = useContext(TranslationMemoryGlossaryTabContext)
 
@@ -76,7 +96,10 @@ export const TMKeyRow = ({row, onExpandRow}) => {
 
   const valueChange = useRef(false)
   const valueName = useRef(row.name)
-  const deleteTmKeyRemoveFrom = useRef()
+  // Bumped on every opening of the delete footer and used as the checkbox key,
+  // so reopening Delete on an expanded row remounts it unchecked, in step with
+  // the new, empty removal choice of that opening.
+  const deleteFooterId = useRef(0)
 
   const penalty = row.penalty ?? 0
 
@@ -294,7 +317,7 @@ export const TMKeyRow = ({row, onExpandRow}) => {
     onExpandRow({
       row,
       shouldExpand: true,
-      content: <Component {...{...props, row, onClose, onConfirm, onShare}} />,
+      content: <Component {...{row, onClose, onConfirm, onShare, ...props}} />,
     })
   }
 
@@ -318,13 +341,11 @@ export const TMKeyRow = ({row, onExpandRow}) => {
           icon: <Users size={16} />,
         }
 
-  const onConfirmDeleteTmKey = () => {
-    const removeFrom = Object.entries(deleteTmKeyRemoveFrom.current)
+  const onConfirmDeleteTmKey = (removeFromChoice = {}) => {
+    const removeFrom = Object.entries(removeFromChoice)
       .filter(([, value]) => value)
       .map(([key]) => key)
       .join(',')
-
-    deleteTmKeyRemoveFrom.current = {}
 
     deleteTmKey({key: row.key, removeFrom})
       .then(() => {
@@ -376,7 +397,11 @@ export const TMKeyRow = ({row, onExpandRow}) => {
       .filter(({isTemporary}) => !isTemporary)
       .filter((template) => template.tm?.some(({key}) => key === row.key))
 
-    deleteTmKeyRemoveFrom.current = {}
+    // One choice per opening, shared only by this opening's checkbox and its
+    // confirm: a footer still on screen from an earlier opening cannot change it.
+    const removeFromChoice = {}
+    const onConfirm = () => onConfirmDeleteTmKey(removeFromChoice)
+    const footerId = ++deleteFooterId.current
 
     getTmKeyEnginesInfo(row.key)
       .then((data) => {
@@ -390,21 +415,12 @@ export const TMKeyRow = ({row, onExpandRow}) => {
               </span>
             )}
             <span>This resource is also linked to your Lara account:</span>
-            <div>
-              <Checkbox
-                value={
-                  deleteTmKeyRemoveFrom.current.Lara
-                    ? CHECKBOX_STATE.CHECKED
-                    : CHECKBOX_STATE.UNCHECKED
-                }
-                size={CHECKBOX_SIZE.SMALL}
-                onChange={(isChecked) => {
-                  deleteTmKeyRemoveFrom.current.Lara = isChecked
-                }}
-                testId="delete-remove-from-lara"
-              />
-              Permanently delete it from my Lara account
-            </div>
+            <DeleteFromLaraCheckbox
+              key={footerId}
+              onChange={(isChecked) => {
+                removeFromChoice.Lara = isChecked
+              }}
+            />
           </div>
         )
 
@@ -413,7 +429,7 @@ export const TMKeyRow = ({row, onExpandRow}) => {
             ConfirmDeleteResourceProjectTemplates,
             {
               projectTemplatesInvolved: templatesInvolved,
-              successCallback: onConfirmDeleteTmKey,
+              successCallback: onConfirm,
               content:
                 'The memory key you are about to delete is used in the following project creation template(s):',
               ...(footerContent && {footerContent}),
@@ -421,7 +437,7 @@ export const TMKeyRow = ({row, onExpandRow}) => {
             'Confirm deletion',
           )
         } else {
-          handleExpandeRow(DeleteResource, {footerContent})
+          handleExpandeRow(DeleteResource, {footerContent, onConfirm})
         }
       })
       .catch(() => {

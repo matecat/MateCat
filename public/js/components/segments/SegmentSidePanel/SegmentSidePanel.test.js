@@ -50,6 +50,16 @@ test('names a section after its title', () => {
   )
 })
 
+test('can show the title as a label, without the line under it', () => {
+  render(<SidePanelSection id="section-3" title="Add an issue" label />)
+  const heading = screen.getByRole('heading', {name: 'Add an issue'})
+  expect(heading).toHaveClass('sectionTitleLabel')
+  expect(heading).not.toHaveClass('sectionTitleDivider')
+  expect(screen.getByRole('region', {name: 'Add an issue'})).toHaveClass(
+    'sectionLabelled',
+  )
+})
+
 test('can leave out the line under the title', () => {
   render(<SidePanelSection id="section-2" title="Jane Doe" divider={false} />)
   expect(screen.getByRole('heading', {name: 'Jane Doe'})).not.toHaveClass(
