@@ -7,8 +7,8 @@ import {loadGlossaryFile} from '../../../../../api/loadGlossaryFile'
 import {uploadGlossary} from '../../../../../api/uploadGlossary/uploadGlossary'
 import {uploadTm} from '../../../../../api/uploadTm'
 import {checkGlossaryImport} from '../../../../../api/checkGlossaryImport'
-import ConfirmMessageModal from '../../../../modals/ConfirmMessageModal'
 import CatToolActions from '../../../../../actions/CatToolActions'
+import WarningModal from '../../../../modals/WarningModal'
 
 export const IMPORT_TYPE = {
   tmx: 'tmx',
@@ -123,15 +123,19 @@ function useImport({type, row, onClose}) {
           response.results[0].numberOfLanguages > 10
         ) {
           //show Modal
-          ModalsActions.showModalComponent(ConfirmMessageModal, {
-            cancelText: 'Cancel',
-            successCallback: () => upload(),
-            successText: 'Upload termbase',
-            text:
-              'You are uploading a termbase containing more than 10 locale columns.<br/> Please note that locale ' +
-              'permutations are turned off for termbases containing more than 10 locales.<br/><br/>You can find additional ' +
-              "details on permutations inside <a href='https://guides.matecat.com/glossary-file-format' target='_blank'>Matecat's user guide</a>.",
-          })
+          ModalsActions.showModalComponent(
+            WarningModal,
+            {
+              cancelText: 'Cancel',
+              successCallback: () => upload(),
+              successText: 'Upload termbase',
+              text:
+                'You are uploading a termbase containing more than 10 locale columns.<br/> Please note that locale ' +
+                'permutations are turned off for termbases containing more than 10 locales.<br/><br/>You can find additional ' +
+                "details on permutations inside <a href='https://guides.matecat.com/glossary-file-format' target='_blank'>Matecat's user guide</a>.",
+            },
+            'Termbase with more than 10 locales',
+          )
         } else {
           upload()
         }
@@ -188,7 +192,7 @@ function useImport({type, row, onClose}) {
       AlertModal,
       {
         text: 'File is too big.<br/>The maximuxm size allowed is ' + mb + 'MB.',
-        buttonText: 'OK',
+        successText: 'OK',
       },
       'File too big',
     )

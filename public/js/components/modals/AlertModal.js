@@ -1,6 +1,6 @@
 import PropTypes from 'prop-types'
 import React from 'react'
-import {Button, BUTTON_TYPE} from '../common/Button/Button'
+import {Button, BUTTON_MODE, BUTTON_TYPE} from '../common/Button/Button'
 import IconErrorOutline from '../../../img/icons/IconErrorOutline'
 
 const allowHTML = (string) => {
@@ -12,11 +12,18 @@ const AlertModal = ({
   successCallback,
   closeOnSuccess,
   onClose,
-  buttonText,
+  successText,
+  cancelText,
+  cancelCallback,
 }) => {
   const closeModal = () => {
     successCallback?.()
     if (closeOnSuccess) onClose()
+  }
+
+  const cancel = () => {
+    cancelCallback?.()
+    onClose?.()
   }
 
   return (
@@ -31,8 +38,17 @@ const AlertModal = ({
             )}
           </div>
           <div className="modal-grid__footer">
+            {(cancelText || cancelCallback) && (
+              <Button
+                type={BUTTON_TYPE.DEFAULT}
+                mode={BUTTON_MODE.GHOST}
+                onClick={cancel}
+              >
+                {cancelText ? cancelText : 'Cancel'}
+              </Button>
+            )}
             <Button type={BUTTON_TYPE.PRIMARY} onClick={() => closeModal()}>
-              {buttonText ? buttonText : 'Got it'}
+              {successText ? successText : 'Got it'}
             </Button>
           </div>
         </div>
@@ -46,7 +62,10 @@ AlertModal.propTypes = {
   successCallback: PropTypes.func,
   closeOnSuccess: PropTypes.bool,
   onClose: PropTypes.func,
-  buttonText: PropTypes.string,
+  successText: PropTypes.string,
+  // A Cancel button is shown when either is passed; it always closes the modal
+  cancelText: PropTypes.string,
+  cancelCallback: PropTypes.func,
 }
 
 // Shown by ModalContainer next to the title

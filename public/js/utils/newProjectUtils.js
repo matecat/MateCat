@@ -30,7 +30,7 @@ const postProjectCreation = (data) => {
         WarningModal,
         {
           text: 'No text to translate in the file(s).<br />Perhaps it is a scanned file or an image?',
-          buttonText: 'Continue',
+          successText: 'Continue',
         },
         'No text to translate',
       )

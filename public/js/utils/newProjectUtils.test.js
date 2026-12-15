@@ -71,7 +71,7 @@ test('shows the empty-project modal when the project has no text', async () => {
 
   expect(ModalsActions.showModalComponent).toHaveBeenCalledWith(
     'WarningModal',
-    expect.objectContaining({buttonText: 'Continue'}),
+    expect.objectContaining({successText: 'Continue'}),
     'No text to translate',
   )
 })

@@ -363,7 +363,7 @@ let CatToolActions = {
               MODAL_KEY.ALERT,
               {
                 text: 'This segment has been disabled by the project owner.<br />Refresh the page to update segment status.',
-                buttonText: 'Refresh page',
+                successText: 'Refresh page',
                 successCallback: () => CatToolActions.onRender(),
               },
               'Segment disabled',

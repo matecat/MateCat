@@ -136,7 +136,7 @@ describe('CatToolActions.processErrors', () => {
       'Alert',
       expect.objectContaining({
         text: 'This segment has been disabled by the project owner.<br />Refresh the page to update segment status.',
-        buttonText: 'Refresh page',
+        successText: 'Refresh page',
         successCallback: expect.any(Function),
       }),
       'Segment disabled',

@@ -14,8 +14,8 @@ test('renders node text as-is', () => {
   expect(screen.getByText('node text')).toBeInTheDocument()
 })
 
-test('renders a custom buttonText', () => {
-  render(<AlertModal text="t" buttonText="Continue" onClose={jest.fn()} />)
+test('renders a custom successText', () => {
+  render(<AlertModal text="t" successText="Continue" onClose={jest.fn()} />)
 
   expect(screen.getByText('Continue')).toBeInTheDocument()
 })
