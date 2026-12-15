@@ -99,6 +99,10 @@ export const TMKeyRow = ({row, onExpandRow}) => {
   // A ref, not state: onConfirmDeleteTmKey is captured when the delete footer
   // is built and must read the value the user picks afterwards.
   const deleteTmKeyRemoveFrom = useRef({})
+  // Bumped on every opening of the delete footer and used as the checkbox key,
+  // so reopening Delete on an expanded row remounts it unchecked, in step with
+  // deleteTmKeyRemoveFrom being cleared.
+  const deleteFooterId = useRef(0)
 
   const penalty = row.penalty ?? 0
 
@@ -399,6 +403,7 @@ export const TMKeyRow = ({row, onExpandRow}) => {
       .filter((template) => template.tm?.some(({key}) => key === row.key))
 
     deleteTmKeyRemoveFrom.current = {}
+    const footerId = ++deleteFooterId.current
 
     getTmKeyEnginesInfo(row.key)
       .then((data) => {
@@ -413,6 +418,7 @@ export const TMKeyRow = ({row, onExpandRow}) => {
             )}
             <span>This resource is also linked to your Lara account:</span>
             <DeleteFromLaraCheckbox
+              key={footerId}
               onChange={(isChecked) => {
                 deleteTmKeyRemoveFrom.current.Lara = isChecked
               }}
