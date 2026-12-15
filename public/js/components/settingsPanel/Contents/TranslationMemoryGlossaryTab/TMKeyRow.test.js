@@ -355,6 +355,38 @@ test('delete: reopening delete on the expanded row resets the Lara removal check
   expect(deleteTmKey).toHaveBeenCalledWith({key: row.key, removeFrom: ''})
 })
 
+test('delete: checking the previous footer while the reopened one is loading does not request removal from Lara', async () => {
+  const user = userEvent.setup()
+  const row = baseRow()
+  deleteTmKey.mockResolvedValue({})
+  let resolveSecondLookup
+  getTmKeyEnginesInfo.mockResolvedValueOnce(['Lara']).mockReturnValueOnce(
+    new Promise((resolve) => {
+      resolveSecondLookup = resolve
+    }),
+  )
+
+  render(<Wrapper row={row} />)
+
+  await act(async () => user.click(screen.getByTestId('tm-row-menu')))
+  await act(async () => user.click(screen.getByTestId('delete-resource')))
+
+  await act(async () => user.click(screen.getByTestId('tm-row-menu')))
+  await act(async () => user.click(screen.getByTestId('delete-resource')))
+
+  await act(async () =>
+    user.click(screen.getByTestId('delete-remove-from-lara')),
+  )
+
+  await act(async () => resolveSecondLookup(['Lara']))
+
+  expect(screen.getByTestId('delete-remove-from-lara')).not.toBeChecked()
+
+  await act(async () => user.click(screen.getByText('Confirm')))
+
+  expect(deleteTmKey).toHaveBeenCalledWith({key: row.key, removeFrom: ''})
+})
+
 test('delete: never offers a ModernMT removal option', async () => {
   const user = userEvent.setup()
   const row = baseRow()

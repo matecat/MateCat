@@ -96,12 +96,9 @@ export const TMKeyRow = ({row, onExpandRow}) => {
 
   const valueChange = useRef(false)
   const valueName = useRef(row.name)
-  // A ref, not state: onConfirmDeleteTmKey is captured when the delete footer
-  // is built and must read the value the user picks afterwards.
-  const deleteTmKeyRemoveFrom = useRef({})
   // Bumped on every opening of the delete footer and used as the checkbox key,
   // so reopening Delete on an expanded row remounts it unchecked, in step with
-  // deleteTmKeyRemoveFrom being cleared.
+  // the new, empty removal choice of that opening.
   const deleteFooterId = useRef(0)
 
   const penalty = row.penalty ?? 0
@@ -320,7 +317,7 @@ export const TMKeyRow = ({row, onExpandRow}) => {
     onExpandRow({
       row,
       shouldExpand: true,
-      content: <Component {...{...props, row, onClose, onConfirm, onShare}} />,
+      content: <Component {...{row, onClose, onConfirm, onShare, ...props}} />,
     })
   }
 
@@ -344,13 +341,11 @@ export const TMKeyRow = ({row, onExpandRow}) => {
           icon: <Users size={16} />,
         }
 
-  const onConfirmDeleteTmKey = () => {
-    const removeFrom = Object.entries(deleteTmKeyRemoveFrom.current)
+  const onConfirmDeleteTmKey = (removeFromChoice = {}) => {
+    const removeFrom = Object.entries(removeFromChoice)
       .filter(([, value]) => value)
       .map(([key]) => key)
       .join(',')
-
-    deleteTmKeyRemoveFrom.current = {}
 
     deleteTmKey({key: row.key, removeFrom})
       .then(() => {
@@ -402,7 +397,10 @@ export const TMKeyRow = ({row, onExpandRow}) => {
       .filter(({isTemporary}) => !isTemporary)
       .filter((template) => template.tm?.some(({key}) => key === row.key))
 
-    deleteTmKeyRemoveFrom.current = {}
+    // One choice per opening, shared only by this opening's checkbox and its
+    // confirm: a footer still on screen from an earlier opening cannot change it.
+    const removeFromChoice = {}
+    const onConfirm = () => onConfirmDeleteTmKey(removeFromChoice)
     const footerId = ++deleteFooterId.current
 
     getTmKeyEnginesInfo(row.key)
@@ -420,7 +418,7 @@ export const TMKeyRow = ({row, onExpandRow}) => {
             <DeleteFromLaraCheckbox
               key={footerId}
               onChange={(isChecked) => {
-                deleteTmKeyRemoveFrom.current.Lara = isChecked
+                removeFromChoice.Lara = isChecked
               }}
             />
           </div>
@@ -431,7 +429,7 @@ export const TMKeyRow = ({row, onExpandRow}) => {
             ConfirmDeleteResourceProjectTemplates,
             {
               projectTemplatesInvolved: templatesInvolved,
-              successCallback: onConfirmDeleteTmKey,
+              successCallback: onConfirm,
               content:
                 'The memory key you are about to delete is used in the following project creation template(s):',
               ...(footerContent && {footerContent}),
@@ -439,7 +437,7 @@ export const TMKeyRow = ({row, onExpandRow}) => {
             'Confirm deletion',
           )
         } else {
-          handleExpandeRow(DeleteResource, {footerContent})
+          handleExpandeRow(DeleteResource, {footerContent, onConfirm})
         }
       })
       .catch(() => {
