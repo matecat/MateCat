@@ -68,7 +68,7 @@ const RemoteUpdateContent = ({update: {change, earlier}}) => (
       )}
     </div>
     {change.status && (
-      <div className={styles.line}>
+      <div className={`${styles.line} ${styles.statusLine}`}>
         Status: <Status status={change.status.from} /> →{' '}
         <Status status={change.status.to} />
       </div>
@@ -119,6 +119,7 @@ const RemoteUpdateIndicator = ({update}) => {
   const [coords, setCoords] = useState()
   const buttonRef = useRef()
   const tooltipId = useId()
+  const labelId = useId()
   const visible = hovered || focused || pinned
 
   useEffect(() => {
@@ -163,7 +164,9 @@ const RemoteUpdateIndicator = ({update}) => {
         ref={buttonRef}
         type="button"
         className={styles.button}
-        aria-label="Updated from another tab or user"
+        // Not aria-label: a global rule turns every [aria-label] into a CSS tooltip and makes it
+        // position: relative, which would show a second tooltip and break the placement
+        aria-labelledby={labelId}
         aria-expanded={visible}
         aria-describedby={visible ? tooltipId : undefined}
         onClick={onClick}
@@ -175,6 +178,9 @@ const RemoteUpdateIndicator = ({update}) => {
         onKeyDown={onKeyDown}
       >
         <Users size={16} />
+        <span id={labelId} hidden>
+          Updated from another tab or user
+        </span>
       </button>
       {visible &&
         coords &&

@@ -35,6 +35,12 @@ afterEach(() => {
 })
 
 describe('RemoteUpdateIndicator', () => {
+  it('names the button without aria-label, which the global CSS tooltip would turn into a second tooltip', () => {
+    render(<RemoteUpdateIndicator update={update()} />)
+
+    expect(button()).not.toHaveAttribute('aria-label')
+  })
+
   it('opens the tooltip on click, and closes it on a second click', () => {
     render(<RemoteUpdateIndicator update={update()} />)
     expect(button()).toHaveAttribute('aria-expanded', 'false')

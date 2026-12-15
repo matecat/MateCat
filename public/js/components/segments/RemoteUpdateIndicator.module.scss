@@ -30,8 +30,8 @@
 }
 
 .tooltip {
-  min-width: 240px;
-  max-width: 360px;
+  min-width: 320px;
+  max-width: 420px;
   padding: 10px 12px;
   border-radius: 8px;
   font-size: variables.$font-size-small;
@@ -60,6 +60,11 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 4px;
+}
+
+.statusLine {
+  flex-wrap: nowrap;
+  white-space: nowrap;
 }
 
 .status {

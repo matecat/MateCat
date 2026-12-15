@@ -1246,6 +1246,25 @@ describe('the conflict notice for a TM pre-translation', () => {
   })
 })
 
+describe('a conflicting change by another user', () => {
+  it('names that user in the conflict notice', () => {
+    setSegmentFlag('101', 'opened', true)
+    setSegmentFlag('101', 'modified', true)
+    setSegmentFlag('101', 'translation', 'My unsaved text')
+
+    handleSegmentsUpdated(event({actor: {uid: 99, full_name: 'Laura Conti'}}))
+
+    const notice = CatToolActions.addNotification.mock.calls
+      .map(([n]) => n)
+      .find((n) => n.title === 'Conflicting edit on this segment')
+    render(<p>{notice.text}</p>)
+    expect(
+      screen.getByText(/Laura Conti has just changed the segment/),
+    ).toBeInTheDocument()
+    expect(screen.queryByText(/Someone else/)).not.toBeInTheDocument()
+  })
+})
+
 describe('a change by a user who is not logged in', () => {
   it('is worded as someone else, and announces co-editing', () => {
     setSegmentFlag('101', 'opened', true)

@@ -247,15 +247,21 @@ const conflictKind = (event) => {
   return 'other'
 }
 
-const notifyConflict = (kind, sid) => {
+/** The opening sentence of the conflict notice: names the other user when the event does. */
+const conflictLead = (kind, actorName) =>
+  kind === 'other' && actorName
+    ? `${actorName} has just changed the segment you're working on.`
+    : CONFLICT_LEAD[kind]
+
+const notifyConflict = (kind, sid, actorName) => {
   CatToolActions.addNotification({
     uid: conflictUid(sid),
     title: 'Conflicting edit on this segment',
     // Inline content only: the notification renders the text inside a <p>
     text: (
       <>
-        {CONFLICT_LEAD[kind]} Load the new version to continue from it. Your
-        unsaved changes to this segment will be lost.
+        {conflictLead(kind, actorName)} Load the new version to continue from
+        it. Your unsaved changes to this segment will be lost.
         <span className="notification-item-actions">
           <Button
             type={BUTTON_TYPE.PRIMARY}
@@ -338,7 +344,8 @@ export const handleSegmentsUpdated = (event) => {
   // The notice tells about the state that is held: an older event arriving late leaves it alone
   plan.held.forEach(({sid, segment}) => {
     const kind = conflictKind(event)
-    if (holdBack(sid, segment, event.as_of, kind)) notifyConflict(kind, sid)
+    if (holdBack(sid, segment, event.as_of, kind))
+      notifyConflict(kind, sid, event.actor?.full_name)
   })
   if (own) {
     // A save refreshed the statistics from its own response. The other actions, propagation for
