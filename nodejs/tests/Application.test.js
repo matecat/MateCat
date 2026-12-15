@@ -265,6 +265,83 @@ describe('createAuthMiddleware', () => {
     expect(err).toBeUndefined();
     expect(socket.projectId).toBeUndefined();
   });
+
+  // The handshake auth object is parsed JSON: a field can be an object whose toString is not a
+  // function. A throw here would be an unhandled rejection that ends the worker.
+  const unstringable = {toString: 0};
+  const authSocket = (auth) => mockSocket({handshake: {headers: {}, auth, address: '127.0.0.1'}});
+  const validAuth = (overrides = {}) => ({
+    'x-token': signToken({iss: 'matecat', matecat: {uid: 1}}),
+    'x-userid': '1',
+    'x-uuid': 'u1',
+    ...overrides,
+  });
+
+  test.each([
+    ['an object without a callable toString', unstringable],
+    ['an array', ['abc-123']],
+    ['a number', 123],
+  ])('refuses an x-uuid that is %s, before checking the token', async (_label, uuid) => {
+    const verify = vi.spyOn(jwt, 'verify');
+    const socket = authSocket(validAuth({'x-uuid': uuid}));
+
+    const err = await runMiddleware(socket);
+    expect(err).toBeInstanceOf(Error);
+    expect(err.message).toBe('Authentication error invalid uuid');
+    expect(verify).not.toHaveBeenCalled();
+    expect(socket.uuid).toBeUndefined();
+    verify.mockRestore();
+  });
+
+  test.each(['x-userid', 'x-jobid', 'x-projectid'])(
+      'refuses a handshake whose %s is an object, before checking the token',
+      async (field) => {
+        const socket = authSocket(validAuth({[field]: unstringable}));
+
+        const err = await runMiddleware(socket);
+        expect(err).toBeInstanceOf(Error);
+        expect(err.message).toBe('Authentication error malformed handshake');
+        expect(socket.user_id).toBeUndefined();
+      },
+  );
+
+  test('refuses an x-token that is an object as an invalid JWT', async () => {
+    const socket = authSocket(validAuth({'x-token': unstringable}));
+
+    const err = await runMiddleware(socket);
+    expect(err).toBeInstanceOf(Error);
+    expect(err.message).toBe('Authentication error invalid JWT');
+  });
+
+  test.each([
+    ['numeric ids', {'x-jobid': 55, 'x-projectid': 123}, 'legacy-job:55', 'legacy-project:123'],
+    ['null ids', {'x-jobid': null, 'x-projectid': null}, undefined, undefined],
+    ['false and zero ids', {'x-jobid': false, 'x-projectid': 0}, undefined, undefined],
+  ])('accepts %s in the handshake auth', async (_label, ids, jobId, projectId) => {
+    const socket = authSocket(validAuth(ids));
+
+    const err = await runMiddleware(socket);
+    expect(err).toBeUndefined();
+    expect(socket.uuid).toBe('u1');
+    expect(socket.jobId).toBe(jobId);
+    expect(socket.projectId).toBe(projectId);
+  });
+
+  test('refuses the handshake, without throwing, when authentication throws', () => {
+    const verify = vi.spyOn(jwt, 'verify').mockReturnValue({
+      get iss() {
+        throw new TypeError('boom');
+      },
+    });
+    const next = vi.fn();
+
+    expect(() => middleware(authSocket(validAuth()), next)).not.toThrow();
+    expect(next).toHaveBeenCalledTimes(1);
+    expect(next.mock.calls[0][0]).toBeInstanceOf(Error);
+    expect(next.mock.calls[0][0].message).toBe('Authentication error');
+    expect(log.error).toHaveBeenCalledWith(['Authentication error unexpected failure', expect.any(TypeError)]);
+    verify.mockRestore();
+  });
 });
 
 // --- Application constructor + instance method tests ---

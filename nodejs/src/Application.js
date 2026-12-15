@@ -42,73 +42,104 @@ export const isValidClientId = (uuid) =>
     && !/^\d+$/.test(uuid)
     && !JOB_ROOM_HASH_PATTERN.test(uuid);
 
+/**
+ * A handshake id the client sends: a string, or a number for the ids the page reads from its
+ * config. Anything else, an object above all, would throw once coerced to a string.
+ */
+const isHandshakeId = (value) => typeof value === 'string' || typeof value === 'number';
+
+/** The legacy room ids are optional, and any falsy value means absent: no room is joined. */
+const isOptionalHandshakeId = (value) => !value || isHandshakeId(value);
+
+/**
+ * The handshake fields arrive as parsed JSON, so any of them can be an object. Each one is checked
+ * before it is used, because a throw in a Socket.IO middleware is an unhandled rejection, and that
+ * ends the worker with every socket on it. The token is left to jwt.verify(), which refuses a
+ * non-string one.
+ */
+const isWellFormedHandshake = (auth) =>
+    isHandshakeId(auth['x-userid'])
+    && isOptionalHandshakeId(auth['x-jobid'])
+    && isOptionalHandshakeId(auth['x-projectid']);
+
 export const createAuthMiddleware = (authSecretKey, log, allowUnverifiedRooms = true) => {
   return (socket, next) => {
-    let auth = null;
-
-    if (
-        socket.handshake.headers &&
-        socket.handshake.headers['x-token'] &&
-        socket.handshake.headers['x-userid'] &&
-        socket.handshake.headers['x-uuid']
-    ) {
-      auth = socket.handshake.headers;
-    } else if (
-        socket.handshake.auth &&
-        socket.handshake.auth['x-token'] &&
-        socket.handshake.auth['x-userid'] &&
-        socket.handshake.auth['x-uuid']
-    ) {
-      auth = socket.handshake.auth;
-    } else {
-      return next(new Error('Authentication not provided'));
+    try {
+      authenticate(socket, next, authSecretKey, log, allowUnverifiedRooms);
+    } catch (err) {
+      // Refuse the handshake rather than let the throw end the worker. authenticate() calls next()
+      // only as its last step, so it has not been called yet.
+      log.error(['Authentication error unexpected failure', err]);
+      next(new Error('Authentication error'));
     }
-
-    if (!isValidClientId(auth['x-uuid'].toString())) {
-      log.error(['Authentication error invalid uuid']);
-      return next(new Error('Authentication error invalid uuid'));
-    }
-
-    jwt.verify(
-        auth['x-token'],
-        authSecretKey,
-        {
-          algorithms: ['HS256'],
-        },
-        (err, decoded) => {
-          if (err) {
-            log.error(['Authentication error invalid JWT', err]);
-            return next(new Error('Authentication error invalid JWT'));
-          }
-          if (!Object.prototype.hasOwnProperty.call(decoded, decoded.iss)) {
-            log.error(['Authentication error invalid iss claim', decoded.iss]);
-            return next(new Error('Authentication error invalid iss claim'));
-          }
-          if (parseInt(auth['x-userid']) !== decoded[decoded.iss].uid) {
-            log.error([
-              'Authentication error invalid user id',
-              auth['x-userid'],
-              decoded[decoded.iss].uid,
-            ]);
-            return next(new Error('Authentication error invalid user id'));
-          }
-          // The uid from the signed claim, never the header: parseInt() accepts '42abc', which would
-          // then be joined as a room name.
-          socket.user_id = String(decoded[decoded.iss].uid);
-          socket.uuid = auth['x-uuid'].toString();
-          socket.verifiedRooms = verifiedRoomsFromClaims(decoded[decoded.iss]);
-          // Legacy, unverified: the ids the browser sends, in their own namespace. Kept only during
-          // the rollout.
-          if (allowUnverifiedRooms && auth['x-jobid']) {
-            socket.jobId = legacyJobRoom(auth['x-jobid']) ?? undefined;
-          }
-          if (allowUnverifiedRooms && auth['x-projectid']) {
-            socket.projectId = legacyProjectRoom(auth['x-projectid']) ?? undefined;
-          }
-          next();
-        },
-    );
   };
+};
+
+const authenticate = (socket, next, authSecretKey, log, allowUnverifiedRooms) => {
+  let auth = null;
+
+  if (
+      socket.handshake.headers &&
+      socket.handshake.headers['x-token'] &&
+      socket.handshake.headers['x-userid'] &&
+      socket.handshake.headers['x-uuid']
+  ) {
+    auth = socket.handshake.headers;
+  } else if (
+      socket.handshake.auth &&
+      socket.handshake.auth['x-token'] &&
+      socket.handshake.auth['x-userid'] &&
+      socket.handshake.auth['x-uuid']
+  ) {
+    auth = socket.handshake.auth;
+  } else {
+    return next(new Error('Authentication not provided'));
+  }
+
+  if (!isWellFormedHandshake(auth)) {
+    log.error(['Authentication error malformed handshake']);
+    return next(new Error('Authentication error malformed handshake'));
+  }
+
+  if (!isValidClientId(auth['x-uuid'])) {
+    log.error(['Authentication error invalid uuid']);
+    return next(new Error('Authentication error invalid uuid'));
+  }
+
+  let decoded;
+  try {
+    // The synchronous form, so that any throw below stays inside the caller's try.
+    decoded = jwt.verify(auth['x-token'], authSecretKey, {algorithms: ['HS256']});
+  } catch (err) {
+    log.error(['Authentication error invalid JWT', err]);
+    return next(new Error('Authentication error invalid JWT'));
+  }
+  if (!Object.prototype.hasOwnProperty.call(decoded, decoded.iss)) {
+    log.error(['Authentication error invalid iss claim', decoded.iss]);
+    return next(new Error('Authentication error invalid iss claim'));
+  }
+  if (parseInt(auth['x-userid']) !== decoded[decoded.iss].uid) {
+    log.error([
+      'Authentication error invalid user id',
+      auth['x-userid'],
+      decoded[decoded.iss].uid,
+    ]);
+    return next(new Error('Authentication error invalid user id'));
+  }
+  // The uid from the signed claim, never the header: parseInt() accepts '42abc', which would
+  // then be joined as a room name.
+  socket.user_id = String(decoded[decoded.iss].uid);
+  socket.uuid = auth['x-uuid'];
+  socket.verifiedRooms = verifiedRoomsFromClaims(decoded[decoded.iss]);
+  // Legacy, unverified: the ids the browser sends, in their own namespace. Kept only during
+  // the rollout.
+  if (allowUnverifiedRooms && auth['x-jobid']) {
+    socket.jobId = legacyJobRoom(auth['x-jobid']) ?? undefined;
+  }
+  if (allowUnverifiedRooms && auth['x-projectid']) {
+    socket.projectId = legacyProjectRoom(auth['x-projectid']) ?? undefined;
+  }
+  next();
 };
 
 export class Application {
