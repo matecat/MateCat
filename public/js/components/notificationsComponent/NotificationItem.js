@@ -69,12 +69,16 @@ const NotificationItem = ({
     }
   }, [])
 
+  // The effect below reads the latest hideNotification, which closes over the current props
+  const hideNotificationRef = useRef(hideNotification)
+  hideNotificationRef.current = hideNotification
+
   // A removal requested before the 50 ms reveal waits for it, so it is not lost.
   useEffect(() => {
     if (remove && visible && !removed) {
-      hideNotification()
+      hideNotificationRef.current()
     }
-  }, [remove, visible])
+  }, [remove, visible, removed])
 
   const getCssPropertyByPosition = () => {
     let css = {}
