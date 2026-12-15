@@ -15,6 +15,7 @@
 @use 'modals/ShortCutsModal';
 @use 'modals/CopySourceModal';
 @use 'modals/AlertModal';
+@use 'modals/UnmodifiedFuzzyMatchModal';
 @use 'modals/ConfirmDeleteResourceProjectTemplates';
 @use 'modals/ModalContainer';
 @use 'components/NotificationBox';

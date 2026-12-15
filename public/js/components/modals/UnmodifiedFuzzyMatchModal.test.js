@@ -22,9 +22,7 @@ describe('UnmodifiedFuzzyMatchModal', () => {
     expect(HIDE_UNMODIFIED_FUZZY_MATCH_MODAL_STORAGE).toBe(
       'unmodified-fuzzy-match-modal' + config.id_job + '-' + config.userMail,
     )
-    expect(HIDE_UNMODIFIED_FUZZY_MATCH_MODAL_STORAGE).toContain(
-      config.userMail,
-    )
+    expect(HIDE_UNMODIFIED_FUZZY_MATCH_MODAL_STORAGE).toContain(config.userMail)
   })
 
   test('persists the "don\'t show again" choice under the job+user key on confirm', async () => {
@@ -32,7 +30,7 @@ describe('UnmodifiedFuzzyMatchModal', () => {
     render(<UnmodifiedFuzzyMatchModal successCallback={successCallback} />)
 
     await userEvent.click(
-      screen.getByLabelText(/don't show this again for this job/i),
+      screen.getByLabelText(/don't show again for this job/i),
     )
     await userEvent.click(screen.getByText('Confirm anyway'))
 
@@ -72,5 +70,18 @@ describe('UnmodifiedFuzzyMatchModal', () => {
     await userEvent.click(screen.getByText('Confirm anyway'))
 
     expect(ModalsActions.onCloseModal).toHaveBeenCalledTimes(1)
+  })
+
+  test('shows the text as supporting text and declares the warning icon', () => {
+    render(<UnmodifiedFuzzyMatchModal />)
+
+    expect(screen.getByText(/You are confirming a fuzzy match/)).toHaveClass(
+      'matecat-modal-supporting',
+    )
+
+    render(UnmodifiedFuzzyMatchModal.headerIcon)
+    expect(
+      document.querySelector('.matecat-modal-icon-warning svg'),
+    ).not.toBeNull()
   })
 })

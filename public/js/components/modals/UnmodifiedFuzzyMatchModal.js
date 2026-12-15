@@ -2,6 +2,7 @@ import React, {useState} from 'react'
 import ModalsActions from '../../actions/ModalsActions'
 import {Button, BUTTON_MODE, BUTTON_TYPE} from '../common/Button/Button'
 import {Checkbox, CHECKBOX_SIZE, CHECKBOX_STATE} from '../common/Checkbox'
+import WarningModal from './WarningModal'
 
 export const HIDE_UNMODIFIED_FUZZY_MATCH_MODAL_STORAGE =
   'unmodified-fuzzy-match-modal' + config.id_job + '-' + config.userMail
@@ -37,39 +38,49 @@ export const UnmodifiedFuzzyMatchModal = ({
   }
 
   return (
-    <div className="message-modal">
+    <div className="message-modal unmodified-fuzzy-match-modal">
       <div className="matecat-modal-middle">
         <div className="modal-grid">
           <div className="modal-grid__body">
-            You are confirming a fuzzy match without making any changes. Fuzzy
-            matches usually need to be edited due to differences in the source
-            text. Are you sure you want to proceed?
+            <p className="matecat-modal-supporting">
+              You are confirming a fuzzy match without making any changes. Fuzzy
+              matches usually need editing because the source text is different.
+              Are you sure you want to proceed?
+            </p>
           </div>
           <div className="modal-grid__footer">
-            <Button mode={BUTTON_MODE.OUTLINE} onClick={onCancel}>
-              Cancel
-            </Button>
-            <Button type={BUTTON_TYPE.PRIMARY} onClick={onConfirm}>
-              Confirm anyway
-            </Button>
-          </div>
-          <div className="modal-grid__body">
             <Checkbox
               id="checkbox_unmodified_fuzzy"
-              label="Don't show this again for this job"
+              className="unmodified-fuzzy-match-modal__checkbox"
+              label="Don't show again for this job"
+              size={CHECKBOX_SIZE.SMALL}
               value={
                 dontShowAgain
                   ? CHECKBOX_STATE.CHECKED
                   : CHECKBOX_STATE.UNCHECKED
               }
-              size={CHECKBOX_SIZE.SMALL}
               onChange={(isChecked) => setDontShowAgain(isChecked)}
             />
+            <div className="unmodified-fuzzy-match-modal__actions">
+              <Button
+                type={BUTTON_TYPE.DEFAULT}
+                mode={BUTTON_MODE.GHOST}
+                onClick={onCancel}
+              >
+                Cancel
+              </Button>
+              <Button type={BUTTON_TYPE.PRIMARY} onClick={onConfirm}>
+                Confirm anyway
+              </Button>
+            </div>
           </div>
         </div>
       </div>
     </div>
   )
 }
+
+// Shown by ModalContainer next to the title
+UnmodifiedFuzzyMatchModal.headerIcon = WarningModal.headerIcon
 
 export default UnmodifiedFuzzyMatchModal
