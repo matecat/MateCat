@@ -385,6 +385,15 @@ const replaceRows = (sid, segment, parts) => {
 // change, so it runs again once the read is done
 const reloadAgain = new Map()
 
+/** Ends a read of `sid`, whichever function owned it, and runs the reload queued meanwhile. */
+const finishRead = (sid) => {
+  loading.delete(sid)
+  const again = reloadAgain.get(sid)
+  if (!again) return
+  reloadAgain.delete(sid)
+  reloadSplitSegment(sid, again.asOf, again.kind)
+}
+
 const reloadSplitSegment = async (sid, asOf, kind) => {
   if (loading.has(sid)) {
     reloadAgain.set(sid, {asOf, kind})
@@ -412,12 +421,7 @@ const reloadSplitSegment = async (sid, asOf, kind) => {
     // The next page load shows the new split points
     console.error('Could not reload a segment split in another tab', error)
   } finally {
-    loading.delete(sid)
-    const again = reloadAgain.get(sid)
-    if (again) {
-      reloadAgain.delete(sid)
-      reloadSplitSegment(sid, again.asOf, again.kind)
-    }
+    finishRead(sid)
   }
 }
 
@@ -472,7 +476,7 @@ export const loadLatestVersion = async (sid) => {
     })
     return false
   } finally {
-    loading.delete(sid)
+    finishRead(sid)
   }
 }
 
@@ -482,6 +486,11 @@ const lastSavedText = (parts) =>
     .map((part) => part.savedTranslation ?? '')
     .join(splittedTranslationPlaceholder)
 
+// One reconnect read at a time: two overlapping reads would take the same snapshot of applySeq, and
+// the older one, applied first, would make the newer one look stale
+let resyncRunning = null
+let resyncQueued = false
+
 /**
  * After a reconnect: writes made while the socket was down are not replayed, so read again the
  * segments around the one the user is on. A segment the user is working on is left as it is, and
@@ -489,6 +498,21 @@ const lastSavedText = (parts) =>
  * get-segments carries no as_of, so nothing is held back for when the user leaves it.
  */
 export const resyncLoadedSegments = () => {
+  if (resyncRunning) {
+    resyncQueued = true
+    return resyncRunning
+  }
+  resyncRunning = readLoadedSegments().finally(() => {
+    resyncRunning = null
+    if (resyncQueued) {
+      resyncQueued = false
+      return resyncLoadedSegments()
+    }
+  })
+  return resyncRunning
+}
+
+const readLoadedSegments = () => {
   const around =
     SegmentStore.getCurrentSegmentId() ?? SegmentStore.getFirstSegmentId()
   if (!around) return Promise.resolve()
@@ -599,5 +623,7 @@ export const resetSegmentSync = () => {
   clearTimeout(qualityReportTimer)
   qualityReportTimer = null
   loading.clear()
+  resyncRunning = null
+  resyncQueued = false
   reloadAgain.clear()
 }

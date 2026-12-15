@@ -1518,14 +1518,16 @@ AppDispatcher.register(function (action) {
         SegmentStore.setSavedTranslation(sid, translation)
         SegmentStore.replaceTranslation(sid, translation)
         SegmentStore.setRemoteState(sid, state)
-        // As a page load decides it, from the new status and text: a draft with no tags yet keeps
-        // tag projection on
-        if (
-          !SegmentStore.hasSegmentTagProjectionEnabled(
-            SegmentStore.getSegmentByIdToJS(sid),
+        // As a page load decides it, from the new status and text, in both directions: a draft
+        // with no tags yet gets tag projection back
+        const index = SegmentStore.getSegmentIndex(sid)
+        if (index > -1) {
+          SegmentStore._segments = SegmentStore._segments.setIn(
+            [index, 'tagged'],
+            !SegmentStore.hasSegmentTagProjectionEnabled(
+              SegmentStore.getSegmentByIdToJS(sid),
+            ),
           )
-        ) {
-          SegmentStore.setSegmentAsTagged(sid)
         }
         SegmentStore.modifiedTranslation(sid, false)
       })

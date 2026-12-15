@@ -262,8 +262,8 @@ describe('segments_updated', () => {
     expect(segment('101').revision_number).toBe(2)
   })
 
-  it('keeps tag projection on for a draft that is still without tags', () => {
-    setSegmentFlag('101', 'tagged', false)
+  it('turns tag projection back on for a draft that is still without tags', () => {
+    setSegmentFlag('101', 'tagged', true)
     jest
       .spyOn(SegmentStore, 'hasSegmentTagProjectionEnabled')
       .mockReturnValue(true)
@@ -858,6 +858,41 @@ describe('resync after a reconnect', () => {
     expect(segment('100').translation).toBe('Live update')
   })
 
+  it('applies the newer of two reconnect reads that overlap', async () => {
+    let calls = 0
+    mswServer.use(
+      http.post('/api/app/get-segments', async () => {
+        calls += 1
+        const call = calls
+        // The second read is the slower one, so the first lands first
+        if (call === 2) await new Promise((resolve) => setTimeout(resolve, 50))
+        return HttpResponse.json({
+          errors: [],
+          data: {
+            where: 'center',
+            files: {
+              1: {
+                segments: [
+                  makeSegment(100, {
+                    translation: call === 1 ? 'First read' : 'Second read',
+                  }),
+                ],
+              },
+            },
+          },
+        })
+      }),
+    )
+
+    // The socket drops and comes back twice in a row
+    const first = resyncLoadedSegments()
+    const second = resyncLoadedSegments()
+    await Promise.all([first, second])
+
+    await waitFor(() => expect(segment('100').translation).toBe('Second read'))
+    expect(calls).toBe(2)
+  })
+
   it('refreshes the issues and the quality report on a revise page', async () => {
     config.isReview = true
 
@@ -1010,6 +1045,36 @@ describe('a segment split or merged in another tab', () => {
     handleSegmentsUpdated(splitEvent())
 
     await waitFor(() => expect(segment('101-3')?.translation).toBe('Three'))
+    expect(calls).toBe(2)
+  })
+
+  it('reads the segment again when it is split while "Load new version" is reading it', async () => {
+    let calls = 0
+    mswServer.use(
+      http.post('/api/app/get-segments', () => {
+        calls += 1
+        if (calls === 1) handleSegmentsUpdated(splitEvent())
+        const segment =
+          calls === 1
+            ? makeSegment(101, {translation: 'Server version'})
+            : makeSegment(101, {
+                segment: splitSource,
+                translation: splitTranslation,
+                target_chunk_lengths: {
+                  len: [0, 12],
+                  statuses: ['TRANSLATED', 'TRANSLATED'],
+                },
+              })
+        return HttpResponse.json({
+          errors: [],
+          data: {where: 'center', files: {1: {segments: [segment]}}},
+        })
+      }),
+    )
+
+    await loadLatestVersion('101')
+
+    await waitFor(() => expect(segment('101-2')?.translation).toBe('Part two'))
     expect(calls).toBe(2)
   })
 
