@@ -13,10 +13,7 @@ jest.mock('../actions/ModalsActions', () => ({
   showModalComponent: jest.fn(),
   onCloseModal: jest.fn(),
 }))
-jest.mock(
-  '../components/modals/ConfirmMessageModal',
-  () => 'ConfirmMessageModal',
-)
+jest.mock('../components/modals/AlertModal', () => 'AlertModal')
 jest.mock('../api/downloadFileGDrive', () => ({
   downloadFileGDrive: jest.fn(),
 }))
@@ -209,7 +206,7 @@ test('downloadGDriveFile shows a "Download fail" modal when no urls are returned
 
   expect(downloadFileGDrive).toHaveBeenCalled()
   expect(ModalsActions.showModalComponent).toHaveBeenCalledWith(
-    'ConfirmMessageModal',
+    'AlertModal',
     expect.objectContaining({successText: 'Ok'}),
     'Download fail',
   )
@@ -276,7 +273,7 @@ test('downloadGDriveFile shows the error modal and clears the cookie when the re
     expect.objectContaining({title: 'Error', type: 'error'}),
   )
   expect(ModalsActions.showModalComponent).toHaveBeenCalledWith(
-    'ConfirmMessageModal',
+    'AlertModal',
     expect.objectContaining({text: 'Something failed'}),
     'Download fail',
   )

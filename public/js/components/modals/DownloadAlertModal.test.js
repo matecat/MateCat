@@ -78,3 +78,11 @@ test('"Download with markers" calls successCallback and closes the modal', () =>
   expect(ModalsActions.onCloseModal).toHaveBeenCalledTimes(1)
   expect(successCallback).toHaveBeenCalledTimes(1)
 })
+
+test('declares the warning header icon for ModalContainer', () => {
+  render(DownloadAlertModal.headerIcon)
+
+  expect(
+    document.querySelector('.matecat-modal-icon-warning svg'),
+  ).not.toBeNull()
+})
