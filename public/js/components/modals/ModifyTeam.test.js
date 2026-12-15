@@ -64,76 +64,81 @@ afterEach(() => jest.clearAllMocks())
 test('renders team name, member list and pending invitations', () => {
   renderModifyTeam()
 
-  expect(screen.getByText('Team Rocket')).toBeInTheDocument()
+  expect(screen.getByLabelText('Team name')).toHaveValue('Team Rocket')
+  expect(screen.getByText('Members (2)')).toBeInTheDocument()
   expect(screen.getByText('John Doe')).toBeInTheDocument()
   expect(screen.getByText('Jane Smith')).toBeInTheDocument()
   expect(screen.getByText('pending@member.com')).toBeInTheDocument()
   expect(screen.getByText('Pending user')).toBeInTheDocument()
 })
 
-test('editing the team name and confirming calls ManageActions.changeTeamName', async () => {
+test('editing the team name and pressing Enter calls ManageActions.changeTeamName', () => {
   ManageActions.changeTeamName.mockResolvedValue()
   const team = buildTeam()
   renderModifyTeam(team)
 
-  fireEvent.click(document.querySelector('.button-edit'))
-  const input = screen.getByDisplayValue('Team Rocket')
+  const input = screen.getByLabelText('Team name')
   fireEvent.change(input, {target: {value: 'New Team Name'}})
-  fireEvent.click(screen.getByText('Confirm'))
+  fireEvent.keyDown(input, {key: 'Enter'})
 
   expect(ManageActions.changeTeamName).toHaveBeenCalledWith(
     team.toJS(),
     'New Team Name',
   )
-  expect(await screen.findByText('New Team Name')).toBeInTheDocument()
 })
 
-test('shows the name validation error and keeps editing open when the rename is rejected', async () => {
+test('leaving the team name field saves the new name only once', () => {
+  ManageActions.changeTeamName.mockResolvedValue()
+  const team = buildTeam()
+  renderModifyTeam(team)
+
+  const input = screen.getByLabelText('Team name')
+  fireEvent.change(input, {target: {value: 'Blur Saved'}})
+  fireEvent.keyDown(input, {key: 'Enter'})
+  fireEvent.blur(input)
+
+  expect(ManageActions.changeTeamName).toHaveBeenCalledTimes(1)
+  expect(ManageActions.changeTeamName).toHaveBeenCalledWith(
+    team.toJS(),
+    'Blur Saved',
+  )
+})
+
+test('leaving the team name field unchanged does not save', () => {
+  renderModifyTeam()
+
+  fireEvent.blur(screen.getByLabelText('Team name'))
+
+  expect(ManageActions.changeTeamName).not.toHaveBeenCalled()
+})
+
+test('shows the name validation error and keeps the rejected name when the rename is rejected', async () => {
   ManageActions.changeTeamName.mockRejectedValue({
     errors: [{message: 'That name is not allowed'}],
   })
   const team = buildTeam()
   renderModifyTeam(team)
 
-  fireEvent.click(document.querySelector('.button-edit'))
-  const input = screen.getByDisplayValue('Team Rocket')
+  const input = screen.getByLabelText('Team name')
   fireEvent.change(input, {target: {value: 'http://example.com'}})
-  fireEvent.click(screen.getByText('Confirm'))
+  fireEvent.keyDown(input, {key: 'Enter'})
 
   expect(
     await screen.findByText('That name is not allowed'),
   ).toBeInTheDocument()
-  expect(screen.getByDisplayValue('http://example.com')).toBeInTheDocument()
+  expect(input).toHaveValue('http://example.com')
 })
 
-test('canceling the team name edit restores the original value without saving', () => {
+test('pressing Escape restores the original name without saving', () => {
   renderModifyTeam()
 
-  fireEvent.click(document.querySelector('.button-edit'))
-  const input = screen.getByDisplayValue('Team Rocket')
+  const input = screen.getByLabelText('Team name')
   fireEvent.change(input, {target: {value: 'Discarded'}})
-
-  // The cancel icon-button is rendered right after the Confirm button.
-  fireEvent.click(screen.getByText('Confirm').nextSibling)
+  fireEvent.keyDown(input, {key: 'Escape'})
+  fireEvent.blur(input)
 
   expect(ManageActions.changeTeamName).not.toHaveBeenCalled()
-  expect(screen.getByText('Team Rocket')).toBeInTheDocument()
-})
-
-test('pressing Enter while editing the team name saves it', () => {
-  ManageActions.changeTeamName.mockResolvedValue()
-  const team = buildTeam()
-  renderModifyTeam(team)
-
-  fireEvent.click(document.querySelector('.button-edit'))
-  const input = screen.getByDisplayValue('Team Rocket')
-  fireEvent.change(input, {target: {value: 'Enter Saved'}})
-  fireEvent.keyDown(input, {key: 'Enter'})
-
-  expect(ManageActions.changeTeamName).toHaveBeenCalledWith(
-    team.toJS(),
-    'Enter Saved',
-  )
+  expect(input).toHaveValue('Team Rocket')
 })
 
 test('inviting members calls ManageActions.addUserToTeam and resets the field', () => {
@@ -179,17 +184,17 @@ test('resending an invite marks it as sent', () => {
   expect(screen.queryByText('Resend invite')).not.toBeInTheDocument()
 })
 
-test('searching filters the member list and shows "No results!" when nothing matches', () => {
+test('searching filters the member list and shows "No results" when nothing matches', () => {
   renderModifyTeam()
 
-  const search = screen.getByPlaceholderText('Search member')
+  const search = screen.getByPlaceholderText('Search members')
   fireEvent.change(search, {target: {value: 'Jane'}})
 
   expect(screen.queryByText('John Doe')).not.toBeInTheDocument()
   expect(screen.getByText('Jane Smith')).toBeInTheDocument()
 
   fireEvent.change(search, {target: {value: 'nobody-matches'}})
-  expect(screen.getByText('No results!')).toBeInTheDocument()
+  expect(screen.getByText('No results')).toBeInTheDocument()
 })
 
 test('clicking Remove then Confirm removes another member without closing the modal', () => {
@@ -257,16 +262,16 @@ test('canceling a remove-member confirmation clears the pending state', () => {
   fireEvent.click(removeButtons[0])
   expect(screen.getByText('Confirm')).toBeInTheDocument()
 
-  fireEvent.click(screen.getByText('Confirm').nextSibling)
+  fireEvent.click(screen.getByText('Cancel'))
 
   expect(ManageActions.removeUserFromTeam).not.toHaveBeenCalled()
   expect(screen.getAllByText('Remove').length).toBe(2)
 })
 
-test('clicking Close calls ModalsActions.onCloseModal', () => {
+test('clicking Done calls ModalsActions.onCloseModal', () => {
   renderModifyTeam()
 
-  fireEvent.click(screen.getByText('Close'))
+  fireEvent.click(screen.getByText('Done'))
 
   expect(ModalsActions.onCloseModal).toHaveBeenCalledTimes(1)
 })

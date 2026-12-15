@@ -34,15 +34,15 @@ test('the Create button is disabled until a name and valid emails are provided',
     metadata: null,
   })
 
-  expect(screen.getByText('Create')).toBeDisabled()
+  expect(screen.getByText('Create team')).toBeDisabled()
 
-  fireEvent.change(screen.getByPlaceholderText('Team name'), {
+  fireEvent.change(screen.getByPlaceholderText('Enter a team name'), {
     target: {value: 'My Team'},
   })
-  expect(screen.getByText('Create')).toBeDisabled()
+  expect(screen.getByText('Create team')).toBeDisabled()
 
   fireEvent.click(screen.getByTestId('emails-badge-mock'))
-  expect(screen.getByText('Create')).toBeEnabled()
+  expect(screen.getByText('Create team')).toBeEnabled()
 })
 
 test('clicking Create calls ManageActions.createTeam and closes the modal', async () => {
@@ -52,11 +52,11 @@ test('clicking Create calls ManageActions.createTeam and closes the modal', asyn
     metadata: null,
   })
 
-  fireEvent.change(screen.getByPlaceholderText('Team name'), {
+  fireEvent.change(screen.getByPlaceholderText('Enter a team name'), {
     target: {value: 'My Team'},
   })
   fireEvent.click(screen.getByTestId('emails-badge-mock'))
-  fireEvent.click(screen.getByText('Create'))
+  fireEvent.click(screen.getByText('Create team'))
 
   expect(ManageActions.createTeam).toHaveBeenCalledWith('My Team', [
     'new@member.com',
@@ -75,11 +75,11 @@ test('shows the name validation error and keeps the modal open when creation is 
     metadata: null,
   })
 
-  fireEvent.change(screen.getByPlaceholderText('Team name'), {
+  fireEvent.change(screen.getByPlaceholderText('Enter a team name'), {
     target: {value: 'http://example.com'},
   })
   fireEvent.click(screen.getByTestId('emails-badge-mock'))
-  fireEvent.click(screen.getByText('Create'))
+  fireEvent.click(screen.getByText('Create team'))
 
   expect(
     await screen.findByText('That name is not allowed'),
@@ -94,7 +94,7 @@ test('pressing Enter submits when the form is valid', async () => {
     metadata: null,
   })
 
-  fireEvent.change(screen.getByPlaceholderText('Team name'), {
+  fireEvent.change(screen.getByPlaceholderText('Enter a team name'), {
     target: {value: 'My Team'},
   })
   fireEvent.click(screen.getByTestId('emails-badge-mock'))
@@ -130,4 +130,28 @@ test('shows the gplus avatar image when metadata is present', () => {
   })
 
   expect(container.querySelector('img')).toHaveAttribute('src', 'pic.png')
+})
+
+test('clicking Cancel closes the modal without creating the team', () => {
+  renderCreateTeam({
+    user: {first_name: 'John', last_name: 'Doe', email: 'john@doe.com'},
+    metadata: null,
+  })
+
+  fireEvent.click(screen.getByText('Cancel'))
+
+  expect(ModalsActions.onCloseModal).toHaveBeenCalledTimes(1)
+  expect(ManageActions.createTeam).not.toHaveBeenCalled()
+})
+
+test('labels the team name field', () => {
+  renderCreateTeam({
+    user: {first_name: 'John', last_name: 'Doe', email: 'john@doe.com'},
+    metadata: null,
+  })
+
+  expect(screen.getByLabelText('Team name')).toHaveAttribute(
+    'placeholder',
+    'Enter a team name',
+  )
 })

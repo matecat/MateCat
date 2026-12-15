@@ -34,12 +34,12 @@ export const NumericStepper = ({
   const increase = () => {
     const newValue = value + stepValue
     onChange(newValue <= maximumValue ? newValue : maximumValue)
-    onChangeCommitted(newValue)
+    onChangeCommitted(newValue <= maximumValue ? newValue : maximumValue)
   }
   const decrease = () => {
     const newValue = value - stepValue
     onChange(newValue >= minimumValue ? newValue : minimumValue)
-    onChangeCommitted(newValue)
+    onChangeCommitted(newValue >= minimumValue ? newValue : minimumValue)
   }
   const onChageInput = ({currentTarget: {value}}) => {
     if (/^\d+$/g.test(value)) {

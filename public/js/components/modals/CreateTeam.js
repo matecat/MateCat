@@ -8,7 +8,12 @@ import {EMAIL_PATTERN} from '../../constants/Constants'
 import ManageActions from '../../actions/ManageActions'
 import ModalsActions from '../../actions/ModalsActions'
 import {ApplicationWrapperContext} from '../common/ApplicationWrapper/ApplicationWrapperContext'
-import {Button, BUTTON_TYPE} from '../common/Button/Button'
+import {
+  Button,
+  BUTTON_MODE,
+  BUTTON_SIZE,
+  BUTTON_TYPE,
+} from '../common/Button/Button'
 import {getApiErrorMessage} from '../../utils/getApiErrorMessage'
 
 export const CreateTeam = () => {
@@ -47,68 +52,85 @@ export const CreateTeam = () => {
 
   return (
     <div
-      className="team-modal team-modal-create"
+      className="message-modal team-modal-create"
       tabIndex={1}
       onKeyDown={handleEnterKey}
     >
-      <p>
-        Create a team and invite your colleagues to share and manage projects.
-      </p>
-      <div>
-        <h5>Assign a name to your team</h5>
-        <div className="team-name-container">
-          <input
-            className="team-modal-input"
-            placeholder="Team name"
-            type="text"
-            value={teamName}
-            onChange={(e) => {
-              setNameError(null)
-              setTeamName(e.currentTarget.value)
-            }}
-          />
-          {nameError && (
-            <p className="team-name-error" role="alert">
-              {nameError}
+      <div className="matecat-modal-middle">
+        <div className="modal-grid">
+          <div className="modal-grid__body">
+            <p className="matecat-modal-supporting">
+              Create a team and invite your colleagues to share and manage
+              projects.
             </p>
-          )}
-        </div>
-      </div>
-      <div>
-        <h5>Add members</h5>
-        <EmailsBadge
-          name="team"
-          value={emailsCollection}
-          separators={[',', ' ', SPECIALS_SEPARATORS.EnterKey]}
-          onChange={onChangeAddMembers}
-          placeholder="Insert email or emails separated by commas"
-        />
-      </div>
-      <div>
-        <div className="member-item">
-          {metadata?.gplus_picture ? (
-            <img className="member-avatar" src={metadata.gplus_picture} />
-          ) : (
-            <span className="ui-user-top-image user-avatar">
-              {CommonUtils.getUserShortName(user)}
-            </span>
-          )}
-          <div className="member-info">
-            {(user.first_name || user.last_name) && (
-              <span>{`${user.first_name} ${user.last_name}`}</span>
-            )}
-            <span>{user.email}</span>
+            <div className="team-form-field">
+              <label htmlFor="team-name">Team name</label>
+              <input
+                id="team-name"
+                className="team-form-input"
+                placeholder="Enter a team name"
+                type="text"
+                value={teamName}
+                onChange={(e) => {
+                  setNameError(null)
+                  setTeamName(e.currentTarget.value)
+                }}
+              />
+              {nameError && (
+                <p className="team-name-error" role="alert">
+                  {nameError}
+                </p>
+              )}
+            </div>
+            <div className="team-form-field team-form-members">
+              <label>Add members</label>
+              <EmailsBadge
+                name="team"
+                value={emailsCollection}
+                separators={[',', ' ', SPECIALS_SEPARATORS.EnterKey]}
+                onChange={onChangeAddMembers}
+                placeholder="Enter one or more emails, separated by commas"
+              />
+            </div>
+            <div className="team-form-member">
+              {metadata?.gplus_picture ? (
+                <img
+                  className="team-form-avatar"
+                  src={metadata.gplus_picture}
+                />
+              ) : (
+                <span className="team-form-avatar">
+                  {CommonUtils.getUserShortName(user)}
+                </span>
+              )}
+              <div className="team-form-member-info">
+                {(user.first_name || user.last_name) && (
+                  <span>{`${user.first_name} ${user.last_name}`}</span>
+                )}
+                <span>{user.email}</span>
+              </div>
+            </div>
+          </div>
+          <div className="modal-grid__footer">
+            <Button
+              type={BUTTON_TYPE.DEFAULT}
+              mode={BUTTON_MODE.GHOST}
+              size={BUTTON_SIZE.STANDARD}
+              onClick={() => ModalsActions.onCloseModal()}
+            >
+              Cancel
+            </Button>
+            <Button
+              type={BUTTON_TYPE.PRIMARY}
+              size={BUTTON_SIZE.STANDARD}
+              disabled={isDisabledCreation}
+              onClick={sendCreate}
+            >
+              Create team
+            </Button>
           </div>
         </div>
       </div>
-      <Button
-        className="submit-team-button"
-        type={BUTTON_TYPE.PRIMARY}
-        disabled={isDisabledCreation}
-        onClick={sendCreate}
-      >
-        Create
-      </Button>
     </div>
   )
 }
