@@ -52,11 +52,32 @@ import {
   DropdownMenu,
 } from '../../../common/DropdownMenu/DropdownMenu'
 import Tooltip from '../../../common/Tooltip'
-import {
-  Checkbox,
-  CHECKBOX_SIZE,
-  CHECKBOX_STATE,
-} from '../../../common/Checkbox'
+import {Checkbox, CHECKBOX_SIZE, CHECKBOX_STATE} from '../../../common/Checkbox'
+
+// The delete footer is handed to the modal / expanded row as a ready-made
+// element, so it never re-renders with TMKeyRow: it keeps its own checked state.
+const DeleteFromLaraCheckbox = ({onChange}) => {
+  const [isChecked, setIsChecked] = useState(false)
+
+  return (
+    <div>
+      <Checkbox
+        value={isChecked ? CHECKBOX_STATE.CHECKED : CHECKBOX_STATE.UNCHECKED}
+        size={CHECKBOX_SIZE.SMALL}
+        onChange={(value) => {
+          setIsChecked(value)
+          onChange(value)
+        }}
+        testId="delete-remove-from-lara"
+      />
+      Permanently delete it from my Lara account
+    </div>
+  )
+}
+
+DeleteFromLaraCheckbox.propTypes = {
+  onChange: PropTypes.func.isRequired,
+}
 
 export const TMKeyRow = ({row, onExpandRow}) => {
   const {isImportTMXInProgress} = useContext(CreateProjectContext)
@@ -66,7 +87,6 @@ export const TMKeyRow = ({row, onExpandRow}) => {
     modifyingCurrentTemplate,
     currentProjectTemplate,
     projectTemplates,
-    portalTarget,
   } = useContext(SettingsPanelContext)
   const {setSpecialRows} = useContext(TranslationMemoryGlossaryTabContext)
 
@@ -76,7 +96,9 @@ export const TMKeyRow = ({row, onExpandRow}) => {
 
   const valueChange = useRef(false)
   const valueName = useRef(row.name)
-  const deleteTmKeyRemoveFrom = useRef()
+  // A ref, not state: onConfirmDeleteTmKey is captured when the delete footer
+  // is built and must read the value the user picks afterwards.
+  const deleteTmKeyRemoveFrom = useRef({})
 
   const penalty = row.penalty ?? 0
 
@@ -390,21 +412,11 @@ export const TMKeyRow = ({row, onExpandRow}) => {
               </span>
             )}
             <span>This resource is also linked to your Lara account:</span>
-            <div>
-              <Checkbox
-                value={
-                  deleteTmKeyRemoveFrom.current.Lara
-                    ? CHECKBOX_STATE.CHECKED
-                    : CHECKBOX_STATE.UNCHECKED
-                }
-                size={CHECKBOX_SIZE.SMALL}
-                onChange={(isChecked) => {
-                  deleteTmKeyRemoveFrom.current.Lara = isChecked
-                }}
-                testId="delete-remove-from-lara"
-              />
-              Permanently delete it from my Lara account
-            </div>
+            <DeleteFromLaraCheckbox
+              onChange={(isChecked) => {
+                deleteTmKeyRemoveFrom.current.Lara = isChecked
+              }}
+            />
           </div>
         )
 

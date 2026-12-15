@@ -106,7 +106,13 @@ test('activating a resource while already at the 10 active resources limit shows
   }))
   const setTmKeys = jest.fn()
 
-  render(<Wrapper row={row} tmKeys={[row, ...activeFillers]} setTmKeys={setTmKeys} />)
+  render(
+    <Wrapper
+      row={row}
+      tmKeys={[row, ...activeFillers]}
+      setTmKeys={setTmKeys}
+    />,
+  )
 
   const lookup = screen.getByTestId(`tmkey-lookup-${row.id}`)
   await act(async () => user.click(lookup))
@@ -145,7 +151,12 @@ test('toggling lookup on a normal key updates tmKeys and the current template', 
 test('editing the name: blocks a duplicated name and reverts to the previous value', async () => {
   const user = userEvent.setup()
   const row = baseRow()
-  const otherRow = {...baseRow(), id: 'other', key: 'other', name: 'Existing Name'}
+  const otherRow = {
+    ...baseRow(),
+    id: 'other',
+    key: 'other',
+    name: 'Existing Name',
+  }
   const setTmKeys = jest.fn()
 
   render(<Wrapper row={row} tmKeys={[row, otherRow]} setTmKeys={setTmKeys} />)
@@ -283,12 +294,39 @@ test('delete: checking the Lara removal checkbox requests removal from Lara', as
   await act(async () => user.click(screen.getByTestId('tm-row-menu')))
   await act(async () => user.click(screen.getByTestId('delete-resource')))
 
+  expect(screen.getByTestId('delete-remove-from-lara')).not.toBeChecked()
+
   await act(async () =>
     user.click(screen.getByTestId('delete-remove-from-lara')),
   )
+
+  expect(screen.getByTestId('delete-remove-from-lara')).toBeChecked()
+
   await act(async () => user.click(screen.getByText('Confirm')))
 
   expect(deleteTmKey).toHaveBeenCalledWith({key: row.key, removeFrom: 'Lara'})
+})
+
+test('delete: unchecking the Lara removal checkbox again does not request removal from Lara', async () => {
+  const user = userEvent.setup()
+  const row = baseRow()
+  deleteTmKey.mockResolvedValue({})
+  getTmKeyEnginesInfo.mockResolvedValue(['Lara'])
+
+  render(<Wrapper row={row} />)
+
+  await act(async () => user.click(screen.getByTestId('tm-row-menu')))
+  await act(async () => user.click(screen.getByTestId('delete-resource')))
+
+  const checkbox = screen.getByTestId('delete-remove-from-lara')
+  await act(async () => user.click(checkbox))
+  await act(async () => user.click(checkbox))
+
+  expect(checkbox).not.toBeChecked()
+
+  await act(async () => user.click(screen.getByText('Confirm')))
+
+  expect(deleteTmKey).toHaveBeenCalledWith({key: row.key, removeFrom: ''})
 })
 
 test('delete: never offers a ModernMT removal option', async () => {
@@ -480,9 +518,7 @@ test('delete: when Lara is not linked, no extra footer content is shown', async 
   await act(async () => user.click(screen.getByTestId('tm-row-menu')))
   await act(async () => user.click(screen.getByTestId('delete-resource')))
 
-  expect(
-    screen.queryByText(/also linked to your/),
-  ).not.toBeInTheDocument()
+  expect(screen.queryByText(/also linked to your/)).not.toBeInTheDocument()
   expect(screen.getByText('Confirm')).toBeInTheDocument()
 })
 
@@ -534,9 +570,9 @@ test('the MM shared key row shows the public translation memory icon and hides t
   expect(
     screen.queryByText(row.key, {selector: '.tm-key-row-key'}),
   ).not.toBeInTheDocument()
-  expect(
-    screen.getByTestId(`tmkey-row-name-${row.id}`),
-  ).toHaveClass('tm-key-row-name-disabled')
+  expect(screen.getByTestId(`tmkey-row-name-${row.id}`)).toHaveClass(
+    'tm-key-row-name-disabled',
+  )
 })
 
 test('a key the job owner chose is locked for someone else: no lookup, update or penalty change', async () => {
