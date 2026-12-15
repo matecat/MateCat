@@ -302,6 +302,11 @@ test('Clicking Shortcuts opens the shortcuts modal', async () => {
     expect.any(Function),
     {},
     'Shortcuts',
+    {width: '90%', maxWidth: '720px'},
+  )
+  // An open Radix menu would block the wheel on the modal above it
+  await waitFor(() =>
+    expect(screen.queryByText('XLIFF-to-target converter')).toBeNull(),
   )
 })
 
