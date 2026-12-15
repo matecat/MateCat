@@ -54,7 +54,7 @@ export const DEFAULT_ENGINE_MEMORY = {
   id: 1,
   name: 'Lara (free)',
   description:
-    'Free version of Lara that adapts to your translation memories and learns from your corrections. For even better quality, upgrade to Lara to unlock glossaries, different translation styles and alternative translations. <a href="https://app.laratranslate.com/pricing" target="blank">Click here</a>.',
+    'Free version of Lara that adapts to your translation memories and learns from your corrections. For even better quality, upgrade to Lara to unlock glossaries, different translation styles and alternative translations. <a href="https://app.laratranslate.com/pricing" target="_blank" rel="noopener noreferrer">Click here</a>.',
   default: true,
   engine_type: 'MMTLite',
 }
