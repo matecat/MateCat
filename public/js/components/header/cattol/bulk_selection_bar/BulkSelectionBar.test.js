@@ -362,14 +362,14 @@ describe('BulkSelectionBar refused bulk actions', () => {
     expect(notification.position).toBe('bl')
     expect(notification.allowHtml).toBeUndefined()
 
-    const {getByText} = render(<div>{notification.text}</div>)
+    render(<div>{notification.text}</div>)
     expect(
-      getByText(
+      screen.getByText(
         /3 segments kept their status: the change to APPROVED was refused because the review password does not open this phase\./,
       ),
     ).toBeInTheDocument()
     expect(
-      getByText(/Job 4321, revision 1 — segments 1201, 1202, 1203/),
+      screen.getByText(/Job 4321, revision 1 — segments 1201, 1202, 1203/),
     ).toBeInTheDocument()
   })
 
@@ -390,8 +390,10 @@ describe('BulkSelectionBar refused bulk actions', () => {
     expect(SegmentActions.removeSegmentsOnBulk).not.toHaveBeenCalled()
 
     const [notification] = errorNotifications()
-    const {getByText} = render(<div>{notification.text}</div>)
-    expect(getByText(/refused because network down\./)).toBeInTheDocument()
+    render(<div>{notification.text}</div>)
+    expect(
+      screen.getByText(/refused because network down\./),
+    ).toBeInTheDocument()
   })
 
   test('a refused bulk translate reports the translate phase and its own segments', async () => {
@@ -410,12 +412,12 @@ describe('BulkSelectionBar refused bulk actions', () => {
     expect(notifications).toHaveLength(1)
     expect(notifications[0].autoDismiss).toBe(false)
 
-    const {getByText} = render(<div>{notifications[0].text}</div>)
+    render(<div>{notifications[0].text}</div>)
     expect(
-      getByText(
+      screen.getByText(
         /1 segments kept their status: the change to TRANSLATED was refused because the segments are locked\./,
       ),
     ).toBeInTheDocument()
-    expect(getByText(/Job 4321 — segments 77/)).toBeInTheDocument()
+    expect(screen.getByText(/Job 4321 — segments 77/)).toBeInTheDocument()
   })
 })

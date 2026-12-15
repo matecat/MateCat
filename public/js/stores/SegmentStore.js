@@ -64,12 +64,10 @@ const normalizeSetUpdateGlossary = (term) => {
     : [{key: term.metadata.key, key_name: term.metadata.key_name}]
 
   return metadataKeys.map(({key, key_name}) => {
-    const {
-      keys,
-      key: keyProp,
-      key_name: keyNameProp,
-      ...restMetadata
-    } = term.metadata
+    const restMetadata = {...term.metadata}
+    delete restMetadata.keys
+    delete restMetadata.key
+    delete restMetadata.key_name
     return {
       ...term,
       metadata: {

@@ -838,7 +838,7 @@ const SegmentActions = {
       id: sid,
     })
   },
-  unlockEditArea: function (sid, fid) {
+  unlockEditArea: function (sid) {
     AppDispatcher.dispatch({
       actionType: SegmentConstants.UNLOCK_EDIT_AREA,
       id: sid,

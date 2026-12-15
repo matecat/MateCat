@@ -61,6 +61,8 @@ describe('SocketListener', () => {
   }
 
   beforeEach(() => {
+    // Most tests need the default mount; the few that remount pass their own props
+    // eslint-disable-next-line testing-library/no-render-in-lifecycle
     renderComponent()
   })
 

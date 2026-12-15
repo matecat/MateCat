@@ -208,6 +208,9 @@ const BulkSelectionBar = ({isReview, active, onActiveChange = () => {}}) => {
         setSegmentsinBulk,
       )
     }
+    // Subscribe once on mount: the handlers are re-created every render and
+    // re-subscribing on each render would change the listener order
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   let buttonClass = classnames({
