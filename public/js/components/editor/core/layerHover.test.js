@@ -141,6 +141,22 @@ describe('layerHover: a hoverable tooltip (C22)', () => {
     expect(document.querySelectorAll('.hover-tip')).toHaveLength(1)
     expect(tip()).toHaveTextContent('glossary')
   })
+
+  test('going back to its mark before another mark shows keeps it, without the other one', () => {
+    mount('one tow three', [
+      ['lexiqa', [{from: 4, to: 7, className: 'lx'}]],
+      ['glossary', [{from: 8, to: 13, className: 'gl'}]],
+    ])
+    showLexiqa()
+    fireEvent.mouseOut(mark('lexiqa'), {relatedTarget: mark('glossary')})
+    fireEvent.mouseOver(mark('glossary'))
+    wait(HOVER_TIME / 3)
+    fireEvent.mouseOut(mark('glossary'), {relatedTarget: mark('lexiqa')})
+    fireEvent.mouseOver(mark('lexiqa'))
+    wait(HOVER_TIME)
+    expect(tip()).toHaveTextContent('lexiqa')
+    expect(render).toHaveBeenCalledTimes(1)
+  })
 })
 
 describe('layerHover: when it closes by itself', () => {
@@ -154,6 +170,33 @@ describe('layerHover: when it closes by itself', () => {
   test('an edit of the text', () => {
     shown()
     editor.view.dispatch({changes: {from: 0, insert: 'x'}})
+    wait(0)
+    expect(tip()).toBeNull()
+  })
+
+  test('an edit while the pointer rests on a mark, before its tooltip shows', () => {
+    mount('one tow three', LEXIQA)
+    fireEvent.mouseOver(mark('lexiqa'))
+    wait(HOVER_TIME / 3)
+    editor.view.dispatch({changes: {from: 0, insert: 'xx'}})
+    wait(HOVER_TIME)
+    expect(tip()).toBeNull()
+  })
+
+  test('the range it explains now explains something else (one of two warnings ignored)', () => {
+    const lexiqa = (messages) =>
+      setLayer.of({
+        name: 'lexiqa',
+        ranges: [{from: 4, to: 7, className: 'lx', data: {messages}}],
+      })
+    mount('one tow three', [])
+    editor.view.dispatch({effects: lexiqa(['spelling', 'grammar'])})
+    fireEvent.mouseOver(mark('lexiqa'))
+    wait(HOVER_TIME)
+    editor.view.dispatch({effects: lexiqa(['spelling', 'grammar'])})
+    wait(0)
+    expect(tip()).not.toBeNull()
+    editor.view.dispatch({effects: lexiqa(['grammar'])})
     wait(0)
     expect(tip()).toBeNull()
   })

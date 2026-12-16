@@ -1073,6 +1073,68 @@ describe('TargetEditor layers', () => {
     act(() => jest.runOnlyPendingTimers())
   })
 
+  test('a Lexiqa warning on a blacklisted term gives way to the blacklist, whose message the hover shows', async () => {
+    jest.useFakeTimers()
+    const start = lexiqaText.indexOf('economica')
+    mockGetRanges.mockImplementation(() => [
+      towWarning(),
+      towWarning({start, end: start + 9, errorid: 'e_11_t'}),
+    ])
+    const {container} = renderTarget(
+      segmentWith({
+        lexiqa: {target: {spelling: [{}]}},
+        qaBlacklistGlossary: [blacklisted],
+      }),
+    )
+    act(() => jest.advanceTimersByTime(0))
+    expect(marks(container, '.lexiqahighlight')).toEqual(['tow'])
+    fireEvent.mouseOver(container.querySelector('.cm-content .blacklistItem'))
+    act(() => jest.advanceTimersByTime(HOVER_TIME))
+    expect(screen.getByText(/forbidden/i)).toBeInTheDocument()
+    expect(screen.queryByText('Ignore')).not.toBeInTheDocument()
+    act(() => jest.runOnlyPendingTimers())
+  })
+
+  test('moving to the next hit between two tag labels moves the current chip', async () => {
+    const ph = (label) =>
+      `<ph id="mtc_1" ctype="x-html" equiv-text="base64:${btoa(label)}"/>`
+    const featured = (index) =>
+      Object.assign(SearchUtils, {
+        searchMode: 'normal',
+        searchParams: {target: 'mondo'},
+        occurrencesList: ['10', '10'],
+        featuredSearchResult: index,
+        searchResultsDictionary: {
+          10: {
+            occurrences: [
+              {searchProgressiveIndex: 0},
+              {searchProgressiveIndex: 1},
+            ],
+          },
+        },
+      })
+    const searching = (current) =>
+      segmentWith({
+        translation: `un ${ph('%mondo%')} e ${ph('{mondo}')}`,
+        inSearch: true,
+        currentInSearch: true,
+        currentInSearchIndex: current,
+        searchParams: {target: 'mondo'},
+      })
+    const currentChip = (container) =>
+      [...container.querySelectorAll('.cm-content .tag')].findIndex((el) =>
+        el.classList.contains('tag-search-current'),
+      )
+    featured(0)
+    const {container, update} = renderTarget(searching(0))
+    await flush()
+    expect(currentChip(container)).toBe(0)
+    featured(1)
+    update(searching(1))
+    await flush()
+    expect(currentChip(container)).toBe(1)
+  })
+
   test('searching the target hides the other layers and marks the current item; ending it brings them back', async () => {
     Object.assign(SearchUtils, {
       searchMode: 'normal',
@@ -1181,12 +1243,11 @@ describe('TargetEditor layers', () => {
       expect(marks(container, '.icuItem')).toContain('plural')
     })
 
-    test('a segment that is not ICU keeps every mark', async () => {
+    test('a segment that is not ICU keeps every mark but the warning on a blacklisted term', async () => {
       const {container} = renderTarget(icuSegment({icu: false}))
       await flush()
       expect(marks(container, '.lexiqahighlight')).toEqual([
         '{itemCount,',
-        'plural,',
         '=0',
         'nessun',
         'libro}',
