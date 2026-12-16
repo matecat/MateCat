@@ -19,7 +19,7 @@ import SegmentActions from '../../../actions/SegmentActions'
 import SegmentConstants from '../../../constants/SegmentConstants'
 import EditAreaConstants from '../../../constants/EditAreaConstants'
 import ContextPreviewChannel from '../../../utils/contextPreviewChannel'
-import TextUtils from '../../../utils/textUtils'
+import SearchUtils from '../../header/cattol/search/searchUtils'
 import {classifyCompressibleTag} from '../../../utils/segmentText/compressibleTagUtils'
 import {
   charactersCounter,
@@ -545,9 +545,11 @@ const TargetEditor = forwardRef(
           occurrencesInSearch?.occurrences,
           (item) => item.searchProgressiveIndex === currentInSearchIndex,
         )
-        const regex = new RegExp(
-          TextUtils.escapeRegExp(searchParams.target),
-          'gi',
+        // The regex the search numbered its hits with, so the index points at the same word
+        const regex = SearchUtils.getSearchRegExp(
+          searchParams.target,
+          searchParams.ingnoreCase,
+          searchParams.exactMatch,
         )
         // Numbered as the cattool numbers the hits (in its search text, tags included): a hit in a tag is skipped.
         if (editor.replaceOccurrence(regex, index, text, searchedTagText)) {
