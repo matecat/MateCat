@@ -35,13 +35,19 @@ const SuccessModal = ({title, text, confirmText, onConfirm}) => {
           onClick={closeModal}
           className="matecat-modal-close"
           testId="success-modal-close"
+          tabIndex={0}
         >
           <IconClose size={24} />
+          <span className="visually-hidden">Close</span>
         </Button>
       </div>
       {confirmText && (
         <div className="success-modal-footer">
-          <Button type={BUTTON_TYPE.PRIMARY} onClick={handleConfirm}>
+          <Button
+            type={BUTTON_TYPE.PRIMARY}
+            tabIndex={0}
+            onClick={handleConfirm}
+          >
             {confirmText}
           </Button>
         </div>

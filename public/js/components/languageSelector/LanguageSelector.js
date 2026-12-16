@@ -80,7 +80,12 @@ const LanguageSelector = (props) => {
       if (keyCode === 27) {
         latestRef.current.onClose()
       }
-      if (event.key === 'Enter' && !latestRef.current.querySearch) {
+      // Enter on a focused button runs that button, not the confirmation
+      if (
+        event.key === 'Enter' &&
+        !latestRef.current.querySearch &&
+        !event.target.closest?.('button')
+      ) {
         latestRef.current.onConfirm()
       }
     }

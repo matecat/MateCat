@@ -90,6 +90,14 @@ describe('LanguageSelector', () => {
     ])
   })
 
+  test('pressing Enter on the focused clear-all button does not confirm the selection', () => {
+    const {props} = renderComponent()
+    fireEvent.keyDown(screen.getByRole('button', {name: 'Clear all'}), {
+      key: 'Enter',
+    })
+    expect(props.onConfirm).not.toHaveBeenCalled()
+  })
+
   test('clicking "Confirm" calls onConfirm with the current selection', () => {
     const {props} = renderComponent()
     fireEvent.click(screen.getByRole('button', {name: 'Confirm'}))

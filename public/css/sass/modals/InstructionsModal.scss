@@ -18,6 +18,12 @@
     color: colors.$modalSupportingText;
   }
 
+  // Long project instructions scroll inside the section, so the modal header stays in view
+  .project-instructions .instructions-text {
+    max-height: 40vh;
+    overflow-y: auto;
+  }
+
   .instructions-section {
     display: flex;
     flex-direction: column;

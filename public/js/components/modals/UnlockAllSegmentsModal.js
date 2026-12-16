@@ -63,11 +63,16 @@ export const UnlockAllSegmentsModal = () => {
               <Button
                 type={BUTTON_TYPE.DEFAULT}
                 mode={BUTTON_MODE.GHOST}
+                tabIndex={0}
                 onClick={cancel}
               >
                 Cancel
               </Button>
-              <Button type={BUTTON_TYPE.PRIMARY} onClick={successCallback}>
+              <Button
+                type={BUTTON_TYPE.PRIMARY}
+                tabIndex={0}
+                onClick={successCallback}
+              >
                 Unlock all
               </Button>
             </div>

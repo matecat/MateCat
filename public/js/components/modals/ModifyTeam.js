@@ -1,10 +1,4 @@
-import React, {
-  useCallback,
-  useContext,
-  useEffect,
-  useRef,
-  useState,
-} from 'react'
+import React, {useCallback, useContext, useEffect, useState} from 'react'
 import PropTypes from 'prop-types'
 import CommonUtils from '../../utils/commonUtils'
 import TEXT_UTILS from '../../utils/textUtils'
@@ -14,6 +8,8 @@ import {
 } from '../common/EmailsBadge/EmailsBadge'
 import IconSearch from '../../../img/icons/IconSearch'
 import IconClose from '../../../img/icons/IconClose'
+import IconEdit from '../../../img/icons/IconEdit'
+import Checkmark from '../../../img/icons/Checkmark'
 import ManageActions from '../../actions/ManageActions'
 import {getApiErrorMessage} from '../../utils/getApiErrorMessage'
 import ModalsActions from '../../actions/ModalsActions'
@@ -33,8 +29,7 @@ export const ModifyTeam = ({team}) => {
 
   const [teamState, setTeamState] = useState(team)
   const [teamName, setTeamName] = useState(teamState.get('name'))
-  // Last name sent to the server: Enter and the blur that may follow must not send it twice
-  const lastSubmittedNameRef = useRef(teamState.get('name'))
+  const [isModifyingName, setIsModifyingName] = useState(false)
   const [nameError, setNameError] = useState(null)
   const [emailsCollection, setEmailsCollection] = useState([])
   const [searchMember, setSearchMember] = useState('')
@@ -208,17 +203,24 @@ export const ModifyTeam = ({team}) => {
     )
   }
 
-  // The name is saved on Enter and when the field loses focus
   const saveTeamName = () => {
-    if (!teamName || teamName === lastSubmittedNameRef.current) return
-    lastSubmittedNameRef.current = teamName
+    if (teamName && teamName !== teamState.get('name')) {
+      setNameError(null)
+      // The server refuses names that read as a link, because the name is quoted back in the
+      // invitation email. Keep the editor open on a rejection so the reason is visible next to
+      // the value that caused it and can be corrected in place.
+      ManageActions.changeTeamName(teamState.toJS(), teamName)
+        .then(() => setIsModifyingName(false))
+        .catch((rejection) => setNameError(getApiErrorMessage(rejection)))
+      return
+    }
+    setIsModifyingName(false)
+  }
+
+  const cancelTeamName = () => {
+    setIsModifyingName(false)
     setNameError(null)
-    // The server refuses names that read as a link, because the name is quoted back in the
-    // invitation email. Keep the rejected value in the field so the reason is visible next to
-    // it and can be corrected in place.
-    ManageActions.changeTeamName(teamState.toJS(), teamName).catch(
-      (rejection) => setNameError(getApiErrorMessage(rejection)),
-    )
+    setTeamName(teamState.get('name'))
   }
 
   const onChangeSearchMember = (event) => {
@@ -269,9 +271,7 @@ export const ModifyTeam = ({team}) => {
     } else if (e.key === 'Escape') {
       // Escape drops the unsaved name instead of closing the modal
       e.stopPropagation()
-      setNameError(null)
-      setTeamName(teamState.get('name'))
-      lastSubmittedNameRef.current = teamState.get('name')
+      cancelTeamName()
     }
   }
 
@@ -286,18 +286,54 @@ export const ModifyTeam = ({team}) => {
           <div className="modal-grid__body">
             <div className="team-form-field">
               <label htmlFor="team-name">Team name</label>
-              <input
-                id="team-name"
-                className="team-form-input"
-                type="text"
-                value={teamName}
-                onChange={(e) => {
-                  setNameError(null)
-                  setTeamName(e.currentTarget.value)
-                }}
-                onKeyDown={handleNameKeyDown}
-                onBlur={saveTeamName}
-              />
+              {isModifyingName ? (
+                <div className="team-name-edit">
+                  <input
+                    id="team-name"
+                    className="team-form-input"
+                    type="text"
+                    value={teamName}
+                    onChange={(e) => {
+                      setNameError(null)
+                      setTeamName(e.currentTarget.value)
+                    }}
+                    autoFocus
+                    onKeyDown={handleNameKeyDown}
+                  />
+                  <Button
+                    type={BUTTON_TYPE.PRIMARY}
+                    size={BUTTON_SIZE.STANDARD}
+                    tabIndex={0}
+                    onClick={saveTeamName}
+                  >
+                    <Checkmark size={18} />
+                    Confirm
+                  </Button>
+                  <Button
+                    type={BUTTON_TYPE.WARNING}
+                    size={BUTTON_SIZE.ICON_STANDARD}
+                    tabIndex={0}
+                    onClick={cancelTeamName}
+                  >
+                    <IconClose size={18} />
+                    <span className="visually-hidden">Cancel name change</span>
+                  </Button>
+                </div>
+              ) : (
+                <div className="team-name-view">
+                  <span className="team-name-value">{teamName}</span>
+                  <Button
+                    className="team-name-edit-button"
+                    mode={BUTTON_MODE.GHOST}
+                    size={BUTTON_SIZE.ICON_XSMALL}
+                    tabIndex={0}
+                    onClick={() => setIsModifyingName(true)}
+                  >
+                    <IconEdit size={18} />
+                    <span className="visually-hidden">Edit team name</span>
+                  </Button>
+                </div>
+              )}
               {nameError && (
                 <p className="team-name-error" role="alert">
                   {nameError}
@@ -350,11 +386,13 @@ export const ModifyTeam = ({team}) => {
                 {searchMember && (
                   <Button
                     className="team-search-reset"
+                    tabIndex={0}
                     mode={BUTTON_MODE.GHOST}
                     size={BUTTON_SIZE.ICON_XSMALL}
                     onClick={() => setSearchMember('')}
                   >
                     <IconClose size={16} />
+                    <span className="visually-hidden">Clear member search</span>
                   </Button>
                 )}
               </div>
@@ -368,6 +406,7 @@ export const ModifyTeam = ({team}) => {
             <Button
               type={BUTTON_TYPE.PRIMARY}
               size={BUTTON_SIZE.STANDARD}
+              tabIndex={0}
               onClick={() => ModalsActions.onCloseModal()}
             >
               Done

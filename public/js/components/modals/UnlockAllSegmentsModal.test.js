@@ -60,3 +60,16 @@ test('shows the text as supporting text with the actions next to the checkbox', 
     'matecat-modal-supporting',
   )
 })
+
+test('both footer buttons are reachable with Tab after the checkbox', () => {
+  render(<UnlockAllSegmentsModal />)
+
+  expect(screen.getByRole('button', {name: 'Cancel'})).toHaveAttribute(
+    'tabindex',
+    '0',
+  )
+  expect(screen.getByRole('button', {name: 'Unlock all'})).toHaveAttribute(
+    'tabindex',
+    '0',
+  )
+})

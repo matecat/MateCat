@@ -278,6 +278,7 @@
 // Footer with a "don't show again" checkbox on the left and the actions on the
 // right (copy source, unedited fuzzy match)
 .message-modal .modal-grid .modal-grid__footer-split {
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
 }
@@ -293,4 +294,17 @@
   line-height: 24px;
   color: colors.$modalTitle;
   white-space: nowrap;
+}
+
+// Names an icon-only control for screen readers without showing a tooltip
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }

@@ -367,7 +367,7 @@ test('pressing Enter in the last name field submits the change', async () => {
   renderModal()
 
   await screen.findByText('John Doe')
-  fireEvent.click(screen.getByTestId('edit-user-name'))
+  fireEvent.click(screen.getByRole('button', {name: 'Edit name'}))
 
   const [, lastNameInput] = screen.getAllByRole('textbox')
   fireEvent.change(lastNameInput, {target: {value: 'Roe'}})

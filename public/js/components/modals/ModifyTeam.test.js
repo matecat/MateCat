@@ -64,7 +64,8 @@ afterEach(() => jest.clearAllMocks())
 test('renders team name, member list and pending invitations', () => {
   renderModifyTeam()
 
-  expect(screen.getByLabelText('Team name')).toHaveValue('Team Rocket')
+  expect(screen.getByText('Team Rocket')).toBeInTheDocument()
+  expect(screen.queryByLabelText('Team name')).not.toBeInTheDocument()
   expect(screen.getByText('Members (2)')).toBeInTheDocument()
   expect(screen.getByText('John Doe')).toBeInTheDocument()
   expect(screen.getByText('Jane Smith')).toBeInTheDocument()
@@ -72,12 +73,27 @@ test('renders team name, member list and pending invitations', () => {
   expect(screen.getByText('Pending user')).toBeInTheDocument()
 })
 
+const startEditingName = () => {
+  fireEvent.click(screen.getByRole('button', {name: 'Edit team name'}))
+  return screen.getByLabelText('Team name')
+}
+
+test('the pencil opens the name editor with the current name, focused', () => {
+  renderModifyTeam()
+
+  const input = startEditingName()
+
+  expect(input).toHaveValue('Team Rocket')
+  expect(input).toHaveFocus()
+  expect(screen.getByRole('button', {name: 'Confirm'})).toBeInTheDocument()
+})
+
 test('editing the team name and pressing Enter calls ManageActions.changeTeamName', () => {
   ManageActions.changeTeamName.mockResolvedValue()
   const team = buildTeam()
   renderModifyTeam(team)
 
-  const input = screen.getByLabelText('Team name')
+  const input = startEditingName()
   fireEvent.change(input, {target: {value: 'New Team Name'}})
   fireEvent.keyDown(input, {key: 'Enter'})
 
@@ -87,58 +103,70 @@ test('editing the team name and pressing Enter calls ManageActions.changeTeamNam
   )
 })
 
-test('leaving the team name field saves the new name only once', () => {
+test('Confirm saves the new name and closes the editor', async () => {
   ManageActions.changeTeamName.mockResolvedValue()
   const team = buildTeam()
   renderModifyTeam(team)
 
-  const input = screen.getByLabelText('Team name')
-  fireEvent.change(input, {target: {value: 'Blur Saved'}})
-  fireEvent.keyDown(input, {key: 'Enter'})
-  fireEvent.blur(input)
+  fireEvent.change(startEditingName(), {target: {value: 'Confirmed name'}})
+  fireEvent.click(screen.getByRole('button', {name: 'Confirm'}))
 
-  expect(ManageActions.changeTeamName).toHaveBeenCalledTimes(1)
   expect(ManageActions.changeTeamName).toHaveBeenCalledWith(
     team.toJS(),
-    'Blur Saved',
+    'Confirmed name',
   )
+  await waitFor(() =>
+    expect(screen.queryByLabelText('Team name')).not.toBeInTheDocument(),
+  )
+  expect(screen.getByText('Confirmed name')).toBeInTheDocument()
 })
 
-test('leaving the team name field unchanged does not save', () => {
+test('Confirm with the name unchanged closes the editor without saving', () => {
   renderModifyTeam()
 
-  fireEvent.blur(screen.getByLabelText('Team name'))
+  startEditingName()
+  fireEvent.click(screen.getByRole('button', {name: 'Confirm'}))
 
   expect(ManageActions.changeTeamName).not.toHaveBeenCalled()
+  expect(screen.queryByLabelText('Team name')).not.toBeInTheDocument()
 })
 
-test('shows the name validation error and keeps the rejected name when the rename is rejected', async () => {
+test('shows the name validation error and keeps the editor open when the rename is rejected', async () => {
   ManageActions.changeTeamName.mockRejectedValue({
     errors: [{message: 'That name is not allowed'}],
   })
-  const team = buildTeam()
-  renderModifyTeam(team)
+  renderModifyTeam()
 
-  const input = screen.getByLabelText('Team name')
+  const input = startEditingName()
   fireEvent.change(input, {target: {value: 'http://example.com'}})
-  fireEvent.keyDown(input, {key: 'Enter'})
+  fireEvent.click(screen.getByRole('button', {name: 'Confirm'}))
 
   expect(
     await screen.findByText('That name is not allowed'),
   ).toBeInTheDocument()
-  expect(input).toHaveValue('http://example.com')
+  expect(screen.getByLabelText('Team name')).toHaveValue('http://example.com')
+})
+
+test('the cancel button restores the original name without saving', () => {
+  renderModifyTeam()
+
+  fireEvent.change(startEditingName(), {target: {value: 'Discarded'}})
+  fireEvent.click(screen.getByRole('button', {name: 'Cancel name change'}))
+
+  expect(ManageActions.changeTeamName).not.toHaveBeenCalled()
+  expect(screen.getByText('Team Rocket')).toBeInTheDocument()
+  expect(screen.queryByLabelText('Team name')).not.toBeInTheDocument()
 })
 
 test('pressing Escape restores the original name without saving', () => {
   renderModifyTeam()
 
-  const input = screen.getByLabelText('Team name')
+  const input = startEditingName()
   fireEvent.change(input, {target: {value: 'Discarded'}})
   fireEvent.keyDown(input, {key: 'Escape'})
-  fireEvent.blur(input)
 
   expect(ManageActions.changeTeamName).not.toHaveBeenCalled()
-  expect(input).toHaveValue('Team Rocket')
+  expect(screen.getByText('Team Rocket')).toBeInTheDocument()
 })
 
 test('inviting members calls ManageActions.addUserToTeam and resets the field', () => {
@@ -195,6 +223,17 @@ test('searching filters the member list and shows "No results" when nothing matc
 
   fireEvent.change(search, {target: {value: 'nobody-matches'}})
   expect(screen.getByText('No results')).toBeInTheDocument()
+})
+
+test('the clear-search button empties the member search', () => {
+  renderModifyTeam()
+
+  const search = screen.getByPlaceholderText('Search members')
+  fireEvent.change(search, {target: {value: 'Jane'}})
+  fireEvent.click(screen.getByRole('button', {name: 'Clear member search'}))
+
+  expect(search).toHaveValue('')
+  expect(screen.getByText('John Doe')).toBeInTheDocument()
 })
 
 test('clicking Remove then Confirm removes another member without closing the modal', () => {

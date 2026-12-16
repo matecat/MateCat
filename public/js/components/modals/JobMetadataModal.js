@@ -167,7 +167,7 @@ const JobMetadataModal = (props) => {
         Read the instructions for each file before you start translating.
       </p>
       {props.projectInfo && (
-        <section className="instructions-section">
+        <section className="instructions-section project-instructions">
           <h4>Project instructions</h4>
           <div
             className="instructions-text"

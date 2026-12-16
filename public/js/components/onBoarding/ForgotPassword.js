@@ -96,6 +96,7 @@ const ForgotPassword = () => {
             <Button
               type={BUTTON_TYPE.DEFAULT}
               mode={BUTTON_MODE.GHOST}
+              tabIndex={0}
               onClick={goToLogin}
             >
               Back to sign in

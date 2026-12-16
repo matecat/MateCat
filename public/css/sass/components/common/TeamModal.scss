@@ -133,6 +133,38 @@
     margin-top: 0;
   }
 
+  // Team name: read-only with a pencil, an input with Confirm and cancel while editing
+  .team-name-view {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+  }
+
+  .team-name-value {
+    font-size: variables.$font-size-small;
+    line-height: 20px;
+    color: colors.$modalTitle;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .team-name-edit {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    .team-form-input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    > button {
+      flex-shrink: 0;
+    }
+  }
+
   // Invite button under the emails box, on the right
   .team-invite {
     display: flex;

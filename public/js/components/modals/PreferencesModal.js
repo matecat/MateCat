@@ -418,6 +418,7 @@ const PreferencesModal = (props) => {
                 }}
               >
                 <IconEdit size={20} />
+                <span className="visually-hidden">Edit name</span>
               </button>
             </div>
           )}

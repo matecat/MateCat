@@ -116,6 +116,7 @@ export const CreateTeam = () => {
               type={BUTTON_TYPE.DEFAULT}
               mode={BUTTON_MODE.GHOST}
               size={BUTTON_SIZE.STANDARD}
+              tabIndex={0}
               onClick={() => ModalsActions.onCloseModal()}
             >
               Cancel

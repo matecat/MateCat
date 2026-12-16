@@ -53,3 +53,15 @@ test('the confirm button closes the modal without onConfirm', () => {
   fireEvent.click(screen.getByRole('button', {name: 'Start translating'}))
   expect(ModalsActions.onCloseModal).toHaveBeenCalled()
 })
+
+test('the close and confirm buttons are named and reachable with Tab', () => {
+  render(<SuccessModal title="Done" confirmText="Start translating" />)
+
+  expect(screen.getByRole('button', {name: 'Close'})).toHaveAttribute(
+    'tabindex',
+    '0',
+  )
+  expect(
+    screen.getByRole('button', {name: 'Start translating'}),
+  ).toHaveAttribute('tabindex', '0')
+})
