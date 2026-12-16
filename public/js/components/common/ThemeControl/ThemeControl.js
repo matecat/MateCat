@@ -1,7 +1,11 @@
-import React, {useState} from 'react'
+import React, {useEffect, useState} from 'react'
 import PropTypes from 'prop-types'
 import {SegmentedControl} from '../SegmentedControl'
-import {getThemePreference, setThemePreference} from '../../../utils/theme'
+import {
+  THEME_STORAGE_KEY,
+  getThemePreference,
+  setThemePreference,
+} from '../../../utils/theme'
 
 const PREFERENCES = [
   {value: 'light', label: 'Light'},
@@ -27,6 +31,16 @@ export const ThemeControl = ({
   hintClassName = '',
 }) => {
   const [theme, setTheme] = useState(getThemePreference)
+
+  // follow a choice made in another tab
+  useEffect(() => {
+    const onStorage = (event) => {
+      if (event.key !== THEME_STORAGE_KEY && event.key !== null) return
+      setTheme(getThemePreference())
+    }
+    window.addEventListener('storage', onStorage)
+    return () => window.removeEventListener('storage', onStorage)
+  }, [])
   const prefix = `${name}-`
   const options = PREFERENCES.map(({value, label}) => ({
     id: `${prefix}${value}`,

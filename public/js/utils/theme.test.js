@@ -78,6 +78,20 @@ describe('theme preference', () => {
     expect(currentTheme()).toBe('dark')
   })
 
+  test('keeps an explicit choice when storage is blocked', () => {
+    const setItem = jest
+      .spyOn(Storage.prototype, 'setItem')
+      .mockImplementation(() => {
+        throw new Error('SecurityError')
+      })
+    setThemePreference('dark')
+    setItem.mockRestore()
+    expect(getThemePreference()).toBe('dark')
+
+    setThemePreference('system')
+    expect(getThemePreference()).toBe('system')
+  })
+
   test('choosing light keeps the page light on a dark device', () => {
     setSystemDark(true)
     setThemePreference('light')
@@ -173,6 +187,18 @@ describe('head boot script', () => {
           ),
       )
     expect(missing).toEqual([])
+  })
+
+  test('follows a dark device when storage is blocked', () => {
+    const getItem = jest
+      .spyOn(Storage.prototype, 'getItem')
+      .mockImplementation(() => {
+        throw new Error('SecurityError')
+      })
+    setSystemDark(true)
+    const theme = runBootScript()
+    getItem.mockRestore()
+    expect(theme).toBe('dark')
   })
 
   test.each([

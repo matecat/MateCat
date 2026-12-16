@@ -14,7 +14,12 @@ const DARK_QUERY = '(prefers-color-scheme: dark)'
 const THEME_PREFERENCES = ['light', 'dark', 'system']
 const DEFAULT_THEME_PREFERENCE = 'system'
 
+// A choice that could not be stored (storage blocked): kept for this page so
+// it is not read back as 'system' and overridden by the device setting.
+let unsavedPreference = null
+
 export const getThemePreference = () => {
+  if (unsavedPreference) return unsavedPreference
   try {
     const stored = window.localStorage.getItem(THEME_STORAGE_KEY)
     return THEME_PREFERENCES.includes(stored)
@@ -75,8 +80,10 @@ export const setThemePreference = (preference) => {
     } else {
       window.localStorage.setItem(THEME_STORAGE_KEY, preference)
     }
+    unsavedPreference = null
   } catch {
     // Storage blocked: the choice still applies to this page.
+    unsavedPreference = preference
   }
   applyThemeAnimated(preference)
 }
