@@ -71,6 +71,31 @@ describe('transform of the selection', () => {
     ).toBe('aB<x id="1"/>cd')
   })
 
+  test('a selection that starts before a tag starts a word after it', () => {
+    const state = stateWith('a<g id="1">b</g>', 1, 16)
+    expect(
+      serialize(apply(state, transformSelectionSpec(state, capitalize))),
+    ).toBe('a<g id="1">B</g>')
+  })
+
+  test('lower case of a word cut by tags ends it with a final sigma only at its real end', () => {
+    const lower = (t) => t.toLowerCase()
+    for (const [segment, expected] of [
+      ['Ο<g id="1">Σ</g>Α', 'ο<g id="1">σ</g>α'],
+      ['ΟΣ<g id="1">Α</g>', 'οσ<g id="1">α</g>'],
+      ['Ο<g id="1">Σ</g>', 'ο<g id="1">ς</g>'],
+    ]) {
+      const state = stateWith(
+        segment,
+        0,
+        createSegmentState(segment).doc.length,
+      )
+      expect(
+        serialize(apply(state, transformSelectionSpec(state, lower))),
+      ).toBe(expected)
+    }
+  })
+
   test('does nothing on an empty selection', () => {
     expect(transformSelectionSpec(stateWith('ab', 1), (t) => t)).toBe(null)
   })

@@ -197,6 +197,19 @@ describe('SegmentView special characters (the marks of the editor)', () => {
     expect(rootText()).toBe('a\u00a0b\tc\u2060d\ne\nf')
   })
 
+  test('a zero-width joiner inside an emoji sequence is not marked, so the emoji stays whole', () => {
+    render(
+      <SegmentView
+        data-testid="view"
+        segment={'\u{1F469}\u200d\u{1F4BB} a\u200db'}
+      />,
+    )
+    expect(screen.getAllByLabelText('Zero-width joiner (U+200D)')).toHaveLength(
+      1,
+    )
+    expect(rootText()).toBe('\u{1F469}\u200d\u{1F4BB} a\u200db')
+  })
+
   test('inside the label of a tag chip nothing becomes a mark', () => {
     render(<SegmentView segment={`x ${ph('a##$_A0$##b')}y`} />)
     expect(

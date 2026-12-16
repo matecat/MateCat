@@ -248,6 +248,7 @@ const SegmentView = ({
       showWhitespace: whitespace,
       specialChars: new RegExp(
         `(${specialCharsPattern({showWhitespace: whitespace})})`,
+        'u',
       ),
     }
     const tokens = tokenize(segment, {isRtl})
