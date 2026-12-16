@@ -9,6 +9,8 @@ use Klein\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Matecat\TestHelpers\ControllerSeedFragments;
 use Model\DataAccess\Database;
+use Model\Engines\EngineDAO;
+use Model\Engines\Structs\LaraStruct;
 use Model\Exceptions\NotFoundException;
 use Model\FeaturesBase\FeatureSet;
 use Model\Jobs\JobStruct;
@@ -228,6 +230,41 @@ class CattoolControllerTest extends AbstractTest
         $this->assertIsArray($result);
         $this->assertSame(1, $result['id']);
         $this->assertArrayHasKey('name', $result);
+    }
+
+    /**
+     * The job page is opened by translators and revisers who are not the engine owner: the owner's
+     * credentials must not reach the page config.
+     */
+    #[Test]
+    public function getActiveEngine_never_exposes_the_owner_credentials(): void
+    {
+        $lara = LaraStruct::getStruct();
+        $lara->name = 'Lara';
+        $lara->uid = $this->userId(self::BASE);
+        $lara->type = 'MT';
+        $lara->active = true;
+        $lara->extra_parameters = [
+            'Lara-AccessKeyId' => 'lara-id-' . self::BASE,
+            'Lara-AccessKeySecret' => 'lara-secret-' . self::BASE,
+        ];
+
+        $dao = new EngineDAO(obtainTestDatabase());
+        $created = $dao->create($lara);
+
+        try {
+            $result = $this->invokePrivate('getActiveEngine', [(int)$created->id]);
+
+            $this->assertSame($created->id, $result['id']);
+            $this->assertSame('Lara', $result['engine_type']);
+            $this->assertSame([], $result['extra']);
+            $json = (string)json_encode($result);
+            $this->assertStringNotContainsString('lara-id-' . self::BASE, $json);
+            $this->assertStringNotContainsString('lara-secret-' . self::BASE, $json);
+        } finally {
+            $dao->delete($created);
+            $dao->destroyCache($created);
+        }
     }
 
     #[Test]

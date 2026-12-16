@@ -7,9 +7,10 @@ use Exception;
 use InvalidArgumentException;
 use Klein\Request;
 use Klein\Response;
-use Matecat\Core\Workers\TMAnalysisV2\FakeMTEngine;
 use Matecat\TestHelpers\AbstractTest;
+use Matecat\TestHelpers\AdaptiveEngineFixture;
 use Matecat\TestHelpers\ControllerSeedFragments;
+use Matecat\TestHelpers\RecordingFakeEngine;
 use Model\DataAccess\Database;
 use Model\DataAccess\IDatabase;
 use Model\Exceptions\NotFoundException;
@@ -17,8 +18,6 @@ use Model\FeaturesBase\FeatureSet;
 use Model\TmKeyManagement\MemoryKeyDao;
 use Model\TmKeyManagement\MemoryKeyStruct;
 use Model\Users\ClientUserFacade;
-use Model\Users\MetadataDao;
-use Model\Users\MetadataStruct;
 use Model\Users\UserStruct;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -27,6 +26,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use ReflectionClass;
 use ReflectionException;
 use Throwable;
+use Utils\Constants\EngineConstants;
 use Utils\Logger\MatecatLogger;
 use Utils\TmKeyManagement\TmKeyStruct;
 use Utils\TMS\TMSService;
@@ -65,38 +65,6 @@ class StubTmService extends TMSService
         }
 
         return true;
-    }
-}
-
-/**
- * Network-free adaptive engine double used to make the is_int -> is_numeric fix in
- * removeKeyFromEngines() observable: FakeMTEngine inherits AbstractEngine's no-op
- * getMemoryIfMine()/deleteMemory() stubs, which produce no side effect either before
- * or after the fix, so this records whether they were actually invoked.
- */
-class RecordingFakeEngine extends FakeMTEngine
-{
-    public static bool $getMemoryIfMineCalled = false;
-    public static bool $deleteMemoryCalled = false;
-
-    public static function reset(): void
-    {
-        self::$getMemoryIfMineCalled = false;
-        self::$deleteMemoryCalled = false;
-    }
-
-    public function getMemoryIfMine(MemoryKeyStruct $memoryKey): ?array
-    {
-        self::$getMemoryIfMineCalled = true;
-
-        return ['key' => 'fake-engine-key-for-test'];
-    }
-
-    public function deleteMemory(array $memoryKey): array
-    {
-        self::$deleteMemoryCalled = true;
-
-        return [];
     }
 }
 
@@ -145,11 +113,9 @@ class TestableUserKeysControllerWithRealValidators extends UserKeysController
 class UserKeysControllerTest extends AbstractTest
 {
     use ControllerSeedFragments;
+    use AdaptiveEngineFixture;
 
     private const int BASE = 9_003_000;
-
-    // Outside the base+1..+13 offsets reserved by ControllerSeedFragments.
-    private const int RECORDING_ENGINE_ID = self::BASE + 90;
 
     /** @var ReflectionClass<UserKeysController> */
     private ReflectionClass $reflector;
@@ -165,8 +131,7 @@ class UserKeysControllerTest extends AbstractTest
         parent::setUp();
 
         $this->cleanFragments(self::BASE);
-        $this->cleanExtraFragments();
-        RecordingFakeEngine::reset();
+        $this->cleanAdaptiveEngine(self::BASE);
         $owner = $this->ownerEmail(self::BASE);
         $this->seedUser(self::BASE, $owner);
 
@@ -194,66 +159,17 @@ class UserKeysControllerTest extends AbstractTest
     protected function tearDown(): void
     {
         $this->cleanFragments(self::BASE);
-        $this->cleanExtraFragments();
+        $this->cleanAdaptiveEngine(self::BASE);
         parent::tearDown();
     }
 
-    /**
-     * Seeds the `engines` row backing {@see RecordingFakeEngine}, resolved via
-     * EnginesFactory::getInstance() by the numeric-string metadata value.
-     *
-     * @throws Throwable
-     */
-    private function seedRecordingEngine(): void
+    private function memoryKey(): MemoryKeyStruct
     {
-        $stmt = $this->seedConnection()->prepare(
-            'INSERT IGNORE INTO engines (id, name, type, base_url, class_load, active) '
-            . 'VALUES (:id, :name, :type, :base_url, :class_load, :active)'
-        );
-        $stmt->execute([
-            'id'         => self::RECORDING_ENGINE_ID,
-            'name'       => 'CtrlTestRecordingEngine',
-            'type'       => 'MT',
-            'base_url'   => 'http://fake-recording',
-            'class_load' => RecordingFakeEngine::class,
-            'active'     => 1,
-        ]);
-    }
+        $memoryKey = new MemoryKeyStruct();
+        $memoryKey->uid = $this->userId(self::BASE);
+        $memoryKey->tm_key = new TmKeyStruct(['key' => 'abcdef1234567890']);
 
-    /**
-     * Seeds the user_metadata row that removeKeyFromEngines() reads to determine which
-     * adaptive engine instance the current user owns for the "MMT" engine class.
-     *
-     * @throws Throwable
-     */
-    private function seedOwnerMetadata(string $value): void
-    {
-        $stmt = $this->seedConnection()->prepare(
-            'INSERT IGNORE INTO user_metadata (uid, `key`, value) VALUES (:uid, :key, :value)'
-        );
-        $stmt->execute([
-            'uid'   => $this->userId(self::BASE),
-            'key'   => 'Utils\Engines\MMT',
-            'value' => $value,
-        ]);
-    }
-
-    /**
-     * @throws Throwable
-     */
-    private function cleanExtraFragments(): void
-    {
-        $conn = $this->seedConnection();
-        $conn->exec('DELETE FROM engines WHERE id = ' . self::RECORDING_ENGINE_ID);
-        $conn->exec('DELETE FROM user_metadata WHERE uid = ' . $this->userId(self::BASE));
-
-        // MetadataDao::get() caches by (uid, key) for 30 days (see removeKeyFromEngines()); bust
-        // it on both sides of every test so no test's result leaks into a sibling test that reads
-        // the same (uid, 'Utils\Engines\MMT') pair with a different seeded value.
-        (new MetadataDao(obtainTestDatabase()))->destroyCache(new MetadataStruct([
-            'uid' => $this->userId(self::BASE),
-            'key' => 'Utils\Engines\MMT',
-        ]));
+        return $memoryKey;
     }
 
     /**
@@ -471,12 +387,7 @@ class UserKeysControllerTest extends AbstractTest
     {
         // in_users defaults to [] on a freshly built TmKeyStruct, so getKeyUsersInfo
         // iterates an empty user list and returns the empty-data success payload.
-        $tmKey      = new TmKeyStruct();
-        $tmKey->key = 'abcdef1234567890';
-
-        $memoryKey         = new MemoryKeyStruct();
-        $memoryKey->uid    = $this->userId(self::BASE);
-        $memoryKey->tm_key = $tmKey;
+        $memoryKey = $this->memoryKey();
 
         $result = $this->invokePrivate('getKeyUsersInfo', [[$memoryKey]]);
 
@@ -509,12 +420,7 @@ class UserKeysControllerTest extends AbstractTest
     #[Test]
     public function removeKeyFromEngines_noop_for_empty_engine_list(): void
     {
-        $tmKey      = new TmKeyStruct();
-        $tmKey->key = 'abcdef1234567890';
-
-        $memoryKey         = new MemoryKeyStruct();
-        $memoryKey->uid    = $this->userId(self::BASE);
-        $memoryKey->tm_key = $tmKey;
+        $memoryKey = $this->memoryKey();
 
         // Empty CSV -> the engine loop never runs and the key is left untouched.
         $this->invokePrivate('removeKeyFromEngines', [$memoryKey, '']);
@@ -528,12 +434,7 @@ class UserKeysControllerTest extends AbstractTest
     #[Test]
     public function removeKeyFromEngines_skips_non_adaptive_engine(): void
     {
-        $tmKey      = new TmKeyStruct();
-        $tmKey->key = 'abcdef1234567890';
-
-        $memoryKey         = new MemoryKeyStruct();
-        $memoryKey->uid    = $this->userId(self::BASE);
-        $memoryKey->tm_key = $tmKey;
+        $memoryKey = $this->memoryKey();
 
         // "NONE" is a real, non-adaptive engine: createTempInstance succeeds,
         // isAdaptiveMT() returns false, so the inner deletion block is skipped
@@ -549,12 +450,7 @@ class UserKeysControllerTest extends AbstractTest
     #[Test]
     public function removeKeyFromEngines_catches_unknown_engine(): void
     {
-        $tmKey      = new TmKeyStruct();
-        $tmKey->key = 'abcdef1234567890';
-
-        $memoryKey         = new MemoryKeyStruct();
-        $memoryKey->uid    = $this->userId(self::BASE);
-        $memoryKey->tm_key = $tmKey;
+        $memoryKey = $this->memoryKey();
 
         // An unknown engine name makes EnginesFactory::createTempInstance throw;
         // the controller swallows and logs it, so no exception escapes and the
@@ -821,18 +717,13 @@ class UserKeysControllerTest extends AbstractTest
     #[Test]
     public function removeKeyFromEngines_reaches_adaptive_branch_with_no_ownership_metadata(): void
     {
-        $tmKey      = new TmKeyStruct();
-        $tmKey->key = 'abcdef1234567890';
+        $memoryKey = $this->memoryKey();
 
-        $memoryKey         = new MemoryKeyStruct();
-        $memoryKey->uid    = $this->userId(self::BASE);
-        $memoryKey->tm_key = $tmKey;
-
-        // "MMT" is a real, adaptive engine (isAdaptiveMT() === true): createTempInstance
+        // "Lara" is a real, adaptive engine (isAdaptiveMT() === true): createTempInstance
         // succeeds, the adaptive branch is entered, and MetadataDao::get() runs a real
         // (empty-result) lookup for this uid, so the inner deletion block is skipped and
         // the key struct is left intact.
-        $this->invokePrivate('removeKeyFromEngines', [$memoryKey, 'MMT']);
+        $this->invokePrivate('removeKeyFromEngines', [$memoryKey, EngineConstants::LARA]);
 
         $this->assertSame('abcdef1234567890', $memoryKey->tm_key->key);
     }
@@ -847,20 +738,30 @@ class UserKeysControllerTest extends AbstractTest
     #[Test]
     public function removeKeyFromEngines_deletes_memory_when_ownership_metadata_value_is_numeric_string(): void
     {
-        $this->seedRecordingEngine();
-        $this->seedOwnerMetadata((string)self::RECORDING_ENGINE_ID);
+        $this->seedAdaptiveEngine(self::BASE, $this->userId(self::BASE));
 
-        $tmKey      = new TmKeyStruct();
-        $tmKey->key = 'abcdef1234567890';
+        $memoryKey = $this->memoryKey();
 
-        $memoryKey         = new MemoryKeyStruct();
-        $memoryKey->uid    = $this->userId(self::BASE);
-        $memoryKey->tm_key = $tmKey;
-
-        $this->invokePrivate('removeKeyFromEngines', [$memoryKey, 'MMT']);
+        $this->invokePrivate('removeKeyFromEngines', [$memoryKey, EngineConstants::LARA]);
 
         $this->assertTrue(RecordingFakeEngine::$getMemoryIfMineCalled);
         $this->assertTrue(RecordingFakeEngine::$deleteMemoryCalled);
+    }
+
+    /**
+     * @throws Throwable
+     */
+    #[Test]
+    public function removeKeyFromEngines_skips_deletion_when_metadata_names_another_users_engine(): void
+    {
+        $this->seedAdaptiveEngine(self::BASE, $this->userId(self::BASE) + 1);
+
+        $memoryKey = $this->memoryKey();
+
+        $this->invokePrivate('removeKeyFromEngines', [$memoryKey, EngineConstants::LARA]);
+
+        $this->assertFalse(RecordingFakeEngine::$getMemoryIfMineCalled);
+        $this->assertFalse(RecordingFakeEngine::$deleteMemoryCalled);
     }
 
     /**
@@ -872,17 +773,11 @@ class UserKeysControllerTest extends AbstractTest
     #[Test]
     public function removeKeyFromEngines_skips_deletion_when_ownership_metadata_value_is_not_numeric(): void
     {
-        $this->seedRecordingEngine();
-        $this->seedOwnerMetadata('not-a-numeric-value');
+        $this->seedAdaptiveEngineMetadata(self::BASE, 'not-a-numeric-value');
 
-        $tmKey      = new TmKeyStruct();
-        $tmKey->key = 'abcdef1234567890';
+        $memoryKey = $this->memoryKey();
 
-        $memoryKey         = new MemoryKeyStruct();
-        $memoryKey->uid    = $this->userId(self::BASE);
-        $memoryKey->tm_key = $tmKey;
-
-        $this->invokePrivate('removeKeyFromEngines', [$memoryKey, 'MMT']);
+        $this->invokePrivate('removeKeyFromEngines', [$memoryKey, EngineConstants::LARA]);
 
         $this->assertFalse(RecordingFakeEngine::$getMemoryIfMineCalled);
         $this->assertFalse(RecordingFakeEngine::$deleteMemoryCalled);

@@ -28,23 +28,21 @@ export const AiFeedback = ({sid, segment, isIconsBundled}) => {
     (segment.status === 'NEW' || segment.status === 'DRAFT')
 
   return (
-    !config.isReview && (
-      <Button
-        className={isIconsBundled ? 'segment-target-toolbar-icon-bundled' : ''}
-        size={isIconsBundled ? BUTTON_SIZE.SMALL : BUTTON_SIZE.ICON_SMALL}
-        mode={isIconsBundled ? BUTTON_MODE.GHOST : BUTTON_MODE.OUTLINE}
-        title={
-          isDisabled
-            ? 'Lara feedback - edit translation to enable'
-            : 'Lara feedback'
-        }
-        onClick={openTab}
-        disabled={isDisabled}
-      >
-        <Feedback size={isIconsBundled ? 18 : 16} />
-        {isIconsBundled && 'Ai feedback'}
-      </Button>
-    )
+    <Button
+      className={isIconsBundled ? 'segment-target-toolbar-icon-bundled' : ''}
+      size={isIconsBundled ? BUTTON_SIZE.SMALL : BUTTON_SIZE.ICON_SMALL}
+      mode={isIconsBundled ? BUTTON_MODE.GHOST : BUTTON_MODE.OUTLINE}
+      title={
+        isDisabled
+          ? 'Lara feedback - edit translation to enable'
+          : 'Lara feedback'
+      }
+      onClick={openTab}
+      disabled={isDisabled}
+    >
+      <Feedback size={isIconsBundled ? 18 : 16} />
+      {isIconsBundled && 'Ai feedback'}
+    </Button>
   )
 }
 
