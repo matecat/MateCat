@@ -187,8 +187,9 @@ describe('markup the segment string carries outside its tags', () => {
 
 describe('a long segment', () => {
   // Several steps rebuilt the whole string for every tag, blank or line break, so a 256 KB segment took seconds. A time
-  // limit depends on the machine running the tests: four times the text must take about four times as long instead,
-  // where quadratic code takes twelve to sixteen times as long. The best of three runs keeps a pause out of the ratio.
+  // limit depends on the machine running the tests: sixteen times the text must take about sixteen times as long
+  // instead, where quadratic code takes about 256 times as long. The limit sits between the two with a factor of four
+  // each way, so a busy machine does not fail it; the best of three runs keeps a pause out of the ratio.
   const {tagRange} = sourceStoreData('<g id="1">x</g>')
   const bestTime = (segment) => {
     let best = Infinity
@@ -209,9 +210,9 @@ describe('a long segment', () => {
     ],
   ])('of %s is processed in linear time', (_, unit) => {
     bestTime(unit.repeat(256))
-    const ratio = bestTime(unit.repeat(4096)) / bestTime(unit.repeat(1024))
+    const ratio = bestTime(unit.repeat(8192)) / bestTime(unit.repeat(512))
 
-    expect(ratio).toBeLessThan(8)
+    expect(ratio).toBeLessThan(64)
   })
 
   test('keeps its tags', () => {
