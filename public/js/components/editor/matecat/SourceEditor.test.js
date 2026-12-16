@@ -617,6 +617,18 @@ describe('SourceEditor split mode', () => {
     expect(container.querySelector('.splitNum .num')).toHaveTextContent('1')
   })
 
+  test('the text stays in the source when split mode opens and closes on an open segment', () => {
+    const segment = makeSegment({segment: 'One two'})
+    const {container, update} = renderSource(segment)
+    update({...segment, openSplit: true})
+    const view = viewOf(container)
+    caretAfter(view, 'One')
+    fireEvent.click(view.contentDOM)
+    expect(screen.getByText('1', {selector: '.splitNum .num'})).toBeVisible()
+    update(segment)
+    expect(sourceEl(container)).toContainElement(viewOf(container).dom)
+  })
+
   test('closing split mode restores the source and the split count', () => {
     const segment = splitting({segment: 'One two'})
     const {container} = renderSource(segment)

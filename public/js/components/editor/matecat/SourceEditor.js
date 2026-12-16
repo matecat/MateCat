@@ -4,6 +4,7 @@ import React, {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
 } from 'react'
@@ -302,6 +303,16 @@ const SourceEditor = ({segment, value, bridge}) => {
     // Mounted once per segment, as SegmentSource builds its editor state once.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  // Opening or closing split mode wraps the source in another element, so React renders a new
+  // host for the editor and reuses the old one elsewhere: move the editor into the new host.
+  useLayoutEffect(() => {
+    const view = editorRef.current?.view
+    const host = parentRef.current
+    if (!view || !host || view.dom.parentNode === host) return
+    host.appendChild(view.dom)
+    view.requestMeasure()
+  }, [contextSegment.openSplit])
 
   // Store events: tag map refreshes and Guess tag reload the source; tag highlights come from either editor.
   useEffect(() => {
