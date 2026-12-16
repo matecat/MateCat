@@ -85,6 +85,28 @@ test('Render Machine translation tab - logged', async () => {
   expect(checkboxMtActive[1]).not.toBeChecked()
 })
 
+test('A saved engine id missing from the engine list renders no active MT', () => {
+  global.config.isLoggedIn = true
+  config.is_cattool = false
+  const values = {
+    mtEngines: mtEnginesMock,
+    setMtEngines: () => {},
+    openLoginModal: jest.fn(),
+    modifyingCurrentTemplate: () => {},
+    currentProjectTemplate: {...projectTemplatesMock.items[0], mt: {id: 0}},
+    projectTemplates: projectTemplatesMock.items,
+  }
+  render(
+    <SettingsPanelContext.Provider value={values}>
+      <MachineTranslationTab />
+    </SettingsPanelContext.Provider>,
+  )
+
+  const checkboxes = screen.getAllByTitle('Use in this project')
+  expect(checkboxes).toHaveLength(mtEnginesMock.length)
+  checkboxes.forEach((checkbox) => expect(checkbox).not.toBeChecked())
+})
+
 test('Add MT', async () => {
   global.config.isLoggedIn = true
   const values = {
