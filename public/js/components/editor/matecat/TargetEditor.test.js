@@ -416,6 +416,38 @@ describe('TargetEditor store events', () => {
     expect(SegmentActions.updateTranslation).toHaveBeenCalledTimes(1)
   })
 
+  describe('replacing a search occurrence numbers the hits with the search options', () => {
+    const replaceOnly = async (translation, searchParams) => {
+      const {container} = renderTarget(
+        makeSegment({
+          translation,
+          currentInSearch: true,
+          currentInSearchIndex: 0,
+          searchParams: {target: 'mondo', ...searchParams},
+          occurrencesInSearch: {occurrences: [{searchProgressiveIndex: 0}]},
+        }),
+      )
+      await flush()
+      act(() =>
+        SegmentStore.emit(EditAreaConstants.REPLACE_SEARCH_RESULTS, 'terra'),
+      )
+      return docOf(container)
+    }
+
+    test('match case skips a word that differs only in case', async () => {
+      // ingnoreCase is the cattool's match case option
+      expect(await replaceOnly('Mondo mondo', {ingnoreCase: true})).toBe(
+        'Mondo terra',
+      )
+    })
+
+    test('whole word skips the text inside a longer word', async () => {
+      expect(
+        await replaceOnly('mondovisione mondo', {exactMatch: true}),
+      ).toBe('mondovisione terra')
+    })
+  })
+
   describe('replacing a search occurrence when a hit is inside a tag label', () => {
     // The cattool counts the hit in the ph label (its search text decodes equiv-text): occurrence 0 is in the
     // label, occurrence 1 the word after the tag.
