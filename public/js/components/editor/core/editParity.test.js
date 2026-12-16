@@ -199,11 +199,11 @@ const INTENTIONAL = [
     reason: 'Draft moves the dragged text even with the copy modifier held',
   },
   {
-    id: /^(nested g and x \| capitalize @ (s\.\.e|bt\.\.ge)|pc, dataRef and compressed g \(e2e ph\) \| capitalize @ s\.\.e|multi-line g \| capitalize @ l2\.\.e)$/,
+    id: /^(nested g and x \| capitalize @ (s\.\.e|bt\.\.ge)|g inside a word \| capitalize @ bt\.\.m|pc, dataRef and compressed g \(e2e ph\) \| capitalize @ s\.\.e|multi-line g \| capitalize @ l2\.\.e)$/,
     phase: 'edit',
     // Draft wrong. Draft keeps a zero-width space on each side of a tag, and formatText only starts a word after a
-    // space, so a word right after a tag that follows a space ('A <g>b') is never capitalized. The new editor sees
-    // the space before the tag.
+    // space, so a word right after a tag that follows a space ('A <g>b') is never capitalized, nor one right after a
+    // tag the selection starts on. The new editor sees the space before the tag, and the start of the selection.
     reason: 'Draft does not capitalize a word that starts right after a tag',
   },
   {

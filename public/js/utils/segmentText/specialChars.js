@@ -133,16 +133,21 @@ export const specialCharMark = (ch, {showWhitespace = false} = {}) => {
 
 const escape = (ch) => `\\u${ch.charCodeAt(0).toString(16).padStart(4, '0')}`
 
+// The zero-width joiner between two pictographs (a skin tone or variation selector may follow the first) joins
+// them into one emoji, as in the woman technologist: a mark there would split it. Anywhere else it is marked.
+const ZWJ = '\u200d'
+const LONE_ZWJ_PATTERN = `(?<!\\p{Extended_Pictographic}[\\p{Emoji_Modifier}\\ufe0f]*)${escape(ZWJ)}|${escape(ZWJ)}(?!\\p{Extended_Pictographic})`
+
 /**
- * A regular expression character class (as source) that matches every character `specialCharMark` marks with the
- * same `showWhitespace`.
+ * A regular expression (as source, for the `u` flag) that matches every character `specialCharMark` marks with the
+ * same `showWhitespace`, except the zero-width joiner of an emoji sequence.
  */
 export const specialCharsPattern = ({showWhitespace = false} = {}) =>
-  `[${[
+  `(?:[${[
     '\t',
     '\n',
-    ...Object.keys(SPECIAL_CHARS),
+    ...Object.keys(SPECIAL_CHARS).filter((ch) => ch !== ZWJ),
     ...(showWhitespace ? [' '] : []),
   ]
     .map(escape)
-    .join('')}]`
+    .join('')}]|${LONE_ZWJ_PATTERN})`

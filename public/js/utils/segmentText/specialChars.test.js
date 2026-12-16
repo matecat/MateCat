@@ -44,7 +44,10 @@ describe('specialCharsPattern', () => {
   test.each([false, true])(
     'matches exactly the characters that have a mark (showWhitespace %s)',
     (showWhitespace) => {
-      const regex = new RegExp(`^${specialCharsPattern({showWhitespace})}$`)
+      const regex = new RegExp(
+        `^${specialCharsPattern({showWhitespace})}$`,
+        'u',
+      )
       for (const ch of CANDIDATES) {
         expect([ch, regex.test(ch)]).toEqual([
           ch,
@@ -53,6 +56,26 @@ describe('specialCharsPattern', () => {
       }
     },
   )
+})
+
+describe('the zero-width joiner', () => {
+  const zwj = (text) =>
+    [...text.matchAll(new RegExp(specialCharsPattern(), 'gu'))].filter(
+      ([m]) => m === '\u200d',
+    ).length
+
+  test('is not marked inside an emoji sequence, which it joins into one emoji', () => {
+    expect(zwj('\u{1F469}\u200d\u{1F4BB}')).toBe(0)
+    expect(zwj('\u{1F469}\u{1F3FD}\u200d\u{1F4BB}')).toBe(0)
+    expect(zwj('\u2764\ufe0f\u200d\u{1F525}')).toBe(0)
+  })
+
+  test('is marked anywhere else', () => {
+    expect(zwj('a\u200db')).toBe(1)
+    expect(zwj('\u{1F469}\u200db')).toBe(1)
+    expect(zwj('a\u200d\u{1F4BB}')).toBe(1)
+    expect(zwj('\u200d')).toBe(1)
+  })
 })
 
 describe('CHARACTER_TAGS', () => {
