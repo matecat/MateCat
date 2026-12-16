@@ -256,7 +256,9 @@ const Search = (props) => {
 
     setTimeout(() => {
       const segment = SegmentStore.getSegmentByIdToJS(sid)
-      if (segment) {
+      // The editor refuses a hit it cannot replace (inside a tag label): the
+      // hit stays, and there is nothing to save
+      if (segment && segment.translation !== previousTranslation) {
         updateAfterReplace(segment.original_sid)
         segmentTranslation(
           segment,

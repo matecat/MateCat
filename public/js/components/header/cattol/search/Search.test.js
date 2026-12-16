@@ -391,14 +391,23 @@ test('shows the replace input once "Replace with" is enabled and blocks replacin
   expect(SegmentActions.replaceCurrentSearch).not.toHaveBeenCalled()
 })
 
+// The editor applies the replacement to the store segment, as the open target does.
+const editorReplaces = (segment, refused = false) =>
+  SegmentActions.replaceCurrentSearch.mockImplementation((text) => {
+    if (!refused) segment.translation = text
+  })
+
 test('replaces the current occurrence and refreshes the segment translation', async () => {
   const user = userEvent.setup()
-  jest.spyOn(SegmentStore, 'getSegmentByIdToJS').mockReturnValue({
+  const segment = {
     id: 1,
     original_sid: 1,
     status: 'DRAFT',
+    translation: 'old',
     occurrences: [1],
-  })
+  }
+  jest.spyOn(SegmentStore, 'getSegmentByIdToJS').mockReturnValue(segment)
+  editorReplaces(segment)
 
   render(<Search {...baseProps()} />)
 
@@ -440,9 +449,10 @@ test('replaces the current occurrence and refreshes the segment translation', as
   )
 })
 
-const replaceFirstOccurrence = async (segment) => {
+const replaceFirstOccurrence = async (segment, {refused = false} = {}) => {
   const user = userEvent.setup()
   jest.spyOn(SegmentStore, 'getSegmentByIdToJS').mockReturnValue(segment)
+  editorReplaces(segment, refused)
 
   render(<Search {...baseProps()} />)
 
@@ -458,6 +468,8 @@ const replaceFirstOccurrence = async (segment) => {
     searchResultsDictionary: {1: {id: 1, occurrences: [1]}},
     featuredSearchResult: 0,
   })
+  SegmentActions.addSearchResultToSegments.mockClear()
+  CatToolActions.storeSearchResults.mockClear()
 
   jest.useFakeTimers()
   fireEvent.click(screen.getByText('REPLACE'))
@@ -507,6 +519,24 @@ test('still saves the replaced segment when its original id is not among the sea
 
   expect(SegmentActions.replaceCurrentSearch).toHaveBeenCalledWith('new')
   expect(segmentTranslation).toHaveBeenCalled()
+})
+
+test('a replacement the editor refuses (a hit inside a tag label) keeps the hit and saves nothing', async () => {
+  await replaceFirstOccurrence(
+    {
+      id: 1,
+      original_sid: 1,
+      status: 'TRANSLATED',
+      translation: 'old',
+      occurrences: [1],
+    },
+    {refused: true},
+  )
+
+  expect(SegmentActions.replaceCurrentSearch).toHaveBeenCalledWith('new')
+  expect(SegmentActions.addSearchResultToSegments).not.toHaveBeenCalled()
+  expect(CatToolActions.storeSearchResults).not.toHaveBeenCalled()
+  expect(segmentTranslation).not.toHaveBeenCalled()
 })
 
 // The confirm/execute/success/error flow used to live here, but Search.js now

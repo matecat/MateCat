@@ -2,6 +2,7 @@
 // search exclusivity, as the Matecat target uses them (matecat/TargetEditor.js, matecat/layerTooltip.js).
 import {test} from '@playwright/test'
 import {TARGET, events, expect, open, value} from './helpers'
+import {HIDE_DELAY} from '../core/layerHover'
 
 const MULTILINE = 'tow one##$_0A$##line tow<x id="1"/> end'
 
@@ -65,10 +66,14 @@ test('the tooltip closes a moment after the pointer has left the warning and the
   await open(page)
   await warn(page, MULTILINE, 'tow', 0, {id: 'w1', suggestions: ['two']})
   const box = await hoverMark(page)
+  // The hide delay runs on a controlled clock: a slow run cannot close it before the check.
+  await page.clock.install()
+  await page.clock.pauseAt(Date.now() + 1000)
   await page.mouse.move(box.x + box.width / 2, box.y + 200)
-  await page.waitForTimeout(100)
+  await page.clock.runFor(HIDE_DELAY - 1)
   await expect(tooltip(page)).toBeVisible()
-  await expect(tooltip(page)).toHaveCount(0, {timeout: 1000})
+  await page.clock.runFor(1)
+  await expect(tooltip(page)).toHaveCount(0)
 })
 
 test('Ignore drops that warning only, and is no edit', async ({page}) => {

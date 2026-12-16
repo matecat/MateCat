@@ -147,9 +147,15 @@ export const targetLayers = (state, segment, haveKeysGlossary) => {
           segment.lexiqa?.target,
           Boolean(segment.icu),
         ],
+      // The blacklist takes precedence, as in Draft: a warning on a blacklisted term is not shown.
       volatile: true,
       ranges: () =>
-        showLexiqa ? outsideIcu(lexiqaRanges(state, segment, false)) : [],
+        showLexiqa
+          ? withoutRangesOverlapping(
+              outsideIcu(lexiqaRanges(state, segment, false)),
+              outsideIcu(blacklistRanges(state, segment)),
+            )
+          : [],
     },
     {
       name: 'icu',
@@ -162,7 +168,13 @@ export const targetLayers = (state, segment, haveKeysGlossary) => {
     {
       // Not a layer: the chips whose label holds the searched text, applied as tag states.
       name: 'searchChips',
-      key: inSearch && [doc, segment.searchParams],
+      key: inSearch && [
+        doc,
+        segment.searchParams,
+        segment.currentInSearch,
+        segment.currentInSearchIndex,
+        segment.occurrencesInSearch,
+      ],
       ranges: () => (inSearch ? searchChipRanges(state, segment, false) : []),
     },
   ]
