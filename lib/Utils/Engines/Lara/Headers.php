@@ -59,6 +59,11 @@ class Headers implements Iterator
     const string LARA_DRAFT_TRANSLATION_HEADER = "X-Lara-Engine-Draft-Translation";
 
     /**
+     * Purfect model version of a Lara quality estimation request; without it Lara uses its default model.
+     */
+    const string LARA_PURFECT_VERSION_HEADER = 'X-Lara-Purfect-Version';
+
+    /**
      * Stores the headers as an associative array.
      *
      * @var HeaderField[]
