@@ -105,6 +105,18 @@
     color: colors.$blue800;
   }
 
+  // react-datepicker.css paints these light; its values stay in the light theme
+  :root[data-theme='dark'] & {
+    .react-datepicker__day:not(.react-datepicker__day--selected):hover {
+      background-color: colors.$overlay-hover;
+    }
+    .react-datepicker__day--keyboard-selected:not(
+      .react-datepicker__day--selected
+    ) {
+      background-color: colors.$selectedBlueTransparent;
+    }
+  }
+
   .react-datepicker__triangle {
     display: none !important;
   }

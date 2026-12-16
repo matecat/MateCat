@@ -164,6 +164,9 @@
   // Brand navy as a text colour; as a fill it stays --color-blue-900.
   --color-text-brand: var(--color-blue-900);
 
+  // Red as a text colour, for destructive actions; as a fill it stays --color-red-500.
+  --color-text-danger: var(--color-red-500);
+
   // Translation status
   --color-translated: var(--color-blue-500);
   --color-translated-hover: var(--color-blue-600);
@@ -263,6 +266,7 @@
   --color-green-1000: #3fbf6d;
 
   --color-text-brand: #9cc3ee;
+  --color-text-danger: #fca5a5;
   --color-chip-brand: #3a6ca8;
   --color-surface-raised: #2b2f36;
   --color-surface-sunken: #1b1e22;
@@ -313,6 +317,7 @@ $highlight-text: var(--color-highlight-text);
 $highlight-search: var(--color-highlight-search);
 $highlight-search-current: var(--color-highlight-search-current);
 $text-brand: var(--color-text-brand);
+$text-danger: var(--color-text-danger);
 $on-brand-tint: var(--color-on-brand-tint);
 $term-check: var(--color-term-check);
 $term-blacklist: var(--color-term-blacklist);

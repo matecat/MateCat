@@ -77,7 +77,7 @@
   // Declared after the generic hover/highlight rules, which use !important:
   // without matching !important here a hovered critical item turns dark blue.
   &.critical:not([data-disabled]) {
-    color: colors.$redDefault !important;
+    color: colors.$text-danger !important;
 
     &:hover,
     &[data-highlighted] {
@@ -86,7 +86,7 @@
         colors.$redDefaultHover 24%,
         transparent
       ) !important;
-      color: colors.$redDefault !important;
+      color: colors.$text-danger !important;
     }
   }
   &[data-disabled],
