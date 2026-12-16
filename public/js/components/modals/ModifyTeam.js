@@ -286,8 +286,10 @@ export const ModifyTeam = ({team}) => {
           <div className="modal-grid__body">
             <div className="team-form-field">
               <label htmlFor="team-name">Team name</label>
+              {/* Distinct keys: otherwise React turns the blue Confirm button into the pencil
+                  and its background transition shows the blue fading out */}
               {isModifyingName ? (
-                <div className="team-name-edit">
+                <div key="edit" className="team-name-edit">
                   <input
                     id="team-name"
                     className="team-form-input"
@@ -320,7 +322,7 @@ export const ModifyTeam = ({team}) => {
                   </Button>
                 </div>
               ) : (
-                <div className="team-name-view">
+                <div key="view" className="team-name-view">
                   <span className="team-name-value">{teamName}</span>
                   <Button
                     className="team-name-edit-button"
