@@ -114,6 +114,7 @@ const renderComponent = async ({
 
 beforeEach(() => {
   jest.clearAllMocks()
+  global.config.ownerIsMe = true
   getIntentoRouting.mockResolvedValue({})
   Object.keys(mockControllerOnChange).forEach(
     (key) => delete mockControllerOnChange[key],
@@ -140,6 +141,27 @@ describe('IntentoOptions', () => {
     await renderComponent({id: 42})
 
     expect(getIntentoRouting).toHaveBeenCalledWith(42)
+  })
+
+  test('does not fetch routings when the viewer is not the owner', async () => {
+    global.config.ownerIsMe = false
+
+    await renderComponent({id: 42})
+
+    expect(getIntentoRouting).not.toHaveBeenCalled()
+    expect(screen.queryByText('Routings')).not.toBeInTheDocument()
+  })
+
+  test('keeps the providers alone when the routing request is refused', async () => {
+    getIntentoRouting.mockRejectedValue({
+      errors: [{message: 'Engine does not belong to the user'}],
+    })
+
+    await renderComponent({id: 42})
+
+    expect(getIntentoRouting).toHaveBeenCalledWith(42)
+    expect(screen.queryByText('Routings')).not.toBeInTheDocument()
+    expect(screen.getByText('Providers')).toBeInTheDocument()
   })
 
   test('sorts fetched routings with smart_routing first and labels them with a heading', async () => {
@@ -203,9 +225,7 @@ describe('IntentoOptions', () => {
       ).toBeInTheDocument()
     })
 
-    fireEvent.click(
-      screen.getByTestId('option-intento_routing-smart_routing'),
-    )
+    fireEvent.click(screen.getByTestId('option-intento_routing-smart_routing'))
 
     expect(mockSetValue).toHaveBeenCalledWith(
       'intento_routing',
