@@ -52,7 +52,7 @@ const renderSpecial = (showWhitespace) => (code, description, placeholder) => {
 // spaces into one element, with one dot for all of them.
 const specialChars = (showWhitespace) =>
   highlightSpecialChars({
-    addSpecialChars: new RegExp(specialCharsPattern({showWhitespace})),
+    addSpecialChars: new RegExp(specialCharsPattern({showWhitespace}), 'u'),
     render: renderSpecial(showWhitespace),
   })
 

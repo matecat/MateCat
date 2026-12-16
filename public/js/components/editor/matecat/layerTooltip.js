@@ -107,8 +107,10 @@ export const glossaryClick = EditorView.domEventHandlers({
       return false
     }
     const pos = view.posAtDOM(event.target)
+    // `pos` is the start of the clicked span: a term ending there is the one before it.
     const term = layerRangesAt(view.state, pos).find(
-      ({data}) => TITLES[data?.type] && data.termId !== undefined,
+      ({to, data}) =>
+        to > pos && TITLES[data?.type] && data.termId !== undefined,
     )
     if (!term) return false
     highlightGlossaryTerm({

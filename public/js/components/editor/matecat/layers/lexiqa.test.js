@@ -58,6 +58,7 @@ describe('lexiqaDocRanges: Lexiqa offsets back on the document', () => {
     // Regression: an emoji is two positions in the document, the warning after it was placed one position early
     ['after an emoji', 'a 😀 wrld', 'wrld'],
     ['after an emoji and a tag', '😀<x id="1"/>😀 wrld', 'wrld'],
+    ['right after an emoji', '😀wrld!', 'wrld'],
   ])('%s', (_, segment, word) => {
     expect(placed(segment, word)).toEqual([word])
   })

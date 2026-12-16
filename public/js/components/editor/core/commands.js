@@ -23,27 +23,37 @@ const charBefore = (state, pos) => {
   return pos > 0 ? state.sliceDoc(pos - 1, pos) : ''
 }
 
+// The text character after `pos`, tags skipped; '' at the end of the document.
+const charAfter = (state, pos) => {
+  for (const tag of tagList(state, pos)) {
+    if (tag.from === pos) pos = tag.to
+  }
+  return pos < state.doc.length ? state.sliceDoc(pos, pos + 1) : ''
+}
+
 /**
  * Transaction spec replacing the text of the selection, run by run between tags, with `fn(text)`; the selection
  * still covers it. Null when the selection is empty.
  *
  * A run after a tag continues the text before the tag (a tag can sit inside a word), so it is transformed together
  * with the character before the tag, which is then dropped: capitalize starts no word there. The selection's own
- * start is a start.
+ * start is a start, even when a tag follows it. Each run is also transformed together with
+ * the character after it, then dropped: lower case writes a final sigma only where the word really ends.
  */
 export const transformSelectionSpec = (state, fn) => {
   const sel = state.selection.main
   if (sel.empty) return null
-  const transform = (from, to) => {
-    const text = state.sliceDoc(from, to)
-    const before = from === sel.from ? '' : charBefore(state, from)
-    return before ? fn(before + text).slice(fn(before).length) : fn(text)
+  const transform = (from, to, first) => {
+    const before = first ? '' : charBefore(state, from)
+    const after = charAfter(state, to)
+    const out = fn(before + state.sliceDoc(from, to) + after)
+    return out.slice(fn(before).length, out.length - fn(after).length)
   }
   const changes = state.changes(
-    textRuns(state, sel.from, sel.to).map(({from, to}) => ({
+    textRuns(state, sel.from, sel.to).map(({from, to}, i) => ({
       from,
       to,
-      insert: transform(from, to),
+      insert: transform(from, to, i === 0),
     })),
   )
   const map = (pos) => changes.mapPos(pos, pos === sel.from ? -1 : 1)
