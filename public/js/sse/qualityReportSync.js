@@ -1,5 +1,6 @@
 import React from 'react'
 import QualityReportActions from '../actions/QualityReportActions'
+import {isForOpenChunk} from './segmentSync'
 import {
   addNotification,
   removeNotification,
@@ -23,10 +24,13 @@ export const REPORT_CHANGED_UID = 'quality-report-changed'
 let refreshTimer = null
 
 /**
- * Whether the event belongs to the job of this report. The report page knows its job but not the
- * first segment of its chunk, so a change to another chunk of a split job also counts.
+ * Whether the event belongs to the chunk of this report: the socket room is shared by every chunk
+ * of the job. A page config without the chunk's first segment keeps every event of the job.
  */
-const isForThisJob = (event) => Number(event?.id_job) === Number(config.id_job)
+const isForThisReport = (event) =>
+  config.first_job_segment == null
+    ? Number(event?.id_job) === Number(config.id_job)
+    : isForOpenChunk(event)
 
 const reloadSegments = () => {
   removeNotification({uid: REPORT_CHANGED_UID})
@@ -71,7 +75,7 @@ export const scheduleRefresh = () => {
 }
 
 export const handleQualityReportEvent = (event) => {
-  if (!isForThisJob(event)) return
+  if (!isForThisReport(event)) return
   scheduleRefresh()
 }
 

@@ -57,4 +57,30 @@ describe('setTranslation', () => {
     expect(rejection.response).toBeUndefined()
     expect(rejection.errors).toBeUndefined()
   })
+
+  test('names this tab in the X-Client-Id header', async () => {
+    let clientId
+    answer(({request}) => {
+      clientId = request.headers.get('X-Client-Id')
+      return HttpResponse.json({data: 'OK'})
+    })
+
+    config.id_client = 'tab-1'
+    await setTranslation({id_segment: 1})
+    delete config.id_client
+
+    expect(clientId).toBe('tab-1')
+  })
+
+  test('sends no X-Client-Id before the socket has named the tab', async () => {
+    let clientId
+    answer(({request}) => {
+      clientId = request.headers.get('X-Client-Id')
+      return HttpResponse.json({data: 'OK'})
+    })
+
+    await setTranslation({id_segment: 1})
+
+    expect(clientId).toBeNull()
+  })
 })

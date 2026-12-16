@@ -26,6 +26,7 @@ import * as setTranslationUtil from '../setTranslationUtil'
 import * as notificationActions from '../actions/notificationActions'
 import {
   expectOwnBulkCompletions,
+  newBulkRequestId,
   recordAsOf,
   registerClientId,
   resetSegmentSyncState,
@@ -457,13 +458,14 @@ describe('segments_updated', () => {
     })
 
     describe("the conflict notice's button", () => {
-      const serverHolds = (translation) =>
+      const serverHolds = (translation, asOf) =>
         mswServer.use(
           http.post('/api/app/get-segments', () =>
             HttpResponse.json({
               errors: [],
               data: {
                 where: 'center',
+                as_of: asOf,
                 files: {
                   1: {
                     segments: [
@@ -541,6 +543,22 @@ describe('segments_updated', () => {
         expect(segment('101').opened).toBe(true)
         expect(segment('101').modified).toBe(false)
         expect(segment('101').status).toBe('APPROVED')
+      })
+
+      it('skips a live update read before the version it loaded', async () => {
+        serverHolds('Server version', '2026-12-14 10:00:07.000000')
+        handleSegmentsUpdated(event())
+
+        await loadLatestVersion('101')
+        handleSegmentsUpdated(
+          event({
+            as_of: '2026-12-14 10:00:06.000000',
+            segments: [{...event().segments[0], translation: 'Older'}],
+          }),
+        )
+        flushPending()
+
+        expect(segment('101').translation).toBe('Server version')
       })
 
       it('lets the held state go and closes the notice once loaded', async () => {
@@ -974,6 +992,57 @@ describe('resync after a reconnect', () => {
     ).toBeInTheDocument()
   })
 
+  const answerWithAsOf = (asOf) =>
+    mswServer.use(
+      http.post('/api/app/get-segments', () =>
+        HttpResponse.json({
+          errors: [],
+          data: {
+            where: 'center',
+            as_of: asOf,
+            files: {
+              1: {
+                segments: [
+                  makeSegment(100, {translation: 'Changed while offline'}),
+                  makeSegment(101, {translation: 'Also changed'}),
+                ],
+              },
+            },
+          },
+        }),
+      ),
+    )
+
+  it('skips a live update read before it, by the as_of of the read', async () => {
+    answerWithAsOf('2026-12-14 10:00:05.000000')
+
+    await resyncLoadedSegments()
+    handleSegmentsUpdated(
+      event({
+        as_of: '2026-12-14 10:00:01.000000',
+        segments: [{...event().segments[0], sid: '100', translation: 'Older'}],
+      }),
+    )
+
+    expect(segment('100').translation).toBe('Changed while offline')
+  })
+
+  it('holds the read back for the segment being edited, and applies it once the user leaves', async () => {
+    answerWithAsOf('2026-12-14 10:00:05.000000')
+    setSegmentFlag('101', 'opened', true)
+    setSegmentFlag('101', 'modified', true)
+    setSegmentFlag('101', 'translation', 'My unsaved text')
+
+    await resyncLoadedSegments()
+    expect(segment('101').translation).toBe('My unsaved text')
+    // The user undoes the typing and leaves the segment
+    setSegmentFlag('101', 'translation', segment('101').savedTranslation)
+    setSegmentFlag('101', 'opened', false)
+    flushPending()
+
+    expect(segment('101').translation).toBe('Also changed')
+  })
+
   it('raises no conflict for the segment being edited when the server still holds its saved text', async () => {
     setSegmentFlag('100', 'opened', true)
     setSegmentFlag('100', 'modified', true)
@@ -1035,6 +1104,56 @@ describe('a segment split or merged in another tab', () => {
         }),
       ),
     )
+  })
+
+  it('skips a live update read before its read of the segment', async () => {
+    mswServer.use(
+      http.post('/api/app/get-segments', () =>
+        HttpResponse.json({
+          errors: [],
+          data: {
+            where: 'center',
+            as_of: '2026-12-14 10:00:09.000000',
+            files: {
+              1: {
+                segments: [
+                  makeSegment(101, {
+                    segment: splitSource,
+                    translation: splitTranslation,
+                    target_chunk_lengths: {
+                      len: [0, 12],
+                      statuses: ['TRANSLATED', 'TRANSLATED'],
+                    },
+                  }),
+                ],
+              },
+            },
+          },
+        }),
+      ),
+    )
+    handleSegmentsUpdated(splitEvent())
+    await waitFor(() =>
+      expect(SegmentStore.getSegmentsSplitGroup('101')).toHaveLength(2),
+    )
+
+    handleSegmentsUpdated(
+      event({
+        as_of: '2026-12-14 10:00:05.000000',
+        segments: [
+          {
+            ...splitEvent().segments[0],
+            translation: ['Stale one', 'Stale two'].join(
+              splittedTranslationPlaceholder,
+            ),
+          },
+        ],
+      }),
+    )
+
+    expect(
+      SegmentStore.getSegmentsSplitGroup('101').map((part) => part.translation),
+    ).toEqual(['Part one', 'Part two'])
   })
 
   it('reads the segment again when a second split arrives during the first read', async () => {
@@ -1384,6 +1503,58 @@ describe('waiting for a bulk status change this tab sent', () => {
 
     await expect(done).resolves.toBe(false)
   })
+
+  it('settles the bulk that sent the request, not the oldest one in flight', async () => {
+    let firstDone = null
+    const first = expectOwnBulkCompletions(1)
+    first.then((value) => {
+      firstDone = value
+    })
+    newBulkRequestId(first.waiter)
+    const second = expectOwnBulkCompletions(1)
+    const secondRequest = newBulkRequestId(second.waiter)
+
+    handleBulkActionCompleted(completion({request_id: secondRequest}))
+
+    await expect(second).resolves.toBe(true)
+    expect(firstDone).toBeNull()
+  })
+
+  it('counts a request id it no longer waits for for no bulk', async () => {
+    let done = null
+    expectOwnBulkCompletions(1).then((value) => {
+      done = value
+    })
+
+    handleBulkActionCompleted(completion({request_id: 'timed-out-request'}))
+    await Promise.resolve()
+
+    expect(done).toBeNull()
+  })
+
+  it('counts a completion without a request id, from an older server, for the oldest bulk', async () => {
+    const first = expectOwnBulkCompletions(1)
+    newBulkRequestId(first.waiter)
+
+    handleBulkActionCompleted(completion({request_id: null}))
+
+    await expect(first).resolves.toBe(true)
+  })
+
+  it('counts each request id once', async () => {
+    let done = null
+    const bulk = expectOwnBulkCompletions(2)
+    bulk.then((value) => {
+      done = value
+    })
+    const requestId = newBulkRequestId(bulk.waiter)
+
+    handleBulkActionCompleted(completion({request_id: requestId}))
+    handleBulkActionCompleted(completion({request_id: requestId}))
+    await Promise.resolve()
+
+    expect(done).toBeNull()
+  })
 })
 
 describe('remote update marks', () => {
@@ -1638,13 +1809,50 @@ describe('remote update marks', () => {
       )
     })
 
+    it('marks a comment the user added in another tab as theirs', () => {
+      handleCommentFromSocket(comment({uid: 1, origin: 'another-tab-hash'}))
+
+      expect(mark('101')).toEqual(
+        expect.objectContaining({
+          by: 'self',
+          notes: ['Comment added: “Please check this”'],
+        }),
+      )
+    })
+
+    it('marks a thread the user resolved in another tab as theirs', () => {
+      handleCommentFromSocket(
+        comment({uid: 1, message_type: 2, origin: 'another-tab-hash'}),
+      )
+
+      expect(mark('101')).toEqual(
+        expect.objectContaining({by: 'self', notes: ['Thread resolved']}),
+      )
+    })
+
+    it('marks an anonymous comment from another tab as another user, with no uid to match', () => {
+      setOwnUid(null)
+
+      handleCommentFromSocket(
+        comment({uid: null, is_anonymous: 1, origin: 'another-tab-hash'}),
+      )
+
+      expect(mark('101')).toEqual(expect.objectContaining({by: 'other'}))
+    })
+
     it.each([
-      ['by the user', {uid: 1}],
+      ['written in this tab', {uid: 2, origin: 'OWN'}],
+      ['by the user, from a server that sends no origin', {uid: 1}],
       ['deleted', {message_type: '2', uid: undefined}],
       ['of another type', {message_type: 3}],
       ['on a segment not loaded', {id_segment: 999}],
     ])('does not mark a comment %s', (_, overrides) => {
-      handleCommentFromSocket(comment(overrides))
+      handleCommentFromSocket(
+        comment({
+          ...overrides,
+          ...(overrides.origin === 'OWN' && {origin: ownOrigin}),
+        }),
+      )
 
       expect(mark(String(overrides.id_segment ?? 101))).toBeUndefined()
     })

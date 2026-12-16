@@ -17,15 +17,14 @@ export const deleteSegmentIssue = async ({
   password = config.currentPassword,
 }) => {
   // No revision_number: the phase is derived server side from this password.
-  // A DELETE has no body: client_id names this tab in the segment_issues_updated echo
-  const query = config.id_client
-    ? `?client_id=${encodeURIComponent(config.id_client)}`
-    : ''
   const response = await fetch(
-    `${getMatecatApiDomain()}api/v2/jobs/${idJob}/${password}/segments/${idSegment}/translation-issues/${idIssue}${query}`,
+    `${getMatecatApiDomain()}api/v2/jobs/${idJob}/${password}/segments/${idSegment}/translation-issues/${idIssue}`,
     {
       method: 'DELETE',
       credentials: 'include',
+      // A header, not the query string: the id is the name of this tab's private socket room, and
+      // the access logs record the query string
+      ...(config.id_client && {headers: {'X-Client-Id': config.id_client}}),
       // The issue panel sends pending deletions while the page is being left
       keepalive: true,
     },

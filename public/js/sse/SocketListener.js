@@ -86,6 +86,17 @@ const SocketListener = ({
       }
       // Add your event handling logic here
     },
+    // The job room was revoked and the new token does not grant it back: the password of the page
+    // no longer opens the job, so its API calls fail too
+    job_room_lost: () => {
+      CatToolActions.addNotification({
+        uid: 'job-room-lost',
+        title: 'Live updates stopped',
+        text: 'The link to this job has changed, so this page can no longer load or save changes. Open the job from its new link to continue.',
+        type: 'warning',
+        autoDismiss: false,
+      })
+    },
     force_reload: () => {
       UserActions.forceReload()
     },

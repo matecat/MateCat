@@ -17,11 +17,7 @@ export const sendSegmentVersionIssueComment = async (
   idJob = config.id_job,
   password = config.currentPassword,
 ) => {
-  const dataParams = {
-    ...paramsToSend,
-    // Names this tab in the segment_issues_updated echo
-    ...(config.id_client && {client_id: config.id_client}),
-  }
+  const dataParams = {...paramsToSend}
   const formData = new FormData()
 
   Object.keys(dataParams).forEach((key) => {
@@ -32,6 +28,8 @@ export const sendSegmentVersionIssueComment = async (
     {
       method: 'POST',
       credentials: 'include',
+      // Names this tab in the socket echo of the change
+      ...(config.id_client && {headers: {'X-Client-Id': config.id_client}}),
       body: formData,
     },
   )

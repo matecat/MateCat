@@ -19,6 +19,7 @@ const captureForm = () => {
   mswServer.use(
     http.post(url, async ({request}) => {
       seen.form = await request.formData()
+      seen.clientId = request.headers.get('X-Client-Id')
       return HttpResponse.json({errors: [], comment: {id: 1}})
     }),
   )
@@ -32,7 +33,8 @@ test('names this tab with its client id, so it can tell the echo of the comment 
   await sendSegmentVersionIssueComment('101', '5', {message: 'Fixed'})
 
   expect(seen.form.get('message')).toBe('Fixed')
-  expect(seen.form.get('client_id')).toBe('tab-1')
+  expect(seen.clientId).toBe('tab-1')
+  expect(seen.form.get('client_id')).toBeNull()
 })
 
 test('sends no client id when the tab has none', async () => {
@@ -40,5 +42,5 @@ test('sends no client id when the tab has none', async () => {
 
   await sendSegmentVersionIssueComment('101', '5', {message: 'Fixed'})
 
-  expect(seen.form.get('client_id')).toBeNull()
+  expect(seen.clientId).toBeNull()
 })

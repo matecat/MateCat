@@ -1,4 +1,5 @@
 import SHA256 from 'crypto-js/sha256'
+import {v4 as uuidV4} from 'uuid'
 
 /**
  * What real-time segment sync remembers for the life of the page. Kept apart from segmentSync.js,
@@ -76,9 +77,13 @@ let socketReady = false
 const bulkWaiters = []
 const BULK_WAIT_MS = 30000
 
+// The waiter of each bulk request this tab sent, by the request_id it sent with it
+const bulkRequests = new Map()
+
 const settle = (waiter, completed) => {
   clearTimeout(waiter.timer)
   bulkWaiters.splice(bulkWaiters.indexOf(waiter), 1)
+  waiter.requestIds.forEach((requestId) => bulkRequests.delete(requestId))
   waiter.resolve(completed)
 }
 
@@ -103,7 +108,7 @@ export const expectOwnBulkCompletions = (count, timeoutMs = BULK_WAIT_MS) => {
       resolve(false)
       return
     }
-    waiter = {remaining: count, resolve}
+    waiter = {remaining: count, requestIds: new Set(), resolve}
     waiter.timer = setTimeout(() => settle(waiter, false), timeoutMs)
     bulkWaiters.push(waiter)
   })
@@ -121,6 +126,19 @@ export const cancelOwnBulkWait = (waiter = bulkWaiters[0]) => {
 }
 
 /**
+ * A new request_id for one bulk request of `waiter`: bulk_action_completed sends it back, so the
+ * completion is counted for the bulk that sent the request, whichever finishes first.
+ */
+export const newBulkRequestId = (waiter) => {
+  const requestId = uuidV4()
+  if (waiter && bulkWaiters.includes(waiter)) {
+    waiter.requestIds.add(requestId)
+    bulkRequests.set(requestId, waiter)
+  }
+  return requestId
+}
+
+/**
  * Counts one completion of a bulk status change this tab sent: one arrived over the socket, or a
  * request enqueued no work and so will never send one.
  */
@@ -128,6 +146,23 @@ export const recordOwnBulkCompletion = (waiter = bulkWaiters[0]) => {
   if (!waiter || !bulkWaiters.includes(waiter)) return
   waiter.remaining -= 1
   if (waiter.remaining === 0) settle(waiter, true)
+}
+
+/**
+ * Counts the completion of the bulk request that sent `requestId`. A completion without one comes
+ * from a server that does not send it back: it is counted for the oldest bulk. One with an id this
+ * tab no longer waits for (its bulk timed out or was cancelled) counts for none.
+ */
+export const recordOwnBulkCompletionOf = (requestId) => {
+  if (requestId == null) {
+    recordOwnBulkCompletion()
+    return
+  }
+  const waiter = bulkRequests.get(requestId)
+  if (!waiter) return
+  bulkRequests.delete(requestId)
+  waiter.requestIds.delete(requestId)
+  recordOwnBulkCompletion(waiter)
 }
 
 /** Test helper: forget everything. */

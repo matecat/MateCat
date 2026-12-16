@@ -5,19 +5,20 @@ import {flattenObject} from '../../utils/queryString'
  * Mark as translated filtered segments
  *
  * @param {Array} segments
- * @param {string} [idJob=config.id_job]
- * @param {string} [password=config.password]
+ * @param {Object} [options]
+ * @param {string} [options.idJob=config.id_job]
+ * @param {string} [options.password=config.password]
+ * @param {string} [options.requestId] sent back in the bulk_action_completed of this request
  * @returns {Promise<object>}
  */
 export const translateSegments = async (
   segments,
-  idJob = config.id_job,
-  password = config.password,
+  {idJob = config.id_job, password = config.password, requestId} = {},
 ) => {
   const dataParams = flattenObject({
     segments_id: segments,
     status: 'translated',
-    client_id: config.id_client,
+    ...(requestId && {request_id: requestId}),
   })
   const formData = new FormData()
 
@@ -29,6 +30,8 @@ export const translateSegments = async (
     {
       method: 'POST',
       credentials: 'include',
+      // Names this tab in the socket echo of the change
+      ...(config.id_client && {headers: {'X-Client-Id': config.id_client}}),
       body: formData,
     },
   )

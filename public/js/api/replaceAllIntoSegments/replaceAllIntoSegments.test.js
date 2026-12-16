@@ -64,7 +64,10 @@ test('sends the client id of this tab only when one is set', async () => {
   const forms = []
   mswServer.use(
     http.post(url, async ({request}) => {
-      forms.push(await request.formData())
+      forms.push({
+        form: await request.formData(),
+        clientId: request.headers.get('X-Client-Id'),
+      })
       return HttpResponse.json({total: 0})
     }),
   )
@@ -74,8 +77,9 @@ test('sends the client id of this tab only when one is set', async () => {
   delete config.id_client
   await replaceAllIntoSegments({replace: 'x'})
 
-  expect(forms[0].get('client_id')).toBe('client-abc')
-  expect(forms[1].get('client_id')).toBeNull()
+  expect(forms[0].clientId).toBe('client-abc')
+  expect(forms[0].form.get('client_id')).toBeNull()
+  expect(forms[1].clientId).toBeNull()
 })
 
 test('rejects with the response on a non-ok status', async () => {

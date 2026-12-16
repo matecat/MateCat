@@ -212,6 +212,121 @@ describe('useSocketLayer', () => {
     await waitFor(() => expect(io).toHaveBeenCalledTimes(2))
   })
 
+  describe('a revoked job room', () => {
+    const editorOptions = {...options, jobPassword: 'pwd'}
+
+    const revokeAndReconnect = async (eventHandlers, revoke) => {
+      renderHook(() =>
+        useSocketLayer(connectionParams, editorOptions, true, eventHandlers),
+      )
+      await waitFor(() => expect(io).toHaveBeenCalledTimes(1))
+      act(() => revoke())
+      await act(async () => {
+        jest.advanceTimersByTime(2000)
+      })
+      await waitFor(() => expect(io).toHaveBeenCalledTimes(2))
+    }
+
+    const revokedThenClosed = () => {
+      fakeSocket.__handlers['message']({
+        data: {_type: 'job_room_revoked', id_job: 2},
+      })
+      fakeSocket.__handlers['disconnect']('io server disconnect')
+    }
+
+    test('reconnects with a new token, and tells when it no longer grants the room', async () => {
+      const eventHandlers = {
+        job_room_lost: jest.fn(),
+        job_room_revoked: jest.fn(),
+      }
+      getSocketAuthToken
+        .mockResolvedValueOnce({token: 'tok-1', jobRoom: true})
+        .mockResolvedValueOnce({token: 'tok-2', jobRoom: false})
+
+      await revokeAndReconnect(eventHandlers, revokedThenClosed)
+
+      expect(getSocketAuthToken).toHaveBeenLastCalledWith({
+        jobId: 2,
+        jobPassword: 'pwd',
+      })
+      expect(eventHandlers.job_room_revoked).toHaveBeenCalledWith({
+        _type: 'job_room_revoked',
+        id_job: 2,
+      })
+      expect(eventHandlers.job_room_lost).toHaveBeenCalledTimes(1)
+    })
+
+    test('tells nothing when the password still opens the job', async () => {
+      const eventHandlers = {job_room_lost: jest.fn()}
+      getSocketAuthToken.mockResolvedValue({token: 'tok', jobRoom: true})
+
+      await revokeAndReconnect(eventHandlers, revokedThenClosed)
+
+      expect(eventHandlers.job_room_lost).not.toHaveBeenCalled()
+    })
+
+    test('reads a server disconnect alone as a revocation', async () => {
+      const eventHandlers = {job_room_lost: jest.fn()}
+      getSocketAuthToken.mockResolvedValue({token: 'tok', jobRoom: false})
+
+      await revokeAndReconnect(eventHandlers, () =>
+        fakeSocket.__handlers['disconnect']('io server disconnect'),
+      )
+
+      expect(eventHandlers.job_room_lost).toHaveBeenCalledTimes(1)
+    })
+
+    test('reads the revocation message alone as a revocation, whatever closes the socket', async () => {
+      const eventHandlers = {job_room_lost: jest.fn()}
+      getSocketAuthToken.mockResolvedValue({token: 'tok', jobRoom: false})
+
+      await revokeAndReconnect(eventHandlers, () => {
+        fakeSocket.__handlers['message']({
+          data: {_type: 'job_room_revoked', id_job: 2},
+        })
+        fakeSocket.__handlers['disconnect']('transport close')
+      })
+
+      expect(eventHandlers.job_room_lost).toHaveBeenCalledTimes(1)
+    })
+
+    test('does not read a dropped connection as a revocation', async () => {
+      const eventHandlers = {job_room_lost: jest.fn()}
+      getSocketAuthToken.mockResolvedValue({token: 'tok', jobRoom: false})
+
+      await revokeAndReconnect(eventHandlers, () =>
+        fakeSocket.__handlers['disconnect']('transport close'),
+      )
+
+      expect(eventHandlers.job_room_lost).not.toHaveBeenCalled()
+    })
+
+    test('tells once per revocation, not on every later reconnect', async () => {
+      const eventHandlers = {job_room_lost: jest.fn()}
+      getSocketAuthToken.mockResolvedValue({token: 'tok', jobRoom: false})
+
+      await revokeAndReconnect(eventHandlers, revokedThenClosed)
+      act(() => fakeSocket.__handlers['disconnect']('transport close'))
+      await act(async () => {
+        jest.advanceTimersByTime(2000)
+      })
+      await waitFor(() => expect(io).toHaveBeenCalledTimes(3))
+
+      expect(eventHandlers.job_room_lost).toHaveBeenCalledTimes(1)
+    })
+
+    test('keeps the revocation out of the event state', async () => {
+      const {result} = renderHook(() =>
+        useSocketLayer(connectionParams, editorOptions, true),
+      )
+      await waitFor(() => expect(io).toHaveBeenCalledTimes(1))
+
+      act(() => revokedThenClosed())
+
+      expect(result.current.eventData).toEqual({})
+    })
+  })
+
   test('message event updates eventData, invokes matching handler and dispatches a DOM event', async () => {
     const dispatchSpy = jest.spyOn(document, 'dispatchEvent')
     const onCustomEvent = jest.fn()

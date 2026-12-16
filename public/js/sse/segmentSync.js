@@ -18,7 +18,7 @@ import {
   getLastAsOf,
   recordAsOf,
   hasOwnOrigin,
-  recordOwnBulkCompletion,
+  recordOwnBulkCompletionOf,
   getApplySeq,
   markApplied,
   changedSince,
@@ -416,7 +416,11 @@ const waitForSaves = (parts) =>
 
 const loading = new Set()
 
-/** The whole segment `sid` as the server holds it now, or undefined. */
+/**
+ * The whole segment `sid` as the server holds it now, or undefined, with the as_of of the read.
+ *
+ * @returns {Promise<{segment: (Object|undefined), asOf: (string|undefined)}>}
+ */
 const fetchSegment = async (sid) => {
   const response = await getSegments({
     jid: config.id_job,
@@ -425,9 +429,10 @@ const fetchSegment = async (sid) => {
     segment: sid,
     where: 'center',
   })
-  return Object.values(response?.data?.files ?? {})
+  const segment = Object.values(response?.data?.files ?? {})
     .flatMap((file) => file.segments ?? [])
     .find((item) => wholeSegmentId(item.sid) === sid)
+  return {segment, asOf: response?.data?.as_of}
 }
 
 /**
@@ -464,18 +469,21 @@ const reloadSplitSegment = async (sid, asOf, kind) => {
   try {
     const seq = getApplySeq()
     const heldAtStart = pending.get(sid)
-    const segment = await fetchSegment(sid)
+    const {segment, asOf: readAsOf} = await fetchSegment(sid)
     const parts = findParts(sid)
     // A newer state reached the store while reading: the read must not put the older one back
     if (!segment || parts.length === 0 || changedSince(sid, seq)) return
+    // The read is at least as new as the event that asked for it
+    const latest = [asOf, readAsOf].filter(Boolean).sort().pop()
     if (parts.some(isBusy)) {
-      // The user started working on it meanwhile: let the notice offer it. Without an as_of (a
-      // resync) nothing is held back, since a later save of the user's could not be told from it
-      if (!asOf || holdBack(sid, segment, asOf, kind)) notifyConflict(kind, sid)
+      // The user started working on it meanwhile: let the notice offer it. Without any as_of (an
+      // older server) nothing is held back, since a later save of the user's could not be told from it
+      if (!latest || holdBack(sid, segment, latest, kind))
+        notifyConflict(kind, sid)
       return
     }
     replaceRows(sid, segment, parts)
-    recordAsOf(sid, asOf)
+    recordAsOf(sid, latest)
     // A state held back while reading may be newer than the read: keep it, with its notice
     if (pending.get(sid) === heldAtStart) {
       pending.delete(sid)
@@ -508,7 +516,7 @@ export const loadLatestVersion = async (sid) => {
     }
     const seq = getApplySeq()
     const typed = findParts(sid).map((part) => part.translation)
-    const segment = await fetchSegment(sid)
+    const {segment, asOf} = await fetchSegment(sid)
     const parts = findParts(sid)
     if (!segment || parts.length === 0) throw new Error('Segment not found')
     // A newer state reached the store while reading, and closed the notice: nothing left to load
@@ -520,6 +528,7 @@ export const loadLatestVersion = async (sid) => {
       // Split or merged in the other tab
       replaceRows(sid, segment, parts)
     }
+    recordAsOf(sid, asOf)
     // What was just read is at least as new as the state held back when the user clicked
     if (held) recordAsOf(sid, held.asOf)
     // A newer state may have come in while loading, and the read may predate it: keep it held, with
@@ -559,8 +568,9 @@ let resyncQueued = false
 /**
  * After a reconnect: writes made while the socket was down are not replayed, so read again the
  * segments around the one the user is on. A segment the user is working on is left as it is, and
- * gets the conflict notice when the server text is no longer the one this tab last saved.
- * get-segments carries no as_of, so nothing is held back for when the user leaves it.
+ * gets the conflict notice when the server text is no longer the one this tab last saved; the read
+ * is held back, by the as_of of get-segments, for when the user leaves it. A server too old to send
+ * that as_of holds nothing back: a later save of the user's could not be told from the read.
  */
 export const resyncLoadedSegments = () => {
   if (resyncRunning) {
@@ -591,6 +601,7 @@ const readLoadedSegments = () => {
     where: 'center',
   })
     .then(({data} = {}) => {
+      const asOf = data?.as_of
       const items = []
       Object.values(data?.files ?? {}).forEach(({segments}) => {
         ;(segments ?? []).forEach((segment) => {
@@ -603,7 +614,8 @@ const readLoadedSegments = () => {
             const saving = parts.some((part) => isSegmentSavePending(part.sid))
             if (
               !saving &&
-              (segment.translation ?? '') !== lastSavedText(parts)
+              (segment.translation ?? '') !== lastSavedText(parts) &&
+              (!asOf || holdBack(sid, segment, asOf, 'offline'))
             ) {
               notifyConflict('offline', sid)
             }
@@ -616,6 +628,7 @@ const readLoadedSegments = () => {
       markChanged(applied, {by: 'offline'})
       // Fresher than anything held back while the socket was down, and on screen now
       applied.forEach(({sid}) => {
+        recordAsOf(sid, asOf)
         // A state held back while reading may be newer than the read: keep it, with its notice
         if (pending.get(sid) !== heldAtStart.get(sid)) return
         pending.delete(sid)
@@ -706,16 +719,29 @@ const quoteComment = (message) => {
     : line
 }
 
+/** Who wrote a comment, as the remote update indicator tells it. */
+const commentBy = (data, sameUser) => {
+  if (sameUser) return {by: 'self'}
+  return data.full_name && !Number(data.is_anonymous)
+    ? {by: 'user', name: data.full_name}
+    : {by: 'other'}
+}
+
 /**
- * A comment socket message: marks the segment when another user adds a comment or resolves a
- * thread on it. The message carries no origin, so the user's own comments are told by uid alone.
+ * A comment socket message: marks the segment when a comment is added or a thread resolved on it
+ * in another tab. The message names the tab that wrote it by its origin: this tab's own comments
+ * are skipped, and the user's own comments from another tab are marked as such. A server that
+ * sends no origin leaves the uid alone to tell them apart, and the user's own are skipped.
  */
 export const handleCommentFromSocket = (data) => {
-  // A deletion carries the type as a string, and nothing about who made it
-  if (!data || data.message_type === '2') return
+  if (!data || hasOwnOrigin(data.origin)) return
+  // A deletion carries the type as a string, and is not marked
+  if (data.message_type === '2') return
   const type = Number(data.message_type)
   if (type !== COMMENT_TYPE.comment && type !== COMMENT_TYPE.resolve) return
-  if (data.uid == null ? ownUid === null : Number(data.uid) === ownUid) return
+  const sameUser =
+    data.uid == null ? ownUid === null : Number(data.uid) === ownUid
+  if (sameUser && typeof data.origin !== 'string') return
   const sid = wholeSegmentId(data.id_segment)
   if (!canMark(findParts(sid))) return
   let note = 'Thread resolved'
@@ -724,9 +750,8 @@ export const handleCommentFromSocket = (data) => {
     note = quote ? `Comment added: “${quote}”` : 'Comment added'
   }
   markRemoteUpdate(sid, {
-    ...(data.full_name && !Number(data.is_anonymous)
-      ? {by: 'user', name: data.full_name}
-      : {by: 'other'}),
+    // Two anonymous visitors share no uid to tell them apart
+    ...commentBy(data, sameUser && data.uid != null),
     action: 'comment',
     notes: [note],
   })
@@ -734,12 +759,13 @@ export const handleCommentFromSocket = (data) => {
 
 /**
  * A bulk status change this tab sent has been written: the bulk bar stops waiting once all of its
- * requests have completed. Other tabs follow the change through segments_updated.
+ * requests have completed. The request_id names the request, so two bulks in flight are each
+ * settled by their own completions. Other tabs follow the change through segments_updated.
  */
 export const handleBulkActionCompleted = (event) => {
   if (!isForOpenChunk(event)) return
   if (event.action !== 'bulk_status_change') return
-  if (hasOwnOrigin(event.origin)) recordOwnBulkCompletion()
+  if (hasOwnOrigin(event.origin)) recordOwnBulkCompletionOf(event.request_id)
 }
 
 // Leaving a segment, or the save that follows, is when a held-back state can be applied

@@ -48,6 +48,7 @@ describe('qualityReportSync', () => {
       enableMultiDomainApi: false,
       id_job: '72',
       password: 'jobpwd',
+      first_job_segment: undefined,
     }
     reportRequests = 0
     segmentRequests = []
@@ -115,6 +116,31 @@ describe('qualityReportSync', () => {
     expect(
       screen.queryByText('This report has changed'),
     ).not.toBeInTheDocument()
+  })
+
+  test('a change to another chunk of the job reloads nothing', async () => {
+    config.first_job_segment = '100'
+
+    handleQualityReportEvent(event({job_first_segment: 500}))
+    await settle()
+
+    expect(reportRequests).toBe(0)
+  })
+
+  test('a change to the chunk of this report reloads it', async () => {
+    config.first_job_segment = '100'
+
+    handleQualityReportEvent(event())
+    await settle()
+
+    expect(reportRequests).toBe(1)
+  })
+
+  test('a page config without the chunk keeps every change to the job', async () => {
+    handleQualityReportEvent(event({job_first_segment: 500}))
+    await settle()
+
+    expect(reportRequests).toBe(1)
   })
 
   test('a second burst keeps a single notice on screen', async () => {

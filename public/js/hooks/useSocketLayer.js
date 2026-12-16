@@ -9,7 +9,12 @@ const STATELESS_EVENTS = new Set([
   'segments_updated',
   'segment_issues_updated',
   'bulk_action_completed',
+  'job_room_revoked',
 ])
+
+// The reason socket.io gives when the server closed the socket: the client does not reconnect by
+// itself after it
+const SERVER_DISCONNECT = 'io server disconnect'
 
 export const ConnectionStates = {
   CONNECTING: 'CONNECTING',
@@ -36,6 +41,9 @@ const useSocketLayer = (
   // Set when the connection drops: the retry timer clears retryingInterval before it reconnects, so
   // that ref cannot tell a reconnection from the first connection
   const wasDisconnected = useRef(false)
+  // Set when the server revoked the job room, or closed the socket, which it does right after: the
+  // next token tells whether the page password still opens the job
+  const jobRoomRevoked = useRef(false)
 
   const dispatchEventNotification = (type, payload) => {
     const event = new CustomEvent(type, {detail: payload})
@@ -45,6 +53,13 @@ const useSocketLayer = (
   const connect = () => {
     getSocketAuthToken({jobId: options.jobId, jobPassword: options.jobPassword})
       .then((response) => {
+        if (jobRoomRevoked.current) {
+          jobRoomRevoked.current = false
+          // Once per revocation: the socket still connects, with its user room only
+          if (options.jobId && options.jobPassword && !response.jobRoom) {
+            eventHandlers['job_room_lost']?.()
+          }
+        }
         connectUnderlyingSocket({
           'x-token': response.token,
           'x-uuid': options.uuidV4,
@@ -100,7 +115,8 @@ const useSocketLayer = (
 
     // CLIENT CODE: The server has forcefully disconnected the socket with socket.disconnect(),
     // the client will not try to reconnect and, you need to manually call socket.connect().
-    socket.on('disconnect', function () {
+    socket.on('disconnect', function (reason) {
+      if (reason === SERVER_DISCONNECT) jobRoomRevoked.current = true
       reconnect()
     })
 
@@ -129,6 +145,8 @@ const useSocketLayer = (
       try {
         const parsedData = event.data // Parse the incoming JSON message
         const {_type: eventIdentifier} = parsedData // Extract event identifier and data
+        if (eventIdentifier === 'job_room_revoked')
+          jobRoomRevoked.current = true
 
         if (!STATELESS_EVENTS.has(eventIdentifier)) {
           setEventData((prevData) => ({

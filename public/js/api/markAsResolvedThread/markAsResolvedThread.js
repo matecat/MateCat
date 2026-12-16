@@ -26,6 +26,9 @@ export const markAsResolvedThread = async ({
     username,
     password,
     is_anonymous: isAnonymous,
+    // Names this tab in the comment socket echo. The comment endpoints read this parameter, not the
+    // X-Client-Id header; it goes in the body of a POST, never in a query string
+    id_client: config.id_client,
   }
   const formData = new FormData()
 

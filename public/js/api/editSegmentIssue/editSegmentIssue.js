@@ -19,11 +19,7 @@ export const editSegmentIssue = async ({
   password = config.currentPassword,
 }) => {
   // No revision_number: the phase is derived server side from this password.
-  const dataParams = {
-    ...issueDetails,
-    // Names this tab in the segment_issues_updated echo
-    ...(config.id_client && {client_id: config.id_client}),
-  }
+  const dataParams = {...issueDetails}
   const formData = new FormData()
 
   Object.keys(dataParams).forEach((key) => {
@@ -35,6 +31,8 @@ export const editSegmentIssue = async ({
     {
       method: 'POST',
       credentials: 'include',
+      // Names this tab in the socket echo of the change
+      ...(config.id_client && {headers: {'X-Client-Id': config.id_client}}),
       body: formData,
     },
   )

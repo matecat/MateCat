@@ -100,6 +100,18 @@ describe('SocketListener', () => {
     expect(UserActions.forceReload).toHaveBeenCalledTimes(1)
   })
 
+  test('job_room_lost tells the user the link changed, until the page is reloaded', () => {
+    eventHandlers.job_room_lost()
+
+    expect(CatToolActions.addNotification).toHaveBeenCalledWith(
+      expect.objectContaining({
+        uid: 'job-room-lost',
+        title: 'Live updates stopped',
+        autoDismiss: false,
+      }),
+    )
+  })
+
   test('quota_exceeded shows the lara quota exceeded warning', () => {
     eventHandlers.quota_exceeded()
 

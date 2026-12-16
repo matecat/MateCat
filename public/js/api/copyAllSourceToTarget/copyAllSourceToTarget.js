@@ -16,8 +16,6 @@ export const copyAllSourceToTarget = async ({
   const paramsData = {
     id_job: idJob,
     password: password,
-    // Names this tab in the segments_updated echo
-    client_id: config.id_client,
   }
   const formData = new FormData()
 
@@ -30,6 +28,8 @@ export const copyAllSourceToTarget = async ({
       method: 'POST',
       body: formData,
       credentials: 'include',
+      // Names this tab in the socket echo of the change
+      ...(config.id_client && {headers: {'X-Client-Id': config.id_client}}),
     },
   )
 

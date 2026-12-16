@@ -1819,6 +1819,7 @@ describe('SegmentActions bulk approve/translate', () => {
       ids.slice(0, 100),
       ids.slice(100),
     ])
+    expect(approveSegments.mock.calls[0][1].requestId).toMatch(/^[\w-]+$/)
   })
 
   test('translateFilteredSegments sends every selected segment, in chunks of 100', async () => {
@@ -1830,6 +1831,7 @@ describe('SegmentActions bulk approve/translate', () => {
       ids.slice(100, 200),
       ids.slice(200),
     ])
+    expect(translateSegments.mock.calls[0][1].requestId).toMatch(/^[\w-]+$/)
   })
 
   test('a bulk change lists, in one warning, the segments every chunk left unchanged', async () => {
@@ -2364,6 +2366,24 @@ describe('expectBulkStatusChange', () => {
 
     await expect(second).resolves.toBe(false)
     expect(firstDone).toBeNull()
+  })
+
+  it('sends each request of 100 segments with its own request id', async () => {
+    setSocketReady(true)
+    const segments = Array.from({length: 150}, (_, i) => i + 1)
+    const requestIds = []
+
+    await SegmentActions.changeFilteredSegmentsStatus(
+      segments,
+      (chunk, requestId) => {
+        requestIds.push(requestId)
+        return Promise.resolve({unchangeble_segments: []})
+      },
+    )
+
+    expect(requestIds).toHaveLength(2)
+    requestIds.forEach((id) => expect(id).toMatch(/^[A-Za-z0-9-]{1,64}$/))
+    expect(requestIds[0]).not.toBe(requestIds[1])
   })
 
   it('does not wait without a socket, so the bulk bar reads the segments again', async () => {

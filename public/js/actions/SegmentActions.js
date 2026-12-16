@@ -37,6 +37,7 @@ import {
   changedSinceBulkStarted,
   expectOwnBulkCompletions,
   markBulkStarted,
+  newBulkRequestId,
   recordOwnBulkCompletion,
 } from '../sse/segmentSyncState'
 import {
@@ -1493,21 +1494,22 @@ const SegmentActions = {
   approveFilteredSegments: function (segmentsArray, waiter) {
     return SegmentActions.changeFilteredSegmentsStatus(
       segmentsArray,
-      approveSegments,
+      (segments, requestId) => approveSegments(segments, {requestId}),
       waiter,
     )
   },
   translateFilteredSegments: function (segmentsArray, waiter) {
     return SegmentActions.changeFilteredSegmentsStatus(
       segmentsArray,
-      translateSegments,
+      (segments, requestId) => translateSegments(segments, {requestId}),
       waiter,
     )
   },
   /**
    * Sends the bulk status change in chunks, one after the other, and reports once, at the end, every
    * segment the server left unchanged. `waiter` is the one expectBulkStatusChange returned for it
-   * (`promise.waiter`), so a refusal or failure settles this bulk and not the oldest one.
+   * (`promise.waiter`), so a refusal or failure settles this bulk and not the oldest one. `request`
+   * gets each chunk with the request_id to send with it.
    *
    * @returns {Promise<Array>} the ids of the segments the server did not change
    */
@@ -1520,7 +1522,8 @@ const SegmentActions = {
     try {
       for (let i = 0; i < segmentsArray.length; i += BULK_STATUS_CHUNK_SIZE) {
         const chunk = segmentsArray.slice(i, i + BULK_STATUS_CHUNK_SIZE)
-        const response = await request(chunk)
+        // Each request has its own id: its bulk_action_completed sends it back
+        const response = await request(chunk, newBulkRequestId(waiter))
         const refused = response?.unchangeble_segments ?? []
         unchangeable.push(...refused)
         // The server enqueues no work for a chunk it refused whole, so no completion will come
