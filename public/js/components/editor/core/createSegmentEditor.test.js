@@ -111,6 +111,17 @@ describe('api', () => {
     expect(editor.getValue()).toBe('&lt;x id="1"/&gt; &amp; °')
   })
 
+  test('insertText puts a CRLF as one line break, the caret after it', () => {
+    const empty = mount('')
+    empty.insertText('a\r\nb')
+    expect(empty.getValue()).toBe('a##$_0A$##b')
+    const editor = mount('xy')
+    caret(editor, 1)
+    editor.insertText('a\r\nb')
+    editor.insertText('!')
+    expect(editor.getValue()).toBe('xa##$_0A$##b!y')
+  })
+
   test('a click on a chip selects the tag and reports it', () => {
     const events = []
     const editor = mount('a<g id="3">b</g>', {

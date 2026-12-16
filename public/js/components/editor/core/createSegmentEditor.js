@@ -142,8 +142,9 @@ export const createSegmentEditor = ({
     },
     /** The selection as a segment string and as plain text without tags. */
     getSelection: () => selectionText(view.state),
-    /** Inserts plain text at the selection: markup in it stays text. */
-    insertText: (text) => replaceSelection({text, tags: []}),
+    /** Inserts plain text at the selection: markup in it stays text, CRLF and CR are line breaks. */
+    insertText: (text) =>
+      replaceSelection({text: text.replace(/\r\n?/g, '\n'), tags: []}),
     /** Inserts a segment string at the selection: its tags become tags. */
     insertRaw: (raw) => replaceSelection(toDoc(raw)),
     destroy: () => view.destroy(),
