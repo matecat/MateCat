@@ -95,12 +95,17 @@ const plainDragText = EditorView.clipboardOutputFilter.of(
 )
 
 const dragHandlers = () => {
-  let dragged = null // the range dragged out of this editor: a drop back into it moves it
+  let dragged = null // what was dragged out of this editor: a drop back into it moves it
   return EditorView.domEventHandlers({
     dragstart(event, view) {
       const slice = clipboardSlice(view.state)
       if (!slice || !event.dataTransfer) return false
-      dragged = {from: slice.from, to: slice.to}
+      dragged = {
+        from: slice.from,
+        to: slice.to,
+        raw: slice.raw,
+        doc: view.state.doc,
+      }
       event.dataTransfer.setData(
         'text/html',
         segmentClipboardHtml({raw: slice.raw, text: slice.plain}),
@@ -124,9 +129,16 @@ const dragHandlers = () => {
       // Nothing may be dropped onto a tag.
       if (event.target.closest?.(TAG_SELECTOR) || tagAround(view.state, pos))
         return true
-      const move = source && !(event.altKey || event.ctrlKey)
+      // A segment changed during the drag no longer has the dragged range: copy it instead.
+      const move =
+        source &&
+        source.doc === view.state.doc &&
+        !(event.altKey || event.ctrlKey)
       if (move && pos >= source.from && pos <= source.to) return true
-      const content = transferContent(event.dataTransfer)
+      // Our own slice is taken as dragged: the clipboard format does not carry every tag.
+      const content = source
+        ? toDoc(source.raw)
+        : transferContent(event.dataTransfer)
       if (!content.text) return true
       if (move) {
         // Delete and insert in one transaction: one undo step.
