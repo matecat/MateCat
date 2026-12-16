@@ -96,6 +96,30 @@ describe('glossary click', () => {
     view.destroy()
   })
 
+  test('clicking the second of two touching terms opens the second', () => {
+    const view = mount([
+      {
+        from: 0,
+        to: 5,
+        className: 'glossaryItem',
+        data: {type: 'glossary', sid: '9', termId: 1},
+      },
+      {
+        from: 5,
+        to: 10,
+        className: 'glossaryItem',
+        data: {type: 'glossary', sid: '9', termId: 2},
+      },
+    ])
+    view.contentDOM.querySelectorAll('.glossaryItem')[1].click()
+    expect(mockHighlightGlossaryTerm).toHaveBeenCalledWith({
+      sid: '9',
+      termId: 2,
+      type: 'glossary',
+    })
+    view.destroy()
+  })
+
   test('clicking plain text, or a term with no entry, opens nothing', () => {
     const view = mount([
       {

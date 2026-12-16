@@ -22,8 +22,8 @@ const byClassAndText = (className, text) => (_, element) =>
   element.classList.contains(className) && element.textContent === text
 
 describe('SegmentView line breaks', () => {
-  const lineBreaks = (segment) => {
-    const {container} = render(<SegmentView segment={segment} />)
+  const lineBreaks = (segment, props) => {
+    const {container} = render(<SegmentView segment={segment} {...props} />)
     // eslint-disable-next-line testing-library/no-node-access, testing-library/no-container -- a <br> has no role or text to query by
     return container.querySelectorAll('br').length
   }
@@ -35,6 +35,12 @@ describe('SegmentView line breaks', () => {
   test('a CRLF is one line break, and so is a lone carriage return', () => {
     expect(lineBreaks('one##$_0D$####$_0A$##two')).toBe(1)
     expect(lineBreaks('one##$_0D$##two')).toBe(1)
+  })
+
+  test('a CRLF split by a diff or a mark is still one line break', () => {
+    const crlf = 'a##$_0D$####$_0A$##b'
+    expect(lineBreaks(crlf, {compareTo: 'a##$_0D$##b'})).toBe(1)
+    expect(lineBreaks(crlf, {marks: [{start: 1, end: 2}]})).toBe(1)
   })
 
   test('a segment without line feeds stays on one line', () => {

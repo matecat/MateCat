@@ -69,12 +69,16 @@ const boundaryOffset = (root, container, offset, side) => {
   return count
 }
 
+const firstToken = (token) =>
+  token?.type === 'mark' ? firstToken(token.tokens[0]) : token
+
 // A line feed shows its mark and then breaks the line, as the editors do. A carriage return (a chip, as in the editor)
-// breaks the line too, unless a line feed follows it (CRLF): that is one break.
-const breaksLine = (tokens, i) =>
-  tokens[i].type === 'tag' &&
-  (tokens[i].name === 'lineFeed' ||
-    (tokens[i].name === 'carriageReturn' && tokens[i + 1]?.name !== 'lineFeed'))
+// breaks the line too, unless a line feed follows it (CRLF): that is one break. `renderTokens` gets the token after its
+// group, so a CRLF split by a mark or a diff boundary still breaks once.
+const breaksLine = (token, next) =>
+  token.type === 'tag' &&
+  (token.name === 'lineFeed' ||
+    (token.name === 'carriageReturn' && firstToken(next)?.name !== 'lineFeed'))
 
 // The mark of a special character (utils/segmentText/specialChars.js), as the editor draws it: the character stays in
 // the text, so offsets and copies count it as the character it is, and the drawing is child elements with no text.
@@ -125,24 +129,25 @@ const renderText = (text, key, options) => {
   )
 }
 
-const renderTokens = (tokens, options) =>
-  tokens.map((token, i) =>
-    breaksLine(tokens, i) ? (
+const renderTokens = (tokens, options, after) =>
+  tokens.map((token, i) => {
+    const next = i + 1 < tokens.length ? tokens[i + 1] : after
+    return breaksLine(token, next) ? (
       <React.Fragment key={i}>
-        {renderToken(token, i, options)}
+        {renderToken(token, i, options, next)}
         <br />
       </React.Fragment>
     ) : (
-      renderToken(token, i, options)
-    ),
-  )
+      renderToken(token, i, options, next)
+    )
+  })
 
-const renderToken = (token, i, options) => {
+const renderToken = (token, i, options, next) => {
   if (token.type === 'text') return renderText(token.text, i, options)
   if (token.type === 'mark') {
     return (
       <mark key={i} className={token.className}>
-        {renderTokens(token.tokens, options)}
+        {renderTokens(token.tokens, options, next)}
       </mark>
     )
   }
@@ -253,15 +258,16 @@ const SegmentView = ({
       )
     }
     return diffTokens(tokenize(compareTo, {isRtl}), tokens).map(
-      ({op, tokens: chunk}, i) => {
+      ({op, tokens: chunk}, i, chunks) => {
         const diffClass = DIFF_CLASS[op]
+        const after = chunks[i + 1]?.tokens[0]
         return diffClass ? (
           <span key={i} className={diffClass}>
-            {renderTokens(chunk, options)}
+            {renderTokens(chunk, options, after)}
           </span>
         ) : (
           <React.Fragment key={i}>
-            {renderTokens(chunk, options)}
+            {renderTokens(chunk, options, after)}
           </React.Fragment>
         )
       },
