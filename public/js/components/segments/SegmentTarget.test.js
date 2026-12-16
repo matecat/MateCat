@@ -240,6 +240,22 @@ describe('SegmentTarget', () => {
       ).toBeInTheDocument()
     })
 
+    test('does not render the target toolbar on a locked segment', () => {
+      renderTarget({
+        segment: buildSegment({locked: true}),
+      })
+      expect(
+        screen.queryByTestId('segment-target-toolbar'),
+      ).not.toBeInTheDocument()
+    })
+
+    test('renders the target toolbar on a locked segment the user unlocked', () => {
+      renderTarget({
+        segment: buildSegment({locked: true, unlocked: true}),
+      })
+      expect(screen.getByTestId('segment-target-toolbar')).toBeInTheDocument()
+    })
+
     test('passes a well-formed qrLink and issue count to the toolbar', () => {
       renderTarget({
         segment: buildSegment({
