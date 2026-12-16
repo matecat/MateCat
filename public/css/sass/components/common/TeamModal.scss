@@ -54,6 +54,11 @@
     }
   }
 
+  // Hovering a label also puts its input in :hover: keep the border for the input itself
+  .team-form-field:has(> label:hover) .team-form-input:not(:focus) {
+    border-color: transparent;
+  }
+
   .team-name-error {
     margin: 0;
     color: colors.$redDefault;
