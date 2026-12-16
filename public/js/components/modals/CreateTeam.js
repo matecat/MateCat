@@ -1,4 +1,10 @@
-import React, {useCallback, useContext, useState} from 'react'
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from 'react'
 import {
   EmailsBadge,
   SPECIALS_SEPARATORS,
@@ -46,9 +52,15 @@ export const CreateTeam = () => {
     emailsCollection.some((email) => !EMAIL_PATTERN.test(email))
 
   // Enter on a button runs that button (Cancel must not create the team)
+  // Closing the modal drops a creation that Enter queued but did not start yet
+  const enterTimeoutRef = useRef()
+  useEffect(() => () => clearTimeout(enterTimeoutRef.current), [])
+
   const handleEnterKey = ({key, target}) => {
-    if (key === 'Enter' && !isDisabledCreation && !target.closest?.('button'))
-      setTimeout(() => sendCreate(), 100)
+    if (key === 'Enter' && !isDisabledCreation && !target.closest?.('button')) {
+      clearTimeout(enterTimeoutRef.current)
+      enterTimeoutRef.current = setTimeout(() => sendCreate(), 100)
+    }
   }
 
   return (

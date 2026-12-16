@@ -1,4 +1,10 @@
-import React, {useCallback, useContext, useEffect, useState} from 'react'
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from 'react'
 import PropTypes from 'prop-types'
 import CommonUtils from '../../utils/commonUtils'
 import TEXT_UTILS from '../../utils/textUtils'
@@ -30,6 +36,8 @@ export const ModifyTeam = ({team}) => {
   const [teamState, setTeamState] = useState(team)
   const [teamName, setTeamName] = useState(teamState.get('name'))
   const [isModifyingName, setIsModifyingName] = useState(false)
+  const editNameButtonRef = useRef()
+  const wasModifyingNameRef = useRef(false)
   const [nameError, setNameError] = useState(null)
   const [emailsCollection, setEmailsCollection] = useState([])
   const [searchMember, setSearchMember] = useState('')
@@ -217,6 +225,19 @@ export const ModifyTeam = ({team}) => {
     setIsModifyingName(false)
   }
 
+  // Closing the editor unmounts the focused control: give focus back to the pencil, unless the
+  // user has already moved it somewhere else
+  useEffect(() => {
+    if (
+      wasModifyingNameRef.current &&
+      !isModifyingName &&
+      (!document.activeElement || document.activeElement === document.body)
+    ) {
+      editNameButtonRef.current?.focus()
+    }
+    wasModifyingNameRef.current = isModifyingName
+  }, [isModifyingName])
+
   const cancelTeamName = () => {
     setIsModifyingName(false)
     setNameError(null)
@@ -261,9 +282,15 @@ export const ModifyTeam = ({team}) => {
     emailsCollection.every((email) => EMAIL_PATTERN.test(email))
 
   // Enter on a button runs that button (Done or Clear search must not send the invitations)
+  // Closing the modal drops invitations that Enter queued but did not send yet
+  const enterTimeoutRef = useRef()
+  useEffect(() => () => clearTimeout(enterTimeoutRef.current), [])
+
   const handleEnterKey = ({key, target}) => {
-    if (key === 'Enter' && isValidEmails && !target.closest?.('button'))
-      setTimeout(() => inviteMembers(), 100)
+    if (key === 'Enter' && isValidEmails && !target.closest?.('button')) {
+      clearTimeout(enterTimeoutRef.current)
+      enterTimeoutRef.current = setTimeout(() => inviteMembers(), 100)
+    }
   }
 
   const handleNameKeyDown = (e) => {
@@ -327,6 +354,7 @@ export const ModifyTeam = ({team}) => {
                 <div key="view" className="team-name-view">
                   <span className="team-name-value">{teamName}</span>
                   <Button
+                    ref={editNameButtonRef}
                     className="team-name-edit-button"
                     mode={BUTTON_MODE.GHOST}
                     size={BUTTON_SIZE.ICON_XSMALL}

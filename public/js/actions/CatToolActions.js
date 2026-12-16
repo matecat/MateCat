@@ -120,6 +120,8 @@ let CatToolActions = {
     var props = {
       feedback: feedback,
       revisionNumber: revisionNumber,
+      // A click outside would drop the unsent feedback, or close the modal while it is sending
+      closeOnOutsideClick: false,
       onCloseCallback: function () {
         CommonUtils.addInSessionStorage('feedback-modal', 1, 'feedback-modal')
       },

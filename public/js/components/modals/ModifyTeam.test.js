@@ -158,6 +158,15 @@ test('the cancel button restores the original name without saving', () => {
   expect(screen.queryByLabelText('Team name')).not.toBeInTheDocument()
 })
 
+test('closing the name editor gives focus back to the pencil', () => {
+  renderModifyTeam()
+
+  startEditingName()
+  fireEvent.click(screen.getByRole('button', {name: 'Cancel name change'}))
+
+  expect(screen.getByRole('button', {name: 'Edit team name'})).toHaveFocus()
+})
+
 test('pressing Escape restores the original name without saving', () => {
   renderModifyTeam()
 

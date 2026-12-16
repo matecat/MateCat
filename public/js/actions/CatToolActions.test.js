@@ -449,6 +449,19 @@ describe('CatToolActions simple dispatch methods', () => {
   })
 })
 
+describe('CatToolActions.openFeedbackModal', () => {
+  test('opens the feedback modal so a click outside cannot close it', () => {
+    CatToolActions.openFeedbackModal(null, 1)
+
+    expect(ModalsActions.showModalComponent).toHaveBeenCalledWith(
+      'RevisionFeedback',
+      expect.objectContaining({revisionNumber: 1, closeOnOutsideClick: false}),
+      'Leave your feedback',
+      {width: '560px'},
+    )
+  })
+})
+
 describe('CatToolActions.retrieveJobKeys', () => {
   beforeEach(() => {
     global.config = {id_job: 2}

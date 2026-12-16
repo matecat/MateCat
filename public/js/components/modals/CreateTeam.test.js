@@ -178,3 +178,24 @@ test('pressing Enter on Cancel does not create the team', async () => {
 
   expect(ManageActions.createTeam).not.toHaveBeenCalled()
 })
+
+test('closing the modal right after Enter does not create the team', async () => {
+  const {unmount} = renderCreateTeam({
+    user: {first_name: 'John', last_name: 'Doe', email: 'john@doe.com'},
+    metadata: null,
+  })
+
+  const nameInput = screen.getByPlaceholderText('Enter a team name')
+  fireEvent.change(nameInput, {target: {value: 'My Team'}})
+  fireEvent.click(screen.getByTestId('emails-badge-mock'))
+
+  jest.useFakeTimers()
+  fireEvent.keyDown(nameInput, {key: 'Enter'})
+  unmount()
+  await act(async () => {
+    jest.advanceTimersByTime(100)
+  })
+  jest.useRealTimers()
+
+  expect(ManageActions.createTeam).not.toHaveBeenCalled()
+})
