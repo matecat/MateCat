@@ -197,6 +197,22 @@ describe('drag and drop (resolveDrop)', () => {
     expect(editor.getValue()).toBe('a<x id="1"/>bcd')
   })
 
+  test('a move keeps a tag the clipboard format does not carry', () => {
+    const editor = mount('<bpt id="1">bcd')
+    const dataTransfer = dragOut(editor, 0, 12)
+    dropAt(editor, 14, {dataTransfer})
+    expect(editor.getValue()).toBe('bc<bpt id="1">d')
+    expect(tagsOf(editor)).toEqual([{from: 2, to: 14}])
+  })
+
+  test('a drag whose segment changed before the drop is copied, not moved', () => {
+    const editor = mount('abcd')
+    const dataTransfer = dragOut(editor, 0, 2)
+    editor.setValue('x')
+    dropAt(editor, 1, {dataTransfer})
+    expect(editor.getValue()).toBe('xab')
+  })
+
   test.each([['altKey'], ['ctrlKey']])(
     'a drag with %s copies instead of moving',
     (key) => {
