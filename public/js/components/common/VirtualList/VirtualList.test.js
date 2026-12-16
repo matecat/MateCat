@@ -213,6 +213,16 @@ describe('VirtualList', () => {
       expect(ref.current.scrollTop).toBe(44)
     })
 
+    test('keeps the offset when the target is cleared before the scroll runs', () => {
+      const {ref, rerender} = renderList({
+        scrollToIndex: {value: 10, align: 'start', offset: 56},
+      })
+      act(() => jest.advanceTimersByTime(50))
+      rerender({scrollToIndex: {}})
+      settle()
+      expect(ref.current.scrollTop).toBe(444)
+    })
+
     test('never scrolls above the top of the list', () => {
       const {ref} = renderList({
         scrollToIndex: {value: 0, align: 'start', offset: 56},
