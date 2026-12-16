@@ -4,11 +4,8 @@ import {SettingsPanelContext} from '../../SettingsPanelContext'
 import InfoIcon from '../../../../../img/icons/InfoIcon'
 import {Button, BUTTON_SIZE} from '../../../common/Button/Button'
 import Trash from '../../../../../img/icons/Trash'
-import {
-  Checkbox,
-  CHECKBOX_SIZE,
-  CHECKBOX_STATE,
-} from '../../../common/Checkbox'
+import {Checkbox, CHECKBOX_SIZE, CHECKBOX_STATE} from '../../../common/Checkbox'
+import {htmlToReact} from '../../../../utils/htmlToReact'
 
 export const MTRow = ({row, deleteMT, onCheckboxClick}) => {
   const {currentProjectTemplate} = useContext(SettingsPanelContext)
@@ -36,15 +33,6 @@ export const MTRow = ({row, deleteMT, onCheckboxClick}) => {
         {row.engine_type === 'MMTLite' && (
           <a
             href="https://guides.matecat.com/default-machine-translation-engine"
-            target="_blank"
-            rel="noreferrer"
-          >
-            <InfoIcon size={16} />
-          </a>
-        )}
-        {row.engine_type === 'MMT' && (
-          <a
-            href="https://guides.matecat.com/modernmt-mmt-plug-in"
             target="_blank"
             rel="noreferrer"
           >
@@ -79,16 +67,9 @@ export const MTRow = ({row, deleteMT, onCheckboxClick}) => {
           </a>
         )}
       </div>
-      <div
-        className="settings-panel-mt-row-description"
-        {...(typeof row.description === 'string'
-          ? {
-              dangerouslySetInnerHTML: {
-                __html: row.description,
-              },
-            }
-          : {children: row.description})}
-      ></div>
+      <div className="settings-panel-mt-row-description">
+        {htmlToReact(row.description)}
+      </div>
       {!row.default && !config.is_cattool && (
         <div>
           <Button

@@ -1,0 +1,40 @@
+@use 'tokens/colors';
+@use 'commons/variables';
+
+.banner {
+  padding: 8px 12px;
+  border-radius: variables.$border-radius-default;
+
+  p {
+    margin: 0;
+  }
+
+  p + p {
+    margin-top: 4px;
+  }
+
+  a {
+    color: inherit;
+    font-weight: variables.$font-weight-bold;
+    cursor: pointer;
+
+    &:hover {
+      color: inherit;
+      text-decoration: underline;
+    }
+  }
+}
+
+.bannerError {
+  background-color: variables.$notification-error;
+  color: colors.$white;
+}
+
+.bannerWarning {
+  background-color: colors.$orange200;
+  color: colors.$black;
+}
+
+.bannerNote {
+  font-style: italic;
+}

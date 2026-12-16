@@ -144,19 +144,25 @@ header {
       max-height: 600px;
       overflow: auto;
       .popover-comments-container {
-        padding: 8px 0;
+        padding: 16px 0;
         display: flex;
         flex-direction: column;
         gap: 4px;
       }
+      // Laid out like a comment in the segment comments panel: author in
+      // bold with the role in grey, the date, then the text, all left aligned.
       .popover-comments-item {
         display: flex;
         flex-direction: column;
-        gap: 8px;
+        gap: 4px;
         padding: 8px;
+        text-align: left;
         border-radius: variables.$border-radius-default;
         background-color: #{rgba(colors.$grey75, 0.5)};
+        border: 1px solid colors.$grey100;
+
         &.resolved {
+          border-color: colors.$green200;
           background-color: #{rgba(colors.$green300, 0.15)};
           &:hover {
             background-color: #{rgba(colors.$green300, 0.25)};
@@ -171,17 +177,43 @@ header {
         flex-direction: column;
         justify-content: flex-start;
         align-items: flex-start;
-        gap: 4px;
+        gap: 2px;
         font-size: variables.$font-size-xsmall;
-        font-weight: 600;
-        margin-bottom: 4px;
         color: colors.$grey1300;
       }
       .popover-comments-item-name {
         color: colors.$grey600;
+        font-size: 12px;
+        font-weight: variables.$font-weight-bold;
+        text-transform: uppercase;
       }
-      .popover-comments-item .popover-comments-item-text {
-        padding: 4px;
+      .popover-comments-item-author {
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-weight: variables.$font-weight-bold;
+      }
+      .popover-comments-item-role {
+        color: colors.$grey600;
+        font-weight: variables.$font-weight-regular;
+      }
+      .popover-comments-item-date {
+        color: colors.$grey600;
+        font-size: 12px;
+        font-style: italic;
+        font-weight: variables.$font-weight-regular;
+      }
+      .popover-comments-item .popover-comments-item-text p {
+        margin: 4px 0 0;
+        color: colors.$grey1300;
+        font-size: variables.$font-size-xsmall;
+        word-wrap: break-word;
+      }
+      .popover-comments-item-footer {
+        display: flex;
+        justify-content: center;
+        margin-top: 4px;
       }
     }
   }

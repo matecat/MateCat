@@ -126,12 +126,11 @@ jest.mock('./SegmentsCommentsIcon', () => () => (
 ))
 jest.mock('./SegmentCommentsContainer', () => () => null)
 // Captures the props it receives so openRevisionPanel's effect on selectedTextObj
-// can be verified without asserting on ReviewExtendedPanel's own internals.
-const mockReviewExtendedPanel = jest.fn(() => null)
-jest.mock(
-  '../review_extended/ReviewExtendedPanel',
-  () => (props) => mockReviewExtendedPanel(props),
-)
+// can be verified without asserting on ReviewIssuesPanel's own internals.
+const mockReviewIssuesPanel = jest.fn(() => null)
+jest.mock('./ReviewIssues', () => ({
+  ReviewIssuesPanel: (props) => mockReviewIssuesPanel(props),
+}))
 jest.mock('../review/TranslationIssuesSideButton', () => () => (
   <div data-testid="translation-issues-side-button" />
 ))
