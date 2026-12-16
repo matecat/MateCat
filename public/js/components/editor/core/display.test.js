@@ -103,6 +103,13 @@ describe('invisible characters (display only)', () => {
     expect(editor.view.contentDOM.querySelectorAll('.cm-tab')).toHaveLength(1)
     expect(editor.getValue()).toBe('a\u200eb##$_09$##c')
   })
+
+  test('a zero-width joiner inside an emoji sequence is not marked, so the emoji stays whole', () => {
+    const editor = mount('\u{1F469}\u200d\u{1F4BB} a\u200db')
+    const marks = editor.view.contentDOM.querySelectorAll('.special-char-zwj')
+    expect(marks).toHaveLength(1)
+    expect(editor.view.contentDOM).toHaveTextContent('\u{1F469}\u200d\u{1F4BB}')
+  })
 })
 
 describe('line breaks (display only)', () => {

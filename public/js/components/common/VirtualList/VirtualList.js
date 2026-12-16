@@ -23,11 +23,17 @@ const VirtualList = forwardRef(
   ) => {
     // A start-aligned scroll to an index stops `offset` pixels short of the
     // row (the sticky bar above the list covers that much); other alignments
-    // land exactly on it.
-    const scrollPaddingStart =
-      !scrollToIndex?.align || scrollToIndex.align === 'start'
-        ? (scrollToIndex?.offset ?? 0)
-        : 0
+    // land exactly on it. The virtualizer reads the padding again on every
+    // frame of the scroll, so it is kept for the last command: clearing
+    // scrollToIndex while the scroll is pending must not drop the offset.
+    const scrollPaddingStartRef = useRef(0)
+    if (typeof scrollToIndex?.value === 'number') {
+      scrollPaddingStartRef.current =
+        !scrollToIndex.align || scrollToIndex.align === 'start'
+          ? (scrollToIndex.offset ?? 0)
+          : 0
+    }
+    const scrollPaddingStart = scrollPaddingStartRef.current
 
     const virtualizer = useVirtualizer({
       count: items.length,

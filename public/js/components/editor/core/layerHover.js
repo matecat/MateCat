@@ -2,6 +2,7 @@
 // pointer crosses the gap into it and stays there (its buttons can be used), closed a moment after the pointer has left
 // both. The host renders the content; this only decides when it shows and where the pointer is.
 import {ViewPlugin} from '@codemirror/view'
+import {isEqual} from 'lodash'
 import {LAYER_ATTRIBUTE, isLayerHidden, layerRangesAt, layers} from './layers'
 
 export const HOVER_TIME = 300
@@ -59,7 +60,10 @@ export const layerHover = ({
         if (!hovered) return
         const key = keyOf(hovered.ranges)
         if (key === this.key) {
+          // Back on its mark: another mark hovered on the way shows nothing.
           clearTimeout(this.hideTimer)
+          clearTimeout(this.showTimer)
+          this.pendingKey = null
           return
         }
         if (key === this.pendingKey) return
@@ -98,6 +102,7 @@ export const layerHover = ({
         })
         if (!shown) return
         this.key = key
+        this.ranges = ranges
         this.shown = shown
         shown.dom.addEventListener('mouseenter', () =>
           clearTimeout(this.hideTimer),
@@ -124,6 +129,11 @@ export const layerHover = ({
       }
 
       update(update) {
+        // The ranges a pending tooltip would show have moved: it waits for the pointer to rest again.
+        if (update.docChanged) {
+          clearTimeout(this.showTimer)
+          this.pendingKey = null
+        }
         if (!this.shown) return
         // The text under it changed, or the range it explains is gone (an ignored warning): it explains nothing now.
         if (
@@ -139,12 +149,16 @@ export const layerHover = ({
         }
       }
 
+      // Every range it explains is still there, explaining the same thing.
       stillThere(state) {
-        const [first] = this.key.split(' ')
-        const [name, span] = first.split(':')
-        const [from, to] = span.split('-').map(Number)
-        return layerRangesAt(state, from).some(
-          (r) => r.name === name && r.from === from && r.to === to,
+        return this.ranges.every(({name, from, to, data}) =>
+          layerRangesAt(state, from).some(
+            (r) =>
+              r.name === name &&
+              r.from === from &&
+              r.to === to &&
+              isEqual(r.data, data),
+          ),
         )
       }
 
