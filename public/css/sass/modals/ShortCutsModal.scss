@@ -23,13 +23,13 @@
     max-height: 60vh;
     overflow-y: auto;
     outline: none;
+    padding-right: 8px;
   }
 
   .shortcut-list {
     display: flex;
     flex-direction: column;
     gap: 4px;
-    margin-right: 15px;
 
     h4 {
       margin: 0;
