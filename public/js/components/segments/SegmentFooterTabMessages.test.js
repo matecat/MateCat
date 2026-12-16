@@ -59,6 +59,32 @@ describe('the segmentNotes seam', () => {
     expect(screen.queryByText('internal remark')).not.toBeInTheDocument()
     expect(screen.getByText('keep me')).toBeInTheDocument()
   })
+
+  test('a plugin replacing getMetadataNotes never receives hidden metadata', () => {
+    // The translated plugin renders jsont2 metadata with its own
+    // getMetadataNotes, listing every key it is given.
+    segmentNotes.getMetadataNotes = ({metadata}) => (
+      <div key="plugin-metadata">
+        {metadata.map(({meta_key, meta_value}) => (
+          <span key={meta_key}>{`${meta_key}=${meta_value}`}</span>
+        ))}
+      </div>
+    )
+
+    renderComponent({
+      metadata: [
+        {meta_key: 'resname', meta_value: 'data-node-path=/content/page'},
+        {meta_key: 'restype', meta_value: 'x-client_nodepath'},
+        {meta_key: 'x-client-name', meta_value: 'AEM'},
+        {meta_key: 'id_request', meta_value: '45237200'},
+      ],
+    })
+
+    expect(screen.getByText('id_request=45237200')).toBeInTheDocument()
+    expect(screen.queryByText(/^resname=/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/^restype=/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/^x-client-name=/)).not.toBeInTheDocument()
+  })
 })
 
 describe('SegmentFooterTabMessages', () => {
@@ -156,6 +182,19 @@ describe('SegmentFooterTabMessages', () => {
     expect(screen.queryByText('Sheet1!A2')).not.toBeInTheDocument()
     expect(screen.queryByText('restype:')).not.toBeInTheDocument()
     expect(screen.queryByText('x-cell')).not.toBeInTheDocument()
+  })
+
+  test('does not render x-client-name metadata', () => {
+    renderComponent({
+      metadata: [
+        {meta_key: 'x-client-name', meta_value: 'AEM'},
+        {meta_key: 'author', meta_value: 'Jane'},
+      ],
+    })
+
+    expect(screen.getByText('author:')).toBeInTheDocument()
+    expect(screen.queryByText('x-client-name:')).not.toBeInTheDocument()
+    expect(screen.queryByText('AEM')).not.toBeInTheDocument()
   })
 
   // SegmentFooter opens the Messages tab when getNotes returns anything, so a

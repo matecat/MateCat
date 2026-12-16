@@ -13,6 +13,7 @@ import {
 } from '../common/Button/Button'
 import CommonUtils from '../../utils/commonUtils'
 import ModalsActions from '../../actions/ModalsActions'
+import LabelWithTooltip from '../common/LabelWithTooltip'
 
 export const UserMenu = () => {
   const {isUserLogged, userInfo, logout} = useContext(ApplicationWrapperContext)
@@ -74,7 +75,9 @@ export const UserMenu = () => {
             )}
             <div className="user-name-and-email">
               <div>{`${user.first_name} ${user.last_name}`}</div>
-              <div>{user.email}</div>
+              <LabelWithTooltip>
+                <div className="user-email">{user.email}</div>
+              </LabelWithTooltip>
             </div>
           </div>
           <hr />

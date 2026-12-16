@@ -40,10 +40,7 @@ export const UserProjectDropdown = ({
     const {user_metadata: metadata, user} = userData
 
     return metadata ? (
-      <img
-        className="ui-user-dropdown-image"
-        src={metadata.gplus_picture}
-      />
+      <img className="ui-user-dropdown-image" src={metadata.gplus_picture} />
     ) : (
       <a className="user-initials">{CommonUtils.getUserShortName(user)}</a>
     )
@@ -86,7 +83,7 @@ export const UserProjectDropdown = ({
                   className="button-remove-assignee"
                   onClick={removeAssignee}
                 >
-                  <IconClose />
+                  <IconClose size={16} />
                 </div>
               )}
             </>
@@ -101,7 +98,7 @@ export const UserProjectDropdown = ({
         </Button>
       </Popover.Trigger>
       <Popover.Portal>
-        <Popover.Content sideOffset={5}>
+        <Popover.Content className="user-project-popover" sideOffset={5}>
           <div className="user-project-dropdown-content">
             <ul>
               <li className="add-new-member" onClick={handlerAddMember}>

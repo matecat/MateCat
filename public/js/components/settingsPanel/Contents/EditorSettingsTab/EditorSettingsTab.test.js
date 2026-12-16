@@ -168,7 +168,7 @@ global.config = {
     'sv-da': 'Swedish - Danish',
     'cs-de': 'Czech - German',
   },
-  lxq_license: 'P0A3Ol5Me44PMBC5skeA56BcMDkRrapomJF5pEu5',
+  lxq_license: 'test-license',
 }
 
 jest.mock('../../../../stores/ApplicationStore', () => ({

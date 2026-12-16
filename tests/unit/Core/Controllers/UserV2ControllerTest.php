@@ -13,16 +13,19 @@ use Matecat\TestHelpers\ControllerSeedFragments;
 use Model\DataAccess\Database;
 use Model\FeaturesBase\FeatureSet;
 use Model\Users\MetadataStruct;
+use Model\Users\UserPreference;
 use Model\Users\UserStruct;
 use PDOException;
 use PHPUnit\Framework\Exception as PHPUnitException;
 use PHPUnit\Framework\MockObject\Exception as MockObjectException;
 use TypeError;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
 use ReflectionClass;
 use ReflectionException;
+use Utils\Engines\Lara;
 use Utils\Logger\MatecatLogger;
 
 /**
@@ -100,6 +103,7 @@ class UserV2ControllerTest extends AbstractTest
     protected function tearDown(): void
     {
         $this->cleanFragments(self::BASE);
+        $this->seedConnection()->exec("DELETE FROM user_metadata WHERE uid = " . $this->userId(self::BASE));
         parent::tearDown();
     }
 
@@ -204,7 +208,7 @@ class UserV2ControllerTest extends AbstractTest
     #[Test]
     public function setMetadata_returns_metadata_struct_payload_on_success(): void
     {
-        $this->setBody(['key' => 'layout', 'value' => 'horizontal']);
+        $this->setBody(['key' => UserPreference::DICTATION->value, 'value' => 1]);
 
         $captured = [];
         $this->responseMock->method('json')
@@ -215,15 +219,12 @@ class UserV2ControllerTest extends AbstractTest
 
         $this->controller->setMetadata();
 
-        $conn = $this->seedConnection();
-        $conn->exec("DELETE FROM user_metadata WHERE uid = " . $this->userId(self::BASE));
-
         $this->assertCount(1, $captured, 'setMetadata must emit exactly one json payload');
         $payload = $captured[0];
         $this->assertInstanceOf(MetadataStruct::class, $payload);
         $this->assertSame((string) $this->userId(self::BASE), (string) $payload->uid);
-        $this->assertSame('layout', $payload->key);
-        $this->assertSame('horizontal', $payload->value);
+        $this->assertSame(UserPreference::DICTATION->value, $payload->key);
+        $this->assertSame('1', $payload->value);
     }
 
     /**
@@ -235,7 +236,7 @@ class UserV2ControllerTest extends AbstractTest
     #[Test]
     public function setMetadata_returns_metadata_struct_payload_on_success_with_array_value(): void
     {
-        $this->setBody(['key' => 'preferences', 'value' => ['theme' => 'dark', 'notifications' => 'enabled']]);
+        $this->setBody(['key' => UserPreference::CROSS_LANGUAGE_MATCHES->value, 'value' => ['primary' => 'it-IT', 'secondary' => 'fr-FR']]);
 
         $captured = [];
         $this->responseMock->method('json')
@@ -246,17 +247,12 @@ class UserV2ControllerTest extends AbstractTest
 
         $this->controller->setMetadata();
 
-        $conn = $this->seedConnection();
-        $conn->exec("DELETE FROM user_metadata WHERE uid = " . $this->userId(self::BASE));
-
         $this->assertCount(1, $captured, 'setMetadata must emit exactly one json payload');
         $payload = $captured[0];
         $this->assertInstanceOf(MetadataStruct::class, $payload);
         $this->assertSame((string) $this->userId(self::BASE), (string) $payload->uid);
-        $this->assertSame('preferences', $payload->key);
-        $this->assertIsArray($payload->value);
-        $this->assertSame('dark', $payload->value['theme']);
-        $this->assertSame('enabled', $payload->value['notifications']);
+        $this->assertSame(UserPreference::CROSS_LANGUAGE_MATCHES->value, $payload->key);
+        $this->assertSame(['primary' => 'it-IT', 'secondary' => 'fr-FR'], $payload->value);
     }
 
     /**
@@ -266,7 +262,7 @@ class UserV2ControllerTest extends AbstractTest
     #[Test]
     public function setMetadata_throws_when_key_missing(): void
     {
-        $this->setBody(['value' => 'horizontal']);
+        $this->setBody(['value' => 1]);
 
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionCode(400);
@@ -275,13 +271,27 @@ class UserV2ControllerTest extends AbstractTest
     }
 
     /**
+     * @return array<string, array{array<string, mixed>}>
+     */
+    public static function bodiesWithoutValue(): array
+    {
+        return [
+            'value missing' => [['key' => UserPreference::DICTATION->value]],
+            'value null' => [['key' => UserPreference::DICTATION->value, 'value' => null]],
+        ];
+    }
+
+    /**
+     * @param array<string, mixed> $body
+     *
      * @throws ReflectionException
      * @throws InvalidArgumentException
      */
     #[Test]
-    public function setMetadata_throws_when_value_missing(): void
+    #[DataProvider('bodiesWithoutValue')]
+    public function setMetadata_throws_when_value_missing(array $body): void
     {
-        $this->setBody(['key' => 'layout']);
+        $this->setBody($body);
 
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionCode(400);
@@ -300,10 +310,50 @@ class UserV2ControllerTest extends AbstractTest
         $user->uid = null;
         $this->setProp('user', $user);
 
-        $this->setBody(['key' => 'layout', 'value' => 'horizontal']);
+        $this->setBody(['key' => UserPreference::DICTATION->value, 'value' => 1]);
 
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionCode(403);
+
+        $this->controller->setMetadata();
+    }
+
+    /**
+     * Only a UserPreference key is accepted; a key the server writes, such as an engine class, is not.
+     *
+     * @throws ReflectionException
+     * @throws InvalidArgumentException
+     * @throws PDOException
+     */
+    #[Test]
+    public function setMetadata_refuses_a_key_the_server_owns_and_stores_nothing(): void
+    {
+        $this->setBody(['key' => Lara::class, 'value' => '1']);
+
+        try {
+            $this->controller->setMetadata();
+            $this->fail('setMetadata must refuse a key that is not a user preference');
+        } catch (InvalidArgumentException $exception) {
+            $this->assertSame(400, $exception->getCode());
+        }
+
+        $stmt = $this->seedConnection()->prepare('SELECT COUNT(*) FROM user_metadata WHERE uid = :uid AND `key` = :key');
+        $stmt->execute(['uid' => $this->userId(self::BASE), 'key' => Lara::class]);
+        $this->assertSame(0, (int)$stmt->fetchColumn());
+    }
+
+    /**
+     * @throws ReflectionException
+     * @throws InvalidArgumentException
+     * @throws PDOException
+     */
+    #[Test]
+    public function setMetadata_ignores_fields_other_than_key_and_value(): void
+    {
+        $this->setBody(['key' => UserPreference::LEXIQA->value, 'value' => 0, 'extra' => 'ignored']);
+
+        $this->responseMock->expects($this->once())->method('json')
+            ->with($this->callback(fn(mixed $data): bool => $data instanceof MetadataStruct && $data->value === '0'));
 
         $this->controller->setMetadata();
     }
