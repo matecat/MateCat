@@ -224,23 +224,31 @@ describe('TargetEditor store updates', () => {
   })
 
   test('edits reach the store once, 100 ms after the last one, with the missing source tags', async () => {
-    const {container, updateCounter} = renderTarget()
-    await flush()
-    jest.clearAllMocks()
-    const view = viewOf(container)
-    select(view, view.state.doc.length)
-    type(view, ' a')
-    type(view, 'b')
-    await flush(50)
-    expect(SegmentActions.updateTranslation).not.toHaveBeenCalled()
-    await flush(100)
-    expect(SegmentActions.updateTranslation).toHaveBeenCalledTimes(1)
-    const [sid, translation, , tagMap, missing] =
-      SegmentActions.updateTranslation.mock.calls[0]
-    expect([sid, translation]).toEqual(['10', 'Ciao <g id="1">mondo</g> ab'])
-    expect(tagMap).toHaveLength(2)
-    expect(missing.map((tag) => tag.data.encodedText)).toEqual(['<x id="2"/>'])
-    expect(updateCounter).toHaveBeenLastCalledWith(13)
+    // Fake timers from the render on: on a slow machine more than 100 ms can pass between typing and the check
+    jest.useFakeTimers()
+    try {
+      const {container, updateCounter} = renderTarget()
+      await act(async () => jest.advanceTimersByTime(0))
+      jest.clearAllMocks()
+      const view = viewOf(container)
+      select(view, view.state.doc.length)
+      type(view, ' a')
+      type(view, 'b')
+      act(() => jest.advanceTimersByTime(99))
+      expect(SegmentActions.updateTranslation).not.toHaveBeenCalled()
+      act(() => jest.advanceTimersByTime(1))
+      expect(SegmentActions.updateTranslation).toHaveBeenCalledTimes(1)
+      const [sid, translation, , tagMap, missing] =
+        SegmentActions.updateTranslation.mock.calls[0]
+      expect([sid, translation]).toEqual(['10', 'Ciao <g id="1">mondo</g> ab'])
+      expect(tagMap).toHaveLength(2)
+      expect(missing.map((tag) => tag.data.encodedText)).toEqual([
+        '<x id="2"/>',
+      ])
+      expect(updateCounter).toHaveBeenLastCalledWith(13)
+    } finally {
+      jest.useRealTimers()
+    }
   })
 
   test('an empty target only zeroes the counter', async () => {
