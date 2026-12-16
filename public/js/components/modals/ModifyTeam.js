@@ -260,8 +260,10 @@ export const ModifyTeam = ({team}) => {
     emailsCollection.length &&
     emailsCollection.every((email) => EMAIL_PATTERN.test(email))
 
-  const handleEnterKey = ({key}) => {
-    if (key === 'Enter' && isValidEmails) setTimeout(() => inviteMembers(), 100)
+  // Enter on a button runs that button (Done or Clear search must not send the invitations)
+  const handleEnterKey = ({key, target}) => {
+    if (key === 'Enter' && isValidEmails && !target.closest?.('button'))
+      setTimeout(() => inviteMembers(), 100)
   }
 
   const handleNameKeyDown = (e) => {

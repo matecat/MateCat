@@ -45,8 +45,9 @@ export const CreateTeam = () => {
     !emailsCollection.length ||
     emailsCollection.some((email) => !EMAIL_PATTERN.test(email))
 
-  const handleEnterKey = ({key}) => {
-    if (key === 'Enter' && !isDisabledCreation)
+  // Enter on a button runs that button (Cancel must not create the team)
+  const handleEnterKey = ({key, target}) => {
+    if (key === 'Enter' && !isDisabledCreation && !target.closest?.('button'))
       setTimeout(() => sendCreate(), 100)
   }
 

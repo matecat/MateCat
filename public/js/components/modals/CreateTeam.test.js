@@ -155,3 +155,26 @@ test('labels the team name field', () => {
     'Enter a team name',
   )
 })
+
+test('pressing Enter on Cancel does not create the team', async () => {
+  renderCreateTeam({
+    user: {first_name: 'John', last_name: 'Doe', email: 'john@doe.com'},
+    metadata: null,
+  })
+
+  fireEvent.change(screen.getByPlaceholderText('Enter a team name'), {
+    target: {value: 'My Team'},
+  })
+  fireEvent.click(screen.getByTestId('emails-badge-mock'))
+
+  jest.useFakeTimers()
+  fireEvent.keyDown(screen.getByRole('button', {name: 'Cancel'}), {
+    key: 'Enter',
+  })
+  await act(async () => {
+    jest.advanceTimersByTime(100)
+  })
+  jest.useRealTimers()
+
+  expect(ManageActions.createTeam).not.toHaveBeenCalled()
+})

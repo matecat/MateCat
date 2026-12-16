@@ -279,11 +279,12 @@ const LanguageSelector = (props) => {
             <Button
               type={BUTTON_TYPE.DEFAULT}
               mode={BUTTON_MODE.GHOST}
+              tabIndex={0}
               onClick={onClose}
             >
               Cancel
             </Button>
-            <Button type={BUTTON_TYPE.PRIMARY} onClick={onConfirm}>
+            <Button type={BUTTON_TYPE.PRIMARY} tabIndex={0} onClick={onConfirm}>
               Confirm
             </Button>
           </div>

@@ -182,6 +182,17 @@ test('inviting members calls ManageActions.addUserToTeam and resets the field', 
   ])
 })
 
+test('pressing Enter on Done does not send the invitations', async () => {
+  renderModifyTeam()
+
+  fireEvent.click(screen.getByTestId('emails-badge-mock'))
+  fireEvent.keyDown(screen.getByText('Done'), {key: 'Enter'})
+  // The invitations would be sent on a later timer
+  await new Promise((resolve) => setTimeout(resolve, 150))
+
+  expect(ManageActions.addUserToTeam).not.toHaveBeenCalled()
+})
+
 test('the invite button is disabled until a valid email is added', () => {
   renderModifyTeam()
   expect(screen.getByText('Invite members')).toBeDisabled()
