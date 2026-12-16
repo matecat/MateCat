@@ -186,6 +186,36 @@ INFECTION_BASE=origin/master composer infection
 - An escaped mutant means no test fails when that line changes: add or tighten an assertion rather than lowering the
   threshold.
 
+### Mutation testing, frontend (Stryker)
+
+```bash
+# StrykerJS on the public/js lines changed since origin/develop; STRYKER_BASE picks another base
+yarn mutation
+STRYKER_BASE=origin/master yarn mutation
+```
+
+- StrykerJS mutates only the public/js lines added or changed since the merge base, uncommitted changes included, and
+  runs against them only the Jest tests that cover each mutant. Test files (`*.test.js`, `__tests__/`) are never
+  mutated. It fails below the `break` threshold in `stryker.config.mjs` (80%, the same floor as Infection). When no
+  public/js line changed it prints one line and exits 0. Reports: `tmp/stryker/mutation.html` and `mutation.json`.
+- `dev-tools/stryker/stryker.sh` is Test-Guard's StrykerJS script (version 1), copied unchanged: do not edit it,
+  replace it with the new version of that script. `dev-tools/stryker/run.sh` calls it with MateCat's settings, and
+  `yarn mutation` goes through `run.sh`. Never run a bare `stryker run`: with no `--mutate` it mutates the whole
+  frontend.
+- Keep `concurrency` in `stryker.config.mjs` low. Each runner is a Jest process with its own workers; one runner per
+  core starves them, every mutant times out and the per-test coverage comes back empty, so the run passes while
+  measuring nothing. A report full of `Timeout` mutants with "covered 0" tests is that failure, not a result.
+- Runs are incremental: `tmp/stryker/incremental.json` keeps the last results, and the next run tests again only the
+  mutants whose code or covering tests changed. A large change (about 1,300 mutants) takes about 30 minutes the first
+  time; each round of new tests after that takes minutes. Pass `--force` to test every mutant again.
+  `ignoreStatic` skips mutants in module-level code, which need the whole suite each, and string mutations are off.
+- Stryker is optional and local only: not a step before every pull request, never a CI job or a required check. On a
+  CI runner a large change would hold the check for one to two hours; do not add it to a workflow. Run it when you
+  write tests for logic where a missed assertion is costly (sync, stores, save queues) and want to know whether they
+  would catch a change, not as a gate.
+- A survived mutant means no test fails when that line changes: add or tighten an assertion rather than lowering the
+  threshold.
+
 ## Static Analysis
 
 Always run the Full codebase check unless it is necessary. Always fix all the phpstan errors.
