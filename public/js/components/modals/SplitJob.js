@@ -12,6 +12,9 @@ import {NumericStepper} from '../common/NumericStepper/NumericStepper'
 
 const SplitJobModal = ({job, project, callback}) => {
   const [numSplit, setNumSplit] = useState(2)
+  // Value shown by the stepper while it is edited: the chunk list follows numSplit, which
+  // changes only once the value is committed
+  const [numSplitInput, setNumSplitInput] = useState(2)
   const [wordsArray, setWordsArray] = useState(null)
   const [splitChecked, setSplitChecked] = useState(false)
   const [showLoader, setShowLoader] = useState(true)
@@ -63,6 +66,7 @@ const SplitJobModal = ({job, project, callback}) => {
   const changeSplitNumber = (newNumSplit) => {
     const arraySplitNew = calculateSplitComputation(newNumSplit)
     setNumSplit(newNumSplit)
+    setNumSplitInput(newNumSplit)
     setWordsArray(arraySplitNew)
     setSplitChecked(false)
     setShowLoader(false)
@@ -318,8 +322,8 @@ const SplitJobModal = ({job, project, callback}) => {
             <div className="split-into">
               <span className="split-into-label">Split into</span>
               <NumericStepper
-                value={numSplit}
-                onChange={setNumSplit}
+                value={numSplitInput}
+                onChange={setNumSplitInput}
                 onChangeCommitted={changeSplitNumber}
                 minimumValue={2}
                 maximumValue={50}

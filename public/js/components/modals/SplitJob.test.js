@@ -164,7 +164,7 @@ test('changing the chunk count via the stepper recalculates the chunks', async (
   expect(screen.getByText('Check split')).toBeInTheDocument()
 })
 
-test('typing a new chunk count without blurring shows the chunk but does not recheck the split', async () => {
+test('typing a new chunk count changes the list only once the value is committed', async () => {
   checkSplitRequest.mockResolvedValue({data: successData})
   render(
     <SplitJobModal job={baseJob} project={baseProject} callback={jest.fn()} />,
@@ -175,10 +175,14 @@ test('typing a new chunk count without blurring shows the chunk but does not rec
   const stepperInput = screen.getByDisplayValue('2')
   fireEvent.change(stepperInput, {target: {value: '4'}})
 
-  // The chunk count label follows the typed value live, but the word-count
-  // split itself is only recalculated once the value is committed (blur).
-  expect(screen.getByText('Chunk 4')).toBeInTheDocument()
+  // While typing only the stepper changes: the list keeps the committed chunks
+  expect(stepperInput).toHaveValue('4')
+  expect(screen.queryByText('Chunk 3')).not.toBeInTheDocument()
   expect(screen.getByText('Split job')).toBeInTheDocument()
+
+  fireEvent.blur(stepperInput)
+
+  expect(screen.getByText('Chunk 4')).toBeInTheDocument()
 })
 
 test('clicking "Check split" re-issues the split request', async () => {
