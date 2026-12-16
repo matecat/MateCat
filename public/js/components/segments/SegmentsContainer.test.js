@@ -732,6 +732,31 @@ describe('SegmentsContainer height measuring markup', () => {
     expect(mockCapturedItems.map(({id}) => id)).toEqual(['1', '2'])
   })
 
+  test('keeps its scroll position when measuring the segments added above fails', async () => {
+    measureSectionsAs(() => 300)
+    await renderSegments([makeSegment('5'), makeSegment('6')], {
+      startSegmentId: '5',
+    })
+    const list = screen.getByTestId('virtual-list')
+    Object.defineProperty(list, 'scrollTop', {value: 500, writable: true})
+
+    const onError = (event) => event.preventDefault()
+    window.addEventListener('error', onError)
+    clientHeightSpy.mockImplementation(function () {
+      if (this.tagName === 'SECTION') throw new Error('layout failed')
+      return 0
+    })
+    await act(async () => {
+      mockSegmentStoreListeners[SegmentConstants.RENDER_SEGMENTS](
+        fromJS(['3', '4', '5', '6'].map((id) => makeSegment(id).toJS())),
+      )
+    })
+    window.removeEventListener('error', onError)
+
+    // shifted down by the rows added above, at their default height
+    expect(list.scrollTop).toBeGreaterThan(500)
+  })
+
   test('measures an opened segment past the first page against the segment right before it', async () => {
     measureSectionsAs(() => 300)
     const segments = [

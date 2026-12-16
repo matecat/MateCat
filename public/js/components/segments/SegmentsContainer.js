@@ -679,6 +679,13 @@ function SegmentsContainer({isReview, startSegmentId, firstJobSegment}) {
           )
         })
       } finally {
+        rowsToMeasure.forEach(({row}) => {
+          if (!cachedRowsHeightMap.current.get(row.id))
+            cachedRowsHeightMap.current.set(
+              row.id,
+              getRowHeightWithMargin({id: row.id, height: ROW_HEIGHT}),
+            )
+        })
         setHasCachedRows(true)
       }
     })
