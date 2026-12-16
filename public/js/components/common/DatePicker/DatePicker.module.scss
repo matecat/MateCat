@@ -5,7 +5,7 @@
   border: 1px solid colors.$grey100;
   border-radius: variables.$border-radius-default;
   font-family: inherit;
-  box-shadow: 0 0 24px rgba(colors.$black, 0.15);
+  box-shadow: 0 0 24px color-mix(in srgb, colors.$shadow 15%, transparent);
   background: colors.$white;
   padding: 16px;
 }
