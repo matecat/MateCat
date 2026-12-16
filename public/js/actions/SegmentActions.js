@@ -65,6 +65,9 @@ import {TAB} from '../constants/SegmentTabConstants'
 // How long a segment waits for its SSE glossary result before it can be
 // requested again. Under load the queue is slow, not empty: a short timeout
 // re-enqueues the same segment and adds to the load.
+// Keep it equal to WorkerClient::USER_REQUEST_TTL_SECONDS: the backend drops a
+// request not started within that time. One started just before can still
+// answer after the segment was requested again.
 export const GLOSSARY_PENDING_TIMEOUT_MS = 60000
 
 /**
@@ -1387,22 +1390,6 @@ const SegmentActions = {
     }
   },
 
-  issueAdded: function (sid, issueId) {
-    AppDispatcher.dispatch({
-      actionType: SegmentConstants.ISSUE_ADDED,
-      sid: sid,
-      data: issueId,
-    })
-  },
-
-  openIssueComments: function (sid, issueId) {
-    AppDispatcher.dispatch({
-      actionType: SegmentConstants.OPEN_ISSUE_COMMENT,
-      sid: sid,
-      data: issueId,
-    })
-  },
-
   addPreloadedIssuesToSegment: function () {
     getSegmentsIssues().then((data) => {
       let versionsIssues = {}
@@ -1433,19 +1420,10 @@ const SegmentActions = {
       idIssue: issue.id,
     })
       .then(() => {
-        SegmentActions.confirmDeletedIssue(sid, issue.id)
         this.getSegmentVersionsIssues(sid)
         CatToolActions.reloadQualityReport()
       })
       .catch(() => {})
-  },
-
-  confirmDeletedIssue: function (sid, issue_id) {
-    AppDispatcher.dispatch({
-      actionType: SegmentConstants.ISSUE_DELETED,
-      sid: sid,
-      data: issue_id,
-    })
   },
 
   submitIssueComment: (id_segment, id_issue, data) => {

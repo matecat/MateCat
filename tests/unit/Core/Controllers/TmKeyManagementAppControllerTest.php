@@ -8,9 +8,12 @@ use Klein\HttpStatus;
 use Klein\Request;
 use Klein\Response;
 use Matecat\TestHelpers\AbstractTest;
+use Matecat\TestHelpers\AdaptiveEngineFixture;
 use Matecat\TestHelpers\ControllerSeedFragments;
+use Matecat\TestHelpers\RecordingFakeEngine;
 use Model\DataAccess\Database;
 use Model\FeaturesBase\FeatureSet;
+use Model\TmKeyManagement\MemoryKeyStruct;
 use Model\Users\UserStruct;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\Test;
@@ -19,6 +22,7 @@ use ReflectionClass;
 use ReflectionException;
 use Utils\Logger\MatecatLogger;
 use Utils\TmKeyManagement\ClientTmKeyStruct;
+use Utils\TmKeyManagement\TmKeyStruct;
 
 /**
  * Real-DB suite for API/App/TmKeyManagementController.
@@ -48,6 +52,7 @@ class TestableTmKeyManagementAppController extends TmKeyManagementController
 class TmKeyManagementAppControllerTest extends AbstractTest
 {
     use ControllerSeedFragments;
+    use AdaptiveEngineFixture;
 
     private const int BASE = 9004000;
 
@@ -65,6 +70,7 @@ class TmKeyManagementAppControllerTest extends AbstractTest
         parent::setUp();
 
         $this->cleanFragments(self::BASE);
+        $this->cleanAdaptiveEngine(self::BASE);
         $this->seedData();
 
         $this->controller = new TestableTmKeyManagementAppController();
@@ -93,6 +99,7 @@ class TmKeyManagementAppControllerTest extends AbstractTest
     protected function tearDown(): void
     {
         $this->cleanFragments(self::BASE);
+        $this->cleanAdaptiveEngine(self::BASE);
         parent::tearDown();
     }
 
@@ -524,5 +531,41 @@ class TmKeyManagementAppControllerTest extends AbstractTest
             }));
 
         $this->controller->getByUserAndKey();
+    }
+
+    // ─── _checkForAdaptiveEngines ───
+
+    /**
+     * @throws ReflectionException
+     */
+    #[Test]
+    public function checkForAdaptiveEngines_asks_the_users_own_engine(): void
+    {
+        $this->seedAdaptiveEngine(self::BASE, $this->userId(self::BASE));
+
+        $this->invokePrivate('_checkForAdaptiveEngines', [$this->memoryKey()]);
+
+        $this->assertTrue(RecordingFakeEngine::$getMemoryIfMineCalled);
+    }
+
+    /**
+     * @throws ReflectionException
+     */
+    #[Test]
+    public function checkForAdaptiveEngines_ignores_another_users_engine(): void
+    {
+        $this->seedAdaptiveEngine(self::BASE, $this->userId(self::BASE) + 1);
+
+        $this->assertSame([], $this->invokePrivate('_checkForAdaptiveEngines', [$this->memoryKey()]));
+        $this->assertFalse(RecordingFakeEngine::$getMemoryIfMineCalled);
+    }
+
+    private function memoryKey(): MemoryKeyStruct
+    {
+        $memoryKey = new MemoryKeyStruct();
+        $memoryKey->uid = $this->userId(self::BASE);
+        $memoryKey->tm_key = new TmKeyStruct(['key' => 'ctrlkey9004000abc']);
+
+        return $memoryKey;
     }
 }

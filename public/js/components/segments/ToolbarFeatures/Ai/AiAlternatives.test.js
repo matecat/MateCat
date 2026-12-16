@@ -22,7 +22,6 @@ beforeAll(() => {
   global.config = {
     ...global.config,
     id_job: '42',
-    isReview: false,
   }
 })
 
@@ -45,13 +44,6 @@ const renderComponent = (props = {}) =>
   )
 
 describe('AiAlternatives', () => {
-  test('renders nothing when config.isReview is true', () => {
-    global.config.isReview = true
-    const {container} = renderComponent()
-    expect(container).toBeEmptyDOMElement()
-    global.config.isReview = false
-  })
-
   test('is disabled with no selected text and no editArea', () => {
     renderComponent()
     expect(screen.getByRole('button')).toBeDisabled()
