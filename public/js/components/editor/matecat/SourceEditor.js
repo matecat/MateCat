@@ -504,48 +504,49 @@ const SourceEditor = ({segment, value}) => {
     phrase: selectedWords,
   })
 
-  const optionsToolbar = toolbar.visible && (
-    <div className="optionsToolbar">
-      {Boolean(config.isOpenAiEnabled) &&
-        userInfo?.metadata?.ai_assistant === 0 && (
-          <Button
-            className="segment-target-toolbar-icon"
-            size={BUTTON_SIZE.ICON_SMALL}
-            mode={BUTTON_MODE.OUTLINE}
-            title={
-              isEnabledAiAssistantButton
-                ? 'See the meaning of the highlighted text in this context'
-                : "Your selection is over the AI assistant's limit of 3 words, 6 Chinese characters or 10 Japanese characters, please reduce it."
-            }
-            onMouseDown={() => {
-              if (isEnabledAiAssistantButton) {
-                SegmentActions.helpAiAssistant({
-                  sid: contextSegment.sid,
-                  value: selectedWords,
-                })
+  const optionsToolbar = toolbar.visible &&
+    (segment.unlocked || !segment.locked) && (
+      <div className="optionsToolbar">
+        {Boolean(config.isOpenAiEnabled) &&
+          userInfo?.metadata?.ai_assistant === 0 && (
+            <Button
+              className="segment-target-toolbar-icon"
+              size={BUTTON_SIZE.ICON_SMALL}
+              mode={BUTTON_MODE.OUTLINE}
+              title={
+                isEnabledAiAssistantButton
+                  ? 'See the meaning of the highlighted text in this context'
+                  : "Your selection is over the AI assistant's limit of 3 words, 6 Chinese characters or 10 Japanese characters, please reduce it."
               }
-            }}
-            disabled={!isEnabledAiAssistantButton}
-          >
-            <Assistant />
-          </Button>
-        )}
-      <Button
-        className="segment-target-toolbar-icon"
-        size={BUTTON_SIZE.ICON_SMALL}
-        mode={BUTTON_MODE.OUTLINE}
-        title="Click to add the highlighted text to the termbase"
-        onMouseDown={() => {
-          SegmentActions.openGlossaryFormPrefill({
-            sid: contextSegment.sid,
-            [TERM_FORM_FIELDS.ORIGINAL_TERM]: selectedWords,
-          })
-        }}
-      >
-        <Education />
-      </Button>
-    </div>
-  )
+              onMouseDown={() => {
+                if (isEnabledAiAssistantButton) {
+                  SegmentActions.helpAiAssistant({
+                    sid: contextSegment.sid,
+                    value: selectedWords,
+                  })
+                }
+              }}
+              disabled={!isEnabledAiAssistantButton}
+            >
+              <Assistant />
+            </Button>
+          )}
+        <Button
+          className="segment-target-toolbar-icon"
+          size={BUTTON_SIZE.ICON_SMALL}
+          mode={BUTTON_MODE.OUTLINE}
+          title="Click to add the highlighted text to the termbase"
+          onMouseDown={() => {
+            SegmentActions.openGlossaryFormPrefill({
+              sid: contextSegment.sid,
+              [TERM_FORM_FIELDS.ORIGINAL_TERM]: selectedWords,
+            })
+          }}
+        >
+          <Education />
+        </Button>
+      </div>
+    )
 
   const editorHtml = (
     <div

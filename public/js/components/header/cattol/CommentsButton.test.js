@@ -1,8 +1,9 @@
 import React from 'react'
-import {render, screen, fireEvent, act} from '@testing-library/react'
+import {render, screen, fireEvent, act, waitFor} from '@testing-library/react'
 // Side-effect import: initializes window.eventHandler, required by Popover.
 import '../../common/ApplicationWrapper/ApplicationWrapperContext'
 import {CommentsButton} from './CommentsButton'
+import {formatPanelDate} from '../../segments/SegmentSidePanel'
 import CommentsActions from '../../../actions/CommentsActions'
 import {getComments} from '../../../api/getComments'
 import CommentsStore from '../../../stores/CommentsStore'
@@ -104,6 +105,8 @@ test('lists comments and opens the related segment when a thread is selected', a
       {
         id_segment: 42,
         full_name: 'Jane Doe',
+        source_page: 2,
+        is_anonymous: 0,
         message: 'please review',
         thread_id: null,
         timestamp: 1,
@@ -120,7 +123,8 @@ test('lists comments and opens the related segment when a thread is selected', a
   fireEvent.click(screen.getByRole('button'))
 
   expect(screen.getByText('Segment 42')).toBeInTheDocument()
-  expect(screen.getByText('Jane Doe')).toBeInTheDocument()
+  expect(screen.getByText(/Jane Doe/)).toHaveTextContent('Jane Doe (revisor)')
+  expect(screen.getByText(formatPanelDate(1))).toBeInTheDocument()
 
   fireEvent.click(screen.getByText('View thread'))
   expect(SegmentActions.scrollToSegment).toHaveBeenCalledWith(
@@ -152,4 +156,36 @@ test('closes the comments popover when the subheader closes', async () => {
   })
   // no crash, listener wired correctly
   expect(screen.getByRole('button')).toBeInTheDocument()
+})
+
+test('a mentioned user whose name contains markup is shown as text, not run as HTML', async () => {
+  mockDb(
+    [
+      {
+        id_segment: 42,
+        full_name: 'Jane Doe',
+        message: 'ping {@7@}',
+        thread_id: null,
+        timestamp: 1,
+      },
+    ],
+    {open: 1, resolved: 0},
+  )
+  getComments.mockResolvedValue({
+    data: {entries: {comments: [{}]}, user: {}},
+  })
+  render(<CommentsButton />)
+  await waitFor(() => expect(getComments).toHaveBeenCalled())
+  act(() => {
+    CommentsStore.emit(CommentsConstants.SET_TEAM_USERS, [
+      {uid: 7, first_name: '<img src=x onerror=alert(1)>', last_name: 'Doe'},
+    ])
+  })
+
+  fireEvent.click(screen.getByRole('button'))
+
+  expect(screen.queryByRole('img')).not.toBeInTheDocument()
+  expect(
+    screen.getByText('<img src=x onerror=alert(1)> Doe'),
+  ).toBeInTheDocument()
 })

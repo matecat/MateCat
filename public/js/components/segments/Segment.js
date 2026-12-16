@@ -14,7 +14,7 @@ import SegmentActions from '../../actions/SegmentActions'
 import SegmentConstants from '../../constants/SegmentConstants'
 import SegmentHeader from './SegmentHeader'
 import SegmentFooter from './SegmentFooter'
-import ReviewExtendedPanel from '../review_extended/ReviewExtendedPanel'
+import {ReviewIssuesPanel} from './ReviewIssues'
 import SegmentUtils from '../../utils/segmentUtils'
 import SegmentFilter from '../header/cattol/segment_filter/segment_filter'
 import SegmentFilterUtils from '../header/cattol/segment_filter/segment_filter'
@@ -802,11 +802,11 @@ const SegmentComponent = ({
           segment.opened &&
           (config.isReview || (!config.isReview && segmentHasIssues)) ? (
             <div className="review-balloon-container">
-              {!segment.versions ? null : (
-                <ReviewExtendedPanel
+              {Array.isArray(segment.versions) && (
+                <ReviewIssuesPanel
                   segment={segment}
                   isReview={config.isReview}
-                  selectionObj={selectedTextObj}
+                  selection={selectedTextObj}
                 />
               )}
             </div>

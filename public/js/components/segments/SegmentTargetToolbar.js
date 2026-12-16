@@ -42,15 +42,10 @@ export const SegmentTargetToolbar = ({
   missingTagsInTarget,
   addMissingSourceTagsToTarget,
 }) => {
-  const [compressed, setCompressed] = useState(
-    CatToolStore.isTagsCompressed(),
-  )
+  const [compressed, setCompressed] = useState(CatToolStore.isTagsCompressed())
   useEffect(() => {
     const handler = () => setCompressed(CatToolStore.isTagsCompressed())
-    CatToolStore.addListener(
-      CatToolConstants.TOGGLE_TAGS_COMPRESSED,
-      handler,
-    )
+    CatToolStore.addListener(CatToolConstants.TOGGLE_TAGS_COMPRESSED, handler)
     return () =>
       CatToolStore.removeListener(
         CatToolConstants.TOGGLE_TAGS_COMPRESSED,
@@ -101,7 +96,7 @@ export const SegmentTargetToolbar = ({
     canRemoveTags || canCopyMissingTags || canToggleTagsCompression
 
   const items = [
-    ...(config.active_engine?.engine_type === 'Lara'
+    ...(config.active_engine?.engine_type === 'Lara' && !config.isReview
       ? [
           {
             group: 0,
