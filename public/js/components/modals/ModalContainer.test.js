@@ -84,33 +84,33 @@ describe('ModalContainer', () => {
 
   test('clicking outside closes the modal when closeOnOutsideClick is true', () => {
     const onClose = jest.fn()
-    const {container} = render(
+    render(
       <ModalContainer title="t" onClose={onClose} closeOnOutsideClick>
         <div />
       </ModalContainer>,
     )
 
-    fireEvent.click(container.querySelector('.matecat-modal-background'))
+    fireEvent.click(screen.getByTestId('modal-background'))
 
     expect(onClose).toHaveBeenCalledTimes(1)
   })
 
   test('clicking outside does nothing when closeOnOutsideClick is false', () => {
     const onClose = jest.fn()
-    const {container} = render(
+    render(
       <ModalContainer title="t" onClose={onClose} closeOnOutsideClick={false}>
         <div />
       </ModalContainer>,
     )
 
-    fireEvent.click(container.querySelector('.matecat-modal-background'))
+    fireEvent.click(screen.getByTestId('modal-background'))
 
     expect(onClose).not.toHaveBeenCalled()
   })
 
   test('clicking outside does nothing when the close button is disabled', () => {
     const onClose = jest.fn()
-    const {container} = render(
+    render(
       <ModalContainer
         title="t"
         onClose={onClose}
@@ -121,7 +121,7 @@ describe('ModalContainer', () => {
       </ModalContainer>,
     )
 
-    fireEvent.click(container.querySelector('.matecat-modal-background'))
+    fireEvent.click(screen.getByTestId('modal-background'))
 
     expect(onClose).not.toHaveBeenCalled()
   })

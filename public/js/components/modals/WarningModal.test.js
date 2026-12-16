@@ -30,15 +30,15 @@ test('the button calls successCallback and closes on success', () => {
 test('declares a warning header icon for ModalContainer', () => {
   render(WarningModal.headerIcon)
 
-  expect(
-    document.querySelector('.matecat-modal-icon-warning svg'),
-  ).not.toBeNull()
+  expect(screen.getByTestId('modal-header-icon')).toHaveClass(
+    'matecat-modal-icon-warning',
+  )
 })
 
 test('shows no Cancel button by default', () => {
   render(<WarningModal text="t" onClose={jest.fn()} />)
 
-  expect(screen.queryByRole('button', {name: 'Cancel'})).toBeNull()
+  expect(screen.queryByRole('button', {name: 'Cancel'})).not.toBeInTheDocument()
 })
 
 test('shows a Cancel button that calls cancelCallback and closes', () => {

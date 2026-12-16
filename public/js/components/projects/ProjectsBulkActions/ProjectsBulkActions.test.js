@@ -13,7 +13,6 @@ import {changeJobPassword} from '../../../api/changeJobPassword'
 import {BulkChangePassword} from './BulkChangePassword'
 import BulkMoveToTeam from './BulkMoveToTeam'
 import {BulkAssignToMember} from './BulkAssignToMember'
-import ConfirmMessageModal from '../../modals/ConfirmMessageModal'
 
 jest.mock('../../../actions/ModalsActions', () => ({
   showModalComponent: jest.fn(),

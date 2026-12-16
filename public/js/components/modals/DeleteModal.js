@@ -33,7 +33,10 @@ DeleteModal.propTypes = {
 
 // Shown by ModalContainer next to the title
 DeleteModal.headerIcon = (
-  <span className="matecat-modal-icon matecat-modal-icon-critical">
+  <span
+    className="matecat-modal-icon matecat-modal-icon-critical"
+    data-testid="modal-header-icon"
+  >
     <Trash size={24} />
   </span>
 )

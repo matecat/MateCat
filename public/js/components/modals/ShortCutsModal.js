@@ -74,7 +74,12 @@ const ShortCutsModal = ({onClose}) => {
         Keyboard shortcuts you can use in the editor.
       </p>
       {/* Scrolls inside the padding, so the space below stays as wide as the one above */}
-      <div className="shortcuts-modal-groups" ref={listRef} tabIndex={-1}>
+      <div
+        className="shortcuts-modal-groups"
+        data-testid="shortcuts-groups"
+        ref={listRef}
+        tabIndex={-1}
+      >
         {groups.map(([groupKey, group]) => (
           <div key={groupKey} className="shortcut-list">
             <h4>{group.label}</h4>

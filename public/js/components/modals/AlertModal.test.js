@@ -23,9 +23,9 @@ test('renders a custom successText', () => {
 test('declares a critical header icon for ModalContainer', () => {
   render(AlertModal.headerIcon)
 
-  expect(
-    document.querySelector('.matecat-modal-icon-critical svg'),
-  ).not.toBeNull()
+  expect(screen.getByTestId('modal-header-icon')).toHaveClass(
+    'matecat-modal-icon-critical',
+  )
 })
 
 test('clicking the button calls successCallback but does not close by default', () => {

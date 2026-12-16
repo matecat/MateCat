@@ -206,7 +206,7 @@ const LanguageSelectorList = forwardRef((props, ref) => {
     setBalancedSizes((current) =>
       sizes && current && sizes.join() === current.join() ? current : sizes,
     )
-  }, [filteredKey, layoutTick])
+  }, [filteredKey, layoutTick, filteredLanguages.length, languagesList.length])
 
   useEffect(() => {
     const onResize = () => setLayoutTick((tick) => tick + 1)

@@ -9,7 +9,6 @@ import {MODAL_KEY} from '../../constants/ModalKeys'
 import ManageActions from '../../actions/ManageActions'
 import {changeJobPassword} from '../../api/changeJobPassword'
 import CatToolActions from '../../actions/CatToolActions'
-import ConfirmMessageModal from '../modals/ConfirmMessageModal'
 import IconDown from '../../../img/icons/IconDown'
 import {
   Button,

@@ -65,6 +65,7 @@ export const ModalContainer = ({
     >
       <div
         className="matecat-modal-background"
+        data-testid="modal-background"
         onClick={() => {
           if (closeOnOutsideClick && !isCloseButtonDisabled) {
             handleClose()

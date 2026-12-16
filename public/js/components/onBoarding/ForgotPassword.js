@@ -5,7 +5,6 @@ import {INPUT_TYPE, Input} from '../common/Input/Input'
 import {
   BUTTON_HTML_TYPE,
   BUTTON_MODE,
-  BUTTON_SIZE,
   BUTTON_TYPE,
   Button,
 } from '../common/Button/Button'

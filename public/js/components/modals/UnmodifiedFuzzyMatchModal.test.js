@@ -80,8 +80,8 @@ describe('UnmodifiedFuzzyMatchModal', () => {
     )
 
     render(UnmodifiedFuzzyMatchModal.headerIcon)
-    expect(
-      document.querySelector('.matecat-modal-icon-warning svg'),
-    ).not.toBeNull()
+    expect(screen.getByTestId('modal-header-icon')).toHaveClass(
+      'matecat-modal-icon-warning',
+    )
   })
 })

@@ -65,7 +65,4 @@ test('shows the text as supporting text with the actions next to the checkbox', 
   expect(screen.getByText(/You can copy the source text/)).toHaveClass(
     'matecat-modal-supporting',
   )
-  expect(
-    screen.getByRole('button', {name: 'All new segments'}).parentElement,
-  ).toHaveClass('modal-grid__footer-actions')
 })

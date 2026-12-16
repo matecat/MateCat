@@ -68,9 +68,9 @@ test('shows the content as supporting text and a critical Delete button', () => 
 test('declares a critical trash icon for ModalContainer', () => {
   render(ConfirmDeleteResourceProjectTemplates.headerIcon)
 
-  expect(
-    document.querySelector('.matecat-modal-icon-critical svg'),
-  ).not.toBeNull()
+  expect(screen.getByTestId('modal-header-icon')).toHaveClass(
+    'matecat-modal-icon-critical',
+  )
 })
 
 test('ConfirmMessageModal keeps a primary confirm button by default', () => {

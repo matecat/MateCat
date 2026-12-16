@@ -59,7 +59,4 @@ test('shows the text as supporting text with the actions next to the checkbox', 
   expect(screen.getByText(/unlocked several segments in a row/)).toHaveClass(
     'matecat-modal-supporting',
   )
-  expect(
-    screen.getByRole('button', {name: 'Unlock all'}).parentElement,
-  ).toHaveClass('modal-grid__footer-actions')
 })

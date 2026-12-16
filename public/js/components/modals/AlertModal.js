@@ -73,7 +73,10 @@ AlertModal.propTypes = {
 
 // Shown by ModalContainer next to the title
 AlertModal.headerIcon = (
-  <span className="matecat-modal-icon matecat-modal-icon-critical">
+  <span
+    className="matecat-modal-icon matecat-modal-icon-critical"
+    data-testid="modal-header-icon"
+  >
     <IconErrorOutline size={24} />
   </span>
 )

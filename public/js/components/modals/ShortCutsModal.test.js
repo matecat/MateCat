@@ -49,12 +49,11 @@ test('renders shortcut groups using mac keystrokes on macOS', () => {
 
 test('renders standard keystrokes on non-macOS', () => {
   isMacOS.mockReturnValue(false)
-  const {container} = render(<ShortCutsModal onClose={jest.fn()} />)
+  render(<ShortCutsModal onClose={jest.fn()} />)
 
-  const keys = [...container.querySelectorAll('kbd.shortcut-key')].map(
-    (key) => key.textContent,
-  )
-  expect(keys).toEqual(['Ctrl', 'S'])
+  expect(screen.getByText('Ctrl')).toHaveClass('shortcut-key')
+  expect(screen.getByText('S')).toHaveClass('shortcut-key')
+  expect(screen.queryByText('Cmd')).not.toBeInTheDocument()
 })
 
 test('getKeyLabel names special keys and uppercases the others', () => {
@@ -101,9 +100,9 @@ test('removes the keyup listener on unmount', () => {
 
 test('takes the focus once open, so the list scrolls without a click', async () => {
   isMacOS.mockReturnValue(true)
-  const {container} = render(<ShortCutsModal onClose={jest.fn()} />)
+  render(<ShortCutsModal onClose={jest.fn()} />)
 
   await waitFor(() =>
-    expect(container.querySelector('.shortcuts-modal-groups')).toHaveFocus(),
+    expect(screen.getByTestId('shortcuts-groups')).toHaveFocus(),
   )
 })

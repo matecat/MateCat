@@ -53,6 +53,7 @@ const SupportedFilesModal = ({supportedFiles: preloaded}) => {
               {items.map((item, index) => (
                 <div
                   key={index}
+                  data-testid={`format-${item[0].ext}`}
                   className={
                     item[0].ext.length > WIDE_NAME_LENGTH ? 'file-wide' : ''
                   }

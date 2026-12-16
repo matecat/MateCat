@@ -90,7 +90,7 @@ test('uses the critical button for Delete', () => {
 test('declares a critical trash header icon for ModalContainer', () => {
   render(DeleteModal.headerIcon)
 
-  expect(
-    document.querySelector('.matecat-modal-icon-critical svg'),
-  ).not.toBeNull()
+  expect(screen.getByTestId('modal-header-icon')).toHaveClass(
+    'matecat-modal-icon-critical',
+  )
 })
