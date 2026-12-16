@@ -37,6 +37,17 @@ class DomHandlerTest extends AbstractTest
     }
 
     #[Test]
+    public function loadDomKeepsNonAsciiAttributeValuesWhenSerialized(): void
+    {
+        $dom = $this->domHandler->loadDom('Regras em <ph dataRef="d1" disp="Condomínio" id="d1-1"/> é', ErrorManager::ERR_TARGET);
+
+        $this->assertSame(
+            '<root>Regras em <ph dataRef="d1" disp="Condomínio" id="d1-1"/> é</root>',
+            $dom->saveXML($dom->documentElement)
+        );
+    }
+
+    #[Test]
     public function loadDomEmptyString(): void
     {
         $dom = $this->domHandler->loadDom('', ErrorManager::ERR_SOURCE);

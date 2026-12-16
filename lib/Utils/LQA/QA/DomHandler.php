@@ -186,6 +186,10 @@ class DomHandler
         $dom = new DOMDocument('1.0', 'utf-8');
         $trg_xml_valid = @$dom->loadXML("<root>$xmlString</root>", LIBXML_NOENT);
 
+        // The string has no XML declaration, so loadXML() leaves the encoding unset, and saveXML() would then write every
+        // non-ASCII character of an attribute as a character reference (disp="Condomínio" -> disp="Condom&#xED;nio")
+        $dom->encoding = 'UTF-8';
+
         if ($trg_xml_valid === false) {
             $errorList = libxml_get_errors();
             foreach ($errorList as $error) {

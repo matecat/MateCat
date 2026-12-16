@@ -7,6 +7,7 @@ use Matecat\ICU\MessagePatternComparator;
 use Matecat\TestHelpers\AbstractTest;
 use Model\Segments\SegmentMetadataMarshaller;
 use Model\Segments\SegmentMetadataStruct;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Utils\Constants\EngineConstants;
 use Utils\Constants\TranslationStatus;
@@ -389,6 +390,38 @@ class QATest extends AbstractTest
 
         $normalized = $qa->getTrgNormalized();
         $this->assertStringContainsString('Target', $normalized);
+    }
+
+    /**
+     * @return array<string, array{string, string}>
+     */
+    public static function nonAsciiTagAttributesProvider(): array
+    {
+        return [
+            'xliff 2.0 ph disp' => [
+                'Updated rules at <ph dataRef="d1" disp="Condomínio Ritmos da Barra" id="d1-1"/>',
+                'Regras atualizadas em <ph dataRef="d1" disp="Condomínio Ritmos da Barra" id="d1-1"/>',
+            ],
+            'xliff 2.0 pc dispStart and dispEnd' => [
+                'A <pc id="1" dataRefStart="d2" dataRefEnd="d3" dispStart="início" dispEnd="fim">bold</pc> word',
+                'Uma palavra <pc id="1" dataRefStart="d2" dataRefEnd="d3" dispStart="início" dispEnd="fim">negrito</pc>',
+            ],
+            'g with a non-ASCII attribute' => [
+                '<g id="1" title="Ñandú">Source</g>',
+                '<g id="1" title="Ñandú">Destino é</g>',
+            ],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('nonAsciiTagAttributesProvider')]
+    public function getTrgNormalizedKeepsNonAsciiTagAttributes(string $source, string $target): void
+    {
+        $qa = new QA($source, $target);
+        $qa->performConsistencyCheck();
+
+        $this->assertFalse($qa->thereAreErrors());
+        $this->assertSame($target, $qa->getTrgNormalized());
     }
 
     #[Test]

@@ -195,6 +195,14 @@ class XliffReplacerCallbackTest extends AbstractTest
                 'A <pc id="2" dataRefStart="d2" dataRefEnd="d3" dispStart="[b]" dispEnd="[/b]">bold</pc> word',
                 'Una parola <pc id="2" dataRefStart="d2" dataRefEnd="d3">grassetto</pc>',
             ],
+            'ph with the same non-ASCII disp' => [
+                'Rules at <ph id="1" dataRef="d1" disp="Condomínio"/>',
+                'Regras em <ph id="1" dataRef="d1" disp="Condomínio"/>',
+            ],
+            'ph whose non-ASCII disp was saved as a character reference' => [
+                'Rules at <ph id="1" dataRef="d1" disp="Condomínio"/>',
+                'Regras em <ph id="1" dataRef="d1" disp="Condom&#xED;nio"/>',
+            ],
         ];
     }
 }
