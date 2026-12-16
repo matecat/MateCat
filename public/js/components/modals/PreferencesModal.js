@@ -412,6 +412,7 @@ const PreferencesModal = (props) => {
               <button
                 type="button"
                 className="profile-user-edit"
+                data-testid="edit-user-name"
                 onClick={() => {
                   setModifyUser(true)
                 }}

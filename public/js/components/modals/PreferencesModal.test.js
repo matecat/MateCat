@@ -307,3 +307,71 @@ test('an API failure while fetching the key leaves credentials null', async () =
     ).toBeInTheDocument(),
   )
 })
+
+test('focusing a freshly created key or secret selects it for copying', async () => {
+  global.config.isAnInternalUser = true
+  createUserApiKey.mockResolvedValue({
+    api_key: 'key123',
+    api_secret: 'secret123',
+  })
+  renderModal()
+
+  await screen.findByText('Generate')
+  fireEvent.click(screen.getByText('Generate'))
+  await screen.findByDisplayValue('key123')
+
+  const keyInput = screen.getByLabelText('API key')
+  const secretInput = screen.getByLabelText('API secret')
+  keyInput.select = jest.fn()
+  secretInput.select = jest.fn()
+  fireEvent.focus(keyInput)
+  fireEvent.focus(secretInput)
+
+  expect(keyInput.select).toHaveBeenCalledTimes(1)
+  expect(secretInput.select).toHaveBeenCalledTimes(1)
+})
+
+test('internal users can delete pre-existing credentials after confirming', async () => {
+  getUserApiKey.mockResolvedValue({
+    api_key: 'existingKey',
+    api_secret: 'existingSecret',
+  })
+  deleteUserApiKey.mockResolvedValue()
+  global.config.isAnInternalUser = true
+  renderModal()
+
+  await screen.findByText('Delete')
+  fireEvent.click(screen.getByText('Delete'))
+
+  expect(
+    screen.getByText('Are you sure you want to delete the token?'),
+  ).toBeInTheDocument()
+
+  fireEvent.click(screen.getByText('Delete'))
+
+  await waitFor(() => expect(deleteUserApiKey).toHaveBeenCalledTimes(1))
+})
+
+test('asks to connect Google Drive when opened for it', async () => {
+  renderModal({props: {showGDriveMessage: true}})
+
+  expect(
+    await screen.findByText(
+      'Connect your Google account to translate files in your Drive',
+    ),
+  ).toBeInTheDocument()
+})
+
+test('pressing Enter in the last name field submits the change', async () => {
+  modifyUserInfo.mockResolvedValue()
+  renderModal()
+
+  await screen.findByText('John Doe')
+  fireEvent.click(screen.getByTestId('edit-user-name'))
+
+  const [, lastNameInput] = screen.getAllByRole('textbox')
+  fireEvent.change(lastNameInput, {target: {value: 'Roe'}})
+  fireEvent.keyUp(lastNameInput, {key: 'Enter'})
+
+  expect(modifyUserInfo).toHaveBeenCalledWith('John', 'Roe')
+})
