@@ -513,6 +513,24 @@ describe('SourceEditor selection toolbar', () => {
     expect(container.querySelector('.optionsToolbar')).not.toBeInTheDocument()
   })
 
+  test('stays hidden on a locked segment', async () => {
+    const {container} = renderSource(makeSegment({locked: true}))
+    await showToolbar(container, 'Hello')
+    expect(
+      screen.queryByTitle('Click to add the highlighted text to the termbase'),
+    ).not.toBeInTheDocument()
+  })
+
+  test('shows on a locked segment the user unlocked', async () => {
+    const {container} = renderSource(
+      makeSegment({locked: true, unlocked: true}),
+    )
+    await showToolbar(container, 'Hello')
+    expect(
+      screen.getByTitle('Click to add the highlighted text to the termbase'),
+    ).toBeInTheDocument()
+  })
+
   test('arrow keys show it for a keyboard selection', async () => {
     const {container} = renderSource(makeSegment())
     selectText(viewOf(container), 'Hello')

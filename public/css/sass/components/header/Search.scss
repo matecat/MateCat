@@ -296,10 +296,9 @@
   justify-content: space-between;
   align-items: center;
   height: 100%;
-  font-size: 1.2em;
+  font-size: variables.$font-size-base;
   padding: 15px 6.5% 15px 5%;
   text-align: left;
-  background: colors.$grey50;
 }
 
 .search-form .find-wrapper .find-container .search-display .found {

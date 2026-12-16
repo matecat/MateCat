@@ -160,6 +160,32 @@ XDEBUG_MODE=coverage vendor/bin/phpunit tests/unit/Path/To/TestFile.php --exclud
 - Plugin tests: `plugins/*/tests/`
 - Predis `Client` uses `__call` magic for Redis commands — cannot be mocked with PHPUnit `createMock()`. Extend `Client` or mock `RedisHandler` instead
 
+### Mutation testing (Infection)
+
+```bash
+# Full suite with coverage, then Infection on the lib/ lines changed since origin/develop
+composer test
+
+# Infection alone; INFECTION_BASE picks another base
+INFECTION_BASE=origin/master composer infection
+```
+
+- Infection mutates only the lib/ lines added or changed since the merge base, uncommitted changes included, and
+  fails below the thresholds in `infection.json5`. CI runs Infection on every pull request and Test-Guard judges its
+  report (Layer 0): a pull request whose covered MSI on the changed lines is below 80% fails the `Test-Guard` check,
+  and the Test-Guard comment lists each survived mutant with its diff. Test-Guard leaves errored and syntax-error
+  mutants out of the covered MSI, where Infection counts them as killed, so CI can fail a change that `composer test`
+  passes. The label `mutation-testing-exception` stops Infection from running, so Layer 0 skips; `test-guard-exception`
+  skips the whole Test-Guard job, mutation testing included.
+- Infection is a pinned PHAR, not a composer package: it needs `symfony/console` 6.4 or later and MateCat locks 5.x.
+  `dev-tools/infection/infection.sh` downloads it into `vendor/infection-phar/` and checks its SHA-256. Do not add
+  `infection/infection` to `composer.json`.
+- `dev-tools/infection/infection.sh` is Test-Guard's mutation script (version 2), copied unchanged: do not edit it,
+  replace it with the new version of that script. `dev-tools/infection/run.sh` calls it with MateCat's settings, and
+  `composer test`, `composer infection` and CI go through `run.sh`.
+- An escaped mutant means no test fails when that line changes: add or tighten an assertion rather than lowering the
+  threshold.
+
 ## Static Analysis
 
 Always run the Full codebase check unless it is necessary. Always fix all the phpstan errors.

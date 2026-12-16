@@ -87,11 +87,16 @@ jobs:
       # Checkout the repo including all git submodules.
       # Falls back to the built-in github.token for fork PRs where
       # CI_USER_TOKEN_MATECATBOT is not available.
+      #
+      # On a pull request the checkout is the merge commit GitHub builds, and
+      # depth 2 also fetches its first parent, the tip of the base branch:
+      # Infection mutates the lines between the two (see "Run PHPUnit").
       - name: Checkout repository
         uses: actions/checkout@v7
         with:
           token: '${{ secrets.CI_USER_TOKEN_MATECATBOT || github.token }}'
           submodules: recursive
+          fetch-depth: ${{ github.event_name == 'pull_request' && 2 || 1 }}
 
       - name: Restore the composer cache
         id: deps_cache
@@ -143,16 +148,37 @@ jobs:
 
       # The AWS keys are needed by the PHP tests only, so only this job sets
       # them; docker-compose-ci.yml hands them to the container.
+      #
+      # On a pull request php-tests.sh also runs Infection (mutation testing)
+      # on the lib/ lines the pull request changes; the test-guard job judges
+      # its report (Layer 0). INFECTION_BASE is the first parent of
+      # the merge commit; it is empty on pushes and tags, which skip Infection.
+      # The image holds no .git folder (.dockerignore), so the checkout's is
+      # mounted for the git diff Infection runs. Read-only: Infection only
+      # reads it, and code under test must not change the runner's checkout.
       - name: Run PHPUnit
         env:
           TEST_AWS_ACCESS_KEY_ID: ${{ vars.AWS_ACCESS_KEY_ID }}
           TEST_AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          # Empty, so no Infection run, outside pull requests and on a pull
+          # request labelled "mutation-testing-exception" or
+          # "test-guard-exception". With the first, the test-guard job writes
+          # an empty mutation report, so Test-Guard skips its mutation layer;
+          # the second skips the test-guard job, the only reader of the report.
+          # Adding or removing a label starts a new run.
+          INFECTION_BASE: >-
+            ${{ github.event_name == 'pull_request' &&
+            !contains(github.event.pull_request.labels.*.name, 'mutation-testing-exception') &&
+            !contains(github.event.pull_request.labels.*.name, 'test-guard-exception') &&
+            'HEAD^1' || '' }}
         run: |
           mkdir -p ci-out "$RUNNER_TEMP/ci-cache"
           docker compose -f docker/docker-compose-ci.yml run --rm -T \
             -v "$PWD/ci-out:/ci-out" \
             -v "$RUNNER_TEMP/ci-cache:/ci-cache" \
+            -v "$PWD/.git:/var/www/matecat/.git:ro" \
             -e COMPOSER_CACHE_DIR=/ci-cache/composer \
+            -e INFECTION_BASE \
             test-node /var/www/matecat/.github/ci/php-tests.sh
 
       - name: Save the composer cache
@@ -168,6 +194,23 @@ jobs:
         with:
           name: coverage-php
           path: ci-out/php-coverage.xml
+          retention-days: 7
+
+      # Consumed by the test-guard job: Infection's reports. infection.html
+      # lists every mutant and how it ended.
+      - name: Upload mutation testing report
+        if: >-
+          github.event_name == 'pull_request' &&
+          !contains(github.event.pull_request.labels.*.name, 'mutation-testing-exception') &&
+          !contains(github.event.pull_request.labels.*.name, 'test-guard-exception')
+        uses: actions/upload-artifact@v7
+        with:
+          name: infection-report
+          path: |
+            ci-out/infection/summary.json
+            ci-out/infection/infection.json
+            ci-out/infection/infection.log
+            ci-out/infection/infection.html
           retention-days: 7
 
   js-tests:
@@ -399,7 +442,10 @@ jobs:
   #
   # Downloads the "coverage-php" and "coverage-js" artifacts produced by the
   # test jobs and runs ostico/test-guard to evaluate test adequacy on changed
-  # files.
+  # files. On the "infection-report" artifact Test-Guard also judges the
+  # mutants Infection made on the changed lib/ lines (Layer 0): a covered MSI
+  # below the threshold fails the gate, and its comment lists each survived
+  # mutant with its diff.
   # ───────────────────────────────────────────────────────────────────────────
   test-guard:
     name: Test adequacy gate
@@ -430,14 +476,60 @@ jobs:
           pattern: coverage-*
           merge-multiple: true
 
+      # Missing on a pull request labelled "mutation-testing-exception", where
+      # Infection does not run.
+      - name: Download mutation testing report
+        uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: infection-report
+          path: infection-report
+
+      # With the "mutation-testing-exception" label Infection does not run, so
+      # write an empty report, which makes Layer 0 skip. Every other missing
+      # report is judged by mutation-paths below: SKIP when the pull request adds
+      # no PHP line under lib/, FAIL otherwise, which covers an Infection crash
+      # and a failed download.
+      - name: Empty mutation report for the exemption label
+        if: contains(github.event.pull_request.labels.*.name, 'mutation-testing-exception')
+        run: |
+          mkdir -p infection-report
+          echo '{"schemaVersion": "2", "thresholds": {"high": 80, "low": 60}, "files": {}}' > infection-report/infection.json
+
+      # A GitHub App token makes Test-Guard post its comment and check run as the
+      # app's bot instead of github-actions. Fork and Dependabot PRs cannot read
+      # secrets, so this step fails there and Test-Guard falls back to github.token,
+      # which is why the job keeps its own permissions above.
+      - name: Mint Test-Guard app token
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        continue-on-error: true
+        with:
+          client-id: ${{ vars.TEST_GUARD_CLIENT_ID }}
+          private-key: ${{ secrets.TEST_GUARD_PRIVATE_KEY }}
+
       - name: Test Guard
         uses: ostico/test-guard@v2
         with:
+          github-token: ${{ steps.app-token.outputs.token || github.token }}
           coverage-file: |
             php-coverage.xml
             js-coverage.xml
             node-coverage.xml
           coverage-threshold: '80'
+          # Layer 0 (v2.2.1 or later) reads the changed lines from the local
+          # git diff, so it needs fetch-depth: 0 above. Its line numbers then
+          # match Infection's, which ran on this same merge commit.
+          mutation-report: infection-report/infection.json
+          # mutation-paths needs v2.3.0 or later. A missing report is SKIP when
+          # the pull request adds no PHP line under lib/ (Infection mutates only
+          # lib/), and FAIL otherwise, so an Infection crash still fails the gate.
+          mutation-paths: 'lib/**/*.php'
+          # Same number as minCoveredMsi in infection.json5, not the same formula:
+          # Test-Guard leaves errored and syntax-error mutants out of the covered
+          # MSI, Infection counts them as killed, so CI can fail a pull request
+          # that a local `composer test` passes.
+          mutation-threshold: '80'
           # dev-tools/** holds the custom PHPStan rules. phpunit.xml whitelists ./lib only, so
           # nothing under it can ever reach the clover report and Layer 1 reads it as "not in
           # coverage report" — a verdict no amount of testing could change.

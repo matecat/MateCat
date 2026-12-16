@@ -20,6 +20,7 @@ use Lara\Glossaries;
 use Lara\Internal\HttpClient;
 use Lara\LaraException;
 use Lara\Memories;
+use Lara\QualityEstimationResult;
 use Lara\Translator;
 use Utils\Registry\AppConfig;
 
@@ -69,6 +70,31 @@ class LaraClient extends Translator
     {
         /** @var HttpClientInterface & HttpClient */
         return $this->client;
+    }
+
+    /**
+     * Lara quality estimation scored with the given Purfect model, or with Lara's default model when null.
+     * The header is removed after the call: this client also translates and must not send it there.
+     *
+     * @param string|string[] $source
+     * @param string|string[] $target
+     * @param string|string[] $sentence
+     * @param string|string[] $translation
+     *
+     * @return QualityEstimationResult|QualityEstimationResult[]
+     * @throws LaraException
+     */
+    public function qualityEstimation($source, $target, $sentence, $translation, ?string $purfectVersion = null): QualityEstimationResult|array
+    {
+        if ($purfectVersion !== null) {
+            $this->client->setExtraHeader(Headers::LARA_PURFECT_VERSION_HEADER, $purfectVersion);
+        }
+
+        try {
+            return parent::qualityEstimation($source, $target, $sentence, $translation);
+        } finally {
+            $this->client->resetExtraHeader(Headers::LARA_PURFECT_VERSION_HEADER);
+        }
     }
 
 }
