@@ -325,3 +325,19 @@ describe('JobMetadataModal', () => {
     })
   })
 })
+
+test('tells the user to read the file instructions before translating', () => {
+  render(
+    <JobMetadataModal
+      files={[
+        {id: 1, file_name: 'a.docx', metadata: {instructions: 'Keep names'}},
+      ]}
+    />,
+  )
+
+  expect(
+    screen.getByText(
+      'Read the instructions for each file before you start translating.',
+    ),
+  ).toBeInTheDocument()
+})

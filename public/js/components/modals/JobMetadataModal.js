@@ -67,9 +67,10 @@ const JobMetadataModal = (props) => {
         <div className="title">
           {CommonUtils.getFileIcon(
             file.file_name.split('.')[file.file_name.split('.').length - 1],
+            20,
           )}
 
-          <div>{file.file_name}</div>
+          <div className="title-name">{file.file_name}</div>
         </div>
       )
 
@@ -154,35 +155,34 @@ const JobMetadataModal = (props) => {
     return <div className="instructions-modal-file">{createSingleFile()}</div>
   }
 
+  const hasFileInstructions =
+    props.files &&
+    props.files.some(
+      (file) => file.metadata.instructions || isMtcReferenceValued(file),
+    )
+
   return (
     <div className="instructions-modal">
-      <div className="matecat-modal-middle">
-        <div className="matecat-modal-text">
-          {props.projectInfo && (
-            <div>
-              <h4>Project instructions</h4>
-              <div className="instructions-container">
-                <div
-                  className="instructions-text"
-                  dangerouslySetInnerHTML={{
-                    __html: getHtml(props.projectInfo),
-                  }}
-                />
-              </div>
-            </div>
-          )}
-          {props.files &&
-            (props.files.find((file) => file.metadata.instructions) ||
-              props.files.find((file) => isMtcReferenceValued(file))) && (
-              <div>
-                <h4>File instructions</h4>
-                <div className="file-instructions-accordion">
-                  {createFileList()}
-                </div>
-              </div>
-            )}
-        </div>
-      </div>
+      <p className="matecat-modal-supporting">
+        Read the instructions for each file before you start translating.
+      </p>
+      {props.projectInfo && (
+        <section className="instructions-section">
+          <h4>Project instructions</h4>
+          <div
+            className="instructions-text"
+            dangerouslySetInnerHTML={{
+              __html: getHtml(props.projectInfo),
+            }}
+          />
+        </section>
+      )}
+      {hasFileInstructions && (
+        <section className="instructions-section">
+          <h4>File instructions</h4>
+          <div className="file-instructions-accordion">{createFileList()}</div>
+        </section>
+      )}
     </div>
   )
 }
