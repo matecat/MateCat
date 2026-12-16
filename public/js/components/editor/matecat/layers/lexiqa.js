@@ -53,9 +53,12 @@ export const alignLexiqaText = (state, lexiqaText) => {
     const run = doc.slice(at, end)
     const match = matchRun(lexiqaText, j, run)
     if (!match) return false
+    // One start per code point: `offset` walks the run in UTF-16 units, as document positions do.
+    let offset = 0
     match.starts.forEach((start, i) => {
-      const next = i + 1 < run.length ? match.starts[i + 1] : match.end
-      for (let k = start; k < next; k++) map.push(at + i)
+      const next = i + 1 < match.starts.length ? match.starts[i + 1] : match.end
+      for (let k = start; k < next; k++) map.push(at + offset)
+      offset += run.codePointAt(offset) > 0xffff ? 2 : 1
     })
     j = match.end
     at = end
