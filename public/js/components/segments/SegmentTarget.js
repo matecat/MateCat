@@ -274,22 +274,24 @@ const SegmentTarget = ({segment}) => {
           />
           {s2tMicro}
           <div className="segment-actions-container">
-            <SegmentTargetToolbar
-              {...{
-                sid: segment.sid,
-                segment: segment,
-                editArea: editAreaRef.current,
-                lockEditArea: lockEditArea,
-                qrLink,
-                issuesLength: issues.length,
-                showFormatMenu,
-                textHasTags: Boolean(textHasTags(translation)),
-                removeTagsFromText: removeTagsFromText,
-                missingTagsInTarget: segment.missingTagsInTarget,
-                addMissingSourceTagsToTarget:
-                  editAreaRef.current?.addMissingSourceTagsToTarget,
-              }}
-            />
+            {(segment.unlocked || !segment.locked) && (
+              <SegmentTargetToolbar
+                {...{
+                  sid: segment.sid,
+                  segment: segment,
+                  editArea: editAreaRef.current,
+                  lockEditArea: lockEditArea,
+                  qrLink,
+                  issuesLength: issues.length,
+                  showFormatMenu,
+                  textHasTags: Boolean(textHasTags(translation)),
+                  removeTagsFromText: removeTagsFromText,
+                  missingTagsInTarget: segment.missingTagsInTarget,
+                  addMissingSourceTagsToTarget:
+                    editAreaRef.current?.addMissingSourceTagsToTarget,
+                }}
+              />
+            )}
             <SegmentButtons disabled={buttonsDisabled} {...context} />
           </div>
         </div>

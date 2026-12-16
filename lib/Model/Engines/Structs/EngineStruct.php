@@ -6,6 +6,7 @@ use ArrayAccess;
 use DomainException;
 use Model\DataAccess\AbstractDaoObjectStruct;
 use Model\DataAccess\IDaoStruct;
+use Model\Engines\EngineExtraParametersMarshaller;
 use Stringable;
 
 /**
@@ -112,7 +113,7 @@ class EngineStruct
             'name' => $this->name,
             'description' => $this->description,
             'type' => $this->type,
-            'extra' => $this->extra_parameters,
+            'extra' => EngineExtraParametersMarshaller::toPublic($this),
             'engine_type' => $this->getEngineType(),
         ];
     }

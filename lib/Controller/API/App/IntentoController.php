@@ -11,40 +11,42 @@ namespace Controller\API\App;
 
 
 use Controller\Abstracts\KleinController;
+use Controller\API\Commons\Validators\EngineOwnershipValidator;
 use Controller\API\Commons\Validators\LoginValidator;
 use Exception;
-use Model\Engines\EngineDAO;
-use Model\Engines\Structs\EngineStruct;
-use TypeError;
-use UnexpectedValueException;
-use Utils\Engines\EnginesFactory;
 use Utils\Engines\Intento;
 
 class IntentoController extends KleinController
 {
 
+    protected Intento $intentoEngine;
+
+    /**
+     * The routing list is fetched with the engine owner's API key, so the engine must be an active
+     * Intento engine of the logged-in user.
+     */
     protected function registerValidators(): void
     {
-        $this->appendValidator(new LoginValidator($this));
+        $loginValidator = new LoginValidator($this);
+        // The cast only satisfies the int parameter: without strict_types PHP coerces the numeric string anyway.
+        // @infection-ignore CastInt
+        $engineOwnerValidator = new EngineOwnershipValidator($this, (int)filter_var($this->request->param('engineId'), FILTER_SANITIZE_NUMBER_INT), Intento::class);
+
+        $loginValidator->onSuccess(function () use ($engineOwnerValidator) {
+            $engineOwnerValidator->validate();
+        })->onSuccess(function () use ($engineOwnerValidator) {
+            $this->intentoEngine = $engineOwnerValidator->getEngine();
+        });
+
+        $this->appendValidator($loginValidator);
     }
 
     /**
      * @throws Exception
-     * @throws TypeError
      */
     public function routingList(): void
     {
-        $engineId = $this->request->param("engineId");
-        $engine = new EngineStruct();
-        $engine->id = $engineId;
-
-        $engineDAO = new EngineDAO($this->getDatabase());
-        $engineStruct = ($engineDAO->setCacheTTL(60 * 60 * 5)->read($engine)[0] ?? null) ?: throw new UnexpectedValueException('Engine ID is not valid');
-        $newTestCreatedMT = EnginesFactory::createTempInstance($engineStruct, $this->getDatabase());
-
-        $newTestCreatedMT instanceof Intento || throw new UnexpectedValueException('Engine is not of Intento type');
-
-        $this->response->json($newTestCreatedMT->getRoutingList());
+        $this->response->json($this->intentoEngine->getRoutingList());
     }
 
 }

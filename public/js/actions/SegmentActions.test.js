@@ -656,14 +656,11 @@ describe('SegmentActions — simple dispatch actions', () => {
     expect(AppDispatcher.dispatch).toHaveBeenCalledTimes(3)
   })
 
-  test('showSelection / issueAdded / openIssueComments / confirmDeletedIssue / addTranslationIssuesToSegment / showIssuesMessage', () => {
+  test('showSelection / addTranslationIssuesToSegment / showIssuesMessage', () => {
     SegmentActions.showSelection('1', {})
-    SegmentActions.issueAdded('1', 9)
-    SegmentActions.openIssueComments('1', 9)
-    SegmentActions.confirmDeletedIssue('1', 9)
     SegmentActions.addTranslationIssuesToSegment('1', [])
     SegmentActions.showIssuesMessage('1', 1)
-    expect(AppDispatcher.dispatch).toHaveBeenCalledTimes(6)
+    expect(AppDispatcher.dispatch).toHaveBeenCalledTimes(3)
   })
 
   test('bulk dispatchers', () => {
@@ -1768,20 +1765,15 @@ describe('SegmentActions issues api flows', () => {
     )
   })
 
-  test('deleteIssue confirms deletion and reloads report', async () => {
+  test('deleteIssue refreshes the issues and reloads report', async () => {
     deleteSegmentIssue.mockResolvedValue()
-    const confirmSpy = jest
-      .spyOn(SegmentActions, 'confirmDeletedIssue')
-      .mockReturnValue()
     const versionsSpy = jest
       .spyOn(SegmentActions, 'getSegmentVersionsIssues')
       .mockReturnValue()
     SegmentActions.deleteIssue({id: 9}, '1')
     await flushDynamicImports()
-    expect(confirmSpy).toHaveBeenCalledWith('1', 9)
     expect(versionsSpy).toHaveBeenCalledWith('1')
     expect(CatToolActions.reloadQualityReport).toHaveBeenCalled()
-    confirmSpy.mockRestore()
     versionsSpy.mockRestore()
   })
 

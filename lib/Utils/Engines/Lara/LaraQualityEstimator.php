@@ -33,7 +33,7 @@ class LaraQualityEstimator
     }
 
     /**
-     * Sets the Lara score on the first match, unless the engine computes its own score.
+     * Sets the Lara score on the first match.
      * An active Lara engine scores with its own client, the one that just translated; any other
      * engine is scored with its owner's active Lara engine. Without one, or when the lookup or Lara
      * fails, the score stays null and a warning is logged: this method never throws, so a failed
@@ -46,7 +46,7 @@ class LaraQualityEstimator
      */
     public function scoreIfRequested(EngineInterface $mtEngine, GetMemoryResponse $response, array $engineConfig): void
     {
-        $match = $this->matchToScore($mtEngine, $response, $engineConfig);
+        $match = $this->firstScorableMatch($response, $engineConfig);
         if ($match === null) {
             return;
         }
@@ -68,26 +68,40 @@ class LaraQualityEstimator
     }
 
     /**
-     * Returns the match to score, or null when no score is wanted or there is nothing to score.
+     * Returns the first match of the response, when it can be scored; null when no score is wanted
+     * or there is nothing to score.
      *
-     * Example: a 500 response, or an engine with its own score such as ModernMT, gives null.
+     * Example: a 500 response, or a match whose translation is empty or only blanks, gives null:
+     * Lara would bill a score for a translation that holds no words.
      *
      * @param array<string, mixed> $engineConfig
      */
-    private function matchToScore(EngineInterface $mtEngine, GetMemoryResponse $response, array $engineConfig): ?Matches
+    private function firstScorableMatch(GetMemoryResponse $response, array $engineConfig): ?Matches
     {
         $match = $response->matches[0] ?? null;
 
         if (empty($engineConfig['include_score'])
-            || $mtEngine->hasBuiltInQualityEstimation()
             || $response->responseStatus >= 400
             || $match === null
-            || $match->raw_translation === ''
+            || self::isBlank($match->raw_translation)
         ) {
             return null;
         }
 
         return $match;
+    }
+
+    /**
+     * Tells whether a text holds no words: empty, or only blanks. Blanks are the ASCII ones
+     * (form feed included) and every Unicode space, such as the no-break space, which trim()
+     * keeps.
+     *
+     * Example: isBlank("\u{00A0}\f ") is true; isBlank(' ciao ') is false.
+     */
+    private static function isBlank(string $text): bool
+    {
+        // Text that is not valid UTF-8 makes preg_match() return false: it is not blank.
+        return preg_match('/^[\s\p{Z}]*$/u', $text) === 1;
     }
 
     /**

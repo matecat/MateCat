@@ -340,6 +340,15 @@ class Executor
                 $this->_frameID++;
                 $this->logger->debug("--- (Executor " . $this->_executor_instance_id . ") : processing frame $this->_frameID");
 
+                // The broker only expires messages it has not delivered yet: one already in this
+                // consumer's prefetch buffer still arrives here after its expiry, so drop it now
+                $expiresMs = self::_expiresMs($msgFrame);
+                if (self::_isExpired($expiresMs)) {
+                    $this->_queueHandler->ack($msgFrame);
+                    $this->logger->debug("--- (Executor " . $this->_executor_instance_id . ") : frame $this->_frameID expired, dropped.", ['expires' => $expiresMs]);
+                    throw new FrameException("--- (Executor " . $this->_executor_instance_id . ") : expired frame dropped.");
+                }
+
                 $queueElement = json_decode($msgFrame->body, true);
 
                 if (empty($queueElement)) {
@@ -367,6 +376,29 @@ class Executor
         }
 
         return [$msgFrame, $queueElement];
+    }
+
+    /**
+     * The expiry of a frame's message as first sent, in epoch milliseconds; 0 when it never expires.
+     *
+     * AMQHandler::ORIGINAL_EXPIRES_HEADER holds it, because the broker scheduler moves "expires"
+     * forward by each requeue delay. "expires" is the fallback for a message sent without that header;
+     * ActiveMQ sends it on every delivered message, as "0" when no expiry was set.
+     * Example: a frame with "expires:1764590520000" and "matecat_original_expires:1764590460000"
+     * returns 1764590460000.
+     */
+    private static function _expiresMs(Frame $msgFrame): int
+    {
+        return (int)($msgFrame[AMQHandler::ORIGINAL_EXPIRES_HEADER] ?? $msgFrame['expires'] ?? 0);
+    }
+
+    /**
+     * Whether an expiry from _expiresMs() is set and has passed, or will have passed $inMs from now.
+     * Example: a frame that expires in 10 seconds is expired in 64000 ms, the delay of its 7th requeue.
+     */
+    private static function _isExpired(int $expiresMs, int $inMs = 0): bool
+    {
+        return $expiresMs > 0 && $expiresMs < AMQHandler::nowMs() + $inMs;
     }
 
     /**
@@ -419,10 +451,20 @@ class Executor
     private function _ackAndRequeue(Frame $msgFrame, QueueElement $queueElement): void
     {
         $this->_queueHandler->ack($msgFrame);
+
+        // Its user has moved on, or will have by the time the delayed copy arrives: publishing it again
+        // would only make the next Executor drop it
+        $expiresMs = self::_expiresMs($msgFrame);
+        if (self::_isExpired($expiresMs, AMQHandler::reQueueDelayMs($queueElement->reQueueNum + 1))) {
+            $this->logger->debug("--- (Executor " . $this->_executor_instance_id . ") - QueueElement expires before it could be re-queued, acknowledged and dropped.");
+
+            return;
+        }
+
         $queueElement->reQueueNum++;
         $amqHandlerPublisher = $this->_createPublisher();
         try {
-            $amqHandlerPublisher->reQueue($queueElement, $this->_executionContext, $this->logger);
+            $amqHandlerPublisher->reQueue($queueElement, $this->_executionContext, $this->logger, $expiresMs);
         } finally {
             $amqHandlerPublisher->getClient()->disconnect();
         }

@@ -31,7 +31,7 @@ class Get
     public static function contribution(GetContributionRequest $contribution): void
     {
         try {
-            WorkerClient::enqueue('CONTRIBUTION_GET', GetContributionWorker::class, $contribution->getArrayCopy(), ['persistent' => false]);
+            WorkerClient::enqueueExpiring('CONTRIBUTION_GET', GetContributionWorker::class, $contribution->getArrayCopy());
         } catch (Exception $e) {
             # Handle the error, logging, ...
             $output = "**** GetContribution failed. AMQ Connection Error. ****\n\t";

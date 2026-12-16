@@ -959,49 +959,50 @@ const SegmentSource = ({segment}) => {
     phrase: getSelectedWords(),
   })
 
-  const optionsToolbar = isShowingOptionsToolbar && (
-    <div className="optionsToolbar">
-      {Boolean(config.isOpenAiEnabled) &&
-        context.userInfo?.metadata.ai_assistant === 0 && (
-          <Button
-            className="segment-target-toolbar-icon"
-            size={BUTTON_SIZE.ICON_SMALL}
-            mode={BUTTON_MODE.OUTLINE}
-            title={
-              isEnabledAiAssistantButton
-                ? 'See the meaning of the highlighted text in this context'
-                : "Your selection is over the AI assistant's limit of 3 words, 6 Chinese characters or 10 Japanese characters, please reduce it."
-            }
-            onMouseDown={() => {
-              if (isEnabledAiAssistantButton) {
-                SegmentActions.helpAiAssistant({
-                  sid: contextSegment.sid,
-                  value: getSelectedWords(),
-                })
+  const optionsToolbar = isShowingOptionsToolbar &&
+    (segment.unlocked || !segment.locked) && (
+      <div className="optionsToolbar">
+        {Boolean(config.isOpenAiEnabled) &&
+          context.userInfo?.metadata.ai_assistant === 0 && (
+            <Button
+              className="segment-target-toolbar-icon"
+              size={BUTTON_SIZE.ICON_SMALL}
+              mode={BUTTON_MODE.OUTLINE}
+              title={
+                isEnabledAiAssistantButton
+                  ? 'See the meaning of the highlighted text in this context'
+                  : "Your selection is over the AI assistant's limit of 3 words, 6 Chinese characters or 10 Japanese characters, please reduce it."
               }
-            }}
-            disabled={!isEnabledAiAssistantButton}
-          >
-            <Assistant />
-          </Button>
-        )}
+              onMouseDown={() => {
+                if (isEnabledAiAssistantButton) {
+                  SegmentActions.helpAiAssistant({
+                    sid: contextSegment.sid,
+                    value: getSelectedWords(),
+                  })
+                }
+              }}
+              disabled={!isEnabledAiAssistantButton}
+            >
+              <Assistant />
+            </Button>
+          )}
 
-      <Button
-        className="segment-target-toolbar-icon"
-        size={BUTTON_SIZE.ICON_SMALL}
-        mode={BUTTON_MODE.OUTLINE}
-        title="Click to add the highlighted text to the termbase"
-        onMouseDown={() => {
-          SegmentActions.openGlossaryFormPrefill({
-            sid: contextSegment.sid,
-            [TERM_FORM_FIELDS.ORIGINAL_TERM]: getSelectedWords(),
-          })
-        }}
-      >
-        <Education />
-      </Button>
-    </div>
-  )
+        <Button
+          className="segment-target-toolbar-icon"
+          size={BUTTON_SIZE.ICON_SMALL}
+          mode={BUTTON_MODE.OUTLINE}
+          title="Click to add the highlighted text to the termbase"
+          onMouseDown={() => {
+            SegmentActions.openGlossaryFormPrefill({
+              sid: contextSegment.sid,
+              [TERM_FORM_FIELDS.ORIGINAL_TERM]: getSelectedWords(),
+            })
+          }}
+        >
+          <Education />
+        </Button>
+      </div>
+    )
 
   // Standard editor
   const editorHtml = (

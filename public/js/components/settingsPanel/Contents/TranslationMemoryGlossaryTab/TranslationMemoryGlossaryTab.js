@@ -9,8 +9,6 @@ export {
   isOwnerOfKey,
   orderTmKeys,
   getTmDataStructureToSendServer,
-} from './ResourceManagement'
-export {
   getSavedTemplateTm,
   toTemplateTmEntry,
 } from './TranslationMemoryGlossaryTabUtils'

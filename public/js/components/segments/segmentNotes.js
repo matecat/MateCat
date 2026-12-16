@@ -13,9 +13,14 @@ import TEXT_UTILS from '../../utils/textUtils'
  * bypass whatever a plugin assigned.
  */
 // Metadata the Messages tab never shows: sizeRestriction drives the character
-// counter, and resname/restype only feed the context preview. Rendering them
-// would also open the tab on every segment of an Excel upload.
-const HIDDEN_METADATA_KEYS = ['sizeRestriction', 'resname', 'restype']
+// counter, resname/restype/x-client-name only feed the context preview.
+// Rendering them would also open the tab on every segment of an Excel upload.
+const HIDDEN_METADATA_KEYS = [
+  'sizeRestriction',
+  'resname',
+  'restype',
+  'x-client-name',
+]
 
 const segmentNotes = {
   // Assigned by plugins that hide notes matching a pattern. Undefined in core.
@@ -163,7 +168,8 @@ const segmentNotes = {
       })
     }
 
-    // metadata notes
+    // Metadata notes. Only the filtered list goes on to getMetadataNotes, so a
+    // plugin that replaces it cannot bring a hidden key back.
     const filtered =
       typeof segmentNotes.getFilteredMetadataKeys === 'function'
         ? segmentNotes.getFilteredMetadataKeys({metadata})
@@ -171,7 +177,9 @@ const segmentNotes = {
             ({meta_key}) => !HIDDEN_METADATA_KEYS.includes(meta_key),
           )
     if (filtered?.length > 0) {
-      notesHtml.push(segmentNotes.getMetadataNotes({metadata, segment}))
+      notesHtml.push(
+        segmentNotes.getMetadataNotes({metadata: filtered, segment}),
+      )
     }
     return notesHtml
   },

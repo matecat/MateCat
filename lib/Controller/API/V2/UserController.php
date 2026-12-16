@@ -11,6 +11,7 @@ use Klein\Exceptions\LockedResponseException;
 use Klein\Exceptions\ResponseAlreadySentException;
 use Model\Users\MetadataDao;
 use Model\Users\UserDao;
+use Model\Users\UserPreference;
 use Throwable;
 use TypeError;
 use Utils\Tools\CatUtils;
@@ -100,40 +101,21 @@ class UserController extends AbstractStatefulKleinController
      */
     public function setMetadata(): void
     {
-        $json = $this->request->body();
+        $json = (array)json_decode($this->request->body() ?? '', true);
 
-        $filters = [
-            'key' => FILTER_SANITIZE_SPECIAL_CHARS,
-            'value' => FILTER_SANITIZE_SPECIAL_CHARS,
-        ];
-
-        $options = [
-            'key' => [
-                'flags' => FILTER_NULL_ON_FAILURE
-            ],
-            'value' => [
-                'flags' => FILTER_NULL_ON_FAILURE
-            ],
-        ];
-
-        $json = json_decode($json ?? '', true);
-
-        $filtered = [];
-        foreach ((array)$json as $key => $value) {
-            if (is_array($value)) {
-                $filtered[$key] = filter_var($value, FILTER_UNSAFE_RAW, FILTER_REQUIRE_ARRAY);
-            } else {
-                $filtered[$key] = filter_var($value, $filters[$key], $options[$key]);
-            }
-        }
-
-        if (!isset($filtered['key']) || !is_string($filtered['key'])) {
+        if (!is_string($json['key'] ?? null)) {
             throw new InvalidArgumentException('`key` required', 400);
         }
 
-        if (!isset($filtered['value']) ||
-            (!is_string($filtered['value']) && !is_array($filtered['value']))
-        ) {
+        $preference = UserPreference::tryFrom($json['key'])
+            ?? throw new InvalidArgumentException('`key` is not a user preference', 400);
+
+        $value = $json['value'] ?? throw new InvalidArgumentException('`value` required', 400);
+        $value = is_array($value)
+            ? filter_var($value, FILTER_UNSAFE_RAW, FILTER_REQUIRE_ARRAY)
+            : filter_var($value, FILTER_SANITIZE_SPECIAL_CHARS);
+
+        if (!is_string($value) && !is_array($value)) {
             throw new InvalidArgumentException('`value` required', 400);
         }
 
@@ -141,11 +123,7 @@ class UserController extends AbstractStatefulKleinController
 
         try {
             $userMetaDao = new MetadataDao($this->getDatabase());
-            $metadata = $userMetaDao->set(
-                $uid,
-                $filtered['key'],
-                $filtered['value']
-            );
+            $metadata = $userMetaDao->set($uid, $preference->value, $value);
 
             $this->response->json($metadata);
         } catch (Exception $exception) {
