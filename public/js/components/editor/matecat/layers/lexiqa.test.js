@@ -52,6 +52,11 @@ describe('lexiqaDocRanges: Lexiqa offsets back on the document', () => {
     ['after a carriage return', 'one##$_0D$##wrld', 'wrld'],
     ['after decoded entities', 'A &amp; B &lt;c&gt; wrld', 'wrld'],
     ['after an emoji', '😀wrld!', 'wrld'],
+    [
+      'before a tag whose label ends like the text after it',
+      'wrld<ph id="1" equiv-text="base64:Jmd0Ow=="/>&gt;',
+      'wrld',
+    ],
   ])('%s', (_, segment, word) => {
     expect(placed(segment, word)).toEqual([word])
   })
@@ -76,6 +81,19 @@ describe('lexiqaDocRanges: Lexiqa offsets back on the document', () => {
     expect(
       lexiqaDocRanges(state, [{start: 0, end: text.length}], text),
     ).toEqual([])
+  })
+
+  test('text between tags whose labels end in `>` is placed on itself', () => {
+    const state = createSegmentState(
+      'a<ph id="1" equiv-text="base64:Jmd0Ow=="/>&gt;<x id="2"/>b',
+    )
+    const text = lexiqaTextOf(serialize(state))
+    const start = text.lastIndexOf('><')
+    expect(
+      lexiqaDocRanges(state, [{start, end: start + 1}], text).map(
+        ({from, to}) => state.sliceDoc(from, to),
+      ),
+    ).toEqual(['>'])
   })
 
   test('a stale Lexiqa text places nothing', () => {
