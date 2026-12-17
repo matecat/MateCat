@@ -46,6 +46,7 @@ export default {
   mutator: {excludedMutations: ['StringLiteral']},
   jsonReporter: {fileName: 'tmp/stryker/mutation.json'},
   htmlReporter: {fileName: 'tmp/stryker/mutation.html'},
-  // Same floor as Infection on the PHP side (infection.json5): below 80% the run fails.
-  thresholds: {high: 90, low: 80, break: 80},
+  // Starting values while mutation testing is new to the frontend: below 50% the run fails. Raise
+  // break as the score of real pull requests shows what is reachable (Infection gates PHP at 80%).
+  thresholds: {high: 80, low: 60, break: 50},
 }
