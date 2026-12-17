@@ -29,8 +29,16 @@ concurrency:
 
 jobs:
   stryker:
-    name: Stryker on changed frontend lines
+    name: Stryker on changed frontend lines (${{ matrix.shard }}/4)
     runs-on: ubuntu-latest
+    # Four jobs share one change: filter-mutate.sh gives each one the changed ranges whose path and
+    # text hash to it (STRYKER_SHARD), so one large file is spread over all of them and a range a
+    # new push leaves alone keeps its shard and its incremental report. Each job pays the initial
+    # test run itself, and the break threshold applies to each shard, not to the total.
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     # A label event runs the job only when the label is "stryker-exception" and it was removed.
     if: >-
       github.event.pull_request.draft == false &&
@@ -72,13 +80,14 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: tmp/stryker/incremental.json
-          key: stryker-incremental-${{ github.event.pull_request.number }}-${{ github.sha }}
-          restore-keys: stryker-incremental-${{ github.event.pull_request.number }}-
+          key: stryker-incremental-${{ github.event.pull_request.number }}-${{ matrix.shard }}-${{ github.sha }}
+          restore-keys: stryker-incremental-${{ github.event.pull_request.number }}-${{ matrix.shard }}-
 
       - name: Run Stryker
         env:
           STRYKER_BASE: origin/${{ github.base_ref }}
           STRYKER_REPORTERS: json,html,clear-text,progress-append-only
+          STRYKER_SHARD: ${{ matrix.shard }}/4
         # The four runners of stryker.config.mjs on the 4 cores of the runner. The Jest runner of
         # Stryker runs Jest in band, one process per runner, so two runners left half the cores idle.
         run: |
@@ -89,7 +98,7 @@ jobs:
         if: always()
         run: |
           {
-            echo "### Mutation testing (Stryker)"
+            echo "### Mutation testing (Stryker), shard ${{ matrix.shard }}/4"
             if [[ ! -f tmp/stryker/mutation.json ]]; then
               echo
               grep -h "nothing to mutate" "$RUNNER_TEMP/stryker.log" \
@@ -110,7 +119,7 @@ jobs:
               tmp/stryker/mutation.json | sed -n '1,100p'
             echo '```'
             echo
-            echo "The full report is the stryker-report artifact of this run (mutation.html)."
+            echo "The full report of this shard is the stryker-report-${{ matrix.shard }} artifact of this run (mutation.html)."
           } >> "$GITHUB_STEP_SUMMARY"
 
       # Only when this run tested mutants (stryker.sh deletes the report first, and tmp/ is not in
@@ -124,13 +133,13 @@ jobs:
         uses: actions/cache/save@v6
         with:
           path: tmp/stryker/incremental.json
-          key: stryker-incremental-${{ github.event.pull_request.number }}-${{ github.sha }}
+          key: stryker-incremental-${{ github.event.pull_request.number }}-${{ matrix.shard }}-${{ github.sha }}
 
       - name: Upload the report
         if: always() && hashFiles('tmp/stryker/mutation.json') != ''
         uses: actions/upload-artifact@v7
         with:
-          name: stryker-report
+          name: stryker-report-${{ matrix.shard }}
           path: |
             tmp/stryker/mutation.html
             tmp/stryker/mutation.json
