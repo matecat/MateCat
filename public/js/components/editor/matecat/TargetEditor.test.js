@@ -43,6 +43,8 @@ jest.mock('../../../stores/SegmentStore', () => {
       }),
       emit: (name, ...args) =>
         (listeners[name] || []).forEach((fn) => fn(...args)),
+      // The segment the search numbers its hits in (SearchUtils.createSearchObject)
+      getSegmentByIdToJS: jest.fn(),
     },
   }
 })
@@ -495,6 +497,94 @@ describe('TargetEditor store events', () => {
       expect(docOf(container)).toBe(`un ${ph} mondo`)
       expect(SegmentActions.updateTranslation).not.toHaveBeenCalled()
       expect(outcome.refused).toBe(true)
+    })
+  })
+
+  describe('replacing the search occurrence the cattool numbered, in the store text the editor wrote', () => {
+    // The cattool numbers the hits (SearchUtils.createSearchObject) in the decodedTranslation the mounted editor
+    // put in the store; Replace must edit the hit it numbered `hit`.
+    const replaceHit = async (translation, term, hit) => {
+      const segment = makeSegment({translation})
+      const {container, update, unmount} = renderTarget(segment)
+      await flush()
+      const decodedTranslation =
+        SegmentActions.updateTranslation.mock.calls[0][2]
+      SegmentStore.getSegmentByIdToJS.mockReturnValue({
+        ...segment,
+        decodedTranslation,
+      })
+      // As execFind leaves them: the term with the nbsp placeholder turned back into an nbsp
+      SearchUtils.searchParams = {
+        target: term,
+        searchMode: 'normal',
+        'match-case': false,
+        'exact-match': false,
+      }
+      const {searchParams, searchResultsDictionary} =
+        SearchUtils.createSearchObject([segment.sid])
+      const {occurrences} = searchResultsDictionary[segment.sid]
+      update({
+        ...segment,
+        inSearch: true,
+        currentInSearch: true,
+        currentInSearchIndex: occurrences[hit].searchProgressiveIndex,
+        occurrencesInSearch: {occurrences},
+        searchParams,
+      })
+      act(() =>
+        SegmentStore.emit(EditAreaConstants.REPLACE_SEARCH_RESULTS, 'Z'),
+      )
+      const doc = docOf(container)
+      unmount()
+      return {doc, hits: occurrences.length}
+    }
+
+    test('counts the hits in the tag labels the store shows, and replaces the numbered one', async () => {
+      // store text: "Ciao 1x11 1", hits in the <g> label, in "x1", in the </g> label, after the tag
+      const {doc, hits} = await replaceHit('Ciao <g id="1">x1</g> 1', '1', 1)
+      expect(hits).toBe(4)
+      expect(doc).toBe('Ciao <g id="1">xZ</g> 1')
+      expect((await replaceHit('Ciao <g id="1">x1</g> 1', '1', 3)).doc).toBe(
+        'Ciao <g id="1">x1</g> Z',
+      )
+    })
+
+    test('a hit in a tag label is refused, the text left as it is', async () => {
+      // hit 0 is in the <g> label, hit 2 in the </g> one
+      expect((await replaceHit('Ciao <g id="1">x1</g> 1', '1', 0)).doc).toBe(
+        'Ciao <g id="1">x1</g> 1',
+      )
+      const {doc} = await replaceHit('Ciao <g id="1">x1</g> 1', '1', 2)
+      expect(doc).toBe('Ciao <g id="1">x1</g> 1')
+      // nothing changed reaches the store
+      expect(
+        SegmentActions.updateTranslation.mock.calls.map(([, t]) => t),
+      ).not.toContain('Ciao <g id="1">x1</g> Z')
+      expect(
+        SegmentActions.updateTranslation.mock.calls.map(([, t]) => t),
+      ).not.toContain('Ciao <g id="1">xZ</g> 1')
+    })
+
+    test('an nbsp is numbered as the store shows it, so the hit after it is the one replaced', async () => {
+      // the store shows the nbsp as its placeholder, the degree sign: "20°C, 20°C, 20°C" holds three hits of 20°
+      const {doc, hits} = await replaceHit(
+        '20##$_A0$##C, 20°C, 20°C',
+        '20\u00a0',
+        1,
+      )
+      expect(hits).toBe(3)
+      expect(doc).toBe('20\u00a0C, ZC, 20°C')
+    })
+
+    test('with whitespace shown, a term with a space is found as the store shows it', async () => {
+      setTagSignatureMiddleware('space', () => true)
+      try {
+        const {doc, hits} = await replaceHit('a b a b', 'a b', 1)
+        expect(hits).toBe(2)
+        expect(doc).toBe('a b Z')
+      } finally {
+        setTagSignatureMiddleware('space', () => false)
+      }
     })
   })
 
