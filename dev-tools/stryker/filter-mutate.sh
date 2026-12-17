@@ -97,6 +97,9 @@ while (($# > 0)); do
             fi
             exit 0
         fi
+        # StrykerJS would report the out-of-scope mutants of the incremental report as tested.
+        node "$(dirname "${BASH_SOURCE[0]}")/prune-incremental.mjs" \
+            "$(dirname "${BASH_SOURCE[0]}")/../../tmp/stryker/incremental.json" "$kept"
         args+=(--mutate "$kept")
         shift 2
         continue

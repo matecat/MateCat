@@ -212,7 +212,9 @@ STRYKER_BASE=origin/master yarn mutation
   of `Timeout` mutants with "covered 0" tests is that failure, not a result.
 - Runs are incremental: `tmp/stryker/incremental.json` keeps the last results, and the next run tests again only the
   mutants whose code or covering tests changed. A large change (about 1,300 mutants) takes about 30 minutes the first
-  time; each round of new tests after that takes minutes. Pass `--force` to test every mutant again.
+  time; each round of new tests after that takes minutes. Pass `--force` to test every mutant again. StrykerJS would
+  also report the out-of-scope mutants of that file as tested (lines no longer changed, another shard's pieces, another
+  branch's files): `prune-incremental.mjs`, run by `filter-mutate.sh`, drops them before each run.
   `ignoreStatic` skips mutants in module-level code, which need the whole suite each, and string mutations are off.
 - Running it locally is optional, not a step before every pull request. Run it when you write tests for logic where a
   missed assertion is costly (sync, stores, save queues) and want to know whether they would catch a change.
