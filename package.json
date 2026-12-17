@@ -8,6 +8,7 @@
     "lint:css": "node --experimental-vm-modules node_modules/stylelint/bin/stylelint.mjs \"public/css/sass/**/*.scss\" --ignore-pattern \"**/vendor_mc/**\" --max-warnings 1005",
     "test": "jest --watchAll",
     "coverage": "jest --silent --coverage",
+    "mutation": "dev-tools/stryker/run.sh",
     "watch": "vite",
     "build:dev": "vite build --mode development",
     "build:production": "vite build",
@@ -62,6 +63,8 @@
     "@babel/preset-env": "^8.0.6",
     "@babel/preset-react": "^8.0.1",
     "@sentry/vite-plugin": "^11.0.0",
+    "@stryker-mutator/core": "^10.1.1",
+    "@stryker-mutator/jest-runner": "^10.1.1",
     "@testing-library/dom": "^10.1.0",
     "@testing-library/jest-dom": "^6.2.0",
     "@testing-library/react": "^16.0.0",
@@ -99,5 +102,5 @@
     "draft-js/immutable": "^3.8.4",
     "wrap-ansi": "^7.0.0"
   },
-  "version": "5.0.17"
+  "version": "5.0.18"
 }

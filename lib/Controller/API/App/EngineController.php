@@ -227,11 +227,8 @@ class EngineController extends KleinController
             $UserMetadataDao->set($uid, $newCreatedDbRowStruct->class_load ?? throw new RuntimeException('Missing class_load'), (string)$newCreatedDbRowStruct->id);
         }
 
-        $data = $newCreatedDbRowStruct->arrayRepresentation();
-        $data['extra'] = $newEngineStruct->extra_parameters;
-
         $this->response->json([
-            'data' => $data,
+            'data' => $newCreatedDbRowStruct->arrayRepresentation(),
             'errors' => [],
         ]);
     }
