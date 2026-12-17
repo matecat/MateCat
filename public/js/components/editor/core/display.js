@@ -8,6 +8,7 @@ import {
 } from '@codemirror/view'
 import {
   LINE_BREAK,
+  LONE_ZWJ_PATTERN,
   TAB,
   specialCharMark,
   specialCharsPattern,
@@ -52,9 +53,48 @@ const renderSpecial = (showWhitespace) => (code, description, placeholder) => {
 // spaces into one element, with one dot for all of them.
 const specialChars = (showWhitespace) =>
   highlightSpecialChars({
-    addSpecialChars: new RegExp(specialCharsPattern({showWhitespace}), 'u'),
+    addSpecialChars: new RegExp(
+      specialCharsPattern({showWhitespace, zeroWidthJoiner: false}),
+      'u',
+    ),
     render: renderSpecial(showWhitespace),
   })
+
+// The zero-width joiner is marked here, not by highlightSpecialChars: whether it is marked depends on the characters
+// around it (none inside an emoji sequence), and that plugin looks again only at the characters an edit changed.
+class ZeroWidthJoinerWidget extends WidgetType {
+  eq() {
+    return true
+  }
+  toDOM() {
+    return renderSpecial(false)(0x200d)
+  }
+  ignoreEvent() {
+    return false
+  }
+}
+
+const zeroWidthJoinerMark = Decoration.replace({
+  widget: new ZeroWidthJoinerWidget(),
+})
+
+const zeroWidthJoinerMarks = (doc) => {
+  const builder = new RangeSetBuilder()
+  for (const {index} of doc
+    .toString()
+    .matchAll(new RegExp(LONE_ZWJ_PATTERN, 'gu'))) {
+    builder.add(index, index + 1, zeroWidthJoinerMark)
+  }
+  return builder.finish()
+}
+
+// Every mark again on each edit, as for the line breaks: an edit next to a joiner can change whether it is marked.
+const zeroWidthJoiners = StateField.define({
+  create: (state) => zeroWidthJoinerMarks(state.doc),
+  update: (marks, tr) =>
+    tr.docChanged ? zeroWidthJoinerMarks(tr.state.doc) : marks,
+  provide: (field) => EditorView.decorations.from(field),
+})
 
 class LineBreakWidget extends WidgetType {
   eq() {
@@ -120,6 +160,7 @@ export const setShowWhitespaceEffect = (showWhitespace) =>
  */
 export const displayExtensions = ({showWhitespace = false} = {}) => [
   whitespaceCompartment.of(specialChars(showWhitespace)),
+  zeroWidthJoiners,
   lineBreaks,
   displayTheme,
 ]

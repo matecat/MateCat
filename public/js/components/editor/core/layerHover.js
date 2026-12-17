@@ -104,9 +104,12 @@ export const layerHover = ({
         this.key = key
         this.ranges = ranges
         this.shown = shown
-        shown.dom.addEventListener('mouseenter', () =>
-          clearTimeout(this.hideTimer),
-        )
+        // Back into it: another mark hovered on the way shows nothing.
+        shown.dom.addEventListener('mouseenter', () => {
+          clearTimeout(this.hideTimer)
+          clearTimeout(this.showTimer)
+          this.pendingKey = null
+        })
         shown.dom.addEventListener('mouseleave', (event) => {
           const back = rangesUnder(this.view, event.relatedTarget)
           if (back && keyOf(back.ranges) === this.key) return
