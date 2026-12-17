@@ -20,7 +20,7 @@ import SegmentActions from '../../../actions/SegmentActions'
 import SegmentConstants from '../../../constants/SegmentConstants'
 import EditAreaConstants from '../../../constants/EditAreaConstants'
 import ContextPreviewChannel from '../../../utils/contextPreviewChannel'
-import TextUtils from '../../../utils/textUtils'
+import SearchUtils from '../../header/cattol/search/searchUtils'
 import {classifyCompressibleTag} from '../../../utils/segmentText/compressibleTagUtils'
 import {SegmentContext} from '../../segments/SegmentContext'
 import {ApplicationWrapperContext} from '../../common/ApplicationWrapper/ApplicationWrapperContext'
@@ -29,6 +29,7 @@ import {createSegmentEditor} from '../core/createSegmentEditor'
 import {insertRaw} from '../core/docModel'
 import {chipTokens, setTagState} from '../core/tags'
 import {createTagTooltip} from './tagTooltip'
+import {searchedText} from './searchedText'
 import {chipsWithIdentity, highlightedChips} from './SourceEditor'
 
 const MENU_MIN_WIDTH = 300
@@ -387,11 +388,14 @@ const TargetEditor = forwardRef(
           occurrencesInSearch?.occurrences,
           (item) => item.searchProgressiveIndex === currentInSearchIndex,
         )
-        const regex = new RegExp(
-          TextUtils.escapeRegExp(searchParams.target),
-          'gi',
+        // The regex the search numbered its hits with, so the index points at the same word
+        const regex = SearchUtils.getSearchRegExp(
+          searchParams.target,
+          searchParams.ingnoreCase,
+          searchParams.exactMatch,
         )
-        if (editor.replaceOccurrence(regex, index, text)) {
+        // Numbered in the text the search numbered them in: a hit in a tag label is counted, never replaced
+        if (editor.replaceOccurrence(regex, index, text, searchedText)) {
           updateTranslationDebounced.cancel()
           eventsRef.current.updateTranslationInStore()
         }
