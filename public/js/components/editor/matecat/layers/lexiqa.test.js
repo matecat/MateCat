@@ -104,6 +104,21 @@ describe('lexiqaDocRanges: Lexiqa offsets back on the document', () => {
     )
   })
 
+  test('a segment with thousands of tags is aligned at once, stale or not', () => {
+    // Every unit holds text that reads like a tag (`<i>`), and its Lexiqa text is built from one unit's.
+    const unit = (id) => `w&lt;i&gt; <x id="${id}"/>`
+    const ids = Array.from({length: 3000}, (_, i) => i)
+    const state = createSegmentState(`${ids.map(unit).join('')} wrld`)
+    const written = lexiqaTextOf(unit('ID'))
+    const text = `${ids.map((id) => written.replace('ID', id)).join('')}${lexiqaTextOf(' wrld')}`
+    const started = Date.now()
+    expect(alignLexiqaText(state, `${text.slice(0, -1)}x`)).toBeNull()
+    expect(alignLexiqaText(state, text.replace('<0>', '<0'))).toBeNull()
+    const [range] = lexiqaDocRanges(state, [warningOn(text, 'wrld')], text)
+    expect(state.sliceDoc(range.from, range.to)).toBe('wrld')
+    expect(Date.now() - started).toBeLessThan(1000)
+  })
+
   test('a Lexiqa text where a tag has no closing bracket places nothing', () => {
     const state = createSegmentState('a<x id="1"/>b')
     expect(alignLexiqaText(state, 'a<1b')).toBeNull()
