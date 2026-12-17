@@ -110,6 +110,19 @@ describe('invisible characters (display only)', () => {
     expect(marks).toHaveLength(1)
     expect(editor.view.contentDOM).toHaveTextContent('\u{1F469}\u200d\u{1F4BB}')
   })
+
+  test('the mark of a zero-width joiner follows an edit next to it: an emoji typed after it joins, a removed one splits', () => {
+    for (const [value, insert, expected] of [
+      ['\u{1F469}\u200dab', '\u{1F4BB}', 0],
+      ['\u{1F469}\u200d\u{1F4BB}', 'ab', 1],
+    ]) {
+      const editor = mount(value)
+      editor.view.dispatch({changes: {from: 3, to: 5, insert}})
+      expect(
+        editor.view.contentDOM.querySelectorAll('.special-char-zwj'),
+      ).toHaveLength(expected)
+    }
+  })
 })
 
 describe('line breaks (display only)', () => {

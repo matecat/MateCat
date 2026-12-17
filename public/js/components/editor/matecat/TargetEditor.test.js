@@ -988,7 +988,7 @@ describe('TargetEditor layers', () => {
     mockHaveKeysGlossary.mockReturnValue(false)
   })
 
-  test('an edit on a warning drops it until Lexiqa sends new results; warnings elsewhere follow the text', async () => {
+  test('an edit on a warning drops it until Lexiqa sends new results or the text is restored; warnings elsewhere follow the text', async () => {
     const other = lexiqaText.indexOf('casa')
     mockGetRanges.mockImplementation(() => [
       towWarning(),
@@ -1013,6 +1013,26 @@ describe('TargetEditor layers', () => {
     update(segmentWith({lexiqa: {target: {spelling: []}}}))
     await flush()
     expect(marks(container, '.lexiqahighlight')).toEqual([])
+  })
+
+  test('a warning dropped by an edit comes back when the text is restored to the one Lexiqa checked', async () => {
+    mockGetRanges.mockImplementation(() => [towWarning()])
+    const lexiqa = {target: {spelling: [{}]}}
+    const {container, update} = renderTarget(segmentWith({lexiqa}))
+    await flush()
+    const view = viewOf(container)
+    select(view, view.state.doc.length)
+    type(view, 'n')
+    update(segmentWith({lexiqa: {target: {spelling: [{}]}}}))
+    await flush()
+    expect(marks(container, '.lexiqahighlight')).toEqual([])
+
+    // Undone before the next check: Lexiqa sends the same results, for the text it checked first
+    key(view, {key: 'z', ctrlKey: true})
+    expect(docOf(container)).toBe(TARGET.replace('##$_0A$##', '\n'))
+    update(segmentWith({lexiqa: {target: {spelling: [{}]}}}))
+    await flush()
+    expect(marks(container, '.lexiqahighlight')).toEqual(['tow'])
   })
 
   test('hovering a Lexiqa warning offers its suggestion, which replaces the word, and Ignore, which LXQ handles', async () => {

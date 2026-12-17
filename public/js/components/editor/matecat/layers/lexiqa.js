@@ -64,25 +64,39 @@ export const alignLexiqaText = (state, lexiqaText) => {
     at = end
     return true
   }
-  for (let t = 0; t < tags.length; t++) {
-    const {from, to, token} = tags[t]
-    if (!takeText(from)) return null
-    let end = -1
-    if (token.raw === CR) {
-      end = j + lexiqaChar('\n').length // written as a line break
-    } else {
-      // The tag ends at the first `>` followed by the text that follows it in the document.
-      const nextFrom = t + 1 < tags.length ? tags[t + 1].from : doc.length
-      const after = doc.slice(to, nextFrom)
-      for (let k = j + 1; k <= lexiqaText.length && end < 0; k++) {
-        if (lexiqaText[k - 1] !== '>') continue
-        const fits =
-          after === ''
-            ? k === lexiqaText.length || t + 1 < tags.length
-            : matchRun(lexiqaText, k, after) !== null
-        if (fits) end = k
-      }
+  // Where tag `t`, written from `k`, can end: after its line break, or at any `>` when it opens with `<`.
+  const tagEnds = (t, k) => {
+    if (tags[t].token.raw === CR) return [k + lexiqaChar('\n').length] // written as a line break
+    const ends = []
+    if (lexiqaText[k] !== '<') return ends
+    for (let e = k + 1; e <= lexiqaText.length; e++) {
+      if (lexiqaText[e - 1] === '>') ends.push(e)
     }
+    return ends
+  }
+  // Whether all the Lexiqa text from `k`, where tag `t` ends, aligns with the document after it: a `>` inside a tag
+  // label can be followed by the next text too, and only the rest of the alignment tells it apart.
+  const fits = new Map()
+  const restFits = (t, k) => {
+    const key = `${t}:${k}`
+    if (!fits.has(key)) {
+      const nextFrom = t + 1 < tags.length ? tags[t + 1].from : doc.length
+      const match = matchRun(lexiqaText, k, doc.slice(tags[t].to, nextFrom))
+      fits.set(
+        key,
+        match !== null &&
+          (t + 1 === tags.length
+            ? match.end === lexiqaText.length
+            : tagEnds(t + 1, match.end).some((e) => restFits(t + 1, e))),
+      )
+    }
+    return fits.get(key)
+  }
+  for (let t = 0; t < tags.length; t++) {
+    const {from, to} = tags[t]
+    if (!takeText(from)) return null
+    // The tag ends at the first `>` after which the rest of the Lexiqa text aligns.
+    const end = tagEnds(t, j).find((k) => restFits(t, k)) ?? -1
     if (end < 0 || end > lexiqaText.length) return null
     for (; j < end; j++) map.push(from)
     at = to
