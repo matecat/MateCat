@@ -1961,6 +1961,7 @@ AppDispatcher.register(function (action) {
       SegmentStore.emitChange(
         EditAreaConstants.REPLACE_SEARCH_RESULTS,
         action.text,
+        action.outcome,
       )
       break
     case SegmentConstants.SET_GUESS_TAGS: {

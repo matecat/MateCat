@@ -25,84 +25,57 @@ export const lexiqaChar = (ch) => {
     : `<${signature.lexiqaText}>`
 }
 
-// Where `run` (document text) ends when written from `at` in `text`, with each character's start; null if it differs.
-const matchRun = (text, at, run) => {
-  const starts = []
-  let j = at
-  for (const ch of run) {
-    const written = lexiqaChar(ch)
-    if (text.substr(j, written.length) !== written) return null
-    starts.push(j)
-    j += written.length
-  }
-  return {end: j, starts}
-}
-
 /**
  * Document position of every character of `lexiqaText` (a tag's characters all point at the tag), or null when the
  * two texts cannot be aligned (the Lexiqa text is stale).
+ *
+ * The document is cut at every tag written as `<label>` into pieces Lexiqa writes as they are (text, whitespace tags,
+ * line breaks), and the Lexiqa text is matched like a glob: each piece but the first follows a `>`, each but the last
+ * is followed by a `<`, and a label is whatever lies between. Every piece is found at its first place after the one
+ * before it (the first piece starts the text, the last one ends it), so a `>` inside a label is never taken for the
+ * end of the tag when the text after it does not follow, and the Lexiqa text is read once from left to right.
  * @returns {number[]|null} length `lexiqaText.length`
  */
 export const alignLexiqaText = (state, lexiqaText) => {
   const doc = state.doc.toString()
-  const tags = chipTokens(state)
+  const pieces = [{text: '', at: []}]
+  const labelled = []
+  const write = (written, pos) => {
+    const piece = pieces[pieces.length - 1]
+    piece.text += written
+    for (let i = 0; i < written.length; i++) piece.at.push(pos)
+  }
+  let pos = 0
+  for (const tag of [...chipTokens(state), null]) {
+    // A character outside the BMP is two positions in the document: `pos` steps by character, not by index.
+    for (const ch of doc.slice(pos, tag ? tag.from : doc.length)) {
+      write(lexiqaChar(ch), pos)
+      pos += ch.length
+    }
+    if (!tag) break
+    if (tag.token.raw === CR) {
+      write(lexiqaChar('\n'), tag.from) // written as a line break
+    } else {
+      labelled.push(tag.from)
+      pieces.push({text: '', at: []})
+    }
+    pos = tag.to
+  }
+  const last = pieces.length - 1
   const map = []
   let j = 0
-  let at = 0
-  const takeText = (end) => {
-    const run = doc.slice(at, end)
-    const match = matchRun(lexiqaText, j, run)
-    if (!match) return false
-    // A character outside the BMP is two positions in the document: `pos` steps by character, not by index.
-    let pos = at
-    ;[...run].forEach((ch, i) => {
-      const next = i + 1 < match.starts.length ? match.starts[i + 1] : match.end
-      for (let k = match.starts[i]; k < next; k++) map.push(pos)
-      pos += ch.length
-    })
-    j = match.end
-    at = end
-    return true
+  for (let i = 0; i <= last; i++) {
+    const needle = `${i > 0 ? '>' : ''}${pieces[i].text}${i < last ? '<' : ''}`
+    let found = lexiqaText.length - needle.length
+    if (i === 0) found = 0
+    else if (i < last) found = lexiqaText.indexOf(needle, j)
+    if (found < j || !lexiqaText.startsWith(needle, found)) return null
+    // The tag before the piece spans from its `<` to its `>`.
+    while (map.length <= found && i > 0) map.push(labelled[i - 1])
+    for (const at of pieces[i].at) map.push(at)
+    j = found + needle.length
   }
-  // Where tag `t`, written from `k`, can end: after its line break, or at any `>` when it opens with `<`.
-  const tagEnds = (t, k) => {
-    if (tags[t].token.raw === CR) return [k + lexiqaChar('\n').length] // written as a line break
-    const ends = []
-    if (lexiqaText[k] !== '<') return ends
-    for (let e = k + 1; e <= lexiqaText.length; e++) {
-      if (lexiqaText[e - 1] === '>') ends.push(e)
-    }
-    return ends
-  }
-  // Whether all the Lexiqa text from `k`, where tag `t` ends, aligns with the document after it: a `>` inside a tag
-  // label can be followed by the next text too, and only the rest of the alignment tells it apart.
-  const fits = new Map()
-  const restFits = (t, k) => {
-    const key = `${t}:${k}`
-    if (!fits.has(key)) {
-      const nextFrom = t + 1 < tags.length ? tags[t + 1].from : doc.length
-      const match = matchRun(lexiqaText, k, doc.slice(tags[t].to, nextFrom))
-      fits.set(
-        key,
-        match !== null &&
-          (t + 1 === tags.length
-            ? match.end === lexiqaText.length
-            : tagEnds(t + 1, match.end).some((e) => restFits(t + 1, e))),
-      )
-    }
-    return fits.get(key)
-  }
-  for (let t = 0; t < tags.length; t++) {
-    const {from, to} = tags[t]
-    if (!takeText(from)) return null
-    // The tag ends at the first `>` after which the rest of the Lexiqa text aligns.
-    const end = tagEnds(t, j).find((k) => restFits(t, k)) ?? -1
-    if (end < 0 || end > lexiqaText.length) return null
-    for (; j < end; j++) map.push(from)
-    at = to
-  }
-  if (!takeText(doc.length) || j !== lexiqaText.length) return null
-  return map
+  return j === lexiqaText.length ? map : null
 }
 
 // A warning covering a tag Lexiqa must not check is not shown at all.

@@ -209,11 +209,16 @@ const SegmentActions = {
     })
   },
   removeSearchResultToSegments,
+  // The open editor replaces synchronously and sets `refused` on the returned
+  // outcome when it cannot replace the hit (inside a tag label)
   replaceCurrentSearch: function (text) {
+    const outcome = {refused: false}
     AppDispatcher.dispatch({
       actionType: EditAreaConstants.REPLACE_SEARCH_RESULTS,
       text: text,
+      outcome,
     })
+    return outcome
   },
 
   /********** Segment **********/
