@@ -517,6 +517,13 @@ describe('SegmentActions — simple dispatch actions', () => {
     )
   })
 
+  test('replaceCurrentSearch returns the outcome the editor reports on', () => {
+    AppDispatcher.dispatch.mockImplementationOnce((action) => {
+      action.outcome.refused = true
+    })
+    expect(SegmentActions.replaceCurrentSearch('foo')).toEqual({refused: true})
+  })
+
   test('setOpenSegment dispatches sid and fid', () => {
     SegmentActions.setOpenSegment('1', 2)
     expect(AppDispatcher.dispatch).toHaveBeenCalledWith(
