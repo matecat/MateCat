@@ -14,7 +14,7 @@ import {
   segmentClipboardHtml,
 } from '../../../segmentView/segmentModel'
 import {SEGMENTS} from '../../e2e/fixtures'
-import {searchedTagText} from '../../../segmentView/segmentModel'
+import {searchedText} from '../../matecat/searchedText'
 import {targetLayers} from '../../matecat/TargetEditor'
 import {tooltipContent} from '../../matecat/layerTooltip'
 import {insertRaw, toDoc} from '../docModel'
@@ -540,13 +540,13 @@ export const lexiqaReplace = (fx, word, index, suggestion) => ({
 
 // The search replace of occurrence `index` of `term` by `text`.
 export const searchReplace = (term, index, text) => ({
-  // TargetEditor replaceSearchResult, which searches each tag as its text in the cattool's search text
+  // TargetEditor replaceSearchResult, which searches the text the cattool numbers the hits in (searchedText)
   cm: (ed) =>
     ed.replaceOccurrence(
       new RegExp(TextUtils.escapeRegExp(term), 'gi'),
       index,
       text,
-      searchedTagText,
+      searchedText,
     ),
 })
 

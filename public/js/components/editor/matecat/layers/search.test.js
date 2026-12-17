@@ -82,6 +82,31 @@ describe('searchRanges on the target', () => {
     ).toEqual([['casa', 'searchMarker currSearchItem']])
     expect(searchRanges(state, {sid: '7', inSearch: true}, true)).toEqual([])
   })
+
+  test('the target is numbered as the editor wrote it in the store, tag labels included', () => {
+    // The store shows "Ciao 1x11 1": hits in the <g> label, in "x1", in the </g> label and after the tag; the
+    // featured one is the last
+    Object.assign(SearchUtils, {
+      searchMode: 'normal',
+      searchParams: {target: '1'},
+      occurrencesList: ['7', '7', '7', '7'],
+      featuredSearchResult: 3,
+      searchResultsDictionary: {
+        7: {
+          occurrences: [0, 1, 2, 3].map((i) => ({searchProgressiveIndex: i})),
+        },
+      },
+    })
+    const state = createSegmentState('Ciao <g id="1">x1</g> 1')
+    expect(
+      searchRanges(state, {sid: '7', inSearch: true}, false).map(
+        ({from, className}) => [from, className],
+      ),
+    ).toEqual([
+      [16, 'searchMarker'],
+      [22, 'searchMarker currSearchItem'],
+    ])
+  })
 })
 
 describe('searchChipRanges (TagEntity markSearch)', () => {

@@ -187,12 +187,12 @@ export const createSegmentEditor = ({
     transformSelection: (fn) =>
       dispatchSpec(transformSelectionSpec(view.state, fn), 'input'),
     /**
-     * Replaces the `index`-th match of `regex`, each tag searched as `tagText(its markup)`. False when there is none or
-     * it is in a tag (replaceOccurrenceSpec).
+     * Replaces the `index`-th match of `regex` in the text between tags, or in `searched(state)`. False when there is
+     * none or it is in a tag (replaceOccurrenceSpec).
      */
-    replaceOccurrence: (regex, index, text, tagText) =>
+    replaceOccurrence: (regex, index, text, searched) =>
       dispatchSpec(
-        replaceOccurrenceSpec(view.state, regex, index, text, tagText),
+        replaceOccurrenceSpec(view.state, regex, index, text, searched),
         'input.replace',
       ),
     /** Puts the tag `raw` in from the open tag menu (over the `<` that opened it) and closes the menu. */

@@ -40,9 +40,9 @@ import {
 } from '../core/layers'
 import {chipTokens, setTagState} from '../core/tags'
 import {createTagTooltip} from './tagTooltip'
+import {searchedText} from './searchedText'
 import {layerTooltipExtensions} from './layerTooltip'
 import {searchChipRanges, searchRanges} from './layers/search'
-import {searchedTagText} from '../../segmentView/segmentModel'
 import {lexiqaRanges} from './layers/lexiqa'
 import {blacklistRanges} from './layers/blacklist'
 import {icuRanges} from './layers/icu'
@@ -578,8 +578,8 @@ const TargetEditor = forwardRef(
           searchParams.ingnoreCase,
           searchParams.exactMatch,
         )
-        // Numbered as the cattool numbers the hits (in its search text, tags included): a hit in a tag is skipped.
-        if (editor.replaceOccurrence(regex, index, text, searchedTagText)) {
+        // Numbered in the text the search numbered them in: a hit in a tag label is counted, never replaced
+        if (editor.replaceOccurrence(regex, index, text, searchedText)) {
           updateTranslationDebounced.cancel()
           eventsRef.current.updateTranslationInStore()
         } else if (outcome) outcome.refused = true
