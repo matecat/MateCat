@@ -8,7 +8,6 @@ import {getMatecatApiDomain} from '../../utils/getMatecatApiDomain'
  * @param {string} options.idSegment
  * @param {string} [options.idJob=config.id_job]
  * @param {string} [options.password=config.currentPassword]
- * @param {string} [options.idClient=config.id_client]
  * @returns {Promise<object>}
  */
 export const deleteComment = async ({
@@ -23,9 +22,6 @@ export const deleteComment = async ({
     id_segment: idSegment,
     id_job: idJob,
     password,
-    // Names this tab in the comment socket echo. The comment endpoints read this parameter, not the
-    // X-Client-Id header; it goes in the body of a POST, never in a query string
-    id_client: config.id_client,
   }
   const formData = new FormData()
 
@@ -37,6 +33,8 @@ export const deleteComment = async ({
     {
       method: 'POST',
       credentials: 'include',
+      // Names this tab in the comment socket echo, as on every other write
+      ...(config.id_client ? {headers: {'X-Client-Id': config.id_client}} : {}),
       body: formData,
     },
   )
