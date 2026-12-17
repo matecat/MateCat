@@ -215,11 +215,14 @@ STRYKER_BASE=origin/master yarn mutation
 - Running it locally is optional, not a step before every pull request. Run it when you write tests for logic where a
   missed assertion is costly (sync, stores, save queues) and want to know whether they would catch a change.
 - CI runs it on trial: the "Mutation testing (Stryker)" workflow (`.github/workflows/stryker.yml`) runs `run.sh` on
-  every non-draft pull request that touches public/js, with two runners for the four cores of the CI machine. It is
-  not a required check: below the break threshold the job fails, but it blocks nothing. Its job summary lists the
-  survived mutants, and the `stryker-report` artifact holds `mutation.html`. The incremental report is cached per pull
+  every non-draft pull request that touches public/js, with the four runners of `stryker.config.mjs` on the four cores
+  of the CI machine. It is not a required check: below the break threshold the job fails, but it blocks nothing. Its
+  job summary lists the survived mutants, and the `stryker-report` artifact holds `mutation.html`. The incremental
+  report is cached per pull
   request, so only the first push pays the full run; a large change can take an hour or more on that first run
-  (`timeout-minutes: 120`; a run cut by the timeout saves no incremental report).
+  (`timeout-minutes: 120`; a run cut by the timeout saves no incremental report). The label `stryker-exception` skips
+  the job and, added during a run, cancels it; removing the label runs it again. It does not affect Infection or
+  Test-Guard.
 - A survived mutant means no test fails when that line changes: add or tighten an assertion rather than lowering the
   threshold.
 
