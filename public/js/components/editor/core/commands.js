@@ -46,8 +46,10 @@ export const transformSelectionSpec = (state, fn) => {
   const transform = (from, to, first) => {
     const before = first ? '' : charBefore(state, from)
     const after = charAfter(state, to)
-    const out = fn(before + state.sliceDoc(from, to) + after)
-    return out.slice(fn(before).length, out.length - fn(after).length)
+    const text = before + state.sliceDoc(from, to)
+    // the end is where the text ends without the character after it: that character alone can change length
+    // where it does not in context (capitalize turns a lone ß into SS)
+    return fn(text + after).slice(fn(before).length, fn(text).length)
   }
   const changes = state.changes(
     textRuns(state, sel.from, sel.to).map(({from, to}, i) => ({

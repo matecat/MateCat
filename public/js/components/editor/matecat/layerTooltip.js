@@ -103,14 +103,17 @@ export const createLayerTooltip =
 /** A click on a glossary or missing-term highlight shows that term in the footer glossary tab. */
 export const glossaryClick = EditorView.domEventHandlers({
   click(event, view) {
-    if (!event.target.closest?.('.glossaryItem, .qaCheckGlossaryItem')) {
-      return false
-    }
+    const mark = event.target.closest?.('.glossaryItem, .qaCheckGlossaryItem')
+    if (!mark) return false
+    // The clicked mark's layer: a missing term can lie inside a longer glossary term.
+    const type = mark.classList.contains('qaCheckGlossaryItem')
+      ? 'check'
+      : 'glossary'
     const pos = view.posAtDOM(event.target)
     // `pos` is the start of the clicked span: a term ending there is the one before it.
     const term = layerRangesAt(view.state, pos).find(
       ({to, data}) =>
-        to > pos && TITLES[data?.type] && data.termId !== undefined,
+        to > pos && data?.type === type && data.termId !== undefined,
     )
     if (!term) return false
     highlightGlossaryTerm({
