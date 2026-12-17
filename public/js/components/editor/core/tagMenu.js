@@ -61,7 +61,7 @@ const menuKey = (view, e, {canOpen, onKey}) => {
  */
 export const insertMenuTag = (view, raw) => {
   if (view.state.readOnly) return false
-  const trigger = view.state.field(tagMenu)?.trigger
+  const trigger = view.state.field(tagMenu, false)?.trigger
   const range =
     trigger && view.state.sliceDoc(trigger.from, trigger.to) === '<'
       ? trigger
@@ -77,7 +77,8 @@ export const insertMenuTag = (view, raw) => {
 
 /** Closes the menu, if it is open. */
 export const closeTagMenu = (view) => {
-  if (view.state.field(tagMenu)) view.dispatch({effects: setMenu.of(null)})
+  if (view.state.field(tagMenu, false))
+    view.dispatch({effects: setMenu.of(null)})
 }
 
 /**
