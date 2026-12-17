@@ -13,6 +13,14 @@ const segments = [
   ...corpus.map(({segment}) => segment),
   'a##$_0D$##b##$_0D$####$_0A$##c',
   'x\u200By \u{1F600} z',
+  // Spaces the store classifies in the whole segment: a bracket of the text on the other side of a line break
+  'a b##$_0D$##&gt; a b',
+  'a b##$_0D$####$_0A$##&gt; a b',
+  'a b##$_0A$##&gt; a b',
+  'a &lt;b##$_0D$##c d',
+  'a &lt;b ##$_0D$## c&gt; d',
+  'a ##$_0D$## b',
+  'a <x id="1"/> b##$_0D$##&gt; c',
 ]
 
 describe.each([false, true])('with whitespace shown: %s', (shown) => {
