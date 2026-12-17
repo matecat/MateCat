@@ -105,8 +105,9 @@ const CLOSED_MENU = {open: false, suggestions: {}, focused: 0, position: {}}
 /**
  * The layers of the target of `segment` over `state`, as Editarea's checkDecorators picks its decorators: search,
  * when it searches the target, hides the others; Lexiqa waits for the blacklist check when the job has glossary keys
- * (the blacklist takes precedence). Each layer is `{name, key, volatile?, ranges: () => ranges}`: it is recomputed
- * only when its key changes, and mapped through edits in between.
+ * (the blacklist takes precedence). Each layer is `{name, key, volatile?, checked?, ranges: () => ranges}`: it is
+ * recomputed only when its key changes, and mapped through edits in between. A volatile layer is also recomputed when
+ * an edit brings the document back to the one it was computed on, with the same `checked` text (what it describes).
  * @param {boolean} haveKeysGlossary CatToolStore.getHaveKeysGlossary()
  */
 export const targetLayers = (state, segment, haveKeysGlossary) => {
@@ -140,7 +141,8 @@ export const targetLayers = (state, segment, haveKeysGlossary) => {
     },
     {
       // Lexiqa describes the text it checked: recomputed when its results change (once the store has the Lexiqa
-      // text of the target), an edit drops what it touches. The ICU syntax is the one of the checked text.
+      // text of the target), an edit drops what it touches, and recomputed again when the target is back to the
+      // text it checked. The ICU syntax is the one of the checked text.
       name: 'lexiqa',
       key: showLexiqa &&
         segment.lxqDecodedTranslation !== undefined && [
@@ -149,6 +151,7 @@ export const targetLayers = (state, segment, haveKeysGlossary) => {
         ],
       // The blacklist takes precedence, as in Draft: a warning on a blacklisted term is not shown.
       volatile: true,
+      checked: segment.lxqDecodedTranslation,
       ranges: () =>
         showLexiqa
           ? withoutRangesOverlapping(
@@ -231,6 +234,8 @@ const TargetEditor = forwardRef(
     const searchChipRef = useRef([])
     // The key each layer was last computed for (see targetLayers).
     const layerKeysRef = useRef({})
+    // The document and checked text each volatile layer was last computed on.
+    const layerSourcesRef = useRef({})
 
     const [menu, setMenu] = useState(CLOSED_MENU)
 
@@ -335,10 +340,19 @@ const TargetEditor = forwardRef(
           state,
           latestRef.current.segment,
           CatToolStore.getHaveKeysGlossary(),
-        ).forEach(({name, key, volatile, ranges}) => {
+        ).forEach(({name, key, volatile, checked, ranges}) => {
           const serialized = JSON.stringify(key)
-          if (layerKeysRef.current[name] === serialized) return
+          const source = layerSourcesRef.current[name]
+          // Undone or retyped: the ranges the edit dropped describe this text again.
+          const restored =
+            volatile &&
+            source &&
+            source.doc !== state.doc &&
+            source.doc.eq(state.doc) &&
+            source.checked === checked
+          if (layerKeysRef.current[name] === serialized && !restored) return
           layerKeysRef.current[name] = serialized
+          layerSourcesRef.current[name] = {doc: state.doc, checked}
           if (name === 'searchChips') {
             searchChipRef.current = ranges()
             effects.push(tagStateEffect())
