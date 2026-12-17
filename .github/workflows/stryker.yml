@@ -1,0 +1,119 @@
+name: Mutation testing (Stryker)
+
+# Trial: StrykerJS on the public/js lines a pull request adds or changes, through the same
+# dev-tools/stryker/run.sh as `yarn mutation`. Not a required check. A run below the break
+# threshold of stryker.config.mjs fails the job, so the result is visible on the pull request,
+# but it blocks nothing.
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
+    paths:
+      - 'public/js/**'
+      - 'stryker.config.mjs'
+      - 'dev-tools/stryker/**'
+      - '.github/workflows/stryker.yml'
+
+permissions:
+  contents: read
+
+# A new push makes the running check stale: cancel it instead of queueing a second one.
+concurrency:
+  group: stryker-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  stryker:
+    name: Stryker on changed frontend lines
+    runs-on: ubuntu-latest
+    if: github.event.pull_request.draft == false
+    timeout-minutes: 120
+    steps:
+      - name: Checkout
+        # Full history, so stryker.sh can find the merge base with the base branch.
+        # Submodules are not fetched: Jest only reads public/ (roots in jest.config.js).
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      # The yarn cache the "JS tests" job of _ci-cd.yml saves on every push to develop or
+      # master, read the same way as the ESLint workflow does. Path and key must stay equal.
+      - name: Restore the yarn cache
+        uses: actions/cache/restore@v6
+        with:
+          path: ${{ runner.temp }}/ci-cache
+          key: js-deps-${{ hashFiles('yarn.lock', 'nodejs/package-lock.json') }}
+          restore-keys: js-deps-
+
+      - name: Install dependencies
+        env:
+          YARN_CACHE_FOLDER: ${{ runner.temp }}/ci-cache/yarn
+        run: yarn install --frozen-lockfile --ignore-scripts
+
+      # The incremental report of the previous run on this pull request: Stryker then tests
+      # again only the mutants whose code or covering tests changed since that push.
+      - name: Restore the incremental report
+        uses: actions/cache/restore@v6
+        with:
+          path: tmp/stryker/incremental.json
+          key: stryker-incremental-${{ github.event.pull_request.number }}-${{ github.sha }}
+          restore-keys: stryker-incremental-${{ github.event.pull_request.number }}-
+
+      - name: Run Stryker
+        env:
+          STRYKER_BASE: origin/${{ github.base_ref }}
+          STRYKER_REPORTERS: json,html,clear-text,progress-append-only
+        # Two runners: each is a Jest process with its own workers (maxWorkers 50%), and the
+        # runner has 4 cores. More starve Jest and every mutant times out (see CLAUDE.md).
+        run: |
+          set -o pipefail
+          dev-tools/stryker/run.sh --concurrency 2 2>&1 | tee "$RUNNER_TEMP/stryker.log"
+
+      - name: Write the job summary
+        if: always()
+        run: |
+          {
+            echo "### Mutation testing (Stryker)"
+            if [[ ! -f tmp/stryker/mutation.json ]]; then
+              echo
+              grep -h "nothing to mutate" "$RUNNER_TEMP/stryker.log" \
+                || echo "No report: see the log of the Run Stryker step."
+              exit 0
+            fi
+            echo
+            echo '```'
+            sed 's/\x1b\[[0-9;]*m//g' "$RUNNER_TEMP/stryker.log" | awk '/Mutation score/{f=1} f&&/\|/'
+            echo '```'
+            echo
+            echo "#### Survived and not covered (first 100)"
+            echo
+            echo '```'
+            jq -r '.files | to_entries[] | .key as $f | .value.mutants[]
+              | select(.status == "Survived" or .status == "NoCoverage")
+              | "\($f):\(.location.start.line) \(.status) \(.mutatorName): \(.replacement // "" | gsub("\\s+"; " ") | .[0:80])"' \
+              tmp/stryker/mutation.json | head -100
+            echo '```'
+            echo
+            echo "The full report is the stryker-report artifact of this run (mutation.html)."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Save the incremental report
+        if: always() && hashFiles('tmp/stryker/incremental.json') != ''
+        uses: actions/cache/save@v6
+        with:
+          path: tmp/stryker/incremental.json
+          key: stryker-incremental-${{ github.event.pull_request.number }}-${{ github.sha }}
+
+      - name: Upload the report
+        if: always() && hashFiles('tmp/stryker/mutation.json') != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: stryker-report
+          path: |
+            tmp/stryker/mutation.html
+            tmp/stryker/mutation.json
+          retention-days: 14

@@ -211,10 +211,14 @@ STRYKER_BASE=origin/master yarn mutation
   mutants whose code or covering tests changed. A large change (about 1,300 mutants) takes about 30 minutes the first
   time; each round of new tests after that takes minutes. Pass `--force` to test every mutant again.
   `ignoreStatic` skips mutants in module-level code, which need the whole suite each, and string mutations are off.
-- Stryker is optional and local only: not a step before every pull request, never a CI job or a required check. On a
-  CI runner a large change would hold the check for one to two hours; do not add it to a workflow. Run it when you
-  write tests for logic where a missed assertion is costly (sync, stores, save queues) and want to know whether they
-  would catch a change, not as a gate.
+- Running it locally is optional, not a step before every pull request. Run it when you write tests for logic where a
+  missed assertion is costly (sync, stores, save queues) and want to know whether they would catch a change.
+- CI runs it on trial: the "Mutation testing (Stryker)" workflow (`.github/workflows/stryker.yml`) runs `run.sh` on
+  every non-draft pull request that touches public/js, with two runners for the four cores of the CI machine. It is
+  not a required check: below the break threshold the job fails, but it blocks nothing. Its job summary lists the
+  survived mutants, and the `stryker-report` artifact holds `mutation.html`. The incremental report is cached per pull
+  request, so only the first push pays the full run; a large change can take an hour or more on that first run
+  (`timeout-minutes: 120`; a run cut by the timeout saves no incremental report).
 - A survived mutant means no test fails when that line changes: add or tighten an assertion rather than lowering the
   threshold.
 
