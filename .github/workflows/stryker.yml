@@ -57,6 +57,7 @@ jobs:
       # The incremental report of the previous run on this pull request: Stryker then tests
       # again only the mutants whose code or covering tests changed since that push.
       - name: Restore the incremental report
+        id: incremental
         uses: actions/cache/restore@v6
         with:
           path: tmp/stryker/incremental.json
@@ -95,14 +96,20 @@ jobs:
             jq -r '.files | to_entries[] | .key as $f | .value.mutants[]
               | select(.status == "Survived" or .status == "NoCoverage")
               | "\($f):\(.location.start.line) \(.status) \(.mutatorName): \(.replacement // "" | gsub("\\s+"; " ") | .[0:80])"' \
-              tmp/stryker/mutation.json | head -100
+              tmp/stryker/mutation.json | sed -n '1,100p'
             echo '```'
             echo
             echo "The full report is the stryker-report artifact of this run (mutation.html)."
           } >> "$GITHUB_STEP_SUMMARY"
 
+      # Only when this run tested mutants (stryker.sh deletes the report first, and tmp/ is not in
+      # git) and the restored report was not already the one for this commit: a run with nothing to
+      # mutate would otherwise save a copy of the restored report under a new key.
       - name: Save the incremental report
-        if: always() && hashFiles('tmp/stryker/incremental.json') != ''
+        if: >-
+          always() &&
+          hashFiles('tmp/stryker/mutation.json') != '' &&
+          steps.incremental.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6
         with:
           path: tmp/stryker/incremental.json
