@@ -28,18 +28,18 @@ export const lexiqaChar = (ch) => {
 }
 
 // unescapeHTMLRecursive: entities decoded until none is left.
-const ENTITY_RE = /&amp;|&lt;|&gt;|&nbsp;|&apos;|&quot;/
+const ENTITIES = {
+  '&amp;': '&',
+  '&lt;': '<',
+  '&gt;': '>',
+  '&nbsp;': ' ',
+  '&apos;': "'",
+  '&quot;': '"',
+}
+const ENTITY_RE = /&(?:amp|lt|gt|nbsp|apos|quot);/g
 const unescapeEntities = (text) => {
-  while (ENTITY_RE.test(text)) {
-    text = text
-      .replace(/&lt;/g, '<')
-      .replace(/&gt;/g, '>')
-      .replace(/&amp;amp;/g, '&')
-      .replace(/&amp;/g, '&')
-      .replace(/&nbsp;/g, ' ')
-      .replace(/&apos;/g, "'")
-      .replace(/&quot;/g, '"')
-  }
+  for (let next; (next = text.replace(ENTITY_RE, (e) => ENTITIES[e])) !== text;)
+    text = next
   return text
 }
 
