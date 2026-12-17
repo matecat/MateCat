@@ -564,7 +564,8 @@ const TargetEditor = forwardRef(
         latestRef.current.updateCounter(counterOf(str))
         updateTranslationDebounced()
       }
-      const replaceSearchResult = (text) => {
+      // A refused replacement (a hit inside a tag label) is reported on the outcome the search passes
+      const replaceSearchResult = (text, outcome) => {
         const editor = editorRef.current
         const {segment} = latestRef.current
         const {searchParams, occurrencesInSearch, currentInSearchIndex} =
@@ -584,7 +585,7 @@ const TargetEditor = forwardRef(
         if (editor.replaceOccurrence(regex, index, text, searchedTagText)) {
           updateTranslationDebounced.cancel()
           eventsRef.current.updateTranslationInStore()
-        }
+        } else if (outcome) outcome.refused = true
       }
       const copyGlossary = (glossarySegment, text) => {
         if (

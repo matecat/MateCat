@@ -473,26 +473,34 @@ describe('TargetEditor store events', () => {
           ],
         },
       })
+    // The search reads the editor's answer on the outcome it passes with the replacement
     const replace = async (segment) => {
       const {container} = renderTarget(segment)
       await flush()
       jest.clearAllMocks()
+      const outcome = {refused: false}
       act(() =>
-        SegmentStore.emit(EditAreaConstants.REPLACE_SEARCH_RESULTS, 'terra'),
+        SegmentStore.emit(
+          EditAreaConstants.REPLACE_SEARCH_RESULTS,
+          'terra',
+          outcome,
+        ),
       )
-      return container
+      return {container, outcome}
     }
 
     test('the occurrence after it replaces the word it numbers', async () => {
-      const container = await replace(searching(1))
+      const {container, outcome} = await replace(searching(1))
       expect(docOf(container)).toBe(`un ${ph} terra`)
       expect(SegmentActions.updateTranslation).toHaveBeenCalledTimes(1)
+      expect(outcome.refused).toBe(false)
     })
 
-    test('the occurrence inside the label replaces nothing: the tag is locked', async () => {
-      const container = await replace(searching(0))
+    test('the occurrence inside the label replaces nothing and is reported as refused: the tag is locked', async () => {
+      const {container, outcome} = await replace(searching(0))
       expect(docOf(container)).toBe(`un ${ph} mondo`)
       expect(SegmentActions.updateTranslation).not.toHaveBeenCalled()
+      expect(outcome.refused).toBe(true)
     })
   })
 

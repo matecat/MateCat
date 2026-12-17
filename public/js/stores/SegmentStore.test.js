@@ -1001,14 +1001,17 @@ describe('SegmentStore', () => {
       expect(SegmentStore.currentInSearch).toBe(0)
     })
 
-    test('REPLACE_SEARCH_RESULTS emits with text', () => {
+    test('REPLACE_SEARCH_RESULTS emits with text and the outcome the editor reports on', () => {
+      const outcome = {refused: false}
       dispatch({
         actionType: EditAreaConstants.REPLACE_SEARCH_RESULTS,
         text: 'abc',
+        outcome,
       })
       expect(SegmentStore.emitChange).toHaveBeenCalledWith(
         EditAreaConstants.REPLACE_SEARCH_RESULTS,
         'abc',
+        outcome,
       )
     })
   })
