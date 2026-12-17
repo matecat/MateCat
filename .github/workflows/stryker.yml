@@ -79,10 +79,8 @@ jobs:
         env:
           STRYKER_BASE: origin/${{ github.base_ref }}
           STRYKER_REPORTERS: json,html,clear-text,progress-append-only
-        # The four runners of stryker.config.mjs on the 4 cores of the runner: with per-test
-        # coverage most mutants run one test file, which Jest runs in a single process, so two
-        # runners left half the cores idle. One runner per core of a larger machine would starve
-        # Jest and every mutant would time out (see CLAUDE.md).
+        # The four runners of stryker.config.mjs on the 4 cores of the runner. The Jest runner of
+        # Stryker runs Jest in band, one process per runner, so two runners left half the cores idle.
         run: |
           set -o pipefail
           dev-tools/stryker/run.sh 2>&1 | tee "$RUNNER_TEMP/stryker.log"
