@@ -88,6 +88,14 @@ export const setThemePreference = (preference) => {
   applyThemeAnimated(preference)
 }
 
+// Whether a storage event changes the stored theme (a null key is a clear).
+// A newer stored choice, or its removal, replaces the one kept unsaved.
+export const followStorageChange = (event) => {
+  if (event.key !== THEME_STORAGE_KEY && event.key !== null) return false
+  unsavedPreference = null
+  return true
+}
+
 let started = false
 
 // Follow OS changes while the preference is 'system', and pick up a choice
@@ -110,7 +118,6 @@ export const initTheme = () => {
   }
 
   window.addEventListener('storage', (event) => {
-    if (event.key !== THEME_STORAGE_KEY && event.key !== null) return
-    applyTheme()
+    if (followStorageChange(event)) applyTheme()
   })
 }

@@ -109,10 +109,13 @@ describe('theme preference', () => {
 describe('initTheme', () => {
   // A fresh module per test: initTheme registers its listeners only once.
   let freshInitTheme
+  let freshSetThemePreference
   const storageListeners = []
   beforeEach(() => {
     jest.isolateModules(() => {
-      freshInitTheme = require('./theme').initTheme
+      const theme = require('./theme')
+      freshInitTheme = theme.initTheme
+      freshSetThemePreference = theme.setThemePreference
     })
     const addEventListener = window.addEventListener.bind(window)
     jest.spyOn(window, 'addEventListener').mockImplementation((type, fn) => {
@@ -144,6 +147,28 @@ describe('initTheme', () => {
     window.localStorage.setItem(THEME_STORAGE_KEY, 'dark')
     window.dispatchEvent(
       new StorageEvent('storage', {key: THEME_STORAGE_KEY, newValue: 'dark'}),
+    )
+    expect(currentTheme()).toBe('dark')
+  })
+
+  test('lets another tab replace a choice that could not be stored', () => {
+    setSystemDark(true)
+    freshInitTheme()
+    const setItem = jest
+      .spyOn(Storage.prototype, 'setItem')
+      .mockImplementation(() => {
+        throw new Error('QuotaExceededError')
+      })
+    freshSetThemePreference('light')
+    setItem.mockRestore()
+    expect(currentTheme()).toBe('light')
+
+    window.dispatchEvent(new StorageEvent('storage', {key: 'other-key'}))
+    expect(currentTheme()).toBe('light')
+
+    // the other tab chooses System: it removes the key
+    window.dispatchEvent(
+      new StorageEvent('storage', {key: THEME_STORAGE_KEY, newValue: null}),
     )
     expect(currentTheme()).toBe('dark')
   })

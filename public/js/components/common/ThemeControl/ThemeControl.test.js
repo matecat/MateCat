@@ -1,5 +1,5 @@
 import React from 'react'
-import {render, screen, act} from '@testing-library/react'
+import {render, screen, act, fireEvent} from '@testing-library/react'
 import {ThemeControl} from './ThemeControl'
 import {THEME_STORAGE_KEY} from '../../../utils/theme'
 
@@ -24,6 +24,21 @@ test('follows a theme chosen in another tab', () => {
   changeInAnotherTab('dark')
   expect(screen.getByRole('radio', {name: 'Dark'})).toBeChecked()
   expect(screen.getByText('Matecat stays dark.')).toBeInTheDocument()
+
+  changeInAnotherTab(null)
+  expect(screen.getByRole('radio', {name: 'System'})).toBeChecked()
+})
+
+test('lets another tab replace a choice that could not be stored', () => {
+  render(<ThemeControl name="theme" labelledBy="theme-label" />)
+  const setItem = jest
+    .spyOn(Storage.prototype, 'setItem')
+    .mockImplementation(() => {
+      throw new Error('QuotaExceededError')
+    })
+  fireEvent.click(screen.getByRole('radio', {name: 'Light'}))
+  setItem.mockRestore()
+  expect(screen.getByRole('radio', {name: 'Light'})).toBeChecked()
 
   changeInAnotherTab(null)
   expect(screen.getByRole('radio', {name: 'System'})).toBeChecked()

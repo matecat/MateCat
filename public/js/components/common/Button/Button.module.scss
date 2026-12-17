@@ -368,7 +368,7 @@ a.button-component-container {
     )};
 
   --btnBgColor: #{colors.$green800};
-  --btnBgColorAlt: #{colors.$green600};
+  --btnBgColorAlt: #{colors.$successFillHover};
   --btnBgColorSemitrans: #{color-mix(
       in srgb,
       colors.$green800 12%,

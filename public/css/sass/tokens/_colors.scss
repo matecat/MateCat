@@ -178,6 +178,10 @@
   --color-approved-transparent: var(--color-green-200);
   --color-approved-bg: var(--color-green-50);
 
+  // Hover and focus fill of a green button under on-accent text. The dark
+  // --color-green-600 is lifted for green text, too light under white text.
+  --color-success-fill-hover: var(--color-green-600);
+
   --color-approved2: var(--color-purple-500);
   --color-approved2-hover: var(--color-purple-1000);
   --color-approved2-transparent: var(--color-purple-200);
@@ -264,6 +268,7 @@
   --color-green-300: #3c7a38;
   --color-green-600: #2fbf7c;
   --color-green-1000: #3fbf6d;
+  --color-success-fill-hover: #15803d;
 
   --color-text-brand: #9cc3ee;
   --color-text-danger: #fca5a5;
@@ -429,6 +434,7 @@ $greenDefaultTransparent: var(--color-green-default-transparent);
 $approvedGreen: var(--color-approved);
 $greenDefault: var(--color-green-default);
 $approvedGreenHover: var(--color-approved-hover);
+$successFillHover: var(--color-success-fill-hover);
 $greenDefaultHover: var(--color-green-default-hover);
 
 $approved2GreenTransparent: var(--color-approved2-transparent);

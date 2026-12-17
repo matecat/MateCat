@@ -2,7 +2,7 @@ import React, {useEffect, useState} from 'react'
 import PropTypes from 'prop-types'
 import {SegmentedControl} from '../SegmentedControl'
 import {
-  THEME_STORAGE_KEY,
+  followStorageChange,
   getThemePreference,
   setThemePreference,
 } from '../../../utils/theme'
@@ -35,8 +35,7 @@ export const ThemeControl = ({
   // follow a choice made in another tab
   useEffect(() => {
     const onStorage = (event) => {
-      if (event.key !== THEME_STORAGE_KEY && event.key !== null) return
-      setTheme(getThemePreference())
+      if (followStorageChange(event)) setTheme(getThemePreference())
     }
     window.addEventListener('storage', onStorage)
     return () => window.removeEventListener('storage', onStorage)
