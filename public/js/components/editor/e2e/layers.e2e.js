@@ -40,6 +40,9 @@ test('the pointer can move from the warning into its tooltip, which stays open, 
   await warn(page, MULTILINE, 'tow', 1, {id: 'w1', suggestions: ['two']})
   await hoverMark(page)
   const button = await page.locator('.harness-suggestion').boundingBox()
+  // The hide delay runs on a controlled clock: a slow move cannot close it before the pointer is in.
+  await page.clock.install()
+  await page.clock.pauseAt(Date.now() + 1000)
   // A normal path: from the word, across the gap, onto the button
   await page.mouse.move(
     button.x + button.width / 2,
@@ -48,7 +51,8 @@ test('the pointer can move from the warning into its tooltip, which stays open, 
       steps: 12,
     },
   )
-  await page.waitForTimeout(600)
+  // In the tooltip, it stays open past the hide delay
+  await page.clock.runFor(HIDE_DELAY * 2)
   await expect(tooltip(page)).toBeVisible()
   await page.locator('.harness-suggestion').click()
   // The warned word of the second line is replaced, not the one at the start (contract item 26 of the api)

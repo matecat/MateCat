@@ -157,6 +157,22 @@ describe('layerHover: a hoverable tooltip (C22)', () => {
     expect(tip()).toHaveTextContent('lexiqa')
     expect(render).toHaveBeenCalledTimes(1)
   })
+
+  test('going back into it before another mark shows keeps it, without the other one', () => {
+    mount('one tow three', [
+      ['lexiqa', [{from: 4, to: 7, className: 'lx'}]],
+      ['glossary', [{from: 8, to: 13, className: 'gl'}]],
+    ])
+    showLexiqa()
+    fireEvent.mouseOut(mark('lexiqa'), {relatedTarget: mark('glossary')})
+    fireEvent.mouseOver(mark('glossary'))
+    wait(HOVER_TIME / 3)
+    fireEvent.mouseOut(mark('glossary'), {relatedTarget: tip()})
+    fireEvent.mouseEnter(tip())
+    wait(HOVER_TIME)
+    expect(tip()).toHaveTextContent('lexiqa')
+    expect(render).toHaveBeenCalledTimes(1)
+  })
 })
 
 describe('layerHover: when it closes by itself', () => {
