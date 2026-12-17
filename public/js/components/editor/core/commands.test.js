@@ -5,7 +5,7 @@ import {
   textRuns,
   transformSelectionSpec,
 } from './commands'
-import {serialize} from './docModel'
+import {serialize, tagList} from './docModel'
 
 const stateWith = (value, anchor, head = anchor) => {
   const state = createSegmentState(value, {mode: 'target'})
@@ -134,9 +134,33 @@ describe('replace of one occurrence', () => {
     expect(replaceOccurrenceSpec(state, /x*/g, 0, 'y')).toBe(null)
   })
 
-  describe('with each tag searched as its text', () => {
+  describe('in a searched text where each tag is its text', () => {
+    // The text of the document with each tag as `tagText(markup)`, a tag's characters at no position.
+    const searchedWith = (tagText) => (state) => {
+      const doc = state.doc.toString()
+      let text = ''
+      const pos = []
+      let at = 0
+      const take = (to) => {
+        for (; at < to; at++) {
+          text += doc[at]
+          pos.push(at)
+        }
+      }
+      for (const tag of tagList(state)) {
+        take(tag.from)
+        const label = tagText(doc.slice(tag.from, tag.to))
+        text += label
+        pos.push(...label.split('').map(() => null))
+        at = tag.to
+      }
+      take(doc.length)
+      return {text, pos}
+    }
     // The x tag is searched as `name`: hit 0 is in it, hit 1 is the word after it.
-    const tagText = (markup) => (markup.startsWith('<x') ? 'name' : markup)
+    const searched = searchedWith((markup) =>
+      markup.startsWith('<x') ? 'name' : markup,
+    )
     const state = stateWith('a <x id="1"/> name', 0)
 
     test('a hit in a tag takes its number, so the one after it replaces the right word', () => {
@@ -144,7 +168,7 @@ describe('replace of one occurrence', () => {
         serialize(
           apply(
             state,
-            replaceOccurrenceSpec(state, /name/gi, 1, 'XX', tagText),
+            replaceOccurrenceSpec(state, /name/gi, 1, 'XX', searched),
           ),
         ),
       ).toBe('a <x id="1"/> XX')
@@ -152,15 +176,28 @@ describe('replace of one occurrence', () => {
 
     test('a hit in a tag is never replaced: the tag is locked', () => {
       expect(
-        replaceOccurrenceSpec(state, /name/gi, 0, 'XX', tagText),
+        replaceOccurrenceSpec(state, /name/gi, 0, 'XX', searched),
       ).toBeNull()
     })
 
     test('a hit running from the text into a tag is not replaced either', () => {
       const next = stateWith('ab<x id="1"/>', 0)
       expect(
-        replaceOccurrenceSpec(next, /bn/gi, 0, 'XX', () => 'name'),
+        replaceOccurrenceSpec(
+          next,
+          /bn/gi,
+          0,
+          'XX',
+          searchedWith(() => 'name'),
+        ),
       ).toBeNull()
+    })
+
+    test('a hit over a character the searched text drops is not replaced', () => {
+      // "ab" searched as "a" + "b" with nothing between: the hit is not one stretch of the document
+      const next = stateWith('aXb', 0)
+      const dropX = () => ({text: 'ab', pos: [0, 2]})
+      expect(replaceOccurrenceSpec(next, /ab/g, 0, 'Y', dropX)).toBeNull()
     })
   })
 })
