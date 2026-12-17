@@ -155,4 +155,13 @@ describe('tag menu', () => {
     editor.closeTagMenu()
     expect(menuOf(editor)).toBe(null)
   })
+
+  test('a read-only source has no menu: closing it does nothing, and made editable it inserts at the selection', () => {
+    const {editor} = mount('ab', {mode: 'source'})
+    expect(() => editor.closeTagMenu()).not.toThrow()
+    editor.setReadOnly(false)
+    caret(editor, 1)
+    expect(editor.insertMenuTag('<x id="1"/>')).toBe(true)
+    expect(editor.getValue()).toBe('a<x id="1"/>b')
+  })
 })
