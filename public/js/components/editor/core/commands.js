@@ -65,42 +65,47 @@ export const transformSelectionSpec = (state, fn) => {
 // A character no term matches: by default a tag stands for it, so a match never runs across a tag.
 const UNMATCHABLE = '\uFFFC'
 
+// The document as it is searched by default: its text, each tag as UNMATCHABLE.
+const docText = (state) => {
+  let text = ''
+  const pos = []
+  let at = 0
+  for (const run of textRuns(state)) {
+    for (; at < run.from; at++) {
+      text += UNMATCHABLE
+      pos.push(null)
+    }
+    for (; at < run.to; at++) {
+      text += state.sliceDoc(at, at + 1)
+      pos.push(at)
+    }
+  }
+  return {text, pos}
+}
+
 /**
- * Transaction spec replacing the `index`-th match of `regex` (counted from 0 through the document) with `text`. Each
- * tag is searched as `tagText(its markup)`, so a match inside a tag takes its number; it is never replaced, a tag being
- * locked. Null when there is no such match, or when it touches a tag.
+ * Transaction spec replacing the `index`-th match of `regex` (counted from 0 through the document) with `text`.
+ * `searched(state)` is the text the matches are counted in, `{text, pos}`: `pos` holds the document position of each
+ * character of `text`, null for those standing for a tag. A match there takes its number but is never replaced, a tag
+ * being locked. Null when there is no such match, or when it touches a tag.
  */
 export const replaceOccurrenceSpec = (
   state,
   regex,
   index,
   text,
-  tagText = () => UNMATCHABLE,
+  searched = docText,
 ) => {
   const global = new RegExp(
     regex.source,
     regex.flags.includes('g') ? regex.flags : regex.flags + 'g',
   )
-  // The searched text, and the document position of each of its characters: null for those of a tag.
-  let searched = ''
-  const posOf = []
-  const add = (str, from) => {
-    searched += str
-    for (let i = 0; i < str.length; i++)
-      posOf.push(from === null ? null : from + i)
-  }
-  let at = 0
-  for (const tag of tagList(state)) {
-    add(state.sliceDoc(at, tag.from), at)
-    add(tagText(state.sliceDoc(tag.from, tag.to)), null)
-    at = tag.to
-  }
-  add(state.sliceDoc(at), at)
-  const match = [...searched.matchAll(global)].filter((m) => m[0].length)[index]
+  const {text: str, pos} = searched(state)
+  const match = [...str.matchAll(global)].filter((m) => m[0].length)[index]
   if (!match) return null
   // A match in one stretch of text has consecutive positions; one in a tag, or across one, has not.
-  const positions = posOf.slice(match.index, match.index + match[0].length)
+  const positions = pos.slice(match.index, match.index + match[0].length)
   const from = positions[0]
-  if (from === null || positions.some((pos, i) => pos !== from + i)) return null
+  if (from === null || positions.some((p, i) => p !== from + i)) return null
   return {changes: {from, to: from + match[0].length, insert: text}}
 }
