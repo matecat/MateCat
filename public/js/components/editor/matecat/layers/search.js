@@ -8,6 +8,7 @@ import {visibleDoc} from '../../core/docModel'
 import {visibleToDoc} from '../../core/layers'
 import {chipTokens} from '../../core/tags'
 import {OPAQUE_TAG, searchedTagText} from '../../../segmentView/segmentModel'
+import {searchedTagTexts} from '../searchedText'
 
 export const SEARCH_CHIP_CLASS = 'tag-search-match'
 export const SEARCH_CHIP_CURRENT_CLASS = 'tag-search-current'
@@ -16,12 +17,15 @@ export const SEARCH_CHIP_CURRENT_CLASS = 'tag-search-current'
 // the tag at its position in the cattool's search text.
 const searchMarks = (state, segment, isSource) => {
   const doc = visibleDoc(state)
-  const labelAt = new Map(
-    chipTokens(state).map(({from, token}) => [
-      from,
-      searchedTagText(token.raw),
-    ]),
-  )
+  // The target is searched as the editor wrote it in the store (searchedTagTexts), the source as loaded
+  const labelAt = isSource
+    ? new Map(
+        chipTokens(state).map(({from, token}) => [
+          from,
+          searchedTagText(token.raw),
+        ]),
+      )
+    : searchedTagTexts(state)
   const labels = []
   for (let i = 0; i < doc.text.length; i++) {
     if (doc.text[i] === OPAQUE_TAG) labels.push(labelAt.get(doc.pos[i]))
