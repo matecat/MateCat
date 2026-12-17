@@ -6,6 +6,7 @@ import {
   alignLexiqaText,
   LEXIQA_CLASS,
   lexiqaDocRanges,
+  lexiqaLabel,
   lexiqaRanges,
 } from './lexiqa'
 
@@ -95,6 +96,53 @@ describe('lexiqaDocRanges: Lexiqa offsets back on the document', () => {
       ),
     ).toEqual(['>'])
   })
+
+  // `Jmd0O3dybGQmbHQ7` is the label `>wrld<`: the Lexiqa text of the first segment, `<>wrld<>wrld<2>`, also reads as
+  // an empty label, `wrld`, then `>wrld<2`.
+  test.each([
+    [
+      'a ph whose label reads like text between tags',
+      '<ph id="1" equiv-text="base64:Jmd0O3dybGQmbHQ7"/>wrld<x id="2"/>',
+    ],
+    [
+      'a ph whose label is ordinary',
+      '<ph id="1" equiv-text="base64:JXM="/>wrld<x id="2"/>',
+    ],
+    [
+      'a closing g whose label reads like text between tags',
+      '<g id="1" equiv-text="base64:Jmd0O3dybGQmbHQ7">wrld</g>wrld<x id="2"/>',
+    ],
+  ])('the text after %s is placed on itself', (_, segment) => {
+    const state = createSegmentState(segment)
+    const text = lexiqaTextOf(serialize(state))
+    const start = text.lastIndexOf('wrld')
+    expect(
+      lexiqaDocRanges(state, [{start, end: start + 4}], text).map(
+        ({from, to}) => state.sliceDoc(from, to),
+      ),
+    ).toEqual(['wrld'])
+  })
+
+  const base64 = (text) => Buffer.from(text).toString('base64')
+  test.each([
+    ['ph', `<ph id="1" equiv-text="base64:${base64('%s')}"/>`],
+    [
+      'ph',
+      `<ph id="1" equiv-text="base64:${base64('a\r\nb &amp;amp;lt; &quot;c&apos;&nbsp;')}"/>`,
+    ],
+    ['ph', `<ph id="mtc_1" equiv-text="base64:${base64('<br/>')}"/>`],
+    ['g', '<g id="a.b">'],
+    ['g', `<g id="1" equiv-text="base64:${base64('&gt;x&lt;')}">`],
+    ['gSc', '<g id="3"/>'],
+    ['x', '<x id="c-d"/>'],
+    ['bx', '<bx id="2"/>'],
+    ['ex', '<ex id="3"/>'],
+  ])(
+    'the label of a %s tag is the one the Lexiqa text writes: %s',
+    (name, markup) => {
+      expect(`<${lexiqaLabel(markup, name)}>`).toBe(lexiqaTextOf(markup))
+    },
+  )
 
   test('a stale Lexiqa text places nothing', () => {
     const state = createSegmentState('one two')
