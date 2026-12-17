@@ -298,7 +298,8 @@ class EngineControllerTest extends AbstractTest
         $this->assertSame('CtrlAddApertium', $captured['data']['name']);
         $this->assertSame('Apertium', $captured['data']['engine_type']);
         $this->assertNotEmpty($captured['data']['id']);
-        $this->assertSame('topsecret', $captured['data']['extra']['client_secret']);
+        $this->assertSame([], $captured['data']['extra']);
+        $this->assertStringNotContainsString('topsecret', (string)json_encode($captured));
     }
 
     // ─── disable() ───

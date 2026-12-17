@@ -357,7 +357,9 @@ export const MachineTranslationTab = () => {
         <SettingsPanelTable
           columns={COLUMNS_TABLE}
           rows={
-            typeof activeMTEngine === 'number'
+            // A saved engine id that is not in the list (the no-MT engine 0, or an engine that
+            // was removed) leaves no active row, as when MT is off.
+            typeof activeMTEngine === 'number' && activeMTEngineData
               ? [
                   {
                     node: (
