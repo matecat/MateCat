@@ -12,7 +12,7 @@ import {replaceAllIntoSegments} from '../../../../api/replaceAllIntoSegments'
 import AlertModal from '../../../modals/AlertModal'
 import ModalsActions from '../../../../actions/ModalsActions'
 import {tagSignatures} from '../../../../utils/segmentText/tagModel'
-import matchTag from '../../../../utils/segmentText/matchTag'
+import {scanPairedTags} from '../../../../utils/segmentText/tagScan'
 import {OPAQUE_TAG} from '../../../segmentView/segmentModel'
 import {
   REVISE_STEP_NUMBER,
@@ -227,10 +227,10 @@ let SearchUtils = {
    */
   getSearchedTagTexts: function (raw) {
     return new Map(
-      matchTag(raw).map(({offset, length, data}) => [
+      scanPairedTags(raw).map(({offset, length, name, placeholder}) => [
         offset,
-        data.name !== 'carriageReturn'
-          ? data.placeholder
+        name !== 'carriageReturn'
+          ? placeholder
           : raw.startsWith(
                 tagSignatures.lineFeed.encodedPlaceholder,
                 offset + length,
