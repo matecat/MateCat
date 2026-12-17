@@ -78,6 +78,14 @@ class SocketRequestContextTest extends AbstractTest
         $this->assertSame('tab-1', SocketRequestContext::clientId($request));
     }
 
+    #[Test]
+    public function readsTheParameterTheCallerNames(): void
+    {
+        $request = $this->request(post: ['client_id' => 'other', 'id_client' => 'tab-1']);
+
+        $this->assertSame('tab-1', SocketRequestContext::clientId($request, SocketRequestContext::LEGACY_ID_CLIENT_PARAM));
+    }
+
     /**
      * @return array<string, array{0: array<string, mixed>}>
      */

@@ -2,6 +2,7 @@
 
 namespace Controller\Cors;
 
+use Controller\API\Commons\SocketRequestContext;
 use Klein\Request;
 use Klein\Response;
 
@@ -69,7 +70,9 @@ class CorsHandler
             'Access-Control-Allow-Origin'      => $origin,
             'Access-Control-Allow-Credentials' => 'true',
             'Access-Control-Allow-Methods'     => 'GET, POST, PUT, DELETE, OPTIONS',
-            'Access-Control-Allow-Headers'     => 'Content-Type',
+            // X-Client-Id is not a CORS-safelisted header: without it here the browser refuses every
+            // editor write that names its tab (save, bulk actions, issues) on a shard host.
+            'Access-Control-Allow-Headers'     => 'Content-Type, ' . SocketRequestContext::CLIENT_ID_HEADER,
             'Vary'                             => 'Origin',
         ];
     }

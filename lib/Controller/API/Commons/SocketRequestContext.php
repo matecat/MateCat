@@ -20,6 +20,9 @@ final class SocketRequestContext
     /** Where editors that predate the header still send the tab's id. */
     public const string CLIENT_ID_PARAM = 'client_id';
 
+    /** The older name some editor requests (comments, contributions) still send the tab's id in. */
+    public const string LEGACY_ID_CLIENT_PARAM = 'id_client';
+
     /**
      * A request parameter, not an `X-Request-Id` header: proxies set and rewrite that one.
      */
@@ -40,11 +43,13 @@ final class SocketRequestContext
     /**
      * The id of the tab that made the request, from the header, else from the parameter; null when
      * neither is a tab id node would accept.
+     *
+     * @param string $param the parameter an editor that predates the header sends the id in
      */
-    public static function clientId(Request $request): ?string
+    public static function clientId(Request $request, string $param = self::CLIENT_ID_PARAM): ?string
     {
         $fromHeader = $request->headers()->get(self::CLIENT_ID_HEADER);
-        $clientId = is_string($fromHeader) && $fromHeader !== '' ? $fromHeader : $request->param(self::CLIENT_ID_PARAM);
+        $clientId = is_string($fromHeader) && $fromHeader !== '' ? $fromHeader : $request->param($param);
 
         return self::isTabId($clientId) ? $clientId : null;
     }

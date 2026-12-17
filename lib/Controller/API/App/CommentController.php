@@ -3,6 +3,7 @@
 namespace Controller\API\App;
 
 use Controller\Abstracts\KleinController;
+use Controller\API\Commons\SocketRequestContext;
 use Controller\API\Commons\Validators\ChunkPasswordValidator;
 use Controller\API\Commons\Validators\LoginValidator;
 use Controller\Traits\ChunkNotFoundHandlerTrait;
@@ -258,7 +259,7 @@ class CommentController extends KleinController
      */
     private function validateTheRequest(): array
     {
-        $id_client = filter_var($this->request->param('id_client'), FILTER_SANITIZE_SPECIAL_CHARS);
+        $id_client = SocketRequestContext::clientId($this->request, SocketRequestContext::LEGACY_ID_CLIENT_PARAM);
         // Stored as typed in `comments`.`full_name` and escaped by each output — the comment emails
         // print it, and those escape and defang every value they are given. It had no length cap
         // against a varchar(100) column.
@@ -468,7 +469,7 @@ class CommentController extends KleinController
      * @param CommentStruct $comment
      * @param int $id_project
      * @param string $id_job
-     * @param string $id_client
+     * @param string|null $id_client
      *
      * @return void
      * @throws ReflectionException
@@ -477,7 +478,7 @@ class CommentController extends KleinController
      * @throws \Stomp\Exception\ConnectionException
      * @throws JsonException
      */
-    private function enqueueComment(CommentStruct $comment, int $id_project, string $id_job, string $id_client): void
+    private function enqueueComment(CommentStruct $comment, int $id_project, string $id_job, ?string $id_client): void
     {
         $message = json_encode([
             '_type' => 'comment',
@@ -531,7 +532,7 @@ class CommentController extends KleinController
 
     /**
      * @param string $id_job
-     * @param string $id_client
+     * @param string|null $id_client
      * @param int $id_project
      * @param int $id
      * @param int $idSegment
@@ -545,7 +546,7 @@ class CommentController extends KleinController
      */
     private function enqueueDeleteCommentMessage(
         string $id_job,
-        string $id_client,
+        ?string $id_client,
         int $id_project,
         int $id,
         int $idSegment,
