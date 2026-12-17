@@ -196,8 +196,10 @@ STRYKER_BASE=origin/master yarn mutation
 
 - StrykerJS mutates only the public/js lines added or changed since the merge base, uncommitted changes included, and
   runs against them only the Jest tests that cover each mutant. Test files (`*.test.js`, `__tests__/`) are never
-  mutated. It fails below the `break` threshold in `stryker.config.mjs` (80%, the same floor as Infection). When no
-  public/js line changed it prints one line and exits 0. Reports: `tmp/stryker/mutation.html` and `mutation.json`.
+  mutated, and neither are `public/js/api/` (its coverage floor is 15%, not 80%) and `index.js` files (left out of the
+  coverage): `dev-tools/stryker/filter-mutate.sh` drops them from the `--mutate` list before StrykerJS starts. It fails
+  below the `break` threshold in `stryker.config.mjs` (80%, the same floor as Infection). When no public/js line is left
+  to mutate it prints one line and exits 0. Reports: `tmp/stryker/mutation.html` and `mutation.json`.
 - `dev-tools/stryker/stryker.sh` is Test-Guard's StrykerJS script (version 1), copied unchanged: do not edit it,
   replace it with the new version of that script. `dev-tools/stryker/run.sh` calls it with MateCat's settings, and
   `yarn mutation` goes through `run.sh`. Never run a bare `stryker run`: with no `--mutate` it mutates the whole
