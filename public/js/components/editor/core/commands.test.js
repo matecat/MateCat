@@ -78,6 +78,13 @@ describe('transform of the selection', () => {
     ).toBe('a<g id="1">B</g>')
   })
 
+  test('keeps the text after the selection when the case of that text alone would change its length', () => {
+    const state = stateWith('aß', 0, 1)
+    expect(
+      serialize(apply(state, transformSelectionSpec(state, capitalize))),
+    ).toBe('Aß')
+  })
+
   test('lower case of a word cut by tags ends it with a final sigma only at its real end', () => {
     const lower = (t) => t.toLowerCase()
     for (const [segment, expected] of [
