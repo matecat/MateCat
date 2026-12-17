@@ -436,31 +436,43 @@ describe('TargetEditor store events', () => {
         occurrencesInSearch: {occurrences},
         searchParams,
       })
+      // The search reads the editor's answer on the outcome it passes with the replacement
+      const outcome = {refused: false}
       act(() =>
-        SegmentStore.emit(EditAreaConstants.REPLACE_SEARCH_RESULTS, 'Z'),
+        SegmentStore.emit(
+          EditAreaConstants.REPLACE_SEARCH_RESULTS,
+          'Z',
+          outcome,
+        ),
       )
       const doc = docOf(container)
       unmount()
-      return {doc, hits: occurrences.length}
+      return {doc, hits: occurrences.length, refused: outcome.refused}
     }
 
     test('counts the hits in the tag labels the store shows, and replaces the numbered one', async () => {
       // store text: "Ciao 1x11 1", hits in the <g> label, in "x1", in the </g> label, after the tag
-      const {doc, hits} = await replaceHit('Ciao <g id="1">x1</g> 1', '1', 1)
+      const {doc, hits, refused} = await replaceHit(
+        'Ciao <g id="1">x1</g> 1',
+        '1',
+        1,
+      )
       expect(hits).toBe(4)
       expect(doc).toBe('Ciao <g id="1">xZ</g> 1')
+      expect(refused).toBe(false)
       expect((await replaceHit('Ciao <g id="1">x1</g> 1', '1', 3)).doc).toBe(
         'Ciao <g id="1">x1</g> Z',
       )
     })
 
-    test('a hit in a tag label is refused, the text left as it is', async () => {
+    test('a hit in a tag label is refused and reported so, the text left as it is', async () => {
       // hit 0 is in the <g> label, hit 2 in the </g> one
-      expect((await replaceHit('Ciao <g id="1">x1</g> 1', '1', 0)).doc).toBe(
-        'Ciao <g id="1">x1</g> 1',
+      expect(await replaceHit('Ciao <g id="1">x1</g> 1', '1', 0)).toMatchObject(
+        {doc: 'Ciao <g id="1">x1</g> 1', refused: true},
       )
-      const {doc} = await replaceHit('Ciao <g id="1">x1</g> 1', '1', 2)
+      const {doc, refused} = await replaceHit('Ciao <g id="1">x1</g> 1', '1', 2)
       expect(doc).toBe('Ciao <g id="1">x1</g> 1')
+      expect(refused).toBe(true)
       // nothing changed reaches the store
       expect(
         SegmentActions.updateTranslation.mock.calls.map(([, t]) => t),
@@ -487,6 +499,18 @@ describe('TargetEditor store events', () => {
         const {doc, hits} = await replaceHit('a b a b', 'a b', 1)
         expect(hits).toBe(2)
         expect(doc).toBe('a b Z')
+      } finally {
+        setTagSignatureMiddleware('space', () => false)
+      }
+    })
+
+    test('with whitespace shown, a space is a hit only where the store, reading the whole segment, shows it', async () => {
+      setTagSignatureMiddleware('space', () => true)
+      try {
+        // store text: "a b", a line break, ">·a·b": the text's ">" puts the first space inside a tag
+        const {doc, hits} = await replaceHit('a b##$_0D$##&gt; a b', 'a b', 0)
+        expect(hits).toBe(1)
+        expect(doc).toBe('a b##$_0D$##> Z')
       } finally {
         setTagSignatureMiddleware('space', () => false)
       }
