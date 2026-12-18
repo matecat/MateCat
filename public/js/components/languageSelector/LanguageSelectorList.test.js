@@ -1,6 +1,11 @@
 import React from 'react'
 import {render, screen, fireEvent, act} from '@testing-library/react'
-import LanguageSelectorList, {chunk, buildRangeArray} from './LanguageSelectorList'
+import LanguageSelectorList, {
+  balanceColumns,
+  buildRangeArray,
+  chunk,
+  splitBySizes,
+} from './LanguageSelectorList'
 
 const languagesList = [
   {code: 'it-IT', id: 'it-IT', name: 'Italian', direction: 'ltr'},
@@ -30,6 +35,37 @@ describe('chunk', () => {
 
   test('wraps a single leftover element in its own chunk', () => {
     expect(chunk([1], 2)).toEqual([[1]])
+  })
+})
+
+describe('balanceColumns', () => {
+  test('gives fewer items to a column holding taller ones', () => {
+    // two-line items (52) at the start, one-line items (32) after
+    const heights = [52, 52, 52, 52, 32, 32, 32, 32, 32, 32, 32, 32]
+    const sizes = balanceColumns(heights, 4)
+    expect(sizes).toEqual([2, 3, 4, 3])
+    expect(sizes.reduce((a, b) => a + b, 0)).toBe(heights.length)
+  })
+
+  test('splits equal heights evenly', () => {
+    expect(balanceColumns([10, 10, 10, 10, 10, 10, 10, 10], 4)).toEqual([
+      2, 2, 2, 2,
+    ])
+  })
+
+  test('returns null when heights are unknown or items are fewer than columns', () => {
+    expect(balanceColumns([0, 0, 0, 0, 0], 4)).toBeNull()
+    expect(balanceColumns([10, 10, 10], 4)).toBeNull()
+  })
+})
+
+describe('splitBySizes', () => {
+  test('splits an array in order following the given sizes', () => {
+    expect(splitBySizes([1, 2, 3, 4, 5], [1, 3, 1])).toEqual([
+      [1],
+      [2, 3, 4],
+      [5],
+    ])
   })
 })
 
@@ -87,14 +123,20 @@ describe('LanguageSelectorList', () => {
     // matches Italian, German, Spanish (in that order) - French has no "an"
 
     act(() => {
-      ref.current.navigateLanguagesList({keyCode: 40, preventDefault: jest.fn()})
+      ref.current.navigateLanguagesList({
+        keyCode: 40,
+        preventDefault: jest.fn(),
+      })
     })
     let hovered = container.querySelectorAll('.lang-item.hover')
     expect(hovered.length).toBe(1)
     expect(hovered[0]).toHaveTextContent('German')
 
     act(() => {
-      ref.current.navigateLanguagesList({keyCode: 38, preventDefault: jest.fn()})
+      ref.current.navigateLanguagesList({
+        keyCode: 38,
+        preventDefault: jest.fn(),
+      })
     })
     hovered = container.querySelectorAll('.lang-item.hover')
     expect(hovered.length).toBe(1)
@@ -132,21 +174,24 @@ describe('LanguageSelectorList', () => {
   })
 
   test('resets hover position to 0 when querySearch prop changes', () => {
-    const {container, ref, rerender, props} = renderComponent({querySearch: 'an'})
+    const {container, ref, rerender, props} = renderComponent({
+      querySearch: 'an',
+    })
 
     act(() => {
-      ref.current.navigateLanguagesList({keyCode: 40, preventDefault: jest.fn()})
+      ref.current.navigateLanguagesList({
+        keyCode: 40,
+        preventDefault: jest.fn(),
+      })
     })
-    expect(
-      container.querySelectorAll('.lang-item.hover')[0],
-    ).toHaveTextContent('German')
-
-    rerender(
-      <LanguageSelectorList ref={ref} {...props} querySearch="ital" />,
+    expect(container.querySelectorAll('.lang-item.hover')[0]).toHaveTextContent(
+      'German',
     )
 
-    expect(
-      container.querySelectorAll('.lang-item.hover')[0],
-    ).toHaveTextContent('Italian')
+    rerender(<LanguageSelectorList ref={ref} {...props} querySearch="ital" />)
+
+    expect(container.querySelectorAll('.lang-item.hover')[0]).toHaveTextContent(
+      'Italian',
+    )
   })
 })

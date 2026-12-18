@@ -14,7 +14,7 @@ import {BreakdownsTable} from './BreakdownsTable'
 import {SCHEMA_KEYS} from '../../../../hooks/useProjectTemplates'
 import CatToolActions from '../../../../actions/CatToolActions'
 import ModalsActions from '../../../../actions/ModalsActions'
-import {ConfirmDeleteResourceProjectTemplates} from '../../../modals/ConfirmDeleteResourceProjectTemplates'
+import {ConfirmIdenticalSettingsProjectTemplates} from '../../../modals/ConfirmIdenticalSettingsProjectTemplates'
 import {ANALYSIS_BREAKDOWNS} from './AnalysisTabConstants'
 
 export const ANALYSIS_SCHEMA_KEYS = {
@@ -162,17 +162,14 @@ export const AnalysisTab = () => {
   const getModalTryingSaveIdenticalSettingsTemplate = (templatesInvolved) =>
     new Promise((resolve, reject) => {
       ModalsActions.showModalComponent(
-        ConfirmDeleteResourceProjectTemplates,
+        ConfirmIdenticalSettingsProjectTemplates,
         {
           projectTemplatesInvolved: templatesInvolved,
           successCallback: () => resolve(),
           cancelCallback: () => reject(),
-          content:
-            'The billing model you are trying to save has identical settings to the following billing model:',
-          footerContent:
-            'Please confirm that you want to save a billing model with the same settings as an existing billing model',
+          content: "The billing model you're saving has the same settings as:",
         },
-        'Billing model',
+        'Identical billing model found',
       )
     })
 

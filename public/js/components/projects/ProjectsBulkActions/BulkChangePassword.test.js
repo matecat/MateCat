@@ -117,3 +117,18 @@ test('clicking Cancel closes the modal', async () => {
 
   expect(ModalsActions.onCloseModal).toHaveBeenCalledTimes(1)
 })
+
+test('explains that the old links stop working', () => {
+  render(
+    <BulkChangePassword
+      jobs={jobsWithoutRevise2}
+      successCallback={jest.fn()}
+    />,
+  )
+
+  expect(
+    screen.getByText(
+      'Generate a new password for the selected jobs. Links shared with the old password will stop working.',
+    ),
+  ).toBeInTheDocument()
+})

@@ -1,5 +1,6 @@
 import React, {useEffect, useRef, useState} from 'react'
 import TagsInput from 'react-tagsinput'
+import IconClose from '../../../img/icons/IconClose'
 
 const LanguageSelectorSearch = ({
   onQueryChange,
@@ -62,14 +63,13 @@ const LanguageSelectorSearch = ({
         : ''
     return (
       <span key={key} {...other} className={`tag ${highlight}`}>
-        {getTagDisplayValue(tag)}
+        <span className="tag-label">{getTagDisplayValue(tag)}</span>
         {!disabled && (
           <a
             className={classNameRemove}
             onClick={() => removeLanguageWithIconTag(key)}
           >
-            {' '}
-            &times;
+            <IconClose size={14} />
           </a>
         )}
       </span>
@@ -80,7 +80,7 @@ const LanguageSelectorSearch = ({
     <TagsInput
       inputValue={querySearch}
       addKeys={[]}
-      inputProps={{placeholder: 'Search...'}}
+      inputProps={{placeholder: 'Search languages…'}}
       onChangeInput={onQueryChange}
       renderTag={defaultRenderTag}
       value={selectedLanguages ? selectedLanguages.map((e) => e.name) : []}

@@ -60,7 +60,7 @@ describe('ApplicationWrapper', () => {
         <div>child</div>
       </ApplicationWrapper>,
     )
-    expect(screen.queryByText('Please Sign in again')).not.toBeInTheDocument()
+    expect(screen.queryByText('Please sign in again')).not.toBeInTheDocument()
     expect(screen.queryByText('Update required')).not.toBeInTheDocument()
   })
 
@@ -71,7 +71,7 @@ describe('ApplicationWrapper', () => {
         <div>child</div>
       </ApplicationWrapper>,
     )
-    expect(screen.getByText('Please Sign in again')).toBeInTheDocument()
+    expect(screen.getByText('Please sign in again')).toBeInTheDocument()
   })
 
   it('registers a FORCE_RELOAD listener on UserStore on mount', () => {
@@ -120,7 +120,7 @@ describe('ApplicationWrapper', () => {
     const forceReloadFn = UserStore.addListener.mock.calls[0][1]
     act(() => forceReloadFn())
     expect(screen.queryByText('Update required')).not.toBeInTheDocument()
-    expect(screen.getByText('Please Sign in again')).toBeInTheDocument()
+    expect(screen.getByText('Please sign in again')).toBeInTheDocument()
   })
 
   it('does nothing when there is no flash popup param', async () => {
@@ -184,6 +184,7 @@ describe('ApplicationWrapper', () => {
     expect(ModalsActions.openSuccessModal).toHaveBeenCalledWith({
       title: 'Registration complete',
       text: 'You are now logged in and ready to use Matecat.',
+      confirmText: 'Start translating',
     })
   })
 

@@ -632,7 +632,7 @@ const SegmentActions = {
       ModalsActions.showModalComponent(
         MODAL_KEY.COPY_SOURCE,
         props,
-        'Copy source to ALL segments',
+        'Copy source to all new segments?',
       )
     } else {
       SegmentStore.consecutiveCopySourceNum = []
@@ -735,7 +735,7 @@ const SegmentActions = {
 
   showLockedSegmentModal: function () {
     ModalsActions.showModalComponent(
-      MODAL_KEY.ALERT,
+      MODAL_KEY.WARNING,
       {
         text: (
           <>
@@ -1436,17 +1436,19 @@ const SegmentActions = {
 
   showApproveAllModalWarnirng: function (segmentIds) {
     SegmentActions.showBulkStatusWarning(
+      "Some segments weren't approved",
       'It was not possible to approve all segments. There are some segments that have not been translated.',
       segmentIds,
     )
   },
   showTranslateAllModalWarnirng: function (segmentIds) {
     SegmentActions.showBulkStatusWarning(
+      'Warning',
       'It was not possible to translate all segments.',
       segmentIds,
     )
   },
-  showBulkStatusWarning: function (message, segmentIds) {
+  showBulkStatusWarning: function (title, message, segmentIds) {
     const props = {
       text: (
         <>
@@ -1454,16 +1456,11 @@ const SegmentActions = {
           <p>Segments not saved: {listSegmentIds(segmentIds)}</p>
         </>
       ),
-      successText: 'Ok',
       successCallback: function () {
         ModalsActions.onCloseModal()
       },
     }
-    ModalsActions.showModalComponent(
-      MODAL_KEY.CONFIRM_MESSAGE,
-      props,
-      'Warning',
-    )
+    ModalsActions.showModalComponent(MODAL_KEY.WARNING, props, title)
   },
   approveFilteredSegments: function (segmentsArray) {
     return SegmentActions.changeFilteredSegmentsStatus(
@@ -1570,7 +1567,7 @@ const SegmentActions = {
         ModalsActions.showModalComponent(
           MODAL_KEY.UNLOCK_ALL_SEGMENTS,
           {},
-          'Unlock all locked segments',
+          'Unlock all locked segments?',
         )
       }
     }

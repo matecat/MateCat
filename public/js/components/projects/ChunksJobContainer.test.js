@@ -355,7 +355,7 @@ test('cancelJob changes status and notifies', async () => {
   )
 })
 
-test('deleteJob opens a confirmation modal whose success callback deletes the job', async () => {
+test('deleteJob opens the delete modal whose success callback deletes the job', async () => {
   const chunks = [makeJob({id: 90})]
   const project = makeProject(2)
 
@@ -374,10 +374,13 @@ test('deleteJob opens a confirmation modal whose success callback deletes the jo
   await userEvent.click(screen.getByTestId('delete-job'))
 
   expect(ModalsActions.showModalComponent).toHaveBeenCalledTimes(1)
-  const [, modalProps] = ModalsActions.showModalComponent.mock.calls[0]
+  const [modalKey, modalProps, title] =
+    ModalsActions.showModalComponent.mock.calls[0]
+  expect(modalKey).toBe('Delete')
+  expect(title).toBe('Delete job permanently?')
+  expect(ManageActions.changeJobStatus).not.toHaveBeenCalled()
 
   modalProps.successCallback()
-  modalProps.cancelCallback()
 
   expect(ManageActions.changeJobStatus).toHaveBeenCalledWith(
     project,

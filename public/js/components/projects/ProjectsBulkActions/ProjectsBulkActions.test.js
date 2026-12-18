@@ -13,7 +13,6 @@ import {changeJobPassword} from '../../../api/changeJobPassword'
 import {BulkChangePassword} from './BulkChangePassword'
 import BulkMoveToTeam from './BulkMoveToTeam'
 import {BulkAssignToMember} from './BulkAssignToMember'
-import ConfirmMessageModal from '../../modals/ConfirmMessageModal'
 
 jest.mock('../../../actions/ModalsActions', () => ({
   showModalComponent: jest.fn(),
@@ -365,6 +364,36 @@ describe('ProjectsBulkActions submit flows', () => {
     expect(screen.getByTestId('jobs-bulk')).toHaveTextContent('')
   })
 
+  test('archiving 12 jobs asks in a warning modal titled with the count', () => {
+    const manyJobs = Array.from({length: 12}, (_, i) => ({
+      id: i + 1,
+      password: `pass${i + 1}`,
+      status: 'active',
+    }))
+    render(
+      <ProjectsBulkActions
+        projects={[{id: 200, id_team: 1, jobs: manyJobs}]}
+        teams={teams}
+        isSelectedTeamPersonal={false}
+      >
+        <TestConsumer />
+      </ProjectsBulkActions>,
+    )
+    fireEvent.click(screen.getByLabelText('Select all visible jobs'))
+    fireEvent.click(screen.getByLabelText('Archive'))
+
+    expect(ModalsActions.showModalComponent).toHaveBeenCalledWith(
+      'Warning',
+      expect.objectContaining({
+        text: 'These 12 jobs will be moved to the archive. You can unarchive them at any time.',
+        successText: 'Archive',
+        cancelText: 'Cancel',
+      }),
+      'Archive 12 jobs?',
+    )
+    expect(ManageActions.changeJobStatus).not.toHaveBeenCalled()
+  })
+
   test('cancelling 10 or more jobs opens a confirm modal, and confirming submits it', () => {
     const manyJobs = Array.from({length: 10}, (_, i) => ({
       id: i + 1,
@@ -385,14 +414,15 @@ describe('ProjectsBulkActions submit flows', () => {
     fireEvent.click(screen.getByLabelText('Cancel'))
 
     expect(ModalsActions.showModalComponent).toHaveBeenCalledWith(
-      ConfirmMessageModal,
+      'Warning',
       expect.objectContaining({
-        text: 'You are about to cancel 10 jobs. Are you sure you want to proceed?',
-        successText: 'Continue',
-        cancelText: 'Cancel',
+        text: 'These 10 jobs will be moved to the cancelled jobs. You can resume them at any time.',
+        successText: 'Cancel jobs',
+        cancelText: 'Go back',
+        closeOnSuccess: true,
         successCallback: expect.any(Function),
       }),
-      'Confirmation required',
+      'Cancel 10 jobs?',
     )
     expect(ManageActions.changeJobStatus).not.toHaveBeenCalled()
 
@@ -499,6 +529,7 @@ describe('ProjectsBulkActions submit flows', () => {
       BulkChangePassword,
       expect.objectContaining({title: 'Change password', teams}),
       'Change password',
+      {width: '560px'},
     )
 
     const {successCallback} = ModalsActions.showModalComponent.mock.calls[0][1]
@@ -528,6 +559,7 @@ describe('ProjectsBulkActions submit flows', () => {
       BulkMoveToTeam,
       expect.objectContaining({title: 'Move to team'}),
       'Move to team',
+      {width: '560px'},
     )
 
     const {successCallback} = ModalsActions.showModalComponent.mock.calls[0][1]
@@ -549,6 +581,7 @@ describe('ProjectsBulkActions submit flows', () => {
       BulkAssignToMember,
       expect.objectContaining({title: 'Assign to member'}),
       'Assign to member',
+      {width: '560px'},
     )
 
     const {successCallback} = ModalsActions.showModalComponent.mock.calls[0][1]
@@ -558,6 +591,53 @@ describe('ProjectsBulkActions submit flows', () => {
       42,
       expect.any(Array),
       teams,
+    )
+  })
+})
+
+describe('ProjectsBulkActions delete permanently', () => {
+  const showCancelledJobs = () => {
+    renderComponent()
+    const callback = getListenerCallback(
+      ProjectsStore,
+      ManageConstants.FILTER_PROJECTS,
+    )
+    act(() => callback(1, 'user', 'cancelled'))
+  }
+
+  test('asks to confirm the deletion of a single job before deleting it', () => {
+    showCancelledJobs()
+    fireEvent.click(screen.getByText('check-job-1'))
+    fireEvent.click(screen.getByLabelText('Delete permanently'))
+
+    expect(ModalsActions.showModalComponent).toHaveBeenCalledWith(
+      'Delete',
+      expect.objectContaining({
+        text: "This job will be deleted permanently. You won't be able to recover it.",
+        successCallback: expect.any(Function),
+      }),
+      'Delete job permanently?',
+    )
+    expect(ManageActions.changeJobStatus).not.toHaveBeenCalled()
+
+    const {successCallback} = ModalsActions.showModalComponent.mock.calls[0][1]
+    successCallback()
+
+    expect(ManageActions.changeJobStatus).toHaveBeenCalledTimes(1)
+  })
+
+  test('names the number of jobs when more than one is selected', () => {
+    showCancelledJobs()
+    fireEvent.click(screen.getByText('check-job-1'))
+    fireEvent.click(screen.getByText('check-job-2'))
+    fireEvent.click(screen.getByLabelText('Delete permanently'))
+
+    expect(ModalsActions.showModalComponent).toHaveBeenCalledWith(
+      'Delete',
+      expect.objectContaining({
+        text: "These 2 jobs will be deleted permanently. You won't be able to recover them.",
+      }),
+      'Delete 2 jobs permanently?',
     )
   })
 })

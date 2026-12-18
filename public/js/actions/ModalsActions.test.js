@@ -154,7 +154,8 @@ describe('ModalsActions', () => {
     expect(AppDispatcher.dispatch).toHaveBeenCalledWith(
       expect.objectContaining({
         component: 'CreateTeam',
-        title: 'Create New Team',
+        title: 'Create new team',
+        style: {width: '560px'},
       }),
     )
   })
@@ -167,7 +168,8 @@ describe('ModalsActions', () => {
       expect.objectContaining({
         component: 'ModifyTeam',
         props: {team, hideChangeName: true},
-        title: 'Manage Team',
+        title: 'Manage team',
+        style: {width: '560px'},
       }),
     )
   })
@@ -182,8 +184,8 @@ describe('ModalsActions', () => {
       expect.objectContaining({
         component: 'SplitJob',
         props: {job, project, callback},
-        title: 'Split Job',
-        style: {width: '670px', maxWidth: '670px'},
+        title: 'Split job',
+        style: {width: '90%', maxWidth: '560px'},
       }),
     )
   })

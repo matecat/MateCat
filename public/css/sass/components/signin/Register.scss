@@ -3,32 +3,50 @@
 
 .register-component {
   display: flex;
-  width: 712px;
-  /* padding: 32px 64px 32px 32px; */
+  width: 820px;
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: variables.$border-radius-big;
 
+  h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: variables.$font-weight-bold;
+    line-height: 28px;
+    letter-spacing: -0.2px;
+    color: colors.$modalTitle;
+    text-align: left;
+  }
+
+  /* Benefits */
   .column-info {
     display: flex;
     flex-direction: column;
-    gap: 20px;
-    max-width: 320px;
+    gap: 28px;
+    flex: 0 0 340px;
+    padding: 48px 32px 48px 40px;
     background: colors.$grey50;
-    border-radius: variables.$border-radius-default;
-    padding: 64px 40px;
 
-    h2,
     ul {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
       text-align: left;
     }
 
     ul > li {
       display: flex;
-      gap: 10px;
+      align-items: flex-start;
+      gap: 12px;
       font-size: variables.$font-size-small;
-      align-items: center;
-      padding: 5px 0;
+      line-height: 20px;
+      color: colors.$modalTitle;
 
       &:first-child {
-        font-weight: bold;
+        font-weight: variables.$font-weight-bold;
       }
 
       svg {
@@ -38,72 +56,99 @@
     }
   }
 
-  h2 {
-    font-size: 24px;
-    margin: 0;
-  }
-
+  /* Form */
   .column-form {
     display: flex;
     flex-direction: column;
-    gap: 20px;
-    padding: 32px 70px;
+    gap: 12px;
+    flex: 1 1 480px;
+    min-width: 0;
+    padding: 32px;
 
-    h4 {
-      font-size: variables.$font-size-small;
-      font-weight: bold;
-      color: colors.$grey700;
-      text-align: center;
-      margin: 0;
+    > h2 {
+      // header bottom (16px) + body top (8px), room for the close button
+      margin: 0 48px 12px 0;
     }
   }
 
-  .register-divider {
-    color: colors.$grey700;
+  .register-social {
     display: flex;
+    flex-direction: column;
     align-items: center;
-    width: 100%;
-    gap: 16px;
-    div {
-      flex-grow: 1;
-      height: 1px;
-      background-color: colors.$grey400;
-    }
+    gap: 12px;
 
-    span {
-      font-size: variables.$font-size-small;
-      font-weight: bold;
+    > span {
+      font-size: variables.$font-size-xsmall;
+      line-height: 20px;
+      color: colors.$modalTitle;
     }
   }
 
   .login-social-buttons {
     display: flex;
-    gap: 16px;
     justify-content: center;
+    gap: 12px;
+
+    button {
+      width: 48px;
+      height: 48px;
+      border: 1px solid rgba(1, 1, 24, 0.13);
+      border-radius: variables.$border-radius-default;
+    }
+  }
+
+  .register-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    color: colors.$modalSupportingText;
+
+    div {
+      flex-grow: 1;
+      height: 1px;
+      background-color: #eeeeef;
+    }
+
+    span {
+      font-size: variables.$font-size-xsmall;
+      line-height: 20px;
+    }
   }
 
   .register-form {
-    display: grid;
-    grid-template-columns: 48% 48%;
-    row-gap: 20px;
-    column-gap: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
 
-    > :nth-last-child(-n + 5) {
-      grid-column: 2 span;
+    .register-name-row {
+      display: flex;
+      gap: 12px;
+
+      > fieldset {
+        flex: 1 1 0;
+        min-width: 0;
+      }
     }
 
     .terms-and-conditions {
       display: flex;
       flex-direction: column;
+      gap: 4px;
 
       .input-container {
         display: flex;
-        gap: 10px;
+        align-items: center;
+        gap: 8px;
       }
+
       .input-container > span {
         display: flex;
-        color: colors.$grey700;
         align-items: center;
+        gap: 4px;
+        font-size: variables.$font-size-xsmall;
+        line-height: 20px;
+        color: colors.$modalTitle;
       }
     }
 
@@ -112,14 +157,23 @@
       text-align: left;
       color: colors.$red500;
     }
+
+    button[type='submit'] {
+      width: 100%;
+      height: 48px;
+      font-size: variables.$font-size-small;
+      line-height: 24px;
+    }
   }
 
   .footer-links-container {
     display: flex;
     justify-content: center;
-    font-size: variables.$font-size-small;
-    color: colors.$grey700;
     align-items: center;
+    gap: 4px;
+    font-size: variables.$font-size-xsmall;
+    line-height: 20px;
+    color: colors.$modalSupportingText;
   }
 }
 

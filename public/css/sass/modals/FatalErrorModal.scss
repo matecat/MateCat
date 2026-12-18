@@ -1,3 +1,16 @@
+@use '../tokens/colors';
+@use '../commons/variables';
+
+// No buttons: as much space below the text as above the title
 .fatal-error-modal {
-  padding: 20px;
+  padding: 0 32px 32px;
+  text-align: left;
+
+  // Reads as the header's supporting text
+  .matecat-modal-supporting {
+    margin: 0;
+    font-size: variables.$font-size-small;
+    line-height: 20px;
+    color: colors.$modalSupportingText;
+  }
 }

@@ -1,6 +1,6 @@
 import React from 'react'
 import PropTypes from 'prop-types'
-import AlertModal from './AlertModal'
+import WarningModal from './WarningModal'
 
 export const AlertDeleteResourceProjectTemplates = ({
   projectTemplatesInvolved,
@@ -24,10 +24,13 @@ export const AlertDeleteResourceProjectTemplates = ({
     ),
   }
 
-  return <AlertModal {...props} />
+  return <WarningModal {...props} />
 }
 
 AlertDeleteResourceProjectTemplates.propTypes = {
   projectTemplatesInvolved: PropTypes.array.isRequired,
   content: PropTypes.string.isRequired,
 }
+
+// Wraps WarningModal, so it shows the same icon next to the title
+AlertDeleteResourceProjectTemplates.headerIcon = WarningModal.headerIcon
