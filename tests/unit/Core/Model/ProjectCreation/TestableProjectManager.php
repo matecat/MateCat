@@ -171,6 +171,27 @@ class TestableProjectManager extends ProjectManager
         return $this->decorateFastAnalysisSegment($segmentElement, $job_id_passes);
     }
 
+    private ?AbstractFilesStorage $fastAnalysisStorage = null;
+
+    /**
+     * Write the fast-analysis payload of these segments metadata to the given storage.
+     *
+     * @param list<array<string, mixed>> $segmentsMetadata
+     *
+     * @throws Exception
+     */
+    public function callWriteFastAnalysisData(array $segmentsMetadata, AbstractFilesStorage $storage): void
+    {
+        $this->projectStructure->segments_metadata = $segmentsMetadata;
+        $this->fastAnalysisStorage = $storage;
+        $this->writeFastAnalysisData();
+    }
+
+    protected function fastAnalysisStorage(): AbstractFilesStorage
+    {
+        return $this->fastAnalysisStorage ?? parent::fastAnalysisStorage();
+    }
+
     /**
      * Set a specific key in the projectStructure for testing.
      */
