@@ -4,6 +4,8 @@
 # taken out here, from the --mutate list it builds, before StrykerJS starts:
 #   public/js/api/   the coverage floor of api/ is 15%, not 80% (coverageThreshold in jest.config.js)
 #   index.js         left out of the coverage (collectCoverageFrom); nearly all are re-exports
+#   e2e/             Playwright tests and their harness, which Jest never runs: every mutant there
+#                    would count as not covered
 # STRYKER_SHARD=i/N (CI only) then keeps the ranges whose path and text hash to shard i, so N jobs
 # share one change. Ranges, not files: one large file must not land in one shard. The text, not the
 # position: a range a new push leaves alone stays in its shard, whose incremental report then still
@@ -44,7 +46,7 @@ fi
 excluded() {
     local path="${1%:*}"
     path="${path#./}"
-    [[ "$path" == public/js/api/* || "$path" == index.js || "$path" == */index.js ]]
+    [[ "$path" == public/js/api/* || "$path" == index.js || "$path" == */index.js || "$path" == */e2e/* ]]
 }
 
 # The shard, from 1, of a range path:start-end. stryker.sh wrote each glob character of the path
@@ -103,7 +105,7 @@ while (($# > 0)); do
         # With no --mutate value StrykerJS would mutate the whole frontend: stop instead.
         if [[ -z "$kept" ]]; then
             if ((position == 0)); then
-                echo "Only public/js/api/ or index.js lines changed, which mutation testing leaves out: nothing to mutate."
+                echo "Only public/js/api/, index.js or e2e/ lines changed, which mutation testing leaves out: nothing to mutate."
             else
                 echo "Shard $shard_index/$shard_count got none of the $position pieces of the changed lines: nothing to mutate."
             fi
