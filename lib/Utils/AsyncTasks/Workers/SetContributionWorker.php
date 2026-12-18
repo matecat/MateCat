@@ -52,7 +52,21 @@ class SetContributionWorker extends AbstractWorker
     {
         $queueElement->params->jobStruct = new JobStruct($queueElement->params->jobStruct->toArray());
 
-        return new SetContributionRequest($queueElement->params->toArray());
+        // A message enqueued by a newer release can carry fields this one does not know: drop them, or the
+        // request refuses the whole message and the contribution is lost during a rolling deploy.
+        $payload = $queueElement->params->toArray();
+        $params = array_filter(
+            $payload,
+            fn(string $property): bool => property_exists(SetContributionRequest::class, $property),
+            ARRAY_FILTER_USE_KEY
+        );
+
+        $dropped = array_keys(array_diff_key($payload, $params));
+        if ($dropped !== []) {
+            $this->logger->warning('Contribution fields unknown to this release were dropped', ['fields' => $dropped]);
+        }
+
+        return new SetContributionRequest($params);
     }
 
     /**
@@ -233,8 +247,9 @@ class SetContributionWorker extends AbstractWorker
             $userRole = Filter::ROLE_TRANSLATOR;
         }
 
-        //find all the job's TMs with write grants and make a contribution to them
-        $tm_keys = TmKeyManager::getJobTmKeys($jobStruct->tm_keys, 'w', 'tm', $contributionStruct->uid, $userRole);
+        // Find the job's TMs with write grants for the user who saved: the owner's keys plus the ones
+        // that user linked as translator/revisor. Not $contributionStruct->uid, which is the job owner.
+        $tm_keys = TmKeyManager::getJobTmKeys($jobStruct->tm_keys, 'w', 'tm', $contributionStruct->actingUid, $userRole);
 
         $config = [];
         if (!empty($tm_keys)) {
