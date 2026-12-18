@@ -5,7 +5,7 @@
   border: 1px solid colors.$grey100;
   border-radius: variables.$border-radius-default;
   font-family: inherit;
-  box-shadow: 0 0 24px rgba(colors.$black, 0.15);
+  box-shadow: 0 0 24px color-mix(in srgb, colors.$shadow 15%, transparent);
   background: colors.$white;
   padding: 16px;
 }
@@ -103,6 +103,18 @@
   .react-datepicker__quarter-text--keyboard-selected,
   .react-datepicker__year-text--keyboard-selected {
     color: colors.$blue800;
+  }
+
+  // react-datepicker.css paints these light; its values stay in the light theme
+  :root[data-theme='dark'] & {
+    .react-datepicker__day:not(.react-datepicker__day--selected):hover {
+      background-color: colors.$overlay-hover;
+    }
+    .react-datepicker__day--keyboard-selected:not(
+      .react-datepicker__day--selected
+    ) {
+      background-color: colors.$selectedBlueTransparent;
+    }
   }
 
   .react-datepicker__triangle {

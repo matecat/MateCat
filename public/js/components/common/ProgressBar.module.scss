@@ -57,7 +57,7 @@
   // Type modifiers
   &.default {
     .progress-wrapper {
-      background-color: rgba(colors.$blue500, 0.24);
+      background-color: color-mix(in srgb, colors.$blue500 24%, transparent);
     }
     .progress {
       background-color: colors.$blue500;

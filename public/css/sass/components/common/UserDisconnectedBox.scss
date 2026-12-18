@@ -7,7 +7,7 @@
   bottom: 0;
   left: 0;
   z-index: 11;
-  background: rgba(0, 0, 0, 0.8);
+  background: color-mix(in srgb, colors.$scrim 80%, transparent);
   backdrop-filter: blur(6px);
   .user-disconnect-box_content {
     position: fixed;

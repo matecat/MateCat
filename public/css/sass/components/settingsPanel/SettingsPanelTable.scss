@@ -11,7 +11,7 @@
     background: colors.$grey200;
     border-radius: 2px 0 0 2px;
     padding: 6px 30px;
-    border: 1px solid colors.$grey600;
+    border: 1px solid colors.$border-grey600;
     &:hover {
       background-color: colors.$grey400;
     }
@@ -25,9 +25,9 @@
 .settings-panel-table-rowHeading {
   display: grid;
   align-items: center;
-  background-color: colors.$grey600;
+  background-color: colors.$chip-grey600;
   height: 30px;
-  color: white;
+  color: colors.$on-accent;
   font-size: variables.$font-size-xsmall;
   border-top-left-radius: variables.$border-radius-default;
   border-top-right-radius: variables.$border-radius-default;

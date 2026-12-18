@@ -1,5 +1,11 @@
 import React from 'react'
-import {render, screen, fireEvent, waitFor} from '@testing-library/react'
+import {
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import PreferencesModal from './PreferencesModal'
 import {getUserApiKey} from '../../api/getUserApiKey'
 import {createUserApiKey} from '../../api/createUserApiKey'
@@ -308,4 +314,45 @@ test('an API failure while fetching the key leaves credentials null', async () =
       screen.getByText(/There is no API key associated to your account/),
     ).toBeInTheDocument(),
   )
+})
+
+describe('theme', () => {
+  afterEach(() => {
+    window.localStorage.clear()
+    delete document.documentElement.dataset.theme
+  })
+
+  test('starts on system and switches the page to dark when dark is chosen', () => {
+    renderModal()
+
+    const group = screen.getByRole('radiogroup', {name: 'Theme'})
+    expect(within(group).getByRole('radio', {name: 'System'})).toBeChecked()
+
+    fireEvent.click(within(group).getByRole('radio', {name: 'Dark'}))
+
+    expect(screen.getByRole('radio', {name: 'Dark'})).toBeChecked()
+    expect(document.documentElement.dataset.theme).toBe('dark')
+    expect(window.localStorage.getItem('matecat-theme')).toBe('dark')
+  })
+
+  test('explains the selected option', () => {
+    renderModal()
+    expect(
+      screen.getByText(/follows the light or dark setting of your device/),
+    ).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('radio', {name: 'Light'}))
+
+    expect(screen.getByText(/Matecat stays light/)).toBeInTheDocument()
+    expect(
+      screen.queryByText(/follows the light or dark setting of your device/),
+    ).not.toBeInTheDocument()
+  })
+
+  test('shows the choice already saved in this browser', () => {
+    window.localStorage.setItem('matecat-theme', 'light')
+    renderModal()
+
+    expect(screen.getByRole('radio', {name: 'Light'})).toBeChecked()
+  })
 })

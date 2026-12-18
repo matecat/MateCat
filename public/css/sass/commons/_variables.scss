@@ -46,10 +46,10 @@ $notifications-width: 400px;
 
 $notificationShadowOpacity: 0.9;
 
-$notification-success: #11c38f;
-$notification-error: #ed655c;
-$notification-warning: #d9943e;
-$notification-info: #60a9f6;
+$notification-success: var(--color-notification-success);
+$notification-error: var(--color-notification-error);
+$notification-warning: var(--color-notification-warning);
+$notification-info: var(--color-notification-info);
 
 @mixin box-sizing($boxsizing) {
   -webkit-box-sizing: $boxsizing;

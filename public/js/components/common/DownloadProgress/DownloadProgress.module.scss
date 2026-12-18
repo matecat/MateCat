@@ -18,7 +18,7 @@
   overflow: hidden;
   height: 4px;
   border-radius: 6px;
-  background-color: rgba(colors.$blue500, 0.24);
+  background-color: color-mix(in srgb, colors.$blue500 24%, transparent);
 }
 
 .bar {

@@ -22,10 +22,10 @@
   display: flex;
   flex-direction: row;
   padding: 0 2px;
-  background: colors.$blue900;
+  background: colors.$chip-brand;
   font-size: 13px;
   line-height: 1.3;
-  color: colors.$white;
+  color: colors.$on-accent;
   vertical-align: middle;
   word-break: break-all;
   //max-width: 11px;
@@ -52,7 +52,7 @@
 
   span {
     &::selection {
-      color: colors.$white;
+      color: colors.$on-accent;
       background: transparent;
     }
   }
@@ -66,7 +66,7 @@
       bottom: 0;
       width: 0;
       height: 0;
-      border-left: 8px solid colors.$blue900;
+      border-left: 8px solid colors.$chip-brand;
       border-top: 8px solid transparent;
       border-bottom: 8px solid transparent;
     }
@@ -81,7 +81,7 @@
       top: 0;
       width: 0;
       height: 0;
-      border-right: 8px solid colors.$blue900;
+      border-right: 8px solid colors.$chip-brand;
       border-top: 8px solid transparent;
       border-bottom: 8px solid transparent;
     }
@@ -96,7 +96,7 @@
       top: 0;
       width: 0;
       height: 0;
-      border-right: 8px solid colors.$blue900;
+      border-right: 8px solid colors.$chip-brand;
       border-top: 8px solid transparent;
       border-bottom: 8px solid transparent;
     }
@@ -107,7 +107,7 @@
       bottom: 0;
       width: 0;
       height: 0;
-      border-left: 8px solid colors.$blue900;
+      border-left: 8px solid colors.$chip-brand;
       border-top: 8px solid transparent;
       border-bottom: 8px solid transparent;
     }
@@ -115,7 +115,7 @@
 
   &.tag-ph {
     border-radius: variables.$border-radius-default;
-    background: colors.$grey500;
+    background: colors.$chip-grey500;
     margin: 0 1px;
     padding: 0 4px;
     max-width: unset;
@@ -268,6 +268,7 @@
 
   &.tag-mismatch-warning {
     background-color: colors.$orange200;
+    color: colors.$highlight-text;
     &:before {
       border-left-color: colors.$orange200;
     }
@@ -294,7 +295,7 @@
     }
     span {
       &::selection {
-        color: colors.$blue900;
+        color: colors.$text-brand;
       }
     }
   }
@@ -311,7 +312,7 @@
     }
     span {
       &::selection {
-        color: colors.$blue900;
+        color: colors.$text-brand;
       }
     }
   }
@@ -330,7 +331,7 @@
     }
     span {
       &::selection {
-        color: colors.$blue900;
+        color: colors.$text-brand;
       }
     }
   }
@@ -381,7 +382,7 @@
     }
     span {
       &::selection {
-        color: colors.$blue900;
+        color: colors.$text-brand;
       }
     }
   }
@@ -412,32 +413,32 @@
     span {
       display: none;
       &::selection {
-        color: colors.$blue900;
+        color: colors.$text-brand;
       }
     }
     &:hover {
       &:after {
         content: '×';
-        color: #788190;
+        color: colors.$grey500;
         font-weight: bold;
         position: absolute;
         font-size: 18px;
         margin-top: -14px;
-        background-color: white;
+        background-color: colors.$white;
         width: 18px;
         height: 18px;
         border-radius: 4px;
         display: flex;
         align-items: center;
         justify-content: center;
-        border: 1px solid #d7d8db;
+        border: 1px solid colors.$grey200;
       }
     }
   }
   .index-counter {
     margin-left: 2px;
     margin-right: 2px;
-    background-color: #444c54;
+    background-color: colors.$chip-counter;
     border-radius: 10px;
     padding-left: 5px;
     padding-right: 5px;
@@ -460,7 +461,7 @@ body.tags-compressed {
     .index-counter {
       margin-left: 0;
       margin-right: 0;
-      background-color: #788190;
+      background-color: colors.$chip-grey500;
     }
     span[data-text='true'],
     .tag-text {
@@ -520,22 +521,22 @@ body.tags-compressed {
   align-items: center;
   font-size: 12px;
   -webkit-box-shadow:
-    0px 2px 4px 0px rgba(34, 36, 38, 0.12),
-    0px 2px 10px 0px rgba(34, 36, 38, 0.15);
+    0px 2px 4px 0px color-mix(in srgb, colors.$shadow 10.3%, transparent),
+    0px 2px 10px 0px color-mix(in srgb, colors.$shadow 12.9%, transparent);
   -moz-box-shadow:
-    0px 2px 4px 0px rgba(34, 36, 38, 0.12),
-    0px 2px 10px 0px rgba(34, 36, 38, 0.15);
+    0px 2px 4px 0px color-mix(in srgb, colors.$shadow 10.3%, transparent),
+    0px 2px 10px 0px color-mix(in srgb, colors.$shadow 12.9%, transparent);
   box-shadow:
-    0px 2px 4px 0px rgba(34, 36, 38, 0.12),
-    0px 2px 10px 0px rgba(34, 36, 38, 0.15);
+    0px 2px 4px 0px color-mix(in srgb, colors.$shadow 10.3%, transparent),
+    0px 2px 10px 0px color-mix(in srgb, colors.$shadow 12.9%, transparent);
   &:after {
     content: '';
     position: absolute;
     left: 50%;
     bottom: -10px;
     box-shadow:
-      4px 4px 4px 0px rgba(34, 36, 38, 0.12),
-      8px 8px 10px 0px rgba(34, 36, 38, 0.15); //1px 1px 2px 0px rgba(34, 36, 38, 0.12)
+      4px 4px 4px 0px color-mix(in srgb, colors.$shadow 10.3%, transparent),
+      8px 8px 10px 0px color-mix(in srgb, colors.$shadow 12.9%, transparent); //1px 1px 2px 0px rgba(34, 36, 38, 0.12)
     width: 14px;
     height: 14px;
     transform: rotate(45deg) translateX(-50%);
@@ -590,7 +591,7 @@ body.tags-compressed {
       }
     }
     &:not(:first-child) {
-      border-top: 1px solid rgba(255, 255, 255, 0.36);
+      border-top: 1px solid color-mix(in srgb, colors.$white 36%, transparent);
     }
   }
 }
@@ -613,12 +614,12 @@ body.tags-compressed {
       /*background: #002b5c*/
     }
     &::-webkit-scrollbar-track-piece:end {
-      background: rgba(0, 0, 0, 0.1);
+      background: color-mix(in srgb, colors.$black 10%, transparent);
       margin-bottom: 8px;
       border-radius: 10px;
     }
     &::-webkit-scrollbar-track-piece:start {
-      background: rgba(0, 0, 0, 0.1);
+      background: color-mix(in srgb, colors.$black 10%, transparent);
       margin-top: 44px;
       border-radius: 10px;
     }
@@ -654,7 +655,7 @@ body.tags-compressed {
   .tag-menu-suggestion {
     border-bottom: 1px solid colors.$grey150;
     padding: 4px 0;
-    color: rgb(0, 85, 184);
+    color: colors.$blue850;
     text-overflow: ellipsis;
     overflow: hidden;
     width: 100%;
@@ -725,10 +726,12 @@ body.tags-compressed {
 
 // A search hit inside a tag label in the CodeMirror editors: the label is marked.
 .tag.tag-search-match .tag-text {
-  background-color: rgb(255 255 0);
+  background-color: colors.$highlight-search;
+  color: colors.$highlight-text;
 }
 .tag.tag-search-match.tag-search-current .tag-text {
-  background-color: rgb(255 210 14);
+  background-color: colors.$highlight-search-current;
+  color: colors.$highlight-text;
 }
 // With the tags compressed, a chip holding a hit shows its label again, or the hit (and the current one) could not be
 // seen.

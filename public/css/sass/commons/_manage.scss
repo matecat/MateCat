@@ -11,7 +11,7 @@ body {
 body.manage {
   min-width: 1200px;
   font-family: Calibri, Arial, Helvetica, sans-serif;
-  background-color: colors.$grey100;
+  background-color: colors.$surface-sunken;
   overflow-y: hidden;
   overflow-x: auto;
   font-size: variables.$font-size-xsmall;
@@ -122,7 +122,7 @@ div#manage-container {
             .merge {
               font-family: Calibri, Arial, Helvetica, sans-serif;
               padding: 5px 17px;
-              border: 1px solid colors.$grey600;
+              border: 1px solid colors.$border-grey600;
               font-size: variables.$font-size-small;
               transition: 0.3s ease !important;
             }
@@ -282,7 +282,7 @@ div#manage-container {
                     line-height: 0;
                     right: 3px;
                     font-size: 15px;
-                    color: colors.$white;
+                    color: colors.$on-accent;
                   }
                   &:hover .cancel-label {
                     background-color: colors.$grey200 !important;
@@ -322,8 +322,9 @@ div#manage-container {
                 &:hover {
                   box-shadow:
                     0 0 0 colors.$grey200,
-                    0 0 2px rgba(0, 0, 0, 0.12),
-                    0 2px 4px rgba(0, 0, 0, 0.24) !important;
+                    0 0 2px color-mix(in srgb, colors.$shadow 12%, transparent),
+                    0 2px 4px
+                      color-mix(in srgb, colors.$shadow 24%, transparent) !important;
                 }
                 &:active {
                   box-shadow: none !important;
@@ -392,8 +393,9 @@ div#manage-container {
                 &:hover {
                   box-shadow:
                     0 0 0 colors.$grey200,
-                    0 0 2px rgba(0, 0, 0, 0.12),
-                    0 2px 4px rgba(0, 0, 0, 0.24) !important;
+                    0 0 2px color-mix(in srgb, colors.$shadow 12%, transparent),
+                    0 2px 4px
+                      color-mix(in srgb, colors.$shadow 24%, transparent) !important;
                 }
                 &:focus {
                   box-shadow: none !important;
@@ -404,7 +406,11 @@ div#manage-container {
               }
               .job-menu {
                 &:hover {
-                  background-color: rgba(colors.$grey200, 0.5) !important;
+                  background-color: color-mix(
+                    in srgb,
+                    colors.$grey200 50%,
+                    transparent
+                  ) !important;
                 }
               }
 
@@ -423,7 +429,7 @@ div#manage-container {
                   left: 0;
                   right: 0;
                   bottom: 0;
-                  background: colors.$black;
+                  background: colors.$scrim;
                   border-radius: 0.28571429rem;
                   -webkit-animation: progress-active 1s ease infinite;
                   animation: progress-active 1s ease infinite;
@@ -675,5 +681,21 @@ ul {
         outline-color: colors.$white;
       }
     }
+  }
+}
+
+// Dark theme: on the navy header a field reads as a translucent white layer,
+// not as the page surface (which would look black against the navy).
+:root[data-theme='dark'] .filter-projects-container {
+  input {
+    background-color: color-mix(in srgb, colors.$on-accent 12%, transparent);
+    border-color: transparent;
+    color: colors.$on-accent;
+  }
+
+  .filter-project-status-dropdown-trigger {
+    --btnBgColor: #{color-mix(in srgb, colors.$on-accent 12%, transparent)};
+    --btnBgColorAlt: #{color-mix(in srgb, colors.$on-accent 20%, transparent)};
+    --btnTextColor: #{colors.$on-accent};
   }
 }

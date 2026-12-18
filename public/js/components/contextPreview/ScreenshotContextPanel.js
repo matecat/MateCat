@@ -42,7 +42,7 @@ export const ScreenshotContextPanel = memo(({
 
   return (
     <div className="context-preview-panel" {...props}>
-      <div className="context-preview-screenshot">
+      <div className="context-preview-screenshot theme-light">
         {resolvedUrl ? (
           <div
             className="context-preview-screenshot__scaler"

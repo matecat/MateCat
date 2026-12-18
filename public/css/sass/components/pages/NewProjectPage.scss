@@ -63,7 +63,7 @@ body {
   display: grid;
   align-items: center;
   justify-content: center;
-  color: colors.$blue900;
+  color: colors.$text-brand;
   min-width: 992px;
   /*margin: -3px 0 10px 0;*/
   height: 175px;
@@ -320,7 +320,7 @@ a {
   align-items: center;
   justify-content: center;
   padding: 80px 20px;
-  color: colors.$blue900;
+  color: colors.$text-brand;
   div.buttons {
     padding-top: 20px;
   }
@@ -443,7 +443,7 @@ a {
     flex-direction: column;
 
     > :first-child {
-      color: black;
+      color: colors.$black;
       max-width: 260px;
     }
 
@@ -573,7 +573,11 @@ a {
   }
   .item {
     &.active {
-      background-color: rgba(0, 0, 0, 0.03) !important;
+      background-color: color-mix(
+        in srgb,
+        colors.$black 3%,
+        transparent
+      ) !important;
     }
   }
   .text .multiple-tm {
@@ -750,4 +754,10 @@ a {
     width: max-content;
     max-width: 350px;
   }
+}
+
+// Dark theme: the project name field has no fill of its own, so the browser
+// painted its default dark grey; give it the field surface of the selects.
+:root[data-theme='dark'] .translate-box.project-name .upload-input {
+  background-color: colors.$white;
 }

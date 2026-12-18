@@ -5,7 +5,7 @@ const WrapperLoader = () => {
     position: 'absolute',
     left: 0,
     top: 0,
-    background: 'rgba(255,255,255,0.6)',
+    background: 'color-mix(in srgb, var(--color-white) 60%, transparent)',
     width: '100%',
     height: '100%',
     zIndex: 999,

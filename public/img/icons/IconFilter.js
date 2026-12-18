@@ -4,7 +4,7 @@ const IconFilter = ({
   width = '42',
   height = '42',
   style,
-  color = '#000000',
+  color = 'var(--color-black)',
 }) => {
   return (
     <svg

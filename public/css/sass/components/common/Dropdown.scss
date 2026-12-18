@@ -9,7 +9,7 @@ $padding-top-and-bottom: 8px;
   position: relative;
   margin-top: $dropdown-top-bottom-margin;
   border-radius: variables.$border-radius-default;
-  box-shadow: 0 5px 20px rgba(102, 102, 102, 0.4);
+  box-shadow: 0 5px 20px color-mix(in srgb, colors.$shadow 24%, transparent);
   width: 100%;
   height: auto;
   padding: $padding-top-and-bottom 0;
@@ -34,7 +34,7 @@ $padding-top-and-bottom: 8px;
   margin-top: calc(
     ($dropdown-top-bottom-margin + $padding-top-and-bottom) * -1
   );
-  box-shadow: 0 -5px 20px rgba(102, 102, 102, 0.4);
+  box-shadow: 0 -5px 20px color-mix(in srgb, colors.$shadow 24%, transparent);
 }
 
 .select__dropdown--is-reversed .custom-dropdown::before {
@@ -63,7 +63,7 @@ $padding-top-and-bottom: 8px;
     pointer-events: none;
   }
   input:not(:placeholder-shown) + svg {
-    color: colors.$white;
+    color: colors.$on-accent;
   }
 }
 
@@ -85,7 +85,7 @@ $padding-top-and-bottom: 8px;
   }
 }
 .dropdown__search-bar button {
-  color: colors.$white;
+  color: colors.$on-accent;
 }
 
 .dropdown__search-bar-input::placeholder {
@@ -119,14 +119,14 @@ $padding-top-and-bottom: 8px;
   background-image: linear-gradient(
     to right,
     colors.$black,
-    rgba(colors.$black, 0)
+    color-mix(in srgb, colors.$black 0%, transparent)
   );
 }
 .dropdown__most-popular::after {
   right: 0;
   background-image: linear-gradient(
     to right,
-    rgba(colors.$black, 0),
+    color-mix(in srgb, colors.$black 0%, transparent),
     colors.$black
   );
 }
@@ -219,15 +219,15 @@ $padding-top-and-bottom: 8px;
   .code-badge {
     display: block;
     text-align: center;
-    background-color: colors.$grey400;
+    background-color: colors.$chip-grey400;
     border-radius: 4px;
     padding: 2px 4px;
-    color: colors.$white;
+    color: colors.$on-accent;
     font-size: variables.$font-size-xsmall;
     white-space: nowrap;
     font-weight: normal !important;
     a {
-      color: colors.$white;
+      color: colors.$on-accent;
     }
   }
 }

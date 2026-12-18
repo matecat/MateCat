@@ -65,7 +65,7 @@
   &:hover,
   &.active {
     border-color: colors.$green800;
-    background-color: rgba(colors.$green800, 0.1);
+    background-color: color-mix(in srgb, colors.$green800 10%, transparent);
   }
 }
 
@@ -75,13 +75,13 @@
   &:hover,
   &.active {
     border-color: colors.$red500;
-    background-color: rgba(colors.$red500, 0.1);
+    background-color: color-mix(in srgb, colors.$red500 10%, transparent);
   }
 }
 
 .submited {
   border: none;
-  background-color: rgba(colors.$grey500, 0.1);
+  background-color: color-mix(in srgb, colors.$grey500 10%, transparent);
   cursor: unset;
 }
 

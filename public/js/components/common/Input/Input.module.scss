@@ -45,6 +45,14 @@
     &:-webkit-autofill {
       border: none !important;
     }
+    // Browsers paint an autofilled field with a light fill; in the dark theme
+    // keep the field's own surface and text so the value stays readable.
+    :root[data-theme='dark'] &:autofill,
+    :root[data-theme='dark'] &:-webkit-autofill {
+      -webkit-text-fill-color: colors.$black;
+      caret-color: colors.$black;
+      box-shadow: 0 0 0 1000px colors.$white inset;
+    }
     &::placeholder {
       color: colors.$grey400;
       opacity: 1;

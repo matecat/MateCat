@@ -122,7 +122,7 @@
 .tab.glossary .glossary__button-add {
   display: flex;
   flex-direction: row;
-  color: colors.$white;
+  color: colors.$on-accent;
   font-weight: bold;
   text-decoration: none;
   margin-left: 4px;
@@ -194,7 +194,7 @@
   color: colors.$grey700;
   font-size: 12px;
   line-height: 15px;
-  border: 1px solid colors.$grey700;
+  border: 1px solid colors.$border-grey700;
   border-radius: 12px;
   padding: 0 4px;
   overflow: hidden;
@@ -456,15 +456,15 @@ span {
 }
 
 .tab.glossary .glossary_items .glossary_word--highlight-check {
-  --highlightColor: 255, 169, 2;
+  --highlightColor: #{colors.$term-check};
 }
 
 .tab.glossary .glossary_items .glossary_word--highlight-glossary {
-  --highlightColor: 0, 153, 204;
+  --highlightColor: #{colors.$blue500};
 }
 
 .tab.glossary .glossary_items .glossary_word--highlight-blacklist {
-  --highlightColor: 255, 47, 34;
+  --highlightColor: #{colors.$term-blacklist};
 }
 
 .tab.glossary .glossary_items .no-terms-result {
@@ -473,13 +473,21 @@ span {
 
 @keyframes pulse {
   20% {
-    background-color: rgba(var(--highlightColor), 0.4);
+    background-color: color-mix(
+      in srgb,
+      var(--highlightColor) 40%,
+      transparent
+    );
   }
   80% {
-    background-color: rgba(var(--highlightColor), 0.4);
+    background-color: color-mix(
+      in srgb,
+      var(--highlightColor) 40%,
+      transparent
+    );
   }
   100% {
-    background-color: rgba(var(--highlightColor), 0);
+    background-color: color-mix(in srgb, var(--highlightColor) 0%, transparent);
   }
 }
 
@@ -627,11 +635,11 @@ span {
 }
 
 .tab.glossary .select_highlight_mandatory .select-with-icon__wrapper .select {
-  border: 1px solid red;
+  border: 1px solid colors.$red500;
 }
 
 .tab.glossary .highlight_mandatory {
-  border: 1px solid red !important;
+  border: 1px solid colors.$red500 !important;
 }
 
 .tab.glossary .loader.loader_on {

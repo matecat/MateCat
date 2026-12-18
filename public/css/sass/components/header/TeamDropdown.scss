@@ -16,9 +16,9 @@
     opacity: 0;
     transition: opacity 0.2s linear;
     border-radius: variables.$border-radius-default;
-    box-shadow: 0 0 24px rgba(colors.$black, 0.15);
-    background-color: colors.$white;
-    border: 1px solid colors.$grey100;
+    box-shadow: 0 0 24px color-mix(in srgb, colors.$shadow 15%, transparent);
+    background-color: colors.$surface-overlay;
+    border: 1px solid colors.$edge-overlay;
 
     &.open {
       visibility: visible;
@@ -48,12 +48,12 @@
       }
 
       &:hover {
-        background-color: colors.$grey50;
+        background-color: colors.$overlay-hover;
       }
 
       &.active {
         background-color: colors.$selectedBlueTransparent;
-        color: colors.$darkBlue;
+        color: colors.$text-brand;
       }
 
       .container-icon-settings {
@@ -71,7 +71,7 @@
 
   .trigger-button {
     border-radius: 20px;
-    background-color: white !important;
+    background-color: colors.$white !important;
 
     > svg {
       transition: transform 0.2s ease-in-out;
@@ -92,5 +92,25 @@
     font-weight: bold;
     justify-content: start !important;
     gap: 5px;
+  }
+}
+
+// Dark theme: translucent white on the navy header instead of the page
+// surface, which reads as black there.
+:root[data-theme='dark'] .team-dropdown .trigger-button {
+  // The light rule above sets the white pill with !important.
+  background-color: color-mix(
+    in srgb,
+    colors.$on-accent 12%,
+    transparent
+  ) !important;
+  --btnTextColor: #{colors.$on-accent};
+
+  &:hover {
+    background-color: color-mix(
+      in srgb,
+      colors.$on-accent 20%,
+      transparent
+    ) !important;
   }
 }

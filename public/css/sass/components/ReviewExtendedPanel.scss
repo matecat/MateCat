@@ -81,6 +81,7 @@ section .errorTaggingArea .highlight {
 
 section .errorTaggingArea::selection {
   background-color: colors.$orange200;
+  color: colors.$highlight-text;
 }
 
 section .translation-issues-button {
@@ -132,5 +133,5 @@ section .revise-button-2 {
 //Download Button
 .downloadtr-button.approved-2ndpass {
   background: colors.$purple500;
-  color: colors.$white !important;
+  color: colors.$on-accent !important;
 }

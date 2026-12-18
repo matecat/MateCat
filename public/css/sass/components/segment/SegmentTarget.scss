@@ -19,18 +19,18 @@
 
   &.micSpeechActive {
     svg g {
-      fill: red;
+      fill: colors.$red500;
     }
   }
 
   &.micSpeechReceiving {
     svg g {
-      fill: colors.$white;
+      fill: colors.$on-accent;
     }
   }
 
   &.micSpeechReceiving .micBg {
-    background: red;
+    background: colors.$red500;
     -webkit-border-radius: 60px;
     -moz-border-radius: 60px;
     border-radius: 60px;
@@ -46,7 +46,7 @@
     @include mixins.animation-direction(alternate);
 
     svg g {
-      fill: colors.$white;
+      fill: colors.$on-accent;
     }
   }
 
