@@ -18,6 +18,12 @@ use Utils\Tools\CatUtils;
 
 class UserController extends AbstractStatefulKleinController
 {
+    /**
+     * RFC 5321 caps a mailbox at 254 characters, and FILTER_VALIDATE_EMAIL refuses anything longer.
+     * Checked first so a long address is told why rather than called invalid.
+     */
+    private const int COMMUNICATION_EMAIL_MAX_LENGTH = 254;
+
     protected function registerValidators(): void
     {
         $this->appendValidator(new LoginValidator($this));
@@ -90,6 +96,90 @@ class UserController extends AbstractStatefulKleinController
                 'error' => $exception->getMessage()
             ]);
         }
+    }
+
+    /**
+     * Set or clear the user's communication email.
+     *
+     * Body: `{"communication_email": "name@example.com"}`. An empty string or null clears it, and
+     * the login email is used again.
+     *
+     * @throws LockedResponseException
+     * @throws ResponseAlreadySentException
+     * @throws TypeError
+     * @throws Throwable the update runs inside a transaction scope, which aborts the transaction on
+     *                   any throw and re-throws the original, whatever its type
+     */
+    public function editCommunicationEmail(): void
+    {
+        try {
+            $communicationEmail = self::validateCommunicationEmail(json_decode($this->request->body() ?? '', true));
+            $uid = $this->user->uid ?? throw new InvalidArgumentException('User not authenticated', 403);
+        } catch (InvalidArgumentException $exception) {
+            $this->response->code($exception->getCode());
+            $this->response->json([
+                'error' => $exception->getMessage()
+            ]);
+
+            return;
+        }
+
+        $user = (new UserDao($this->getDatabase()))->updateCommunicationEmail($uid, $communicationEmail);
+
+        $this->response->json([
+            'uid' => $user->uid,
+            'email' => $user->email,
+            'communication_email' => $user->communication_email,
+        ]);
+    }
+
+    /**
+     * Returns the normalized address, or null when the request clears it.
+     *
+     * FILTER_VALIDATE_EMAIL without FILTER_FLAG_EMAIL_UNICODE accepts ASCII only, so no address
+     * that passes can carry a character the column could fail to store. The address will be used
+     * for emails, so three forms the filter accepts are refused too: a quoted local part, which is
+     * the only place control characters can hide (`"a\r\nBcc:x@evil.com"@example.com`); an IP
+     * literal (`a@[127.0.0.1]`); and `/ ? #`, which make it read as a link, as in TeamModel.
+     *
+     * @param mixed $json the decoded request body
+     *
+     * @throws InvalidArgumentException
+     */
+    private static function validateCommunicationEmail(mixed $json): ?string
+    {
+        if (!is_array($json) || !array_key_exists('communication_email', $json)) {
+            throw new InvalidArgumentException('Communication email is required', 400);
+        }
+
+        $value = $json['communication_email'];
+
+        if ($value === null) {
+            return null;
+        }
+
+        if (!is_string($value)) {
+            throw new InvalidArgumentException('Invalid communication email', 400);
+        }
+
+        $value = trim($value);
+
+        if ($value === '') {
+            return null;
+        }
+
+        if (mb_strlen($value) > self::COMMUNICATION_EMAIL_MAX_LENGTH) {
+            throw new InvalidArgumentException(
+                'Communication email must be at most ' . self::COMMUNICATION_EMAIL_MAX_LENGTH . ' characters',
+                400
+            );
+        }
+
+        if (filter_var($value, FILTER_VALIDATE_EMAIL) === false || strpbrk($value, '"[/?#') !== false) {
+            throw new InvalidArgumentException('Invalid communication email', 400);
+        }
+
+        return $value;
     }
 
     /**

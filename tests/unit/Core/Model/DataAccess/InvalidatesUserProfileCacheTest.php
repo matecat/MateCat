@@ -117,6 +117,18 @@ class InvalidatesUserProfileCacheTest extends AbstractTest
     }
 
     #[Test]
+    public function updateCommunicationEmailDropsTheCachedProfile(): void
+    {
+        $this->stmtStub->method('fetchAll')->willReturn([$this->makeUser()]);
+
+        $this->expectProfileDropped(77);
+
+        (new UserDao(obtainTestDatabase()))
+            ->setUserStateStore($this->store)
+            ->updateCommunicationEmail(77, 'news@example.com');
+    }
+
+    #[Test]
     public function deleteUserDropsTheCachedProfile(): void
     {
         $this->stmtStub->method('rowCount')->willReturn(1);
