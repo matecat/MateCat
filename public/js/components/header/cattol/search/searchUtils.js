@@ -11,9 +11,9 @@ import {searchTermIntoSegments} from '../../../../api/searchTermIntoSegments'
 import {replaceAllIntoSegments} from '../../../../api/replaceAllIntoSegments'
 import AlertModal from '../../../modals/AlertModal'
 import ModalsActions from '../../../../actions/ModalsActions'
-import {tagSignatures} from '../../../segments/utils/DraftMatecatUtils/tagModel'
-import {decodeHtmlEntities} from '../../../segments/utils/DraftMatecatUtils/tagUtils'
-import matchTag from '../../../segments/utils/DraftMatecatUtils/matchTag'
+import {tagSignatures} from '../../../../utils/segmentText/tagModel'
+import {decodeHtmlEntities} from '../../../../utils/segmentText/tagUtils'
+import matchTag from '../../../../utils/segmentText/matchTag'
 import {OPAQUE_TAG} from '../../../segmentView/segmentModel'
 import {
   REVISE_STEP_NUMBER,

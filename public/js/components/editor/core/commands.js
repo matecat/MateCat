@@ -37,7 +37,7 @@ const charAfter = (state, pos) => {
  *
  * A run after a tag continues the text before the tag (a tag can sit inside a word), so it is transformed together
  * with the character before the tag, which is then dropped: capitalize starts no word there. The selection's own
- * start is a start, as in the Draft editor, even when a tag follows it. Each run is also transformed together with
+ * start is a start, even when a tag follows it. Each run is also transformed together with
  * the character after it, then dropped: lower case writes a final sigma only where the word really ends.
  */
 export const transformSelectionSpec = (state, fn) => {

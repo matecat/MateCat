@@ -151,7 +151,7 @@ export const alignLexiqaText = (state, lexiqaText) => {
   return j === lexiqaText.length ? map : null
 }
 
-// Draft's canDecorateRange: a warning covering a tag Lexiqa must not check is not shown at all.
+// A warning covering a tag Lexiqa must not check is not shown at all.
 const coversNoLexiqaTag = (state, from, to) => {
   const excluded = getNoLexiqaTag()
   return chipTokens(state).some(
