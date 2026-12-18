@@ -215,6 +215,13 @@ import {sendSegmentVersionIssueComment} from '../api/sendSegmentVersionIssueComm
 import {getTagProjection} from '../api/getTagProjection'
 import {setCurrentSegment} from '../api/setCurrentSegment'
 import {getTranslationMismatches} from '../api/getTranslationMismatches'
+import {
+  clearApplied,
+  markApplied,
+  recordOwnBulkCompletion,
+  resetSegmentSyncState,
+  setSocketReady,
+} from '../sse/segmentSyncState'
 import * as SetTranslationUtil from '../setTranslationUtil'
 import SegmentFilterUtil from '../components/header/cattol/segment_filter/segment_filter'
 
@@ -1812,6 +1819,7 @@ describe('SegmentActions bulk approve/translate', () => {
       ids.slice(0, 100),
       ids.slice(100),
     ])
+    expect(approveSegments.mock.calls[0][1].requestId).toMatch(/^[\w-]+$/)
   })
 
   test('translateFilteredSegments sends every selected segment, in chunks of 100', async () => {
@@ -1823,6 +1831,7 @@ describe('SegmentActions bulk approve/translate', () => {
       ids.slice(100, 200),
       ids.slice(200),
     ])
+    expect(translateSegments.mock.calls[0][1].requestId).toMatch(/^[\w-]+$/)
   })
 
   test('a bulk change lists, in one warning, the segments every chunk left unchanged', async () => {
@@ -1882,12 +1891,83 @@ describe('SegmentActions bulk approve/translate', () => {
     statusSpy.mockRestore()
   })
 
+  test('bulkChangeStatusCallback keeps a draft typed since the bulk was sent marked as modified', () => {
+    const statusSpy = jest.spyOn(SegmentActions, 'setStatus').mockReturnValue()
+    const modifiedSpy = jest
+      .spyOn(SegmentActions, 'modifiedTranslation')
+      .mockReturnValue()
+    SegmentStore.getSegmentByIdToJS
+      .mockReturnValueOnce({
+        id_file: 7,
+        modified: true,
+        translation: 'Draft',
+        savedTranslation: 'Saved',
+      })
+      .mockReturnValueOnce({
+        id_file: 7,
+        modified: false,
+        translation: 'Saved',
+        savedTranslation: 'Saved',
+      })
+
+    SegmentActions.bulkChangeStatusCallback(['1', '2'], 'TRANSLATED')
+
+    expect(statusSpy).toHaveBeenCalledWith('1', 7, 'TRANSLATED')
+    expect(statusSpy).toHaveBeenCalledWith('2', 7, 'TRANSLATED')
+    expect(modifiedSpy).not.toHaveBeenCalledWith('1', false)
+    expect(modifiedSpy).toHaveBeenCalledWith('2', false)
+    statusSpy.mockRestore()
+    modifiedSpy.mockRestore()
+  })
+
   test('bulkChangeStatusCallback ignores empty array', () => {
     const statusSpy = jest.spyOn(SegmentActions, 'setStatus').mockReturnValue()
     SegmentActions.bulkChangeStatusCallback([], 'TRANSLATED')
     expect(statusSpy).not.toHaveBeenCalled()
     expect(CatToolActions.updateFooterStatistics).not.toHaveBeenCalled()
     statusSpy.mockRestore()
+  })
+
+  describe('bulkChangeStatusCallback and live updates', () => {
+    let statusSpy
+    let modifiedSpy
+    beforeEach(() => {
+      SegmentStore.getSegmentByIdToJS.mockReturnValue({id_file: 7})
+      statusSpy = jest.spyOn(SegmentActions, 'setStatus').mockReturnValue()
+      modifiedSpy = jest
+        .spyOn(SegmentActions, 'modifiedTranslation')
+        .mockReturnValue()
+    })
+    afterEach(() => {
+      statusSpy.mockRestore()
+      modifiedSpy.mockRestore()
+      resetSegmentSyncState()
+      clearApplied()
+    })
+
+    test('keeps a status applied live after the bulk was sent, and updates the other rows', () => {
+      SegmentActions.expectBulkStatusChange([1, 2])
+      // Live sync applies another user's change to segment 1 before this tab's bulk reports back
+      markApplied('1')
+
+      SegmentActions.bulkChangeStatusCallback([1, 2], 'TRANSLATED')
+
+      expect(statusSpy).not.toHaveBeenCalledWith(1, 7, 'TRANSLATED')
+      // Only the status is kept: the row has no draft, so it is still marked as saved
+      expect(modifiedSpy).toHaveBeenCalledWith(1, false)
+      expect(statusSpy).toHaveBeenCalledWith(2, 7, 'TRANSLATED')
+      expect(modifiedSpy).toHaveBeenCalledWith(2, false)
+    })
+
+    test('updates a row whose live update arrived before the bulk was sent', () => {
+      markApplied('3')
+      SegmentActions.expectBulkStatusChange([3])
+
+      SegmentActions.bulkChangeStatusCallback([3], 'APPROVED')
+
+      expect(statusSpy).toHaveBeenCalledWith(3, 7, 'APPROVED')
+      expect(modifiedSpy).toHaveBeenCalledWith(3, false)
+    })
   })
 
   test('a bulk request does not refresh the statistics before the worker has changed them', async () => {
@@ -2181,5 +2261,134 @@ describe('SegmentActions.setCurrentSegment', () => {
     expect(() => SegmentActions.setCurrentSegment(undefined)).not.toThrow()
     expect(setLastSegmentFromLocalStorage).not.toHaveBeenCalled()
     expect(setCurrentSegment).not.toHaveBeenCalled()
+  })
+})
+
+describe('expectBulkStatusChange', () => {
+  afterEach(() => resetSegmentSyncState())
+
+  it('waits for one completion per request of 100 segments', async () => {
+    setSocketReady(true)
+    const segments = Array.from({length: 150}, (_, i) => i + 1)
+    let completed = null
+
+    SegmentActions.expectBulkStatusChange(segments).then((value) => {
+      completed = value
+    })
+    recordOwnBulkCompletion()
+    await Promise.resolve()
+
+    // 150 segments go out in two requests: one completion is not enough
+    expect(completed).toBeNull()
+
+    recordOwnBulkCompletion()
+    await Promise.resolve()
+
+    expect(completed).toBe(true)
+  })
+
+  it('stops waiting for a request the server refused whole, which completes nothing', async () => {
+    setSocketReady(true)
+    const done = SegmentActions.expectBulkStatusChange([1, 2])
+
+    await SegmentActions.changeFilteredSegmentsStatus([1, 2], () =>
+      Promise.resolve({unchangeble_segments: [1, 2]}),
+    )
+
+    await expect(done).resolves.toBe(true)
+  })
+
+  it('still waits for a request the server accepted in part', async () => {
+    setSocketReady(true)
+    let completed = null
+    SegmentActions.expectBulkStatusChange([1, 2]).then((value) => {
+      completed = value
+    })
+
+    await SegmentActions.changeFilteredSegmentsStatus([1, 2], () =>
+      Promise.resolve({unchangeble_segments: [2]}),
+    )
+    await Promise.resolve()
+
+    expect(completed).toBeNull()
+  })
+
+  it('stops waiting when a request fails', async () => {
+    setSocketReady(true)
+    const done = SegmentActions.expectBulkStatusChange([1, 2])
+
+    await expect(
+      SegmentActions.changeFilteredSegmentsStatus([1, 2], () =>
+        Promise.reject(new Error('down')),
+      ),
+    ).rejects.toThrow('down')
+
+    await expect(done).resolves.toBe(false)
+  })
+
+  it('settles the bulk whose request was refused whole, not the oldest one in flight', async () => {
+    setSocketReady(true)
+    let firstDone = null
+    const first = SegmentActions.expectBulkStatusChange([1])
+    first.then((value) => {
+      firstDone = value
+    })
+    const second = SegmentActions.expectBulkStatusChange([2])
+
+    await SegmentActions.changeFilteredSegmentsStatus(
+      [2],
+      () => Promise.resolve({unchangeble_segments: [2]}),
+      second.waiter,
+    )
+    await Promise.resolve()
+
+    await expect(second).resolves.toBe(true)
+    expect(firstDone).toBeNull()
+  })
+
+  it('cancels the bulk whose request failed, not the oldest one in flight', async () => {
+    setSocketReady(true)
+    let firstDone = null
+    const first = SegmentActions.expectBulkStatusChange([1])
+    first.then((value) => {
+      firstDone = value
+    })
+    const second = SegmentActions.expectBulkStatusChange([2])
+
+    await expect(
+      SegmentActions.changeFilteredSegmentsStatus(
+        [2],
+        () => Promise.reject(new Error('down')),
+        second.waiter,
+      ),
+    ).rejects.toThrow('down')
+    await Promise.resolve()
+
+    await expect(second).resolves.toBe(false)
+    expect(firstDone).toBeNull()
+  })
+
+  it('sends each request of 100 segments with its own request id', async () => {
+    setSocketReady(true)
+    const segments = Array.from({length: 150}, (_, i) => i + 1)
+    const requestIds = []
+
+    await SegmentActions.changeFilteredSegmentsStatus(
+      segments,
+      (chunk, requestId) => {
+        requestIds.push(requestId)
+        return Promise.resolve({unchangeble_segments: []})
+      },
+    )
+
+    expect(requestIds).toHaveLength(2)
+    requestIds.forEach((id) => expect(id).toMatch(/^[A-Za-z0-9-]{1,64}$/))
+    expect(requestIds[0]).not.toBe(requestIds[1])
+  })
+
+  it('does not wait without a socket, so the bulk bar reads the segments again', async () => {
+    await expect(SegmentActions.expectBulkStatusChange([1, 2])).resolves.toBe(
+      false,
+    )
   })
 })

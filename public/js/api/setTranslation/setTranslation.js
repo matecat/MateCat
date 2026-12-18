@@ -20,6 +20,8 @@ export const setTranslation = async (objRequest) => {
     {
       method: 'POST',
       credentials: 'include',
+      // Names this tab in the segments_updated echo, so the tab recognises its own save
+      ...(config.id_client && {headers: {'X-Client-Id': config.id_client}}),
       body: formData,
     },
   )

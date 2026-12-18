@@ -323,6 +323,23 @@ test('createSetTranslationRequest builds the payload from segment, config, and c
   })
 })
 
+test('createSetTranslationRequest leaves the client id to the request header', () => {
+  SegmentStore.getStartEditTime.mockReturnValue(0)
+  global.config.id_client = 'client-abc'
+
+  const request = SegmentUtils.createSetTranslationRequest({
+    translation: 'hola',
+    segment: 'hello',
+    original_sid: 1,
+    sid: 1,
+    status: 'DRAFT',
+    splitted: false,
+  })
+
+  // setTranslation sends it as X-Client-Id: a parameter would be one more copy of the tab's room name
+  expect(request).not.toHaveProperty('client_id')
+})
+
 test('createSetTranslationRequest merges split translations and statuses when the segment is split', () => {
   SegmentStore.getStartEditTime.mockReturnValue(0)
   SegmentStore.getSegmentsInSplit.mockReturnValue([

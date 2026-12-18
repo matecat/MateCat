@@ -741,6 +741,28 @@ describe('setTranslationUtil', () => {
       expect(SetTranslationUtil.isTranslationTailEmpty()).toBe(true)
     })
 
+    test('floors remote events at the as_of of the save, under the unsplit segment id', async () => {
+      const {getLastAsOf} = require('./sse/segmentSyncState')
+      setTranslationApi.mockResolvedValue({data: 'OK', as_of: 4242})
+
+      SetTranslationUtil.segmentTranslation(
+        buildSegment({sid: 7}),
+        'DRAFT',
+        jest.fn(),
+        false,
+      )
+      SetTranslationUtil.segmentTranslation(
+        buildSegment({sid: '101-2', original_sid: '101'}),
+        'DRAFT',
+        jest.fn(),
+        false,
+      )
+      for (let i = 0; i < 20; i++) await Promise.resolve()
+
+      expect(getLastAsOf(7)).toBe(4242)
+      expect(getLastAsOf('101')).toBe(4242)
+    })
+
     test('does not show the segment as saved when the response data is not OK', async () => {
       setTranslationApi.mockResolvedValue({data: 'KO'})
       const segment = buildSegment()

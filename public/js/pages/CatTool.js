@@ -61,7 +61,6 @@ import {
   BUTTON_MODE,
   BUTTON_SIZE,
 } from '../components/common/Button/Button'
-import UserStore from '../stores/UserStore'
 
 // Share of the window height the context preview panel takes when it opens.
 const CONTEXT_PREVIEW_HEIGHT_RATIO = 0.4
@@ -704,6 +703,7 @@ function CatTool() {
       <SocketListener
         isAuthenticated={isUserLogged}
         userId={isUserLogged ? userInfo.user.uid : null}
+        jobPassword={config.currentPassword}
       />
       <div className="main-container">
         <div data-mount="review-side-panel"></div>

@@ -4,6 +4,7 @@ import SegmentActions from '../../../../actions/SegmentActions'
 import SegmentConstants from '../../../../constants/SegmentConstants'
 import SegmentStore from '../../../../stores/SegmentStore'
 import CatToolActions from '../../../../actions/CatToolActions'
+import {removeNotification} from '../../../../actions/notificationActions'
 import ModalsActions from '../../../../actions/ModalsActions'
 import ConfirmMessageModal from '../../../modals/ConfirmMessageModal'
 import {
@@ -32,6 +33,10 @@ const listSegments = (segments) =>
         segments.length - MAX_LISTED_SEGMENTS
       } more`
     : segments.join(', ')
+
+let bulkNoticeCount = 0
+const countSegments = (count) =>
+  count === 1 ? '1 segment' : `${count} segments`
 
 const BulkSelectionBar = ({isReview, active, onActiveChange = () => {}}) => {
   const [selection, setSelection] = useState({count: 0, segmentsArray: []})
@@ -102,24 +107,57 @@ const BulkSelectionBar = ({isReview, active, onActiveChange = () => {}}) => {
     })
   }
 
+  /**
+   * The request only queues the change: a worker writes it afterwards. Reading the segments again
+   * right away would show the old statuses, so the page waits for the completion the socket sends,
+   * and live updates show the new statuses in place. Without a socket, or if the completion is late,
+   * it reads them again as it used to.
+   */
   const performBulkStatusChange = () => {
+    const segments = selection.segmentsArray
+    const firstSegment = segmentsArrayRef.current[0]
+    // Its own notice: a second bulk sent while this one is still completing must not replace it
+    const noticeUid = `bulk-status-change-${++bulkNoticeCount}`
     setChangingStatus(true)
-    if (isReview) {
-      SegmentActions.approveFilteredSegments(selection.segmentsArray)
-        .then(() => {
-          onClickBack()
-          CatToolActions.onRender({segmentToOpen: segmentsArrayRef.current[0]})
-          CatToolActions.reloadQualityReport()
-        })
-        .catch((error) => onBulkFailed(error))
-    } else {
-      SegmentActions.translateFilteredSegments(selection.segmentsArray)
-        .then(() => {
-          CatToolActions.onRender({segmentToOpen: segmentsArrayRef.current[0]})
-          onClickBack()
-        })
-        .catch((error) => onBulkFailed(error))
-    }
+    const completed = SegmentActions.expectBulkStatusChange(segments)
+    CatToolActions.addNotification({
+      uid: noticeUid,
+      title: 'Changing segment status',
+      text: `Changing the status of ${countSegments(segments.length)}. Please don't edit them until this is done: we'll tell you when it's finished.`,
+      type: 'info',
+      autoDismiss: false,
+    })
+    let changed = segments.length
+    const request = isReview
+      ? SegmentActions.approveFilteredSegments(segments, completed.waiter)
+      : SegmentActions.translateFilteredSegments(segments, completed.waiter)
+    request
+      .then((unchangeable = []) => {
+        // The segments the server refused keep their status, and have their own warning
+        changed = segments.length - (unchangeable?.length ?? 0)
+        onClickBack()
+        return completed
+      })
+      .then((viaSocket) => {
+        if (viaSocket && changed > 0) {
+          // A fresh uid: the progress notice keeps its instance, and its timer never started
+          removeNotification({uid: noticeUid})
+          CatToolActions.addNotification({
+            uid: `${noticeUid}-done`,
+            title: 'Segment status changed',
+            text: `The status of ${countSegments(changed)} has been changed.`,
+            type: 'success',
+          })
+        } else {
+          removeNotification({uid: noticeUid})
+          if (!viaSocket) CatToolActions.onRender({segmentToOpen: firstSegment})
+        }
+        if (isReview) CatToolActions.reloadQualityReport()
+      })
+      .catch((error) => {
+        removeNotification({uid: noticeUid})
+        onBulkFailed(error)
+      })
   }
 
   const onClickBulk = () => {
@@ -172,6 +210,9 @@ const BulkSelectionBar = ({isReview, active, onActiveChange = () => {}}) => {
         setSegmentsinBulk,
       )
     }
+    // Subscribe once on mount: the handlers are re-created every render and
+    // re-subscribing on each render would change the listener order
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   let buttonClass = classnames({

@@ -33,6 +33,14 @@ import {getSegmentsQa, startSegmentQACheck} from './segmentQaActions'
 import {disableTPOnSegment} from './tagProjectionActions'
 import TranslationMatches from '../components/segments/utils/translationMatches'
 import {
+  cancelOwnBulkWait,
+  changedSinceBulkStarted,
+  expectOwnBulkCompletions,
+  markBulkStarted,
+  newBulkRequestId,
+  recordOwnBulkCompletion,
+} from '../sse/segmentSyncState'
+import {
   setStatus,
   setSegmentDisabled,
   setHeaderPercentage,
@@ -53,6 +61,8 @@ import {
   addLexiqaHighlight,
   setSegmentWarnings,
   setSegmentAsTagged,
+  setRemoteSegments,
+  replaceSegmentRows,
 } from './segmentDispatchActions'
 import CatToolActions from './CatToolActions'
 import OfflineUtils from '../utils/offlineUtils'
@@ -307,6 +317,10 @@ const SegmentActions = {
   removeClassToSegment,
 
   setStatus,
+
+  setRemoteSegments,
+
+  replaceSegmentRows,
 
   setSegmentDisabled,
 
@@ -827,7 +841,7 @@ const SegmentActions = {
       id: sid,
     })
   },
-  unlockEditArea: function (sid, fid) {
+  unlockEditArea: function (sid) {
     AppDispatcher.dispatch({
       actionType: SegmentConstants.UNLOCK_EDIT_AREA,
       id: sid,
@@ -1465,31 +1479,60 @@ const SegmentActions = {
       'Warning',
     )
   },
-  approveFilteredSegments: function (segmentsArray) {
-    return SegmentActions.changeFilteredSegmentsStatus(
-      segmentsArray,
-      approveSegments,
+  /**
+   * Starts waiting for the completion of the bulk status change about to be sent for these segments,
+   * one per request. Call it before sending: see expectOwnBulkCompletions.
+   *
+   * @returns {Promise<boolean>} whether every request reported its completion over the socket
+   */
+  expectBulkStatusChange: function (segmentsArray) {
+    markBulkStarted(segmentsArray)
+    return expectOwnBulkCompletions(
+      Math.ceil(segmentsArray.length / BULK_STATUS_CHUNK_SIZE),
     )
   },
-  translateFilteredSegments: function (segmentsArray) {
+  approveFilteredSegments: function (segmentsArray, waiter) {
     return SegmentActions.changeFilteredSegmentsStatus(
       segmentsArray,
-      translateSegments,
+      (segments, requestId) => approveSegments(segments, {requestId}),
+      waiter,
+    )
+  },
+  translateFilteredSegments: function (segmentsArray, waiter) {
+    return SegmentActions.changeFilteredSegmentsStatus(
+      segmentsArray,
+      (segments, requestId) => translateSegments(segments, {requestId}),
+      waiter,
     )
   },
   /**
    * Sends the bulk status change in chunks, one after the other, and reports once, at the end, every
-   * segment the server left unchanged.
+   * segment the server left unchanged. `waiter` is the one expectBulkStatusChange returned for it
+   * (`promise.waiter`), so a refusal or failure settles this bulk and not the oldest one. `request`
+   * gets each chunk with the request_id to send with it.
    *
    * @returns {Promise<Array>} the ids of the segments the server did not change
    */
-  changeFilteredSegmentsStatus: async function (segmentsArray, request) {
+  changeFilteredSegmentsStatus: async function (
+    segmentsArray,
+    request,
+    waiter,
+  ) {
     const unchangeable = []
-    for (let i = 0; i < segmentsArray.length; i += BULK_STATUS_CHUNK_SIZE) {
-      const response = await request(
-        segmentsArray.slice(i, i + BULK_STATUS_CHUNK_SIZE),
-      )
-      unchangeable.push(...(response?.unchangeble_segments ?? []))
+    try {
+      for (let i = 0; i < segmentsArray.length; i += BULK_STATUS_CHUNK_SIZE) {
+        const chunk = segmentsArray.slice(i, i + BULK_STATUS_CHUNK_SIZE)
+        // Each request has its own id: its bulk_action_completed sends it back
+        const response = await request(chunk, newBulkRequestId(waiter))
+        const refused = response?.unchangeble_segments ?? []
+        unchangeable.push(...refused)
+        // The server enqueues no work for a chunk it refused whole, so no completion will come
+        if (refused.length >= chunk.length) recordOwnBulkCompletion(waiter)
+      }
+    } catch (error) {
+      // A failed request completes nothing: stop the bulk bar waiting for it
+      cancelOwnBulkWait(waiter)
+      throw error
     }
     // The footer statistics are not refreshed here: the request only queues the change, and the
     // statistics are right once the worker has committed it (see bulkChangeStatusCallback)
@@ -1515,8 +1558,14 @@ const SegmentActions = {
       segmentsArray.forEach((item) => {
         var segment = SegmentStore.getSegmentByIdToJS(item)
         if (segment) {
-          SegmentActions.setStatus(item, segment.id_file, status)
-          SegmentActions.modifiedTranslation(item, false)
+          // A live update applied since the bulk was sent is newer: this tab's own echo of the bulk,
+          // read after the commit, or someone else's later change. Keep it
+          if (!changedSinceBulkStarted(item))
+            SegmentActions.setStatus(item, segment.id_file, status)
+          // A draft typed since the bulk was sent stays marked: live sync must not replace it
+          const hasDraft =
+            segment.modified && segment.translation !== segment.savedTranslation
+          if (!hasDraft) SegmentActions.modifiedTranslation(item, false)
           SegmentActions.disableTPOnSegment(segment)
         }
       })

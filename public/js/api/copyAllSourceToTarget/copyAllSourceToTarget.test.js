@@ -65,3 +65,21 @@ test('rejects with the errors array when the payload carries errors', async () =
 
   expect(result).toEqual(errors)
 })
+
+test('names this tab in the X-Client-Id header, not in the body', async () => {
+  let form, clientId
+  mswServer.use(
+    http.post(url, async ({request}) => {
+      form = await request.formData()
+      clientId = request.headers.get('X-Client-Id')
+      return HttpResponse.json({code: 1})
+    }),
+  )
+
+  config.id_client = 'tab-1'
+  await copyAllSourceToTarget()
+  delete config.id_client
+
+  expect(clientId).toBe('tab-1')
+  expect(form.get('client_id')).toBeNull()
+})

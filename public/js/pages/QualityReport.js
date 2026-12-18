@@ -243,6 +243,8 @@ export const QualityReport = () => {
       <SocketListener
         isAuthenticated={isUserLogged}
         userId={isUserLogged ? userInfo.user.uid : null}
+        jobPassword={config.password}
+        qualityReport
       />
     </>
   )

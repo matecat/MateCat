@@ -40,6 +40,25 @@ const renderIcon = (segment, comments) => {
 describe('SegmentsCommentsIcon', () => {
   const baseSegment = {sid: '10-1', original_sid: 10, splitted: false}
 
+  test('updates the badge when a comment arrives from another tab', () => {
+    renderIcon(
+      {sid: '10', original_sid: '10', splitted: false},
+      {total: 0, active: 0},
+    )
+    const onAddComment = CommentsStore.addListener.mock.calls.find(
+      ([type]) => type === 'ADD_COMMENT',
+    )[1]
+
+    // The socket sends the segment id as a number, the store holds it as a string
+    CommentsStore.getCommentsCountBySegment.mockReturnValue({
+      total: 1,
+      active: 1,
+    })
+    act(() => onAddComment(10))
+
+    expect(screen.getByText('1')).toBeInTheDocument()
+  })
+
   test('renders nothing when there are no comments', () => {
     const {container} = renderIcon(baseSegment, null)
     expect(container).toBeEmptyDOMElement()
@@ -54,7 +73,7 @@ describe('SegmentsCommentsIcon', () => {
   test('renders when segment is splitted and is the first of the group', () => {
     const segment = {sid: '10-1', original_sid: 10, splitted: true}
     renderIcon(segment, {total: 1, active: 1})
-    expect(document.querySelector('.comment-icon-btn')).toBeInTheDocument()
+    expect(screen.getByTitle(/^Add comment/)).toBeInTheDocument()
   })
 
   test('renders "+" badge when total comments is zero', () => {
@@ -70,24 +89,20 @@ describe('SegmentsCommentsIcon', () => {
   test('renders active count badge and has-object class when there are active comments', () => {
     renderIcon(baseSegment, {total: 3, active: 2})
     expect(screen.getByText('2')).toBeInTheDocument()
-    expect(document.querySelector('.comment-icon-btn')).toHaveClass(
+    expect(screen.getByTitle(/^Add comment/)).toHaveClass(
       'has-object',
     )
   })
 
   test('sets title using shortcut keystrokes', () => {
     renderIcon(baseSegment, {total: 1, active: 1})
-    const btn = document.querySelector('.comment-icon-btn')
-    expect(btn).toHaveAttribute(
-      'title',
-      expect.stringMatching(/^Add comment \(.+\)$/),
-    )
+    expect(screen.getByTitle(/^Add comment \(.+\)$/)).toBeInTheDocument()
   })
 
   test('clicking opens segment comment and opens segment when not readonly', () => {
     SegmentUtils.isReadonlySegment.mockReturnValue(false)
     renderIcon(baseSegment, {total: 1, active: 1})
-    fireEvent.click(document.querySelector('.comment-icon-btn'))
+    fireEvent.click(screen.getByTitle(/^Add comment/))
     expect(SegmentActions.openSegmentComment).toHaveBeenCalledWith(
       baseSegment.sid,
     )
@@ -97,7 +112,7 @@ describe('SegmentsCommentsIcon', () => {
   test('clicking does not open segment when readonly', () => {
     SegmentUtils.isReadonlySegment.mockReturnValue(true)
     renderIcon(baseSegment, {total: 1, active: 1})
-    fireEvent.click(document.querySelector('.comment-icon-btn'))
+    fireEvent.click(screen.getByTitle(/^Add comment/))
     expect(SegmentActions.openSegmentComment).toHaveBeenCalledWith(
       baseSegment.sid,
     )

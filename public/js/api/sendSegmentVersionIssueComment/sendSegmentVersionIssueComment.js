@@ -28,6 +28,8 @@ export const sendSegmentVersionIssueComment = async (
     {
       method: 'POST',
       credentials: 'include',
+      // Names this tab in the socket echo of the change
+      ...(config.id_client && {headers: {'X-Client-Id': config.id_client}}),
       body: formData,
     },
   )

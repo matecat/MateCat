@@ -28,6 +28,8 @@ export const copyAllSourceToTarget = async ({
       method: 'POST',
       body: formData,
       credentials: 'include',
+      // Names this tab in the socket echo of the change
+      ...(config.id_client && {headers: {'X-Client-Id': config.id_client}}),
     },
   )
 
