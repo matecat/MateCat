@@ -156,7 +156,7 @@ $klein->with('/api/v3/activity', function () {
 });
 
 $klein->with('/api/v3/jobs/[:id_job]/[:password]', function () {
-    route('', 'GET', ['Controller\API\V2\JobsController', 'show']);
+    // GET '' is ChunkController::show, in the '/api/v3/jobs/[i:id_job]/[:password]' group
     route('/comments', 'GET', ['Controller\API\V2\CommentsController', 'index']);
 
     route('/quality-report', 'GET', ['Controller\API\V3\QualityReportControllerAPI', 'show']);
@@ -224,8 +224,7 @@ $klein->with('/api/v3/teams', function () {
     route('/[i:id_team]/members/[i:uid_member]', 'DELETE', ['\Controller\API\V2\TeamMembersController', 'delete']);
 
     route('/[i:id_team]/projects/[i:id_project]', 'PUT', ['Controller\API\V2\TeamsProjectsController', 'update']);
-    route('/[i:id_team]/projects/[i:id_project]', 'GET', ['Controller\API\V2\TeamsProjectsController', 'get']);
-    route('/[i:id_team]/projects/[:project_name]', 'GET', ['Controller\API\V2\TeamsProjectsController', 'getByName']);
+    route('/[i:id_team]/projects/[:project]', 'GET', ['Controller\API\V2\TeamsProjectsController', 'getByIdOrName']);
 });
 
 $klein->with('/api/v3/languages', function () {
