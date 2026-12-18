@@ -252,11 +252,15 @@ const Search = (props) => {
       return false
     }
 
-    SegmentActions.replaceCurrentSearch(search.replaceTarget)
+    const {refused} = SegmentActions.replaceCurrentSearch(search.replaceTarget)
 
     setTimeout(() => {
       const segment = SegmentStore.getSegmentByIdToJS(sid)
-      if (segment) {
+      // The editor refuses a hit it cannot replace (inside a tag label): the
+      // hit stays, and there is nothing to save. A replacement that leaves the
+      // text as it was (same word, or only a case change the search ignores)
+      // is not refused: it moves on and saves like any other
+      if (segment && !refused) {
         updateAfterReplace(segment.original_sid)
         segmentTranslation(
           segment,
