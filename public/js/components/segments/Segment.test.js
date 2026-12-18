@@ -145,7 +145,7 @@ jest.mock('../header/cattol/search/searchUtils', () => ({
   default: {getHighlightedElementData: jest.fn(() => null), searchOpen: false},
 }))
 
-jest.mock('./utils/DraftMatecatUtils', () => ({
+jest.mock('./utils/DraftMatecatUtils/segmentStringUtils', () => ({
   __esModule: true,
   default: {
     checkXliffTagsInText: jest.fn(() => false),
