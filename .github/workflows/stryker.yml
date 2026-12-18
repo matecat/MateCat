@@ -3,10 +3,10 @@ name: Mutation testing (Stryker)
 # Trial: StrykerJS on the public/js lines a pull request adds or changes, through the same
 # dev-tools/stryker/run.sh as `yarn mutation`. Not a required check. A run below the break
 # threshold of stryker.config.mjs fails the job, so the result is visible on the pull request,
-# but it blocks nothing.
+# but it blocks nothing. The label "stryker-exception" skips it.
 on:
   pull_request:
-    types: [opened, reopened, synchronize, ready_for_review]
+    types: [opened, reopened, synchronize, ready_for_review, labeled, unlabeled]
     paths:
       - 'public/js/**'
       - 'stryker.config.mjs'
@@ -16,16 +16,27 @@ on:
 permissions:
   contents: read
 
-# A new push makes the running check stale: cancel it instead of queueing a second one.
+# A new push makes the running check stale: cancel it instead of queueing a second one. Adding
+# or removing "stryker-exception" joins the same group, so adding it stops a run in progress.
+# Any other label gets a group of its own, so it never cancels a run.
 concurrency:
-  group: stryker-${{ github.event.pull_request.number }}
+  group: >-
+    stryker-${{ github.event.pull_request.number }}${{
+    (github.event.action == 'labeled' || github.event.action == 'unlabeled') &&
+    github.event.label.name != 'stryker-exception' &&
+    format('-{0}', github.run_id) || '' }}
   cancel-in-progress: true
 
 jobs:
   stryker:
     name: Stryker on changed frontend lines
     runs-on: ubuntu-latest
-    if: github.event.pull_request.draft == false
+    # A label event runs the job only when the label is "stryker-exception" and it was removed.
+    if: >-
+      github.event.pull_request.draft == false &&
+      !contains(github.event.pull_request.labels.*.name, 'stryker-exception') &&
+      ((github.event.action != 'labeled' && github.event.action != 'unlabeled') ||
+      github.event.label.name == 'stryker-exception')
     timeout-minutes: 120
     steps:
       - name: Checkout
@@ -68,11 +79,11 @@ jobs:
         env:
           STRYKER_BASE: origin/${{ github.base_ref }}
           STRYKER_REPORTERS: json,html,clear-text,progress-append-only
-        # Two runners: each is a Jest process with its own workers (maxWorkers 50%), and the
-        # runner has 4 cores. More starve Jest and every mutant times out (see CLAUDE.md).
+        # The four runners of stryker.config.mjs on the 4 cores of the runner. The Jest runner of
+        # Stryker runs Jest in band, one process per runner, so two runners left half the cores idle.
         run: |
           set -o pipefail
-          dev-tools/stryker/run.sh --concurrency 2 2>&1 | tee "$RUNNER_TEMP/stryker.log"
+          dev-tools/stryker/run.sh 2>&1 | tee "$RUNNER_TEMP/stryker.log"
 
       - name: Write the job summary
         if: always()

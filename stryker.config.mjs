@@ -12,9 +12,10 @@ export default {
     enableFindRelatedTests: true,
   },
   coverageAnalysis: 'perTest',
-  // Each runner is a Jest process with its own workers (maxWorkers: '50%' in jest.config.js).
-  // Stryker's default of one runner per core starves them: every mutant then times out and the
-  // per-test coverage comes back empty, so the run reports a score that measures nothing.
+  // Each runner is one Jest process on one core: @stryker-mutator/jest-runner always runs Jest with
+  // runInBand, so maxWorkers in jest.config.js does not apply. Four runners fill the 4 cores of the
+  // CI machine. Stryker's default of one runner per core on a 17-core machine made every mutant time
+  // out with empty per-test coverage (CPU and memory contention), a score that measures nothing.
   concurrency: 4,
   timeoutMS: 10000,
   // A static mutant (module-level code, run once on import) can only be tested by re-running the
