@@ -212,17 +212,22 @@ STRYKER_BASE=origin/master yarn mutation
   of `Timeout` mutants with "covered 0" tests is that failure, not a result.
 - Runs are incremental: `tmp/stryker/incremental.json` keeps the last results, and the next run tests again only the
   mutants whose code or covering tests changed. A large change (about 1,300 mutants) takes about 30 minutes the first
-  time; each round of new tests after that takes minutes. Pass `--force` to test every mutant again.
+  time; each round of new tests after that takes minutes. Pass `--force` to test every mutant again. StrykerJS would
+  also report the out-of-scope mutants of that file as tested (lines no longer changed, another shard's pieces, another
+  branch's files): `prune-incremental.mjs`, run by `filter-mutate.sh`, drops them before each run.
   `ignoreStatic` skips mutants in module-level code, which need the whole suite each, and string mutations are off.
 - Running it locally is optional, not a step before every pull request. Run it when you write tests for logic where a
   missed assertion is costly (sync, stores, save queues) and want to know whether they would catch a change.
 - CI runs it on trial: the "Mutation testing (Stryker)" workflow (`.github/workflows/stryker.yml`) runs `run.sh` on
-  every non-draft pull request that touches public/js, with the four runners of `stryker.config.mjs` on the four cores
-  of the CI machine. It is not a required check: below the break threshold the job fails, but it blocks nothing. Its
-  job summary lists the survived mutants, and the `stryker-report` artifact holds `mutation.html`. The incremental
-  report is cached per pull
-  request, so only the first push pays the full run; a large change can take an hour or more on that first run
-  (`timeout-minutes: 120`; a run cut by the timeout saves no incremental report). The label `stryker-exception` skips
+  every non-draft pull request that touches public/js, split over four parallel jobs (shards), each with the four
+  runners of `stryker.config.mjs` on the four cores of its CI machine. `STRYKER_SHARD=i/N` makes `filter-mutate.sh` cut
+  the changed ranges into pieces of 40 lines and keep those whose path and text hash to shard i: a large file is spread
+  over all shards, and a piece a new push leaves alone keeps its shard. Mutants that cross a cut (about 2.5% on a large
+  change, nearly all BlockStatement) are not tested in CI; local runs are not cut. It is not a required check: below
+  the break threshold, which applies to each shard, a job fails, but it blocks nothing. Each job summary lists the
+  survived mutants of its shard, and the `stryker-report-<shard>` artifacts hold `mutation.html`. The incremental report
+  is cached per pull request and shard, so only the first push pays the full run (`timeout-minutes: 120`; a job cut by
+  the timeout saves no incremental report). The label `stryker-exception` skips
   the job and, added during a run, cancels it; removing the label runs it again. It does not affect Infection or
   Test-Guard.
 - A survived mutant means no test fails when that line changes: add or tighten an assertion rather than lowering the
