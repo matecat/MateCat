@@ -10,6 +10,7 @@ namespace Controller\API\V2;
 
 use Controller\Abstracts\KleinController;
 use Controller\API\Commons\Exceptions\AuthorizationError;
+use Controller\API\Commons\SocketRequestContext;
 use Controller\API\Commons\Validators\ChunkPasswordValidator;
 use Controller\API\Commons\Validators\LoginValidator;
 use Controller\Traits\ChunkNotFoundHandlerTrait;
@@ -101,7 +102,8 @@ class MarkAllSegmentStatusController extends KleinController
                         BulkSegmentStatusChangeWorker::class,
                         [
                             'segment_ids' => $segments_id,
-                            'client_id' => $this->request->param('client_id'),
+                            'client_id' => SocketRequestContext::clientId($this->request),
+                            'request_id' => SocketRequestContext::requestId($this->request),
                             'chunk' => $this->chunk,
                             'destination_status' => $status,
                             'id_user' => ($this->isLoggedIn() ? $this->getUser()->uid : null),

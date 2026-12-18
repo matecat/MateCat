@@ -36,8 +36,20 @@ class TestableGetSegmentsController extends GetSegmentsController
     public ?JobMetadataDao $fakeJobMetadataDao = null;
     public ?SegmentMetadataDao $fakeSegmentMetadataDao = null;
 
+    public const string AS_OF = '2026-12-15 10:00:00.123456';
+
+    /** @var list<string> the reads of segments(), in order: 'clock', 'rows' */
+    public array $reads = [];
+
     public function __construct()
     {
+    }
+
+    protected function readAsOf(): string
+    {
+        $this->reads[] = 'clock';
+
+        return self::AS_OF;
     }
 
     public function callValidateTheRequest(): array
@@ -418,6 +430,35 @@ class GetSegmentsControllerTest extends AbstractTest
         self::assertSame(200, GetSegmentsController::MAX_PER_PAGE);
     }
 
+    /**
+     * The real clock: the database's, to the microsecond, as SegmentsUpdatedMessage stamps it.
+     */
+    #[Test]
+    public function readAsOf_reads_the_database_clock_to_the_microsecond(): void
+    {
+        $controller = new DirectGetSegmentsController();
+        $this->reflector->getProperty('database')->setValue($controller, obtainTestDatabase());
+
+        $asOf = $this->reflector->getMethod('readAsOf')->invoke($controller);
+
+        self::assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{6}$/', $asOf);
+    }
+
+    /**
+     * A database whose transaction runs its work, and records that it did, as the real scope does.
+     */
+    private function transactionalDatabase(): IDatabase
+    {
+        $database = $this->createStub(IDatabase::class);
+        $database->method('transaction')->willReturnCallback(function (callable $work): mixed {
+            $this->controller->reads[] = 'transaction';
+
+            return $work();
+        });
+
+        return $database;
+    }
+
     // ─── segments (empty data path) ──────────────────────────────────
 
     #[Test]
@@ -444,7 +485,13 @@ class GetSegmentsControllerTest extends AbstractTest
         $this->controller->fakeJob = $job;
 
         $segmentDao = $this->createStub(SegmentDao::class);
-        $segmentDao->method('getPaginationSegments')->willReturn([]);
+        $pageArguments = null;
+        $segmentDao->method('getPaginationSegments')->willReturnCallback(function (...$arguments) use (&$pageArguments): array {
+            $this->controller->reads[] = 'rows';
+            $pageArguments = $arguments;
+
+            return [];
+        });
         $this->controller->fakeSegmentDao = $segmentDao;
 
         $icuStruct = $this->createStub(MetadataStruct::class);
@@ -464,7 +511,7 @@ class GetSegmentsControllerTest extends AbstractTest
         $this->setFeatureSet();
 
         $dbProp = $this->reflector->getProperty('database');
-        $dbProp->setValue($this->controller, $this->createStub(IDatabase::class));
+        $dbProp->setValue($this->controller, $this->transactionalDatabase());
 
         $captured = null;
         $responseMock = $this->createMock(Response::class);
@@ -485,6 +532,16 @@ class GetSegmentsControllerTest extends AbstractTest
         self::assertArrayHasKey('data', $captured);
         self::assertSame([], $captured['data']['files']);
         self::assertSame('after', $captured['data']['where']);
+        // The tab compares the live events' as_of with it: it must be read before the rows, so an
+        // event committed in between is newer, never older, than what the tab holds.
+        self::assertSame(TestableGetSegmentsController::AS_OF, $captured['data']['as_of']);
+        // Both inside one transaction, which routes them to the primary.
+        self::assertSame(['transaction', 'clock', 'rows'], $this->controller->reads);
+        // The page is asked for with the editor's columns: edit distance and version number.
+        self::assertSame(
+            [$job, 20, 100, 'after', ['optional_fields' => ['st.edit_distance', 'st.version_number']]],
+            $pageArguments,
+        );
     }
 
     /**
@@ -547,7 +604,7 @@ class GetSegmentsControllerTest extends AbstractTest
         $this->setFeatureSet();
 
         $dbProp = $this->reflector->getProperty('database');
-        $dbProp->setValue($this->controller, $this->createStub(IDatabase::class));
+        $dbProp->setValue($this->controller, $this->transactionalDatabase());
 
         $captured     = null;
         $responseMock = $this->createMock(Response::class);
@@ -626,10 +683,17 @@ class GetSegmentsControllerTest extends AbstractTest
         $this->setFeatureSet();
 
         $dbProp = $this->reflector->getProperty('database');
-        $dbProp->setValue($this->controller, $this->createStub(IDatabase::class));
+        $dbProp->setValue($this->controller, $this->transactionalDatabase());
 
         $responseMock = $this->createMock(Response::class);
-        $responseMock->expects(self::once())->method('json');
+        $responseMock->expects(self::once())->method('json')->with(self::callback(static function (array $result): bool {
+            // Rendered by SegmentRenderer: the missing chunk lengths are filled in.
+            $seg = $result['data']['files'][7]['segments'][0];
+            self::assertSame([], $seg['source_chunk_lengths']);
+            self::assertSame(['len' => [0], 'statuses' => ['DRAFT']], $seg['target_chunk_lengths']);
+
+            return true;
+        }));
 
         $resProp = $this->reflector->getProperty('response');
         $resProp->setValue($this->controller, $responseMock);

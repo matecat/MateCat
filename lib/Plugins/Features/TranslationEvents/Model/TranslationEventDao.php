@@ -12,6 +12,7 @@ use Model\DataAccess\AbstractDao;
 use Model\DataAccess\ShapelessConcreteStruct;
 use PDO;
 use PDOException;
+use Plugins\Features\ReviewExtended\ReviewUtils;
 use ReflectionException;
 use Utils\Constants\TranslationStatus;
 
@@ -78,6 +79,47 @@ class TranslationEventDao extends AbstractDao
         ]);
 
         return $stmt->fetchAll();
+    }
+
+    /**
+     * The revision phase each segment was last saved in, as get-segments reports it: 1 or 2, or null
+     * for a save outside a revision. A segment with no event has no key.
+     *
+     * Reads only the given segments, so a bulk action whose ids are spread across a large chunk does
+     * not scan every event in between.
+     *
+     * @param list<int> $id_segments
+     *
+     * @return array<int, int|null> revision number by segment id
+     *
+     * @throws PDOException
+     */
+    public function getLatestRevisionNumbers(int $id_job, array $id_segments): array
+    {
+        if ($id_segments === []) {
+            return [];
+        }
+
+        $placeholders = rtrim(str_repeat('?,', count($id_segments)), ',');
+        $sql = "SELECT e.id_segment, e.source_page FROM segment_translation_events e
+                JOIN (
+                        SELECT MAX(id) AS _m_id FROM segment_translation_events
+                        WHERE id_job = ?
+                        AND id_segment IN ( $placeholders )
+                        GROUP BY id_segment
+                ) AS X ON X._m_id = e.id";
+
+        $stmt = $this->getDatabaseHandler()->getConnection()->prepare($sql);
+        $stmt->execute([$id_job, ...$id_segments]);
+
+        $revisionNumbers = [];
+        foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
+            // The driver already returns ints; the casts only narrow mixed.
+            // @infection-ignore CastInt
+            $revisionNumbers[(int)$row['id_segment']] = ReviewUtils::sourcePageToRevisionNumber((int)$row['source_page']);
+        }
+
+        return $revisionNumbers;
     }
 
     /**

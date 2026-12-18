@@ -13,10 +13,15 @@ use Model\Projects\ProjectDao;
 use Model\Projects\ProjectStruct;
 use PHPUnit\Framework\Attributes\Test;
 use TypeError;
+use Utils\ActiveMQ\JobRoomRevoker;
 use Utils\Constants\SourcePages;
+use Utils\Logger\MatecatLogger;
 
 class JobCredentialCacheInvalidatorTest extends AbstractTest
 {
+    /** @var list<array<string, mixed>> the job room revocations the sweeps published */
+    private array $revocations = [];
+
     private const int ID_JOB = 4_411;
     private const int ID_PROJECT = 991;
 
@@ -63,11 +68,25 @@ class JobCredentialCacheInvalidatorTest extends AbstractTest
      */
     private array $projectCacheCalls = [];
 
+    /** Set by a test: the first eviction of either sweep fails with it. */
+    private ?\Throwable $jobRowEvictionFailure = null;
+
+    /**
+     * @return list<int> the jobs whose room the sweeps revoked, in order
+     */
+    private function revokedJobs(): array
+    {
+        return array_map(static fn(array $message): int => $message['data']['payload']['id_job'], $this->revocations);
+    }
+
     private function makeInvalidator(): JobCredentialCacheInvalidator
     {
         $jobDao = $this->createStub(JobDao::class);
         $jobDao->method('destroyCache')
             ->willReturnCallback(function (JobStruct $job, ?string $retiredPassword): void {
+                if ($this->jobRowEvictionFailure !== null) {
+                    throw $this->jobRowEvictionFailure;
+                }
                 $this->jobRowCalls[] = [(int)$job->id, (string)$job->password, $retiredPassword];
             });
 
@@ -90,6 +109,9 @@ class JobCredentialCacheInvalidatorTest extends AbstractTest
             });
         $chunkReviewDao->method('destroyCacheByReviewPasswordAndJobId')
             ->willReturnCallback(function (string $reviewPassword, int $id): bool {
+                if ($this->jobRowEvictionFailure !== null) {
+                    throw $this->jobRowEvictionFailure;
+                }
                 $this->reviewPasswordCalls[] = [$reviewPassword, $id];
 
                 return true;
@@ -120,7 +142,11 @@ class JobCredentialCacheInvalidatorTest extends AbstractTest
         // the credential sweep can run.
         $jobMetadataDao = $this->createStub(JobsMetadataDao::class);
 
-        return new JobCredentialCacheInvalidator($jobDao, $chunkReviewDao, $projectDao, $jobMetadataDao);
+        $roomRevoker = new JobRoomRevoker(function (array $message): void {
+            $this->revocations[] = $message;
+        }, $this->createStub(MatecatLogger::class));
+
+        return new JobCredentialCacheInvalidator($jobDao, $chunkReviewDao, $projectDao, $jobMetadataDao, $roomRevoker);
     }
 
     private function makeChunk(string $jobPassword): JobStruct
@@ -186,6 +212,70 @@ class JobCredentialCacheInvalidatorTest extends AbstractTest
         // a read added to the DAO later cannot leave a stale entry behind. It also drops the project
         // row, which the rotation left valid, at the price of one miss on a rare event.
         self::assertSame([[self::ID_PROJECT, null]], $this->projectCacheCalls);
+    }
+
+    /**
+     * Any password of the job lets a tab into the job room, so each rotation ends by revoking it:
+     * every path that rotates a password goes through these sweeps.
+     */
+    #[Test]
+    public function jobPasswordRotation_revokes_the_socket_job_room(): void
+    {
+        $this->makeInvalidator()->sweepAfterJobPasswordRotation($this->makeChunk(self::JOB_PASSWORD), self::JOB_PASSWORD, 'new-job-pw');
+
+        $this->assertSame([self::ID_JOB], $this->revokedJobs());
+    }
+
+    /**
+     * The revocation does not wait on the cache: a failed eviction still re-throws, but the room is
+     * revoked first.
+     */
+    #[Test]
+    public function jobPasswordRotation_revokes_the_room_even_when_an_eviction_fails(): void
+    {
+        $this->jobRowEvictionFailure = new \RuntimeException('redis down');
+
+        try {
+            $this->makeInvalidator()->sweepAfterJobPasswordRotation($this->makeChunk(self::JOB_PASSWORD), self::JOB_PASSWORD, 'new-job-pw');
+            $this->fail('the eviction failure must reach the caller');
+        } catch (\RuntimeException $e) {
+            $this->assertSame('redis down', $e->getMessage());
+        }
+
+        $this->assertSame([self::ID_JOB], $this->revokedJobs());
+    }
+
+    #[Test]
+    public function reviewPasswordRotation_revokes_the_room_even_when_an_eviction_fails(): void
+    {
+        $this->jobRowEvictionFailure = new \RuntimeException('redis down');
+
+        try {
+            $this->makeInvalidator()->sweepAfterReviewPasswordRotation(
+                $this->makeChunk(self::JOB_PASSWORD),
+                SourcePages::SOURCE_PAGE_REVISION,
+                self::R1_PASSWORD,
+                'new-r1-pw',
+            );
+            $this->fail('the eviction failure must reach the caller');
+        } catch (\RuntimeException $e) {
+            $this->assertSame('redis down', $e->getMessage());
+        }
+
+        $this->assertSame([self::ID_JOB], $this->revokedJobs());
+    }
+
+    #[Test]
+    public function reviewPasswordRotation_revokes_the_socket_job_room(): void
+    {
+        $this->makeInvalidator()->sweepAfterReviewPasswordRotation(
+            $this->makeChunk(self::JOB_PASSWORD),
+            SourcePages::SOURCE_PAGE_REVISION,
+            self::R1_PASSWORD,
+            'new-r1-pw',
+        );
+
+        $this->assertSame([self::ID_JOB], $this->revokedJobs());
     }
 
     #[Test]

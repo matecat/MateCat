@@ -6,6 +6,7 @@ use Controller\Abstracts\AbstractStatefulKleinController;
 use Controller\API\Commons\Exceptions\AuthenticationError;
 use Controller\API\Commons\Validators\ChunkPasswordValidator;
 use Controller\API\Commons\Validators\LoginValidator;
+use Controller\Traits\PublishesSocketNotificationsTrait;
 use DivisionByZeroError;
 use DomainException;
 use Exception;
@@ -53,6 +54,11 @@ use ReflectionException;
 use RuntimeException;
 use Throwable;
 use TypeError;
+use Utils\ActiveMQ\DatabaseClock;
+use Utils\ActiveMQ\NotificationContext;
+use Utils\ActiveMQ\SegmentsUpdatedMessage;
+use Utils\ActiveMQ\WorkerClient;
+use Utils\AsyncTasks\Workers\PropagationWorker;
 use Utils\Constants\EngineConstants;
 use Utils\Constants\JobStatus;
 use Utils\Constants\ProjectStatus;
@@ -71,6 +77,8 @@ use Utils\Tools\Utils;
 
 class SetTranslationController extends AbstractStatefulKleinController
 {
+    use PublishesSocketNotificationsTrait;
+
     /**
      * Whether the stored source of this segment is valid ICU. Decided in validateTheRequest()
      * and read by setSubFilteringBehavior() and setQaChecks(), which run later in the same
@@ -141,6 +149,9 @@ class SetTranslationController extends AbstractStatefulKleinController
      */
     protected ?VersionHandlerInterface $VersionsHandler = null;
 
+    /** When the save was written, read under its row lock (readSavedAsOf()); returned as `as_of`. */
+    private ?string $savedAsOf = null;
+
     protected function registerValidators(): void
     {
         $this->appendValidator(new LoginValidator($this));
@@ -209,11 +220,90 @@ class SetTranslationController extends AbstractStatefulKleinController
         // Everything below reports work that is already durable, so it stays outside the scope where
         // the commit used to put it. The try/catch that used to wrap the whole method existed only to
         // roll back; the scope does that itself and re-throws the original.
-        $result = $this->buildResult($new_translation, $old_translation, $propagationTotal, $check);
+        $this->response->json($this->finishCommittedSave($new_translation, $old_translation, $propagationTotal, $check));
+    }
 
-        $this->finalizeTranslation($new_translation, $old_translation, $propagationTotal, $result);
+    /**
+     * The work that follows a committed save, and the response. The hand-offs of the save come
+     * first, so a later failure cannot skip them; a broker failure still lets the TM contribution
+     * and the job completion run before it reaches the editor.
+     *
+     * @return array<string, mixed>
+     * @throws AuthenticationError
+     * @throws EndQueueException
+     * @throws NotFoundException
+     * @throws ReQueueException
+     * @throws ReflectionException
+     * @throws ValidationError
+     * @throws Exception
+     * @throws DivisionByZeroError
+     * @throws TypeError
+     */
+    private function finishCommittedSave(
+        SegmentTranslationStruct $newTranslation,
+        SegmentTranslationStruct $oldTranslation,
+        PropagationResult $propagationTotal,
+        QA $check
+    ): array {
+        $this->publishSavedSegment($newTranslation->id_segment);
+        try {
+            $this->enqueuePropagation($propagationTotal);
+        } finally {
+            $result = $this->buildResult($newTranslation, $oldTranslation, $propagationTotal, $check);
 
-        $this->response->json($result);
+            $this->finalizeTranslation($newTranslation, $oldTranslation, $propagationTotal, $result);
+        }
+
+        return $result;
+    }
+
+    /**
+     * When the segment was saved, on the clock of `as_of` in segments_updated. The tab's own echo is
+     * skipped by its origin, so without this the tab would hold no `as_of` for the segment and apply
+     * an older remote update that arrives after its own save.
+     *
+     * Read at the end of persistTranslation(), inside the save's transaction, on the primary, while
+     * the segment's row lock is held: a
+     * competing save of the segment commits after this one and reads a later clock, so the tab never
+     * drops it as stale. A clock that cannot be read gives null; it must not abort the save.
+     */
+    protected function readSavedAsOf(): ?string
+    {
+        try {
+            return DatabaseClock::now($this->getDatabase());
+        } catch (Throwable $e) {
+            $this->logger->error('Cannot read the database clock for the saved segment: ' . $e->getMessage());
+
+            return null;
+        }
+    }
+
+    /**
+     * Hands the repetitions to the propagation worker, once the save has committed: the worker must
+     * never write a translation the save rolled back, nor read the segment before the commit.
+     *
+     * A broker failure is thrown, not logged: the save is committed but its repetitions are not, and
+     * only the caller can know. translate() finishes the save first, then the editor reports it as
+     * failed, and saving the segment again propagates again.
+     *
+     * @throws Exception
+     */
+    protected function enqueuePropagation(PropagationResult $propagation): void
+    {
+        if ($propagation->workerTask === null) {
+            return;
+        }
+
+        WorkerClient::enqueue('PROPAGATION', PropagationWorker::class, $propagation->workerTask);
+    }
+
+    /**
+     * Every other tab on the chunk shows the saved segment. The propagated repetitions follow in
+     * their own message, once the propagation worker has written them.
+     */
+    protected function publishSavedSegment(int $idSegment): void
+    {
+        $this->publishSegmentsUpdated($this->chunk, SegmentsUpdatedMessage::ACTION_SET_TRANSLATION, [$idSegment]);
     }
 
     /**
@@ -449,7 +539,10 @@ class SetTranslationController extends AbstractStatefulKleinController
             $TPropagation['match_type'] = $oldTranslation['match_type'];
             $TPropagation['locked'] = $oldTranslation['locked'];
 
-            $propagationTotal = $versionsHandler->propagateTranslation($TPropagation);
+            $propagationTotal = $versionsHandler->propagateTranslation(
+                $TPropagation,
+                $this->requestNotificationContext()
+            );
         }
 
         if ($this->isSplittedSegment()) {
@@ -485,6 +578,9 @@ class SetTranslationController extends AbstractStatefulKleinController
             $this->data['project'],
             isAReplaceAllEvent: false
         ));
+
+        // The last write of the save, still inside its transaction and under the segment's row lock.
+        $this->savedAsOf = $this->readSavedAsOf();
 
         return $propagationTotal;
     }
@@ -534,6 +630,7 @@ class SetTranslationController extends AbstractStatefulKleinController
         $translationDate = date_create($newTranslation['translation_date']);
         $result['version'] = $translationDate !== false ? $translationDate->getTimestamp() : time();
         $result['translation'] = $this->getTranslationObject($newTranslation);
+        $result['as_of'] = $this->savedAsOf;
 
         /* FIXME: added for code compatibility with front-end. Remove. */
         $_warn = $check->getWarnings();

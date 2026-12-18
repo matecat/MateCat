@@ -144,7 +144,7 @@ class CorsHandlerTest extends AbstractTest
             'Access-Control-Allow-Origin'      => $origin,
             'Access-Control-Allow-Credentials' => 'true',
             'Access-Control-Allow-Methods'     => 'GET, POST, PUT, DELETE, OPTIONS',
-            'Access-Control-Allow-Headers'     => 'Content-Type',
+            'Access-Control-Allow-Headers'     => 'Content-Type, X-Client-Id',
             'Vary'                             => 'Origin',
         ], $handler->responseHeaders($origin));
     }
@@ -191,6 +191,7 @@ class CorsHandlerTest extends AbstractTest
         $this->assertSame($origin, $response->headers()->get('Access-Control-Allow-Origin'));
         $this->assertSame('true', $response->headers()->get('Access-Control-Allow-Credentials'));
         $this->assertSame('Origin', $response->headers()->get('Vary'));
+        $this->assertSame('Content-Type, X-Client-Id', $response->headers()->get('Access-Control-Allow-Headers'));
     }
 
     public function testApplyIsNoopForShardOrigin(): void

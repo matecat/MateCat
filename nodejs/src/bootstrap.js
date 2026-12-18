@@ -14,6 +14,17 @@ import {Application} from './Application.js';
 import {logger} from './utils.js';
 import {notifyUpgrade} from './amq/MessageHandler.js';
 
+/**
+ * `[auth] allow_unverified_rooms` in config.ini. Missing means true: until the editor sends the job
+ * password with its socket token, turning it off would cut every tab off its job's events.
+ */
+export const parseAllowUnverifiedRooms = (value) => {
+  if (value === undefined || value === null || value === '') {
+    return true;
+  }
+  return !['false', '0', 'off', 'no'].includes(String(value).replace(/['"]+/g, '').trim().toLowerCase());
+};
+
 export const loadConfig = (configPath, secretPath) => {
   const config = ini.parseSync(configPath);
   const serverVersion = config.server.version.replace(/['"]+/g, '');
@@ -22,6 +33,7 @@ export const loadConfig = (configPath, secretPath) => {
   return {
     config,
     serverVersion,
+    allowUnverifiedRooms: parseAllowUnverifiedRooms(config.auth?.allow_unverified_rooms),
     allowedOrigins: config.cors.allowedOrigins,
     authSecretKey,
     serverPath: config.server.path,
@@ -97,6 +109,7 @@ export const startWorker = (appConfig, deps = {}) => {
     serverVersion: appConfig.serverVersion,
     allowedOrigins: appConfig.allowedOrigins,
     authSecretKey: appConfig.authSecretKey,
+    allowUnverifiedRooms: appConfig.allowUnverifiedRooms,
     redis: appConfig.config.redis,
   }).start();
 

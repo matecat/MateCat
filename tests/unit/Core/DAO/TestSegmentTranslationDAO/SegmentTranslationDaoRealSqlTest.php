@@ -5,6 +5,7 @@ namespace Matecat\Core\DAO\TestSegmentTranslationDAO;
 use Exception;
 use Matecat\TestHelpers\AbstractTest;
 use Matecat\TestHelpers\RealSqlDaoTestTrait;
+use Matecat\TestHelpers\RecordingStatefulStomp;
 use Matecat\TestHelpers\TestFixtureBuilder;
 use Model\DataAccess\ShapelessConcreteStruct;
 use Model\Files\FileStruct;
@@ -18,6 +19,8 @@ use PDOException;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use InvalidArgumentException;
+use Utils\ActiveMQ\NotificationContext;
+use Utils\ActiveMQ\SocketActor;
 use Utils\ActiveMQ\WorkerClient;
 use Utils\Constants\TranslationStatus;
 use Utils\TaskRunner\Commons\Context;
@@ -31,7 +34,7 @@ use Utils\TaskRunner\Commons\Context;
  *
  * Whole-number word-count values keep AbstractDao hydration deprecation-clean.
  * All ids allocated directly live >= ASSIGNABLE_ID_FLOOR.
- * The propagateTranslation test uses the no-twin path to avoid needing ActiveMQ.
+ * propagateTranslation never enqueues: it returns the worker task for the owner of the save.
  */
 #[Group('PersistenceNeeded')]
 #[Group('DaoRealSql')]
@@ -87,10 +90,8 @@ class SegmentTranslationDaoRealSqlTest extends AbstractTest
 
     protected function tearDown(): void
     {
-        // Restore WorkerClient static handler — this test creates a fake AMQHandler
-        // (anonymous class skipping parent constructor) that leaves $statefulStomp
-        // uninitialised; subsequent tests that touch email/worker paths would crash
-        // with "Typed property $statefulStomp must not be accessed before initialization".
+        // Restore WorkerClient's static handler: a test here swaps in a recording one, which later
+        // tests on the email and worker paths must not inherit.
         disableAmqWorkerClientHelper();
 
         $this->realSqlTearDown(function (): void {
@@ -857,7 +858,7 @@ class SegmentTranslationDaoRealSqlTest extends AbstractTest
             $this->jobStruct,
             $this->segIds[3],
             $this->projectStruct,
-            false // execute_update=false so even if enqueue is called it won't fire
+            false
         );
 
         // The test name promises an empty propagation, so assert it. `assertIsArray()` never did:
@@ -865,6 +866,7 @@ class SegmentTranslationDaoRealSqlTest extends AbstractTest
         $this->assertInstanceOf(PropagationResult::class, $result);
         $this->assertSame([], $result->totals);
         $this->assertSame([], $result->propagatedIds);
+        $this->assertNull($result->workerTask, 'No repetitions, nothing for the worker to do');
     }
 
     #[Test]
@@ -898,17 +900,14 @@ class SegmentTranslationDaoRealSqlTest extends AbstractTest
         $this->assertSame([], $result->propagatedIds);
     }
 
+    /**
+     * The worker rebuilds the translation from the message and names the saver in its notification,
+     * so both travel with it; a caller that says nothing about the update gets it executed. The DAO
+     * only builds the message: the owner of the save enqueues it once the save commits.
+     */
     #[Test]
-    public function propagateTranslation_twin_path_covers_fetch_closure_and_propagation_analyser(): void
+    public function propagateTranslation_returns_the_worker_task_with_the_savers_context_and_enqueues_nothing(): void
     {
-        // segIds[0] and segIds[1] share $this->sharedHash. Translating segIds[0] and then
-        // calling propagateTranslation with segIds[1] as the excluded segment means segIds[0]
-        // appears as a twin → $lastRow !== null → propagation path fires → WorkerClient::enqueue.
-        //
-        // We stub WorkerClient::$_HANDLER with a bare AMQHandler-descended anonymous object
-        // (no-ctor via reflection) so $handler->persistent returns null without TypeError, and
-        // set WorkerClient::$_QUEUES['PROPAGATION'] to a Context with queue_name='' so enqueue
-        // throws InvalidArgumentException before touching the network — covering lines 618-688.
         $this->insertTranslation($this->segIds[0], TranslationStatus::STATUS_TRANSLATED, [
             'segment_hash'   => $this->sharedHash,
             'translation'    => 'twin translation',
@@ -920,17 +919,10 @@ class SegmentTranslationDaoRealSqlTest extends AbstractTest
             'eq_word_count'  => 4,
         ]);
 
-        // Wire up a no-connect WorkerClient stub so the enqueue call fails early with
-        // InvalidArgumentException (not a PDOException) before touching ActiveMQ.
-        // Use an anonymous subclass with a no-op __destruct so the parent destructor's
-        // StatefulStomp close() does not fire on test teardown (it would Fatal).
-        $fakeHandler = new class extends \Utils\ActiveMQ\AMQHandler {
-            public function __construct() {}  // skip parent ctor
-            public function __destruct() {}   // prevent parent dtor from crashing
-        };
-        WorkerClient::$_HANDLER = $fakeHandler;
+        [$handler, $stomp] = RecordingStatefulStomp::handler();
+        WorkerClient::$_HANDLER = $handler;
         WorkerClient::$_QUEUES['PROPAGATION'] = Context::buildFromArray([
-            'queue_name'    => '',      // empty → InvalidArgumentException in enqueueWithClient
+            'queue_name'    => 'propagation_test',
             'max_executors' => 0,
         ]);
 
@@ -944,16 +936,22 @@ class SegmentTranslationDaoRealSqlTest extends AbstractTest
         $stStruct->match_type    = 'TM';
         $stStruct->locked        = false;
 
-        // The twin path is reached; WorkerClient::enqueue throws InvalidArgumentException
-        // (not caught by the PDOException catch in propagateTranslation) — it bubbles up.
-        $this->expectException(\Exception::class);
-        $this->dao->propagateTranslation(
+        $result = $this->dao->propagateTranslation(
             $stStruct,
             $this->jobStruct,
-            $this->segIds[0],   // excluded segment = self → segIds[1] is the twin
+            $this->segIds[0],
             $this->projectStruct,
-            true
+            notificationContext: new NotificationContext('tab-1', new SocketActor(5, 'Mario Rossi')),
         );
+
+        $this->assertSame([], $stomp->sentMessages, 'The DAO cannot tell whether its caller commits: it never enqueues');
+
+        $task = $result->workerTask;
+        $this->assertNotNull($task);
+        $this->assertSame($stStruct, $task['translationStructTemplate']);
+        $this->assertSame($this->segIds[0], $task['id_segment']);
+        $this->assertTrue($task['execute_update']);
+        $this->assertSame(['client_id' => 'tab-1', 'actor' => ['uid' => 5, 'full_name' => 'Mario Rossi']], $task['notification']);
     }
 
     // =========================================================================

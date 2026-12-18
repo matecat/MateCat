@@ -17,6 +17,7 @@ use Model\LQA\ChunkReviewStruct;
 use Model\Projects\ProjectDao;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Utils\ActiveMQ\JobRoomRevoker;
 use Utils\Constants\SourcePages;
 use Utils\Logger\MatecatLogger;
 
@@ -78,7 +79,10 @@ class JobCredentialCacheInvalidatorRealSqlTest extends AbstractTest
             $this->jobDao,
             $this->chunkReviewDao,
             new ProjectDao($this->realSqlDb()),
-            new JobsMetadataDao($this->realSqlDb())
+            new JobsMetadataDao($this->realSqlDb()),
+            // The sockets are not what this suite is about: the revocation is recorded nowhere.
+            new JobRoomRevoker(static function (): void {
+            }, $this->createStub(MatecatLogger::class)),
         );
     }
 

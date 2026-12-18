@@ -187,6 +187,34 @@ class TranslationEventDaoTest extends AbstractTest
 
     // ─── getTteForSegments ───────────────────────────────────────────────────────
 
+    // ─── getLatestRevisionNumbers ────────────────────────────────────────────────
+
+    /**
+     * The latest event of each segment decides its revision phase; a segment outside the list, or
+     * with no event, has no key.
+     */
+    #[Test]
+    public function getLatestRevisionNumbersMapsTheLatestEventOfEachGivenSegment(): void
+    {
+        $this->insertEvent(self::SEGMENT_ID_1, TranslationStatus::STATUS_TRANSLATED);
+        $this->insertEvent(self::SEGMENT_ID_1, TranslationStatus::STATUS_APPROVED, self::SOURCE_PAGE_REVISION);
+        $this->insertEvent(self::SEGMENT_ID_2, TranslationStatus::STATUS_APPROVED2, 3);
+        $this->insertEvent(self::SEGMENT_ID_2, TranslationStatus::STATUS_TRANSLATED);
+        $this->insertEvent(self::SEGMENT_ID_3, TranslationStatus::STATUS_APPROVED, self::SOURCE_PAGE_REVISION);
+
+        $revisionNumbers = (new TranslationEventDao($this->database))
+            ->getLatestRevisionNumbers(self::JOB_ID, [self::SEGMENT_ID_1, self::SEGMENT_ID_2, 999899]);
+        ksort($revisionNumbers);
+
+        $this->assertSame([self::SEGMENT_ID_1 => 1, self::SEGMENT_ID_2 => null], $revisionNumbers);
+    }
+
+    #[Test]
+    public function getLatestRevisionNumbersReadsNothingForNoSegments(): void
+    {
+        $this->assertSame([], (new TranslationEventDao($this->database))->getLatestRevisionNumbers(self::JOB_ID, []));
+    }
+
     #[Test]
     public function getTteForSegmentsSumsTimeToEditGroupedBySegmentAndSourcePage(): void
     {

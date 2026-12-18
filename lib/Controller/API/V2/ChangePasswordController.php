@@ -22,6 +22,7 @@ use Model\Teams\TeamDao;
 use Model\Users\UserStruct;
 use Plugins\Features\ReviewExtended\ReviewUtils;
 use Throwable;
+use Utils\ActiveMQ\JobRoomRevoker;
 use Utils\Tools\Utils;
 
 class ChangePasswordController extends KleinController
@@ -207,7 +208,8 @@ class ChangePasswordController extends KleinController
                 $jDao,
                 new ChunkReviewDao($this->getDatabase()),
                 new ProjectDao($this->getDatabase()),
-                new JobsMetadataDao($this->getDatabase())
+                new JobsMetadataDao($this->getDatabase()),
+                $this->jobRoomRevoker(),
             );
 
             if ($rotatedReviewSourcePage === null) {
@@ -223,6 +225,16 @@ class ChangePasswordController extends KleinController
         } finally {
             $lock?->release($id);
         }
+    }
+
+    /**
+     * Test seam: a Testable subclass records the revocations instead of reaching the broker.
+     *
+     * @infection-ignore ProtectedVisibility
+     */
+    protected function jobRoomRevoker(): JobRoomRevoker
+    {
+        return JobRoomRevoker::onSocketQueue();
     }
 
     /**

@@ -42,6 +42,7 @@ use Utils\Session\SessionStore;
 use Utils\Shop\Cart;
 use Utils\TmKeyManagement\TmKeyManager;
 use Utils\Tools\Utils;
+use Utils\ActiveMQ\JobRoomRevoker;
 
 /**
  * Encapsulates job split and merge logic that was previously embedded in
@@ -170,7 +171,8 @@ class JobSplitMergeService
             new JobDao($this->dbHandler),
             new ChunkReviewDao($this->dbHandler),
             new ProjectDao($this->dbHandler),
-            new MetadataDao($this->dbHandler)
+            new MetadataDao($this->dbHandler),
+            JobRoomRevoker::onSocketQueue()
         ))->sweepAfterJobPasswordRotation($chunk, $oldPassword, $newPassword);
     }
 

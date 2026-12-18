@@ -23,6 +23,7 @@ use Plugins\Features\TranslationVersions\StoreTranslationEventParams;
 use Plugins\Features\TranslationVersions\VersionHandlerInterface;
 use RuntimeException;
 use Throwable;
+use Utils\ActiveMQ\NotificationContext;
 use Utils\Constants\TranslationStatus;
 
 /**
@@ -109,13 +110,14 @@ class TranslationVersionsHandler implements VersionHandlerInterface
     /**
      * @throws Exception
      */
-    public function propagateTranslation(SegmentTranslationStruct $translationStruct): PropagationResult
+    public function propagateTranslation(SegmentTranslationStruct $translationStruct, NotificationContext $notificationContext = new NotificationContext()): PropagationResult
     {
         return $this->segmentTranslationDao->propagateTranslation(
             $translationStruct,
             $this->chunkStruct,
             $this->id_segment,
             $this->projectStruct,
+            notificationContext: $notificationContext,
         );
     }
 

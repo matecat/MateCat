@@ -261,6 +261,35 @@ class TranslatorsModelTest extends AbstractTest
         self::assertNotEmpty($job->password);
     }
 
+    /**
+     * The credential sweep, which also revokes the socket job room, is queued on the commit and
+     * marked critical: a rotated password still answering out of the cache, or a tab still in the
+     * job room on it, is a security problem rather than a stale read.
+     */
+    #[Test]
+    public function changeJobPasswordQueuesTheCriticalCredentialSweepOnTheCommit(): void
+    {
+        $stmtStub = $this->createStub(PDOStatement::class);
+        $stmtStub->queryString = '';
+        $stmtStub->method('fetchAll')->willReturn([]);
+        $stmtStub->method('execute')->willReturn(true);
+        // The rotation checks that it renamed the row it read.
+        $stmtStub->method('rowCount')->willReturn(1);
+
+        $pdoStub = $this->createStub(PDO::class);
+        $pdoStub->method('prepare')->willReturn($stmtStub);
+
+        $dbMock = $this->createMock(IDatabase::class);
+        $dbMock->method('getConnection')->willReturn($pdoStub);
+        $dbMock->method('transaction')->willReturnCallback(static fn(callable $work) => $work());
+        // Queued, not run: the sweep must wait for the commit that makes the new password real.
+        $dbMock->expects($this->once())
+            ->method('onCommit')
+            ->with($this->isCallable(), true);
+
+        (new TranslatorsModel($this->makeJobStructWithProject(password: 'old-pw'), $dbMock))->changeJobPassword('new-pw');
+    }
+
     #[Test]
     public function changeJobPasswordLetsAFailedRotationReachTheTransactionScope(): void
     {

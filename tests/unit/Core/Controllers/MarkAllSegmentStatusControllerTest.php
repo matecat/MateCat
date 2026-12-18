@@ -423,6 +423,21 @@ class MarkAllSegmentStatusControllerTest extends AbstractTest
             'status' => 'approved2',
         ]);
 
+        $payload = $this->enqueuedWorkerMessage();
+        $this->assertSame(
+            SourcePages::SOURCE_PAGE_REVISION_2,
+            $payload['params']['source_page']
+        );
+    }
+
+    /**
+     * Runs changeSegmentsStatus() against a recording queue handler and returns the one worker
+     * message it enqueued, decoded.
+     *
+     * @return array<string, mixed>
+     */
+    private function enqueuedWorkerMessage(): array
+    {
         $savedHandler = WorkerClient::$_HANDLER;
         $savedQueues = WorkerClient::$_QUEUES;
 
@@ -451,10 +466,30 @@ class MarkAllSegmentStatusControllerTest extends AbstractTest
         }
 
         $this->assertIsString($captured);
-        $payload = json_decode($captured, true);
-        $this->assertSame(
-            SourcePages::SOURCE_PAGE_REVISION_2,
-            $payload['params']['source_page']
-        );
+
+        return json_decode($captured, true, flags: JSON_THROW_ON_ERROR);
+    }
+
+    /**
+     * The worker names the tab and the request in its completion: the tab id comes from the header,
+     * which keeps it out of the access logs, and the request id from the body.
+     *
+     * @throws \Throwable
+     */
+    #[Test]
+    public function changeSegmentsStatus_enqueuesTheTabFromTheHeaderAndTheRequestId(): void
+    {
+        $this->setProp('request', new Request(
+            [],
+            ['segments_id' => [$this->segmentId(self::BASE)], 'status' => 'translated', 'request_id' => 'req-1'],
+            [],
+            ['REQUEST_METHOD' => 'POST', 'HTTP_X_CLIENT_ID' => 'tab-1'],
+        ));
+
+        $params = $this->enqueuedWorkerMessage()['params'];
+
+        $this->assertSame([$this->segmentId(self::BASE)], $params['segment_ids']);
+        $this->assertSame('tab-1', $params['client_id']);
+        $this->assertSame('req-1', $params['request_id']);
     }
 }

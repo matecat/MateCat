@@ -16,8 +16,7 @@ use Model\Propagation\PropagationTotalStruct;
 use PDO;
 use PDOException;
 use ReflectionException;
-use Utils\ActiveMQ\WorkerClient;
-use Utils\AsyncTasks\Workers\PropagationWorker;
+use Utils\ActiveMQ\NotificationContext;
 use Utils\Autopropagation\PropagationAnalyser;
 use Utils\Constants\SegmentSize;
 use Utils\Constants\TranslationStatus;
@@ -582,6 +581,8 @@ class SegmentTranslationDao extends AbstractDao
      * @param int $_idSegment
      * @param ProjectStruct $project
      * @param bool $execute_update
+     * @param NotificationContext $notificationContext who saved the translation, so the worker's
+     *                                                     live notification can name them
      *
      * @return PropagationResult
      * @throws Exception
@@ -591,7 +592,8 @@ class SegmentTranslationDao extends AbstractDao
         JobStruct $chunkStruct,
         int $_idSegment,
         ProjectStruct $project,
-        bool $execute_update = true
+        bool $execute_update = true,
+        NotificationContext $notificationContext = new NotificationContext(),
     ): PropagationResult {
         $wordCountType = (new MetadataDao($this->database))->setCacheTTL(3600)->getValue((int) $project->id, ProjectsMetadataMarshaller::WORD_COUNT_TYPE_KEY->value)
             ?? ProjectsMetadataMarshaller::WORD_COUNT_EQUIVALENT->value;
@@ -694,10 +696,14 @@ class SegmentTranslationDao extends AbstractDao
                     'job' => $chunkStruct,
                     'project' => $project,
                     'propagationAnalysis' => $propagationTotal,
-                    'execute_update' => $execute_update
+                    'execute_update' => $execute_update,
+                    'notification' => $notificationContext->toArray(),
                 ];
 
-                WorkerClient::enqueue('PROPAGATION', PropagationWorker::class, $propagationObject, ['persistent' => WorkerClient::$_HANDLER->persistent]);
+                // Not enqueued here: called from inside the save's transaction, an immediate enqueue
+                // let the worker propagate a translation the save then rolled back, and one deferred
+                // to the commit is lost without a word when the broker fails. The result carries it
+                // to the owner of the save, which enqueues it after the commit.
             }
         } catch (PDOException $e) {
             throw new Exception(
@@ -712,7 +718,9 @@ class SegmentTranslationDao extends AbstractDao
             $propagationTotal = new PropagationTotalStruct();
         }
 
-        return (new PropagationApi($propagationTotal))->render();
+        $result = (new PropagationApi($propagationTotal))->render();
+
+        return isset($propagationObject) ? $result->withWorkerTask($propagationObject) : $result;
     }
 
     /**

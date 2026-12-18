@@ -4,9 +4,11 @@ namespace Matecat\Core\Controllers;
 
 use Controller\API\App\CommentController;
 use InvalidArgumentException;
+use Klein\DataCollection\HeaderDataCollection;
 use Klein\Request;
 use Klein\Response;
 use Matecat\TestHelpers\AbstractTest;
+use Matecat\TestHelpers\RecordingStatefulStomp;
 use Model\Comments\CommentDao;
 use Model\Comments\CommentStruct;
 use Model\DataAccess\Database;
@@ -158,11 +160,16 @@ class CommentControllerTest extends AbstractTest
         $authReflector->getProperty('userIsLogged')->setValue($this->controller, $isLogged);
     }
 
-    private function setupRequestParams(array $params): void
+    /**
+     * @param array<string, mixed> $params
+     * @param array<string, string> $headers server-style keys, e.g. HTTP_X_CLIENT_ID
+     */
+    private function setupRequestParams(array $params, array $headers = []): void
     {
         $this->requestStub->method('param')->willReturnCallback(
             static fn(string $key) => $params[$key] ?? null
         );
+        $this->requestStub->method('headers')->willReturn(new HeaderDataCollection($headers));
     }
 
     /** @throws ReflectionException */
@@ -308,6 +315,30 @@ class CommentControllerTest extends AbstractTest
         // phase taken from the credential, not from the payload
         $this->assertSame(SourcePages::SOURCE_PAGE_REVISION_2, $result['source_page']);
         $this->assertSame(2, $result['revision_number']);
+    }
+
+    /**
+     * The tab id comes from the header, as on every other notifying endpoint; the body parameter is
+     * what an editor that predates the header still sends.
+     */
+    #[Test]
+    public function validateTheRequest_reads_the_client_id_from_the_header_first(): void
+    {
+        $this->setupRequestParams($this->validRequest(['id_client' => 'from-body']), ['HTTP_X_CLIENT_ID' => 'from-header']);
+
+        $this->assertSame('from-header', $this->invokePrivate('validateTheRequest')['id_client']);
+    }
+
+    /**
+     * A value node would not accept as a tab id is dropped, not sanitized into another id: its hash
+     * would match no tab.
+     */
+    #[Test]
+    public function validateTheRequest_drops_a_client_id_that_is_not_a_tab_id(): void
+    {
+        $this->setupRequestParams($this->validRequest(['id_client' => '<b>tab</b>']));
+
+        $this->assertNull($this->invokePrivate('validateTheRequest')['id_client']);
     }
 
     #[Test]
@@ -819,6 +850,89 @@ class CommentControllerTest extends AbstractTest
         $this->assertFailsOnUnreachableBroker(
             fn() => $this->invokePrivate('enqueueDeleteCommentMessage', ['1886428338', 'client-test', 1886428330, 7, 1, '1'])
         );
+    }
+
+    #[Test]
+    public function enqueueComment_names_the_tab_by_the_hash_of_its_id(): void
+    {
+        $comment = new CommentStruct();
+        $comment->id = 123;
+        $comment->id_segment = 1;
+        $comment->id_job = 1886428338;
+        $comment->source_page = 1;
+        $comment->full_name = 'John Doe';
+        $comment->message = 'hello';
+        $comment->message_type = 1;
+        $comment->timestamp = time();
+        $comment->create_date = date('Y-m-d H:i:s');
+
+        [$this->controller->fakeQueueHandler, $stomp] = RecordingStatefulStomp::handler();
+
+        $this->invokePrivate('enqueueComment', [$comment, 1886428330, '1886428338', 'client-test']);
+        $sent = $stomp->decodedBodies();
+
+        $this->assertCount(1, $sent);
+        // Node routes a comment to the job room by its type and id_job.
+        $this->assertSame('comment', $sent[0]['_type']);
+        $this->assertSame('1886428338', $sent[0]['data']['id_job']);
+        $payload = $sent[0]['data']['payload'];
+        // The tab tells its own comment apart by the hash; the raw id is its private room's name.
+        $this->assertSame(hash('sha256', 'client-test'), $payload['origin']);
+        $this->assertSame(123, $payload['id']);
+        $this->assertSame('hello', $payload['message']);
+        $this->assertNotContains('client-test', $payload);
+    }
+
+    /**
+     * The comment is saved before it is published: a byte sequence that is not UTF-8 is replaced in
+     * the notification rather than failing a request whose write already happened.
+     */
+    #[Test]
+    public function enqueueComment_publishes_a_message_that_is_not_valid_utf8(): void
+    {
+        $comment = new CommentStruct();
+        $comment->id = 123;
+        $comment->id_segment = 1;
+        $comment->id_job = 1886428338;
+        $comment->source_page = 1;
+        $comment->full_name = 'John Doe';
+        $comment->message = "caf\xE9";
+        $comment->message_type = 1;
+        $comment->timestamp = time();
+        $comment->create_date = date('Y-m-d H:i:s');
+
+        [$this->controller->fakeQueueHandler, $stomp] = RecordingStatefulStomp::handler();
+
+        $this->invokePrivate('enqueueComment', [$comment, 1886428330, '1886428338', 'client-test']);
+
+        $this->assertSame("caf\u{FFFD}", $stomp->decodedBodies()[0]['data']['payload']['message']);
+    }
+
+    #[Test]
+    public function enqueueDeleteCommentMessage_names_the_tab_by_the_hash_of_its_id(): void
+    {
+        [$this->controller->fakeQueueHandler, $stomp] = RecordingStatefulStomp::handler();
+
+        $this->invokePrivate('enqueueDeleteCommentMessage', ['1886428338', 'client-test', 1886428330, 7, 1, '1']);
+        $sent = $stomp->decodedBodies();
+
+        $this->assertCount(1, $sent);
+        $this->assertSame('comment', $sent[0]['_type']);
+        $this->assertSame('1886428338', $sent[0]['data']['id_job']);
+        $this->assertSame(
+            ['message_type' => '2', 'id' => 7, 'id_segment' => 1, 'source_page' => 1, 'origin' => hash('sha256', 'client-test')],
+            $sent[0]['data']['payload'],
+        );
+    }
+
+    #[Test]
+    public function enqueueDeleteCommentMessage_without_a_tab_id_has_no_origin(): void
+    {
+        [$this->controller->fakeQueueHandler, $stomp] = RecordingStatefulStomp::handler();
+
+        $this->invokePrivate('enqueueDeleteCommentMessage', ['1886428338', null, 1886428330, 7, 1, '1']);
+
+        $this->assertNull($stomp->decodedBodies()[0]['data']['payload']['origin']);
     }
 
     #[Test]

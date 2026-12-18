@@ -35,10 +35,19 @@ final class BulkActionCompletedMessage
      * @param array<int|string> $segmentIds the segments actually written, which may be none
      * @param string|null $status the status the segments were set to, when the action sets one
      * @param string|null $idClient the browser tab that started the action, when it is known
+     * @param string|null $requestId the id the tab gave the request: a large bulk action is sent
+     *                               as several requests, and this tells the tab which one finished
      *
      * @return array{_type: string, data: array{id_job: int|null, payload: array<string, mixed>}}
      */
-    public static function build(JobStruct $chunk, string $action, array $segmentIds, ?string $status = null, ?string $idClient = null): array
+    public static function build(
+        JobStruct $chunk,
+        string $action,
+        array $segmentIds,
+        ?string $status = null,
+        ?string $idClient = null,
+        ?string $requestId = null,
+    ): array
     {
         return [
             '_type' => self::TYPE,
@@ -50,6 +59,7 @@ final class BulkActionCompletedMessage
                     'job_first_segment' => $chunk->job_first_segment,
                     'job_last_segment' => $chunk->job_last_segment,
                     'origin' => ClientOrigin::fromClientId($idClient),
+                    'request_id' => $requestId,
                     'segment_ids' => array_values(array_map('intval', $segmentIds)),
                     'status' => $status,
                 ],

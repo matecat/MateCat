@@ -21,5 +21,10 @@ passcode = passcode
 file = ../log/server-%DATE%.log
 level = debug
 
+[auth]
+; Join sockets to the bare job and project ids the browser sends, unverified. Keep it on until the
+; editor sends the job password with its socket token, then turn it off.
+allow_unverified_rooms = true
+
 [cors]
 allowedOrigins[] = *

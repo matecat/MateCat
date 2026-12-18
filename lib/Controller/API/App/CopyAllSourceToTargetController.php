@@ -5,7 +5,7 @@ namespace Controller\API\App;
 use Controller\Abstracts\KleinController;
 use Controller\API\Commons\Validators\ChunkPasswordValidator;
 use Controller\API\Commons\Validators\LoginValidator;
-use Controller\Traits\PublishesBulkActionCompletedTrait;
+use Controller\Traits\PublishesSocketNotificationsTrait;
 use DomainException;
 use Exception;
 use Model\FeaturesBase\FeatureCodes;
@@ -28,7 +28,7 @@ use Utils\Constants\TranslationStatus;
 
 class CopyAllSourceToTargetController extends KleinController
 {
-    use PublishesBulkActionCompletedTrait;
+    use PublishesSocketNotificationsTrait;
 
     private JobStruct $chunk;
 
@@ -54,7 +54,7 @@ class CopyAllSourceToTargetController extends KleinController
         ['response' => $data, 'segment_ids' => $segmentIds] = $this->saveEventsAndUpdateTranslations($this->chunk);
 
         // After the scope has committed: a tab told before the commit would reload the old rows.
-        $this->publishBulkActionCompleted($this->chunk, BulkActionCompletedMessage::ACTION_COPY_SOURCE_TO_TARGET, $segmentIds);
+        $this->publishBulkWrite($this->chunk, BulkActionCompletedMessage::ACTION_COPY_SOURCE_TO_TARGET, $segmentIds);
 
         $this->response->json($data);
     }

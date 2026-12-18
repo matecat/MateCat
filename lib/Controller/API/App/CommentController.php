@@ -3,11 +3,13 @@
 namespace Controller\API\App;
 
 use Controller\Abstracts\KleinController;
+use Controller\API\Commons\SocketRequestContext;
 use Controller\API\Commons\Validators\ChunkPasswordValidator;
 use Controller\API\Commons\Validators\LoginValidator;
 use Controller\Traits\ChunkNotFoundHandlerTrait;
 use DomainException;
 use Exception;
+use JsonException;
 use InvalidArgumentException;
 use Model\Comments\BaseCommentStruct;
 use Model\Comments\CommentDao;
@@ -31,6 +33,7 @@ use Utils\Email\CommentEmail;
 use Utils\Email\CommentMentionEmail;
 use Utils\Email\CommentResolveEmail;
 use Utils\Constants\SourcePages;
+use Utils\ActiveMQ\ClientOrigin;
 use Utils\Registry\AppConfig;
 use Utils\Url\JobUrlBuilder;
 use Utils\Validation\UserSuppliedName;
@@ -256,7 +259,7 @@ class CommentController extends KleinController
      */
     private function validateTheRequest(): array
     {
-        $id_client = filter_var($this->request->param('id_client'), FILTER_SANITIZE_SPECIAL_CHARS);
+        $id_client = SocketRequestContext::clientId($this->request, SocketRequestContext::LEGACY_ID_CLIENT_PARAM);
         // Stored as typed in `comments`.`full_name` and escaped by each output — the comment emails
         // print it, and those escape and defang every value they are given. It had no length cap
         // against a varchar(100) column.
@@ -466,25 +469,27 @@ class CommentController extends KleinController
      * @param CommentStruct $comment
      * @param int $id_project
      * @param string $id_job
-     * @param string $id_client
+     * @param string|null $id_client
      *
      * @return void
      * @throws ReflectionException
      * @throws DomainException
      * @throws Exception
      * @throws \Stomp\Exception\ConnectionException
+     * @throws JsonException
      */
-    private function enqueueComment(CommentStruct $comment, int $id_project, string $id_job, string $id_client): void
+    private function enqueueComment(CommentStruct $comment, int $id_project, string $id_job, ?string $id_client): void
     {
-        $message = (string)json_encode([
+        $message = json_encode([
             '_type' => 'comment',
             'data' => [
                 'id_job' => $id_job,
                 'passwords' => $this->getProjectPasswords($id_project),
                 'id_client' => $id_client,
-                'payload' => $comment
+                // The hash, never the id: the id names the tab's private room (see ClientOrigin).
+                'payload' => $comment->jsonSerialize() + ['origin' => ClientOrigin::fromClientId($id_client)],
             ]
-        ]);
+        ], JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR);
 
         $queueHandler = $this->getQueueHandler();
         $queueHandler->publishToNodeJsClients(AppConfig::$SOCKET_NOTIFICATIONS_QUEUE_NAME, new Message($message));
@@ -527,7 +532,7 @@ class CommentController extends KleinController
 
     /**
      * @param string $id_job
-     * @param string $id_client
+     * @param string|null $id_client
      * @param int $id_project
      * @param int $id
      * @param int $idSegment
@@ -537,16 +542,17 @@ class CommentController extends KleinController
      * @throws DomainException
      * @throws Exception
      * @throws \Stomp\Exception\ConnectionException
+     * @throws JsonException
      */
     private function enqueueDeleteCommentMessage(
         string $id_job,
-        string $id_client,
+        ?string $id_client,
         int $id_project,
         int $id,
         int $idSegment,
         int $sourcePage
     ): void {
-        $message = (string)json_encode([
+        $message = json_encode([
             '_type' => 'comment',
             'data' => [
                 'id_job' => $id_job,
@@ -557,9 +563,10 @@ class CommentController extends KleinController
                     'id' => (int)$id,
                     'id_segment' => $idSegment,
                     'source_page' => $sourcePage,
+                    'origin' => ClientOrigin::fromClientId($id_client),
                 ]
             ]
-        ]);
+        ], JSON_THROW_ON_ERROR);
 
         $queueHandler = $this->getQueueHandler();
         $queueHandler->publishToNodeJsClients(AppConfig::$SOCKET_NOTIFICATIONS_QUEUE_NAME, new Message($message));
