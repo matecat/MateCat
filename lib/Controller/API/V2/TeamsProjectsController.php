@@ -48,7 +48,7 @@ class TeamsProjectsController extends KleinController
      */
     public function update(): void
     {
-        $this->_appendSingleProjectTeamValidators()->validateRequest();
+        $this->_appendSingleProjectTeamValidators($this->request->param('id_project'))->validateRequest();
 
         $acceptedFields = ['id_assignee', 'name', 'id_team'];
 
@@ -75,14 +75,16 @@ class TeamsProjectsController extends KleinController
     }
 
     /**
+     * @param mixed $idProject the project id from the request
+     *
      * @return $this
      * @throws ReflectionException
      * @throws Exception
      * @throws TypeError
      */
-    protected function _appendSingleProjectTeamValidators(): TeamsProjectsController
+    protected function _appendSingleProjectTeamValidators(mixed $idProject): TeamsProjectsController
     {
-        $this->project = (new ProjectDao($this->getDatabase()))->findById($this->request->param('id_project')) ?? throw new NotFoundException(); //check login and auth before request the project info
+        $this->project = (new ProjectDao($this->getDatabase()))->findById($idProject) ?? throw new NotFoundException(); //check login and auth before request the project info
         $this->appendValidator((new TeamProjectValidator($this))->setProject($this->project));
         $this->appendValidator((new ProjectExistsInTeamValidator($this))->setProject($this->project));
 
@@ -90,12 +92,23 @@ class TeamsProjectsController extends KleinController
     }
 
     /**
+     * GET /teams/[i:id_team]/projects/[:project]: one route for both lookups, so that no request
+     * matches two routes. A value made of digits only is a project id, any other value a project name.
+     *
      * @throws ReflectionException
      * @throws Throwable
      */
-    public function get(): void
+    public function getByIdOrName(): void
     {
-        $this->_appendSingleProjectTeamValidators()->validateRequest();
+        $project = (string)$this->request->param('project');
+
+        if (!ctype_digit($project)) {
+            $this->getByName($project);
+
+            return;
+        }
+
+        $this->_appendSingleProjectTeamValidators($project)->validateRequest();
         $formatted = new Project($this->getDatabase());
         $this->response->json(['project' => $formatted->renderItem($this->project)]);
     }
@@ -107,11 +120,10 @@ class TeamsProjectsController extends KleinController
      * @throws Exception
      * @throws TypeError
      */
-    public function getByName(): void
+    private function getByName(string $search_in_pname): void
     {
         $start = 0;
         $step = 25;
-        $search_in_pname = $this->request->param('project_name');
         $search_source = null;
         $search_target = null;
         $search_status = "active";
