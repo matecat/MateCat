@@ -15,6 +15,18 @@ set -euo pipefail
 
 stryker="$(dirname "${BASH_SOURCE[0]}")/../../node_modules/.bin/stryker"
 
+# The incremental report this run reads: incrementalFile of stryker.config.mjs, unless the
+# arguments of `stryker run` set another one.
+incremental_file="$(dirname "${BASH_SOURCE[0]}")/../../tmp/stryker/incremental.json"
+previous=""
+for arg in "$@"; do
+    case "$arg" in
+        --incrementalFile=*) incremental_file="${arg#*=}" ;;
+        *) if [[ "$previous" == --incrementalFile ]]; then incremental_file="$arg"; fi ;;
+    esac
+    previous="$arg"
+done
+
 shard_index=1
 shard_count=1
 if [[ -n "${STRYKER_SHARD:-}" ]]; then
@@ -98,8 +110,7 @@ while (($# > 0)); do
             exit 0
         fi
         # StrykerJS would report the out-of-scope mutants of the incremental report as tested.
-        node "$(dirname "${BASH_SOURCE[0]}")/prune-incremental.mjs" \
-            "$(dirname "${BASH_SOURCE[0]}")/../../tmp/stryker/incremental.json" "$kept"
+        node "$(dirname "${BASH_SOURCE[0]}")/prune-incremental.mjs" "$incremental_file" "$kept"
         args+=(--mutate "$kept")
         shift 2
         continue
