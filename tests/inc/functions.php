@@ -91,9 +91,17 @@ function disableAmqWorkerClientHelper(): void
     );
 }
 
-function route()
+/**
+ * Test version of the route() helper of router.php: it registers the route on the global $klein with
+ * an empty callback, named after the [class, method] handler. The controller wrapper of router.php is
+ * not loaded in tests. RouteOverlapTest reads the routes this way.
+ *
+ * @param array{0: class-string, 1: string} $callback
+ */
+function route(string $path, string $method, array $callback): void
 {
-    // fake function for router command in Matecat
+    global $klein;
+    $klein->respond($method, $path, static fn() => null)->setName(ltrim($callback[0], '\\') . '::' . $callback[1]);
 }
 
 /**
