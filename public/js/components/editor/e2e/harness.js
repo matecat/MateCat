@@ -18,6 +18,8 @@ import {
 } from '../core/layers'
 import {layerHover} from '../core/layerHover'
 import {chipTokens, setTagState} from '../core/tags'
+import {specialCharMark} from '../../../utils/segmentText/specialChars'
+import {placeMarkTooltipOnHover} from '../../../utils/segmentText/markTooltip'
 
 const params = new URLSearchParams(location.search)
 const segment = SEGMENTS[params.get('seg') || 'basic']
@@ -126,6 +128,8 @@ window.__editor = {
   source,
   target,
   tokenize,
+  specialCharMark,
+  markTooltipOnHover: placeMarkTooltipOnHover,
   /** Puts the caret of a pane at a document position (pane: 'source' | 'target'). */
   caret(pane, pos) {
     const editor = pane === 'source' ? source : target
