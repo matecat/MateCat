@@ -6,7 +6,6 @@ use Matecat\TestHelpers\AbstractTest;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionMethod;
-use ReflectionProperty;
 use Utils\Registry\AppConfig;
 
 class TranslatedChangeRatesFetcherTest extends AbstractTest
@@ -55,7 +54,7 @@ class TranslatedChangeRatesFetcherTest extends AbstractTest
 
         $fetcher->fetchChangeRates();
 
-        self::assertFalse((new ReflectionProperty(ChangeRatesFetcher::class, 'changeRates'))->isInitialized($fetcher));
+        self::assertSame('', $fetcher->getChangeRates());
     }
 
     /**
@@ -69,6 +68,8 @@ class TranslatedChangeRatesFetcherTest extends AbstractTest
             'an error of webapi' => ['{"error":"ERR_UTILS_GET_RATES_1","id_transaction":"abc"}'],
             'no rates'           => ['{}'],
             'a rate not a number' => ['{"USD":"1.0711","JPY":"n/a"}'],
+            'a list'             => ['[1.0711, 172.65]'],
+            'not a currency code' => ['{"usd":"1.0711"}'],
         ];
     }
 

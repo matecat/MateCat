@@ -15,7 +15,8 @@ abstract class ChangeRatesFetcher
      * A JSON containing all change rates (with reference to EUR)
      * @var String
      */
-    protected string $changeRates;
+    // empty until a fetch gives the rates
+    protected string $changeRates = '';
 
 
     abstract public function fetchChangeRates(): void;
