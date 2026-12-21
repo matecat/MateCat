@@ -2,6 +2,8 @@
 
 namespace Utils\Currency;
 
+use Utils\Registry\AppConfig;
+
 /**
  * Created by PhpStorm.
  * User: lorenzo
@@ -12,42 +14,54 @@ class TranslatedChangeRatesFetcher extends ChangeRatesFetcher
 {
 
     /**
-     * curl the service and store change rates in an instance variable
+     * Reads the change rates against EUR from the webapi of translated.com, the ones its order page shows, and keeps
+     * them as JSON. EUR is not among them, and the outsource panel divides by it: it is added at 1.
      */
     public function fetchChangeRates(): void
     {
-        $ch = curl_init();
-
-        curl_setopt($ch, CURLOPT_URL, "www.translated.net/hts/matecat-endpoint.php?f=getChangeRates&cid=htsdemo&p=htsdemo5&of=json");
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
-        curl_setopt($ch, CURLOPT_TIMEOUT, 5000);
-
-        $curlResult = curl_exec($ch);
-
-        curl_close($ch);
-
-        if (!is_string($curlResult)) {
+        $body = $this->request(rtrim(AppConfig::$TRANSLATED_WEBAPI_URL, '/') . '/utils/getRates');
+        if ($body === null) {
             return;
         }
 
-        /** @var array<string, mixed>|null $output */
-        $output = json_decode($curlResult, true);
-
         // SAMPLE OUTPUT
         //  {
-        //      "code": 1,
-        //      "EUR": "1",
         //      "USD": "1.1085",
         //      "JPY": "133.38",
-        //      "BGN": "1.9558",
         //      ..... etc .....
         //  }
-        // if everything went fine (code=1), unset the "code" key before returning to the client
-        if (is_array($output) && isset($output["code"]) && $output["code"] == 1) {
-            unset($output["code"]);
-            $this->changeRates = json_encode($output) ?: '';
+        $rates = json_decode($body, true);
+
+        // an error of webapi is an object too: only a map of numeric rates is kept
+        if (!is_array($rates) || $rates === [] || count(array_filter($rates, 'is_numeric')) !== count($rates)) {
+            return;
         }
+
+        $rates['EUR'] ??= '1';
+        $this->changeRates = json_encode($rates) ?: '';
     }
 
-} 
+    /**
+     * The body of a successful answer of $url, null for any failure
+     *
+     * @param non-empty-string $url
+     *
+     * @return string|null
+     */
+    protected function request(string $url): ?string
+    {
+        $ch = curl_init();
+
+        curl_setopt($ch, CURLOPT_URL, $url);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_TIMEOUT, 5);
+
+        $body = curl_exec($ch);
+        $status = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+
+        curl_close($ch);
+
+        return is_string($body) && $status === 200 ? $body : null;
+    }
+
+}
