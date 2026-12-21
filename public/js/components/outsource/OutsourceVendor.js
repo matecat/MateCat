@@ -154,7 +154,8 @@ const OutsourceVendor = ({
       const orderUrl = new URL(orderUrlRef.current)
       orderUrl.searchParams.set('mcq', chunkQuote.get(`${prefix}quote_pid`))
       orderUrl.searchParams.set('k', quoteKey)
-      orderUrl.searchParams.set('back', window.location.href)
+      // the dashboard, not this page: the address of this page carries the password of the project or job
+      orderUrl.searchParams.set('back', `${window.location.origin}/manage`)
       orderUrl.hash = 'step=user-info'
       window.open(orderUrl.toString(), '_blank')
     } else {

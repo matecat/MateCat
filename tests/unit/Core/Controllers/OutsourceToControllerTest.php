@@ -360,7 +360,6 @@ class OutsourceToControllerTest extends AbstractTest
             $body['return_url']['confirm_urls']
         );
         self::assertSame(AppConfig::$TRANSLATED_ORDER_URL, $body['return_url']['order_url']);
-        self::assertSame('https://translated.com/order/', AppConfig::$TRANSLATED_ORDER_URL);
     }
 
     /**

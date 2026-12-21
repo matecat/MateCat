@@ -50,13 +50,18 @@ class OutsourceConfirmationTest extends AbstractTest
 
     public function testRenderIncludesQuoteReviewLink(): void
     {
-        $struct = $this->makeConfirmation();
-        $view   = new OutsourceConfirmation($struct);
-        $result = $view->render();
+        $otsUrl = AppConfig::$TRANSLATED_OTS_URL;
+        AppConfig::$TRANSLATED_OTS_URL = 'https://ots.translated.com/ots';
 
-        $this->assertArrayHasKey('quote_review_link', $result);
-        // the orders of the customer, filtered on the project of the order
-        $this->assertSame('https://ots.translated.com/ots?pid=pid_xyz', $result['quote_review_link']);
+        try {
+            $result = (new OutsourceConfirmation($this->makeConfirmation()))->render();
+
+            $this->assertArrayHasKey('quote_review_link', $result);
+            // the orders of the customer, filtered on the project of the order
+            $this->assertSame('https://ots.translated.com/ots?pid=pid_xyz', $result['quote_review_link']);
+        } finally {
+            AppConfig::$TRANSLATED_OTS_URL = $otsUrl;
+        }
     }
 
     public function testRenderLinksTheCustomerAreaOfTheEnvironment(): void

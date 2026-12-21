@@ -278,7 +278,9 @@ describe('OutsourceVendor', () => {
       expect(url.origin + url.pathname).toBe('https://translated.com/order/')
       expect(url.searchParams.get('mcq')).toBe('9001')
       expect(url.searchParams.get('k')).toBe('key-of-9001')
-      expect(url.searchParams.get('back')).toBe(window.location.href)
+      expect(url.searchParams.get('back')).toBe(
+        `${window.location.origin}/manage`,
+      )
       expect(url.hash).toBe('#step=user-info')
     })
 
@@ -287,7 +289,9 @@ describe('OutsourceVendor', () => {
 
       expect(url.searchParams.get('mcq')).toBe('9002')
       expect(url.searchParams.get('k')).toBe('key-of-9002')
-      expect(url.searchParams.get('back')).toBe(window.location.href)
+      expect(url.searchParams.get('back')).toBe(
+        `${window.location.origin}/manage`,
+      )
     })
 
     test('submits the form of before without the address of the order page', () => {
