@@ -88,11 +88,6 @@ const renderMark = (ch, mark, key) => (
     className={mark.className}
     aria-label={mark.title ?? undefined}
   >
-    {mark.keepsWidth ? (
-      ch
-    ) : (
-      <span className="special-char-mark-char">{ch}</span>
-    )}
     {mark.label && (
       <span
         className="special-char-mark-label"
@@ -102,6 +97,13 @@ const renderMark = (ch, mark, key) => (
     )}
     {mark.shape && (
       <span className={`special-char-mark-${mark.shape}`} aria-hidden="true" />
+    )}
+    {/* the character after the drawing: Firefox does not wrap the line after a space that an absolutely positioned
+        element follows */}
+    {mark.keepsWidth ? (
+      ch
+    ) : (
+      <span className="special-char-mark-char">{ch}</span>
     )}
   </span>
 )

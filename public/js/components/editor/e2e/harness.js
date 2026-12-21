@@ -11,6 +11,7 @@ import '../../../../css/sass/components/segment/SpecialCharMarks.scss'
 import '../../../../css/sass/components/segment/Tag.scss'
 import {setLayer} from '../core/layers'
 import {chipTokens, setTagState} from '../core/tags'
+import {specialCharMark} from '../../../utils/segmentText/specialChars'
 
 const params = new URLSearchParams(location.search)
 const segment = SEGMENTS[params.get('seg') || 'basic']
@@ -68,6 +69,7 @@ window.__editor = {
   source,
   target,
   tokenize,
+  specialCharMark,
   /** Puts the caret of a pane at a document position (pane: 'source' | 'target'). */
   caret(pane, pos) {
     const editor = pane === 'source' ? source : target

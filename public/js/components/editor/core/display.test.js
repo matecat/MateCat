@@ -30,7 +30,7 @@ describe('invisible characters (display only)', () => {
     const mark = editor.view.contentDOM.querySelector('.cm-specialChar')
     expect(mark).toHaveClass('special-char-nbsp')
     // the mark keeps the nbsp width
-    expect(mark.firstChild.nodeValue).toBe('\u00a0')
+    expect(mark.lastChild.nodeValue).toBe('\u00a0')
     // The ° is a child element, never a pseudo-element of the mark: the cattool tooltip owns ::before/::after of
     // every [aria-label] element and hid it (opacity 0 until hover).
     const label = mark.querySelector(':scope > .special-char-mark-label')
@@ -76,7 +76,7 @@ describe('invisible characters (display only)', () => {
       expect(marks[0]).toHaveAttribute('aria-label', title)
       expect(marks[0]).not.toHaveAttribute('title')
       // a space keeps its width by holding itself; a zero-width character is replaced by its mark
-      expect(marks[0].firstChild?.nodeValue ?? '').toBe(keepsWidth ? ch : '')
+      expect(marks[0].lastChild?.nodeValue ?? '').toBe(keepsWidth ? ch : '')
       // the drawing is child elements that hold no text: the mark reads as the character alone, or as nothing
       const parts = [...marks[0].children].map((el) => el.className)
       expect(parts).toEqual(
@@ -191,7 +191,7 @@ describe('spaces (the show whitespace option, display only)', () => {
     const marks = spaceMarks(editor)
     // a run of spaces is one mark per space, not one element for the run
     expect(marks).toHaveLength(2)
-    expect(marks[0].firstChild.nodeValue).toBe(' ')
+    expect(marks[0].lastChild.nodeValue).toBe(' ')
     expect(
       marks[0].querySelector(':scope > .special-char-mark-label').dataset.label,
     ).toBe('·')
