@@ -2,6 +2,7 @@
 
 namespace Matecat\Core\Controllers;
 
+use ArrayObject;
 use Controller\API\App\OutsourceToController;
 use InvalidArgumentException;
 use Klein\Request;
@@ -17,7 +18,6 @@ use Utils\Logger\MatecatLogger;
 use Utils\OutsourceTo\Translated;
 use Utils\Registry\AppConfig;
 use Utils\Session\ArraySessionStore;
-use Utils\Shop\ItemHTSQuoteJob;
 
 /**
  * Testable subclass: empty constructor bypasses Klein DI wiring so properties
@@ -481,16 +481,20 @@ class OutsourceToControllerTest extends AbstractTest
         return json_decode($this->reflector->getProperty('response')->getValue($this->controller)->body(), true);
     }
 
-    private static function keyedQuote(): ItemHTSQuoteJob
+    /**
+     * A quote of a provider that gives keys, as a cart item: an ArrayObject
+     *
+     * @return ArrayObject<string, string>
+     */
+    private static function keyedQuote(): ArrayObject
     {
-        $item = new ItemHTSQuoteJob();
-        $item['id'] = '5901-6decb661a182-0';
-        $item['quote_pid'] = '9001';
-        $item['quote_k'] = 'key-of-9001';
-        $item['r_quote_pid'] = '9002';
-        $item['r_quote_k'] = 'key-of-9002';
-
-        return $item;
+        return new ArrayObject([
+            'id' => '5901-6decb661a182-0',
+            'quote_pid' => '9001',
+            'quote_k' => 'key-of-9001',
+            'r_quote_pid' => '9002',
+            'r_quote_k' => 'key-of-9002',
+        ]);
     }
 
     /**
