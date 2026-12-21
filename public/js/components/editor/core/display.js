@@ -13,6 +13,7 @@ import {
   specialCharMark,
   specialCharsPattern,
 } from '../../../utils/segmentText/specialChars'
+import {placeMarkTooltipOnHover} from '../../../utils/segmentText/markTooltip'
 
 // The marks are drawn by the editor, never by a glyph of the font: a font with no glyph for the character (LSEP in
 // Chrome on macOS) would show nothing. The table and the classes are shared with SegmentView
@@ -35,10 +36,11 @@ const renderSpecial = (showWhitespace) => (code, description, placeholder) => {
   if (mark) {
     el.className = `cm-specialChar ${mark.className}`
     if (mark.title) el.setAttribute('aria-label', mark.title)
-    // a mark that keeps its width holds the character; any other replaces it
-    if (mark.keepsWidth) el.textContent = ch
     if (mark.label) el.append(part('special-char-mark-label', mark.label))
     if (mark.shape) el.append(part(`special-char-mark-${mark.shape}`))
+    // a mark that keeps its width holds the character, after its drawing (Firefox does not wrap the line after a space
+    // that an absolutely positioned element follows); any other mark replaces it
+    if (mark.keepsWidth) el.append(ch)
   } else {
     // bidi and control characters: CodeMirror's own mark
     el.className = 'cm-specialChar'
@@ -146,6 +148,14 @@ const displayTheme = EditorView.baseTheme({
   },
 })
 
+// The tooltip of a mark stays inside the segment list, which clips it (utils/segmentText/markTooltip.js).
+const markTooltips = EditorView.domEventHandlers({
+  mouseover: (event) => {
+    placeMarkTooltipOnHover(event)
+    return false
+  },
+})
+
 // The show whitespace option can change while the editor lives (the user's setting): it sits in a compartment.
 const whitespaceCompartment = new Compartment()
 
@@ -163,4 +173,5 @@ export const displayExtensions = ({showWhitespace = false} = {}) => [
   zeroWidthJoiners,
   lineBreaks,
   displayTheme,
+  markTooltips,
 ]

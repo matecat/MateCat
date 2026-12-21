@@ -8,10 +8,15 @@
 // `keepsWidth`: the mark holds the character itself, so it takes its real width and draws over it; every other mark
 // stands for a character that has no width of its own (or that would break the line).
 
-const space = (title, className, {label = '', shape = ''} = {}) => ({
+// `widen`: the room a narrow space gets on both sides (`small`, `medium`, `large`), so its mark is about 0.4em wide.
+const space = (
+  title,
+  className,
+  {label = '', shape = '', widen = ''} = {},
+) => ({
   label,
   shape,
-  className: `special-char-mark special-char-mark-space ${className}`,
+  className: `special-char-mark special-char-mark-space ${className}${widen ? ` special-char-space-widen-${widen}` : ''}`,
   title,
   keepsWidth: true,
 })
@@ -42,6 +47,7 @@ export const SPECIAL_CHARS = {
   ' ': space('Narrow non-breaking space (U+202F)', 'special-char-narrow-nbsp', {
     label: '°',
     shape: 'bracket',
+    widen: 'medium',
   }),
   ' ': space('En space (U+2002)', 'special-char-typographic-space', {
     shape: 'bracket',
@@ -51,29 +57,36 @@ export const SPECIAL_CHARS = {
   }),
   ' ': space('Three-per-em space (U+2004)', 'special-char-typographic-space', {
     shape: 'bracket',
+    widen: 'small',
   }),
   ' ': space('Four-per-em space (U+2005)', 'special-char-typographic-space', {
     shape: 'bracket',
+    widen: 'small',
   }),
   ' ': space('Six-per-em space (U+2006)', 'special-char-typographic-space', {
     shape: 'bracket',
+    widen: 'medium',
   }),
   ' ': space('Figure space (U+2007)', 'special-char-typographic-space', {
     shape: 'bracket',
+    widen: 'medium',
   }),
   ' ': space('Punctuation space (U+2008)', 'special-char-typographic-space', {
     shape: 'bracket',
+    widen: 'large',
   }),
   ' ': space('Thin space (U+2009)', 'special-char-typographic-space', {
     shape: 'bracket',
+    widen: 'medium',
   }),
   ' ': space('Hair space (U+200A)', 'special-char-typographic-space', {
     shape: 'bracket',
+    widen: 'large',
   }),
   ' ': space(
     'Medium mathematical space (U+205F)',
     'special-char-typographic-space',
-    {shape: 'bracket'},
+    {shape: 'bracket', widen: 'small'},
   ),
   '　': space('Ideographic space (U+3000)', 'special-char-ideographic-space', {
     shape: 'box',
