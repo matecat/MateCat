@@ -1765,16 +1765,16 @@
         },
         {
             "name": "matecat/icu-intl",
-            "version": "v1.1.34",
+            "version": "v1.1.37",
             "source": {
                 "type": "git",
                 "url": "https://github.com/matecat/icu-intl.git",
-                "reference": "bdc1e58b979d586ca99c76f44eb377aafa1df4eb"
+                "reference": "46c4bf6247c9952b6af9a79805bf820d6aae947a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/matecat/icu-intl/zipball/bdc1e58b979d586ca99c76f44eb377aafa1df4eb",
-                "reference": "bdc1e58b979d586ca99c76f44eb377aafa1df4eb",
+                "url": "https://api.github.com/repos/matecat/icu-intl/zipball/46c4bf6247c9952b6af9a79805bf820d6aae947a",
+                "reference": "46c4bf6247c9952b6af9a79805bf820d6aae947a",
                 "shasum": ""
             },
             "require": {
@@ -1812,9 +1812,10 @@
             "description": "A PHP port of ICU4J's MessagePattern parser with locale utilities. Parses ICU MessageFormat patterns into an inspectable AST and provides locale data support for internationalization in PHP.",
             "support": {
                 "issues": "https://github.com/matecat/icu-intl/issues",
-                "source": "https://github.com/matecat/icu-intl/tree/v1.1.34"
+                "source": "https://github.com/matecat/icu-intl/tree/v1.1.37"
             },
-            "time": "2026-12-09T14:06:43+00:00"
+            "time": "2026-12-21T14:40:24+00:00",
+            "published-time": "2026-12-21T15:35:10+00:00"
         },
         {
             "name": "matecat/klein",
