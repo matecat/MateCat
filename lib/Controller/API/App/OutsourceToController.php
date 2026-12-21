@@ -2,6 +2,7 @@
 
 namespace Controller\API\App;
 
+use ArrayObject;
 use Controller\Abstracts\AbstractStatefulKleinController;
 use Controller\API\Commons\Validators\LoginValidator;
 use Exception;
@@ -45,6 +46,7 @@ class OutsourceToController extends AbstractStatefulKleinController
         $fixedDelivery = $request['fixedDelivery'];
         $typeOfService = $request['typeOfService'];
         $jobList = $request['jobList'];
+        $orderPage = $request['orderPage'];
 
         $outsourceTo = $this->getOutsourceService();
         $outsourceTo->setPid($pid)
@@ -80,7 +82,8 @@ class OutsourceToController extends AbstractStatefulKleinController
         $this->response->json([
             'code' => 1,
             'errors' => [],
-            'data' => array_values($outsourceTo->getQuotesResult()),
+            // a panel that cannot open the order page would send the keys of the quotes elsewhere
+            'data' => $orderPage ? array_values($outsourceTo->getQuotesResult()) : self::withoutQuoteKeys(array_values($outsourceTo->getQuotesResult())),
             'return_url' => [
                 'url_ok' => $outsourceTo->getOutsourceLoginUrlOk(),
                 'url_ko' => $outsourceTo->getOutsourceLoginUrlKo(),
@@ -88,6 +91,24 @@ class OutsourceToController extends AbstractStatefulKleinController
                 'order_url' => AppConfig::$TRANSLATED_ORDER_URL,
             ]
         ]);
+    }
+
+    /**
+     * The quotes without the keys that open them on the order page of translated.com
+     */
+    private static function withoutQuoteKeys(mixed $value): mixed
+    {
+        if ($value instanceof ArrayObject) {
+            $value = $value->getArrayCopy();
+        }
+
+        if (!is_array($value)) {
+            return $value;
+        }
+
+        unset($value['quote_k'], $value['r_quote_k']);
+
+        return array_map(self::withoutQuoteKeys(...), $value);
     }
 
     /**
@@ -119,6 +140,7 @@ class OutsourceToController extends AbstractStatefulKleinController
         $timezone = filter_var($this->request->param('timezone'), FILTER_SANITIZE_SPECIAL_CHARS);
         $fixedDelivery = filter_var($this->request->param('fixedDelivery'), FILTER_SANITIZE_NUMBER_INT);
         $typeOfService = filter_var($this->request->param('typeOfService'), FILTER_SANITIZE_SPECIAL_CHARS);
+        $orderPage = filter_var($this->request->param('orderPage'), FILTER_VALIDATE_BOOLEAN);
         $jobList = filter_var($this->request->param('jobs'), FILTER_SANITIZE_SPECIAL_CHARS, ['flags' => FILTER_REQUIRE_ARRAY | FILTER_FLAG_STRIP_LOW | FILTER_FLAG_STRIP_HIGH]);
 
         if (empty($pid)) {
@@ -166,6 +188,7 @@ class OutsourceToController extends AbstractStatefulKleinController
             'fixedDelivery' => $fixedDelivery,
             'typeOfService' => $typeOfService,
             'jobList' => $jobList,
+            'orderPage' => $orderPage,
         ];
     }
 }

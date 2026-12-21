@@ -199,9 +199,11 @@ class AppConfig
     public static bool $ENABLE_OUTSOURCE = true;
 
     /**
-     * The order page of translated.com, where the outsource panel sends the customer to buy a quote of tos-api
+     * The order page of translated.com of this environment, where the outsource panel sends the customer to buy a quote
+     * of tos-api. Empty, the panel keeps the quotes of before: a key of one environment never reaches the order page
+     * of another
      */
-    public static string $TRANSLATED_ORDER_URL = 'https://translated.com/order/';
+    public static string $TRANSLATED_ORDER_URL = '';
 
     /**
      * The customer area of translated.com, where "View status" shows the order

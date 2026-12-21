@@ -17,6 +17,7 @@ use Utils\Logger\MatecatLogger;
 use Utils\OutsourceTo\Translated;
 use Utils\Registry\AppConfig;
 use Utils\Session\ArraySessionStore;
+use Utils\Shop\ItemHTSQuoteJob;
 
 /**
  * Testable subclass: empty constructor bypasses Klein DI wiring so properties
@@ -426,5 +427,100 @@ class OutsourceToControllerTest extends AbstractTest
         );
 
         self::assertSame($replacement, $controller->provider());
+    }
+
+    /**
+     * The answer of outsource() for a provider that gives these quotes
+     *
+     * @param array<string, mixed> $params
+     * @param array<int|string, mixed> $quotes
+     *
+     * @return array<string, mixed>
+     * @throws ReflectionException
+     */
+    private function outsourceAnswer(array $params, array $quotes): array
+    {
+        $this->setRequestParams($params + [
+            'pid'           => '5901',
+            'ppassword'     => '6decb661a182',
+            'currency'      => 'EUR',
+            'timezone'      => 'Europe/Rome',
+            'fixedDelivery' => '0',
+            'typeOfService' => 'premium',
+            'jobs'          => $this->jobsParam(),
+        ]);
+
+        $stub = $this->createStub(Translated::class);
+        foreach (['setPid', 'setPpassword', 'setCurrency', 'setTimezone', 'setJobList', 'setFixedDelivery', 'setTypeOfService', 'setUser', 'setFeatures'] as $setter) {
+            $stub->method($setter)->willReturnSelf();
+        }
+        $stub->method('getQuotesResult')->willReturn($quotes);
+        $stub->method('getOutsourceConfirmUrl')->willReturn([]);
+        $this->controller->outsourceServiceStub = $stub;
+
+        ob_start();
+        try {
+            $this->controller->outsource();
+        } finally {
+            ob_end_clean();
+        }
+
+        return json_decode($this->reflector->getProperty('response')->getValue($this->controller)->body(), true);
+    }
+
+    private static function keyedQuote(): ItemHTSQuoteJob
+    {
+        $item = new ItemHTSQuoteJob();
+        $item['id'] = '5901-6decb661a182-0';
+        $item['quote_pid'] = '9001';
+        $item['quote_k'] = 'key-of-9001';
+        $item['r_quote_pid'] = '9002';
+        $item['r_quote_k'] = 'key-of-9002';
+
+        return $item;
+    }
+
+    /**
+     * @throws ReflectionException
+     */
+    #[Test]
+    public function validate_the_request_reads_whether_the_panel_opens_the_order_page(): void
+    {
+        $this->setRequestParams(['pid' => '5901', 'ppassword' => '6decb661a182', 'jobs' => $this->jobsParam()]);
+        self::assertFalse($this->callValidateTheRequest()['orderPage']);
+
+        $this->setRequestParams(['pid' => '5901', 'ppassword' => '6decb661a182', 'jobs' => $this->jobsParam(), 'orderPage' => '1']);
+        self::assertTrue($this->callValidateTheRequest()['orderPage']);
+    }
+
+    /**
+     * @throws ReflectionException
+     */
+    #[Test]
+    public function outsource_gives_the_keys_of_the_quotes_to_a_panel_that_opens_the_order_page(): void
+    {
+        // the provider keys its quotes by chunk: the panel reads a list
+        $quote = $this->outsourceAnswer(['orderPage' => '1'], ['5901-6decb661a182' => [self::keyedQuote()]])['data'][0][0];
+
+        self::assertSame('9001', $quote['quote_pid']);
+        self::assertSame('key-of-9001', $quote['quote_k']);
+        self::assertSame('key-of-9002', $quote['r_quote_k']);
+    }
+
+    /**
+     * An older panel, still open in a tab, would send the keys through the form of before and the analytics event
+     *
+     * @throws ReflectionException
+     */
+    #[Test]
+    public function outsource_keeps_the_keys_of_the_quotes_from_an_older_panel(): void
+    {
+        $data = $this->outsourceAnswer([], [[self::keyedQuote()], ['id' => '5902-x', 'quote_k' => 'key-of-a-plain-quote']])['data'];
+
+        self::assertSame('9001', $data[0][0]['quote_pid']);
+        self::assertSame('9002', $data[0][0]['r_quote_pid']);
+        self::assertArrayNotHasKey('quote_k', $data[0][0]);
+        self::assertArrayNotHasKey('r_quote_k', $data[0][0]);
+        self::assertSame(['id' => '5902-x'], $data[1]);
     }
 }

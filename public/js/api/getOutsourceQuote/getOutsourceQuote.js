@@ -31,6 +31,8 @@ export const getOutsourceQuote = async (
     fixedDelivery: fixedDelivery,
     typeOfService: typeOfService,
     timezone: timezone,
+    // this panel opens the order page, so it gets the keys of the quotes
+    orderPage: 1,
     jobs: [
       {
         jid: jid,
