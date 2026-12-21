@@ -32,8 +32,8 @@ class TranslatedChangeRatesFetcher extends ChangeRatesFetcher
         //  }
         $rates = json_decode($body, true);
 
-        // an error of webapi is an object too: only a map of currency codes to numeric rates is kept
-        $isRate = fn(mixed $rate, int|string $currency): bool => is_string($currency) && preg_match('/^[A-Z]{3}$/', $currency) === 1 && is_numeric($rate);
+        // an error of webapi is an object too: only a map of currency codes to positive rates is kept
+        $isRate = fn(mixed $rate, int|string $currency): bool => is_string($currency) && preg_match('/\A[A-Z]{3}\z/', $currency) === 1 && is_numeric($rate) && $rate > 0;
         if (!is_array($rates) || $rates === [] || count(array_filter($rates, $isRate, ARRAY_FILTER_USE_BOTH)) !== count($rates)) {
             return;
         }

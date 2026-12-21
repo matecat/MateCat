@@ -70,6 +70,9 @@ class TranslatedChangeRatesFetcherTest extends AbstractTest
             'a rate not a number' => ['{"USD":"1.0711","JPY":"n/a"}'],
             'a list'             => ['[1.0711, 172.65]'],
             'not a currency code' => ['{"usd":"1.0711"}'],
+            'a code with a newline' => ['{"USD\\n":"1.0711"}'],
+            'a zero rate'        => ['{"USD":"0"}'],
+            'a negative rate'    => ['{"USD":"-1.0711"}'],
         ];
     }
 
