@@ -204,6 +204,11 @@ class AppConfig
     public static string $TRANSLATED_ORDER_URL = 'https://translated.com/order/';
 
     /**
+     * The customer area of translated.com, where "View status" shows the order
+     */
+    public static string $TRANSLATED_OTS_URL = 'https://ots.translated.com/ots';
+
+    /**
      * Lets search engines index the pages meant to be found (home, sign-in, file converter) on this
      * installation. Off by default: a staging copy or a self-hosted install answers
      * `X-Robots-Tag: noindex, nofollow` on every page. Example: `ALLOW_SEARCH_INDEXING = true` in

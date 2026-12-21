@@ -31,4 +31,12 @@ abstract class ConfirmationStruct extends AbstractDaoSilentStruct implements IDa
     public float $price = 0.00;
     public ?string $quote_pid = null;
 
+    /**
+     * Where the customer follows the order
+     */
+    public function getReviewOrderLink(): string
+    {
+        return static::REVIEW_ORDER_LINK . $this->quote_pid;
+    }
+
 }

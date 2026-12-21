@@ -5,6 +5,7 @@ namespace Matecat\Core\View\API\App\Json;
 use Matecat\TestHelpers\AbstractTest;
 use Model\Outsource\TranslatedConfirmationStruct;
 use PHPUnit\Framework\Attributes\CoversClass;
+use Utils\Registry\AppConfig;
 use View\API\App\Json\OutsourceConfirmation;
 
 #[CoversClass(OutsourceConfirmation::class)]
@@ -54,8 +55,22 @@ class OutsourceConfirmationTest extends AbstractTest
         $result = $view->render();
 
         $this->assertArrayHasKey('quote_review_link', $result);
-        // the orders of the customer, not a page of the order
-        $this->assertSame('https://ots.translated.com/ots', $result['quote_review_link']);
+        // the orders of the customer, filtered on the project of the order
+        $this->assertSame('https://ots.translated.com/ots?pid=pid_xyz', $result['quote_review_link']);
+    }
+
+    public function testRenderLinksTheCustomerAreaOfTheEnvironment(): void
+    {
+        $otsUrl = AppConfig::$TRANSLATED_OTS_URL;
+        AppConfig::$TRANSLATED_OTS_URL = 'https://ots.staging.translated.com/ots';
+
+        try {
+            $result = (new OutsourceConfirmation($this->makeConfirmation()))->render();
+
+            $this->assertSame('https://ots.staging.translated.com/ots?pid=pid_xyz', $result['quote_review_link']);
+        } finally {
+            AppConfig::$TRANSLATED_OTS_URL = $otsUrl;
+        }
     }
 
     public function testRenderDoesNotContainId(): void
