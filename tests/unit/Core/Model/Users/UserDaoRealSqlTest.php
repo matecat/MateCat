@@ -277,6 +277,111 @@ class UserDaoRealSqlTest extends AbstractTest
         $this->assertSame('Renamed', $reloaded->first_name);
     }
 
+    /**
+     * Signup and OAuth create their user through insertStruct(): a new account has no
+     * communication email, and the login email is used until the user sets one.
+     */
+    public function testInsertStructLeavesCommunicationEmailNull(): void
+    {
+        $struct = new UserStruct();
+        $struct->email = 'rsq_ce_insert_' . bin2hex(random_bytes(6)) . '@example.test';
+        $struct->first_name = 'Signup';
+        $struct->last_name = 'Path';
+        $struct->create_date = date('Y-m-d H:i:s');
+
+        $uid = $this->dao->insertStruct($struct);
+        $this->fixtures->trackExisting('users', ['uid' => (int)$uid]);
+
+        $this->flushDaoCache();
+        $reloaded = $this->dao->getByUid((int)$uid);
+        $this->assertNull($reloaded->communication_email);
+        $this->assertSame($struct->email, $reloaded->getCommunicationEmail());
+    }
+
+    public function testUpdateCommunicationEmailPersistsTheNewAddress(): void
+    {
+        $made = $this->fixtures->makeUser(['communication_email' => 'old@example.test']);
+
+        $updated = $this->dao->updateCommunicationEmail($made['uid'], 'new@example.test');
+
+        $this->assertSame('new@example.test', $updated->communication_email);
+        $this->flushDaoCache();
+        $this->assertSame('new@example.test', $this->dao->getByUid($made['uid'])->communication_email);
+    }
+
+    public function testUpdateCommunicationEmailWithNullClearsIt(): void
+    {
+        $made = $this->fixtures->makeUser(['communication_email' => 'old@example.test']);
+
+        $updated = $this->dao->updateCommunicationEmail($made['uid'], null);
+
+        $this->assertNull($updated->communication_email);
+        $this->flushDaoCache();
+        $this->assertNull($this->dao->getByUid($made['uid'])->communication_email);
+    }
+
+    public function testUpdateCommunicationEmailLeavesTheOtherColumnsAlone(): void
+    {
+        $made = $this->fixtures->makeUser(['first_name' => 'Keep', 'last_name' => 'Me']);
+        $before = $this->dao->getByUid($made['uid']);
+
+        $after = $this->dao->updateCommunicationEmail($made['uid'], 'other@example.test');
+
+        $this->assertSame($before->email, $after->email);
+        $this->assertSame('Keep', $after->first_name);
+        $this->assertSame('Me', $after->last_name);
+        $this->assertSame($before->pass, $after->pass);
+        $this->assertSame($before->salt, $after->salt);
+        $this->assertSame($before->create_date, $after->create_date);
+    }
+
+    public function testUpdateCommunicationEmailOnAMissingUserThrows(): void
+    {
+        $this->expectException(\Exception::class);
+        $this->expectExceptionMessage('Unable to reload updated user');
+
+        $this->dao->updateCommunicationEmail(PHP_INT_MAX, 'x@example.test');
+    }
+
+    /**
+     * A reader holding the row in cache must see the new address straight away: the update
+     * evicts the uid and email entries.
+     */
+    public function testUpdateCommunicationEmailEvictsCachedReads(): void
+    {
+        $made = $this->fixtures->makeUser(['communication_email' => 'old@example.test']);
+
+        $cachedDao = (new UserDao($this->realSqlDb()))->setCacheTTL(3600);
+        $this->assertSame('old@example.test', $cachedDao->getByUid($made['uid'])->communication_email);
+        $this->assertSame('old@example.test', $cachedDao->getByEmail($made['email'])->communication_email);
+
+        $this->dao->updateCommunicationEmail($made['uid'], 'fresh@example.test');
+
+        $this->assertSame('fresh@example.test', $cachedDao->getByUid($made['uid'])->communication_email);
+        $this->assertSame('fresh@example.test', $cachedDao->getByEmail($made['email'])->communication_email);
+    }
+
+    /**
+     * updateUser() rewrites the whole row from the struct it is given; it must not reach the
+     * communication address, or a caller holding a struct without it would null the column.
+     */
+    public function testUpdateUserDoesNotClobberCommunicationEmail(): void
+    {
+        $made = $this->fixtures->makeUser(['communication_email' => 'kept@example.test']);
+
+        $obj = new UserStruct();
+        $obj->uid = $made['uid'];
+        $obj->email = $made['email'];
+        $obj->create_date = date('Y-m-d H:i:s');
+        $obj->first_name = 'Renamed';
+        $obj->last_name = 'Person';
+        $obj->communication_email = null;
+
+        $updated = $this->dao->updateUser($obj);
+
+        $this->assertSame('kept@example.test', $updated->communication_email);
+    }
+
     public function testDeleteRemovesRowAndReturnsCount(): void
     {
         $made = $this->fixtures->makeUser();

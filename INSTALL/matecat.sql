@@ -1301,6 +1301,7 @@ CREATE TABLE `users` (
   `new_pass` varchar(255) DEFAULT NULL,
   `confirmation_token` varchar(255) DEFAULT NULL,
   `confirmation_token_created_at` timestamp NULL DEFAULT NULL,
+  `communication_email` varchar(255) DEFAULT NULL,
   PRIMARY KEY (`uid`),
   UNIQUE KEY `email` (`email`) USING BTREE,
   UNIQUE KEY `confirmation_token` (`confirmation_token`) USING BTREE

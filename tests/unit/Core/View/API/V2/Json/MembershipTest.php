@@ -58,6 +58,22 @@ class MembershipTest extends AbstractTest
         $this->assertSame(0, $result['projects']);
     }
 
+    public function testRenderItemKeepsTheMembersCommunicationEmailPrivate(): void
+    {
+        $membership = $this->makeMembership();
+        $member = new UserStruct();
+        $member->uid = 100;
+        $member->email = 'member@example.com';
+        $member->first_name = 'Team';
+        $member->last_name = 'Mate';
+        $member->communication_email = 'private@example.com';
+        $membership->setUser($member);
+        $view = new Membership([$membership], $this->makeUserDao());
+
+        $this->assertArrayNotHasKey('communication_email', $view->renderItem($membership)['user']);
+        $this->assertStringNotContainsString('private@example.com', (string)json_encode($view->render()));
+    }
+
     public function testRenderItemIncludesUserMetadataWhenPresent(): void
     {
         $membership = $this->makeMembership();
