@@ -301,7 +301,7 @@ test.describe('keys', () => {
     expect(await value(page)).toBe(target)
   })
 
-  test('the whitespace option turns on and off in a live editor: one blue mark per space, as wide as the space', async ({
+  test('the whitespace option turns on and off in a live editor: one blue mark per space, with room for its dot', async ({
     page,
   }) => {
     await open(page)
@@ -326,11 +326,15 @@ test.describe('keys', () => {
         color: label.color,
         width: el.getBoundingClientRect().width,
         plain: ctx.measureText(' ').width,
+        fontSize: parseFloat(getComputedStyle(el).fontSize),
       }
     })
     expect(drawn.glyph).toBe('"·"')
     expect(drawn.color).toBe('rgb(0, 153, 204)')
-    expect(Math.abs(drawn.width - drawn.plain)).toBeLessThan(0.5)
+    // the space plus 0.1em of room on each side (SpecialCharMarks.scss), so the dot can be seen
+    expect(
+      Math.abs(drawn.width - (drawn.plain + drawn.fontSize * 0.2)),
+    ).toBeLessThan(0.5)
 
     await page.evaluate(() => window.__editor.target.setShowWhitespace(false))
     await expect(marks).toHaveCount(0)
