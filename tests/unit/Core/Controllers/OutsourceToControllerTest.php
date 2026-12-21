@@ -32,7 +32,7 @@ class TestableOutsourceToController extends OutsourceToController
     {
     }
 
-    protected function getOutsourceService(): Translated
+    protected function getOutsourceService(bool $orderPage): Translated
     {
         /** @var Translated $stub */
         $stub = $this->outsourceServiceStub;
@@ -50,9 +50,9 @@ class ProviderOutsourceToController extends OutsourceToController
     {
     }
 
-    public function provider(): Translated
+    public function provider(bool $orderPage = true): Translated
     {
-        return $this->getOutsourceService();
+        return $this->getOutsourceService($orderPage);
     }
 }
 
@@ -405,6 +405,19 @@ class OutsourceToControllerTest extends AbstractTest
         [$controller] = $this->providerController($featureSet);
 
         self::assertSame(Translated::class, $controller->provider()::class);
+    }
+
+    /**
+     * @throws ReflectionException
+     */
+    #[Test]
+    public function outsource_service_of_an_older_panel_is_the_translated_provider_whatever_the_features(): void
+    {
+        $featureSet = $this->createMock(FeatureSet::class);
+        $featureSet->expects($this->never())->method('dispatch');
+        [$controller] = $this->providerController($featureSet);
+
+        self::assertSame(Translated::class, $controller->provider(false)::class);
     }
 
     /**

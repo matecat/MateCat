@@ -48,7 +48,7 @@ class OutsourceToController extends AbstractStatefulKleinController
         $jobList = $request['jobList'];
         $orderPage = $request['orderPage'];
 
-        $outsourceTo = $this->getOutsourceService();
+        $outsourceTo = $this->getOutsourceService($orderPage);
         $outsourceTo->setPid($pid)
             ->setPpassword($ppassword)
             ->setCurrency($currency)
@@ -115,13 +115,18 @@ class OutsourceToController extends AbstractStatefulKleinController
      * Testability/extension seam: isolates the external quote-service construction so tests can
      * inject a stub returning canned quote data instead of firing a live outbound HTTP call.
      *
-     * A plugin may replace the provider through the outsourceProvider hook.
+     * A plugin may replace the provider through the outsourceProvider hook, for a panel that opens the order page: an
+     * older panel, still open in a tab, gets the quotes it can buy.
      *
      * @throws Exception
      */
-    protected function getOutsourceService(): Translated
+    protected function getOutsourceService(bool $orderPage): Translated
     {
         $session = $this->sessionStore();
+        if (!$orderPage) {
+            return new Translated($session);
+        }
+
         $event = new OutsourceProviderEvent(new Translated($session), $session);
         $this->featureSet->dispatch($event);
 
