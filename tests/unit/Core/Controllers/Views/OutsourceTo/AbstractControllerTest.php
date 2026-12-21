@@ -273,13 +273,16 @@ class AbstractControllerTest extends AbstractTest
     // ─── renderView(): confirm token for the review page (regression: field was dropped) ──
 
     private ?string $savedAuthSecret = null;
+    private string $savedBuildNumber = '';
 
     protected function setUp(): void
     {
         parent::setUp();
         $prop = new ReflectionProperty(AppConfig::class, 'AUTHSECRET');
         $this->savedAuthSecret = $prop->isInitialized() ? AppConfig::$AUTHSECRET : null;
+        $this->savedBuildNumber = AppConfig::$BUILD_NUMBER;
         AppConfig::$AUTHSECRET = 'test-outsource-secret';
+        AppConfig::$BUILD_NUMBER = '5.0.18';
     }
 
     protected function tearDown(): void
@@ -287,7 +290,74 @@ class AbstractControllerTest extends AbstractTest
         if ($this->savedAuthSecret !== null) {
             AppConfig::$AUTHSECRET = $this->savedAuthSecret;
         }
+        AppConfig::$BUILD_NUMBER = $this->savedBuildNumber;
         parent::tearDown();
+    }
+
+    #[Test]
+    public function renderView_passes_the_cart_item_and_review_page_to_the_view(): void
+    {
+        $itemData = [
+            'id'            => '42-abc123def456-1',
+            'currency'      => 'EUR',
+            'quote_pid'     => '1008314361',
+            'price'         => '99.00',
+            'typeOfService' => 'professional',
+            'delivery'      => '2026-07-01T12:00:00Z',
+        ];
+        $ctrl = $this->renderSuccessPage($itemData);
+
+        $this->assertSame('tok123', $ctrl->viewParams['tokenAuth']);
+        $this->assertSame('https://example.com/review', $ctrl->viewParams['redirect_url']);
+        $this->assertSame('42-abc123def456-1', $ctrl->viewParams['data_key']);
+    }
+
+    #[Test]
+    public function renderView_confirm_token_is_issued_by_this_build_for_twenty_minutes(): void
+    {
+        $jwt = $this->renderAndReadConfirmToken([
+            'id'            => '42-abc123def456-1',
+            'currency'      => 'EUR',
+            'quote_pid'     => '1008314361',
+            'price'         => '99.00',
+            'typeOfService' => 'professional',
+            'delivery'      => '2026-07-01T12:00:00Z',
+        ]);
+
+        $this->assertSame('Matecat-Cattool/v5.0.18', $jwt['iss']);
+        $this->assertSame(20 * 60, $jwt['exp'] - $jwt['iat']);
+    }
+
+    #[Test]
+    public function renderView_confirm_token_counts_a_non_numeric_price_as_zero(): void
+    {
+        $payload = $this->renderAndReadConfirmPayload([
+            'id'            => '42-abc123def456-1',
+            'currency'      => 'EUR',
+            'quote_pid'     => '1008314361',
+            'price'         => 'n/a',
+            'r_price'       => 'n/a',
+            'typeOfService' => 'premium',
+            'delivery'      => '2026-07-01T12:00:00Z',
+        ]);
+
+        $this->assertEquals(0, $payload['price']);
+    }
+
+    #[Test]
+    public function renderView_confirm_token_counts_a_non_numeric_revision_price_as_zero(): void
+    {
+        $payload = $this->renderAndReadConfirmPayload([
+            'id'            => '42-abc123def456-1',
+            'currency'      => 'EUR',
+            'quote_pid'     => '1008314361',
+            'price'         => '13.80',
+            'r_price'       => 'n/a',
+            'typeOfService' => 'premium',
+            'delivery'      => '2026-07-01T12:00:00Z',
+        ]);
+
+        $this->assertSame(13.8, $payload['price']);
     }
 
     #[Test]
@@ -382,6 +452,30 @@ class AbstractControllerTest extends AbstractTest
      */
     private function renderAndReadConfirmPayload(array $itemData): array
     {
+        return $this->renderAndReadConfirmToken($itemData)->getPayload();
+    }
+
+    /**
+     * Render the success page for one cart item and return the confirm token it carries, signature checked.
+     *
+     * @param array<string, mixed> $itemData
+     */
+    private function renderAndReadConfirmToken(array $itemData): SimpleJWT
+    {
+        $ctrl = $this->renderSuccessPage($itemData);
+
+        $this->assertIsString($ctrl->viewParams['confirm_tokens']);
+
+        return SimpleJWT::getValidatedInstanceFromString($ctrl->viewParams['confirm_tokens'], 'test-outsource-secret');
+    }
+
+    /**
+     * Render the success page for one cart item and return the controller holding the view params.
+     *
+     * @param array<string, mixed> $itemData
+     */
+    private function renderSuccessPage(array $itemData): StubOutsourceController
+    {
         $ctrl = $this->makeSuccessController($itemData);
 
         try {
@@ -391,9 +485,7 @@ class AbstractControllerTest extends AbstractTest
             $this->assertSame('render() reached in test', $e->getMessage());
         }
 
-        $this->assertIsString($ctrl->viewParams['confirm_tokens']);
-
-        return SimpleJWT::getValidatedInstanceFromString($ctrl->viewParams['confirm_tokens'], 'test-outsource-secret')->getPayload();
+        return $ctrl;
     }
 
     // ─── helpers ─────────────────────────────────────────────────────────────
