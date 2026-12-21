@@ -13,6 +13,7 @@ import {
   specialCharMark,
   specialCharsPattern,
 } from '../../../utils/segmentText/specialChars'
+import {placeMarkTooltipOnHover} from '../../../utils/segmentText/markTooltip'
 
 // The marks are drawn by the editor, never by a glyph of the font: a font with no glyph for the character (LSEP in
 // Chrome on macOS) would show nothing. The table and the classes are shared with SegmentView
@@ -147,6 +148,14 @@ const displayTheme = EditorView.baseTheme({
   },
 })
 
+// The tooltip of a mark stays inside the segment list, which clips it (utils/segmentText/markTooltip.js).
+const markTooltips = EditorView.domEventHandlers({
+  mouseover: (event) => {
+    placeMarkTooltipOnHover(event)
+    return false
+  },
+})
+
 // The show whitespace option can change while the editor lives (the user's setting): it sits in a compartment.
 const whitespaceCompartment = new Compartment()
 
@@ -164,4 +173,5 @@ export const displayExtensions = ({showWhitespace = false} = {}) => [
   zeroWidthJoiners,
   lineBreaks,
   displayTheme,
+  markTooltips,
 ]

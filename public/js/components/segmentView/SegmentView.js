@@ -16,6 +16,7 @@ import {
   specialCharMark,
   specialCharsPattern,
 } from '../../utils/segmentText/specialChars'
+import {placeMarkTooltipOnHover} from '../../utils/segmentText/markTooltip'
 
 const DIFF_CLASS = {[DIFF_DELETE]: 'deleted', [DIFF_INSERT]: 'added'}
 
@@ -198,7 +199,7 @@ const SegmentView = ({
   as: Root = 'span',
   ...rootProps
 }) => {
-  const {onCopy} = rootProps
+  const {onCopy, onMouseOver} = rootProps
 
   // Copy the selected part as a segment slice, so that a paste in the editor
   // gets real tags. Only a selection that lies within this view.
@@ -277,8 +278,17 @@ const SegmentView = ({
     )
   }, [segment, isRtl, compareTo, marks, whitespace])
 
+  // The tooltip of a mark stays inside the segment list, which clips it.
+  const handleMouseOver = useCallback(
+    (event) => {
+      onMouseOver?.(event)
+      placeMarkTooltipOnHover(event.nativeEvent)
+    },
+    [onMouseOver],
+  )
+
   return (
-    <Root {...rootProps} onCopy={handleCopy}>
+    <Root {...rootProps} onCopy={handleCopy} onMouseOver={handleMouseOver}>
       {content}
     </Root>
   )
