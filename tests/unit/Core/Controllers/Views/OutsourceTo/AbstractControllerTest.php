@@ -421,17 +421,18 @@ class AbstractControllerTest extends AbstractTest
     }
 
     #[Test]
-    public function renderView_confirm_token_has_zero_price_when_the_item_has_none(): void
+    public function renderView_confirm_token_keeps_the_revision_price_when_the_translation_price_is_zero(): void
     {
         $payload = $this->renderAndReadConfirmPayload([
             'id'            => '42-abc123def456-1',
             'currency'      => 'EUR',
             'quote_pid'     => '1008314361',
+            'price'         => '0',
             'r_price'       => '4.06',
             'typeOfService' => 'premium',
         ]);
 
-        $this->assertEquals(0, $payload['price']);
+        $this->assertSame(4.1, $payload['price']);
         $this->assertNull($payload['delivery_date']);
     }
 

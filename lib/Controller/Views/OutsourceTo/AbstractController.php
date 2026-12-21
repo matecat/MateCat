@@ -243,13 +243,9 @@ abstract class AbstractController extends BaseKleinViewController
      */
     private function calculatePrice(AbstractItem $item): float
     {
-        if (empty($item['price'])) {
-            return 0;
-        }
-
         $price = (float)$item['price'];
 
-        if ($item['typeOfService'] === "premium" && !empty($item['r_price'])) {
+        if ($item['typeOfService'] === "premium") {
             $price += (float)$item['r_price'];
         }
 
