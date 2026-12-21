@@ -16,6 +16,7 @@ import {
   specialCharMark,
   specialCharsPattern,
 } from '../../utils/segmentText/specialChars'
+import {placeMarkTooltipOnHover} from '../../utils/segmentText/markTooltip'
 import {segmentViewTagHandlers} from './tagTooltip'
 
 const DIFF_CLASS = {[DIFF_DELETE]: 'deleted', [DIFF_INSERT]: 'added'}
@@ -89,11 +90,6 @@ const renderMark = (ch, mark, key) => (
     className={mark.className}
     aria-label={mark.title ?? undefined}
   >
-    {mark.keepsWidth ? (
-      ch
-    ) : (
-      <span className="special-char-mark-char">{ch}</span>
-    )}
     {mark.label && (
       <span
         className="special-char-mark-label"
@@ -103,6 +99,13 @@ const renderMark = (ch, mark, key) => (
     )}
     {mark.shape && (
       <span className={`special-char-mark-${mark.shape}`} aria-hidden="true" />
+    )}
+    {/* the character after the drawing: Firefox does not wrap the line after a space that an absolutely positioned
+        element follows */}
+    {mark.keepsWidth ? (
+      ch
+    ) : (
+      <span className="special-char-mark-char">{ch}</span>
     )}
   </span>
 )
@@ -289,12 +292,14 @@ const SegmentView = ({
     )
   }, [segment, isRtl, compareTo, marks, whitespace])
 
-  // One delegated handler pair per view shows the full text of a trimmed or compressed chip: no state per chip.
+  // One delegated handler pair per view shows the full text of a trimmed or compressed chip: no state per chip. The
+  // tooltip of a special-character mark is kept inside the segment list, which clips it.
   const tagHandlers = useMemo(
     () => ({
       onMouseOver: (event) => {
         onMouseOver?.(event)
         segmentViewTagHandlers.onMouseOver(event)
+        placeMarkTooltipOnHover(event.nativeEvent)
       },
       onMouseOut: (event) => {
         onMouseOut?.(event)
