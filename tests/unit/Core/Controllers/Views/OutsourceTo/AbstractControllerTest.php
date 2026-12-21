@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Matecat\Core\Controllers\Views\OutsourceTo;
 
 use Controller\Views\OutsourceTo\AbstractController;
+use DOMDocument;
+use DOMXPath;
 use Klein\Request;
 use LogicException;
 use Matecat\TestHelpers\AbstractTest;
@@ -441,8 +443,19 @@ class AbstractControllerTest extends AbstractTest
     {
         $template = (string)file_get_contents(__DIR__ . '/../../../../../../lib/View/templates/_redirectSuccessPage.html');
 
-        $this->assertStringContainsString('name="confirm_tokens"', $template);
+        $dom = new DOMDocument();
+        $previous = libxml_use_internal_errors(true); // PHPTAL attributes are not HTML
+        $dom->loadHTML($template);
+        libxml_clear_errors();
+        libxml_use_internal_errors($previous);
+
+        // the field must travel with the form the page submits, under the name the review page reads
+        $fields = (new DOMXPath($dom))->query('//form[@id="redirectForm"]//input[@type="hidden"][@id="confirm_tokens"][@name="confirm_tokens"]');
+        $this->assertNotFalse($fields);
+        $this->assertSame(1, $fields->length);
+
         $this->assertStringContainsString("getElementById('confirm_tokens').value = config.confirm_tokens", $template);
+        $this->assertStringContainsString("getElementById('redirectForm').submit()", $template);
     }
 
     /**
