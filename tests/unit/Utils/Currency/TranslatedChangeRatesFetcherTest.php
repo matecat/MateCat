@@ -5,6 +5,7 @@ namespace Utils\Currency;
 use Matecat\TestHelpers\AbstractTest;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
+use ReflectionMethod;
 use ReflectionProperty;
 use Utils\Registry\AppConfig;
 
@@ -69,6 +70,73 @@ class TranslatedChangeRatesFetcherTest extends AbstractTest
             'no rates'           => ['{}'],
             'a rate not a number' => ['{"USD":"1.0711","JPY":"n/a"}'],
         ];
+    }
+
+    #[Test]
+    public function readsTheRatesOverHttp(): void
+    {
+        [$server, $url] = self::serve(200, '{"USD":"1.0711"}');
+        try {
+            AppConfig::$TRANSLATED_WEBAPI_URL = $url;
+            $fetcher = new TranslatedChangeRatesFetcher();
+
+            $fetcher->fetchChangeRates();
+
+            self::assertSame(['USD' => '1.0711', 'EUR' => '1'], json_decode($fetcher->getChangeRates(), true));
+        } finally {
+            proc_terminate($server);
+        }
+    }
+
+    #[Test]
+    public function anAnswerThatIsNotOkIsNoAnswer(): void
+    {
+        [$server, $url] = self::serve(503, '{"USD":"1.0711"}');
+        try {
+            $request = new ReflectionMethod(TranslatedChangeRatesFetcher::class, 'request');
+
+            self::assertNull($request->invoke(new TranslatedChangeRatesFetcher(), $url . '/utils/getRates'));
+        } finally {
+            proc_terminate($server);
+        }
+    }
+
+    /**
+     * PHP's own web server on a free port of 127.0.0.1, answering every path with the status and the body given
+     *
+     * @return array{0: resource, 1: string} the process and its address
+     */
+    private static function serve(int $status, string $body): array
+    {
+        $dir = sys_get_temp_dir() . '/change-rates-' . uniqid();
+        mkdir($dir);
+        file_put_contents("$dir/router.php", '<?php http_response_code((int)getenv("STATUS")); echo getenv("BODY");');
+
+        $socket = stream_socket_server('tcp://127.0.0.1:0');
+        self::assertNotFalse($socket);
+        $port = (int)substr((string)strrchr((string)stream_socket_get_name($socket, false), ':'), 1);
+        fclose($socket);
+
+        $server = proc_open(
+            [PHP_BINARY, '-S', "127.0.0.1:$port", "$dir/router.php"],
+            [1 => ['file', '/dev/null', 'w'], 2 => ['file', '/dev/null', 'w']],
+            $pipes,
+            $dir,
+            ['STATUS' => (string)$status, 'BODY' => $body]
+        );
+        self::assertIsResource($server);
+
+        // the server takes a moment to listen
+        for ($i = 0; $i < 50; $i++) {
+            $connection = @fsockopen('127.0.0.1', $port, $errno, $error, 0.1);
+            if ($connection !== false) {
+                fclose($connection);
+                break;
+            }
+            usleep(100000);
+        }
+
+        return [$server, "http://127.0.0.1:$port"];
     }
 }
 
