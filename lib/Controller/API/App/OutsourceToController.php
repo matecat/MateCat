@@ -6,9 +6,11 @@ use Controller\Abstracts\AbstractStatefulKleinController;
 use Controller\API\Commons\Validators\LoginValidator;
 use Exception;
 use InvalidArgumentException;
+use Model\FeaturesBase\Hook\Event\Filter\OutsourceProviderEvent;
 use ReflectionException;
 use TypeError;
 use Utils\OutsourceTo\Translated;
+use Utils\Registry\AppConfig;
 
 /**
  * Stateful by declaration because it is stateful in fact: the outsource quote cart lives in the
@@ -83,6 +85,7 @@ class OutsourceToController extends AbstractStatefulKleinController
                 'url_ok' => $outsourceTo->getOutsourceLoginUrlOk(),
                 'url_ko' => $outsourceTo->getOutsourceLoginUrlKo(),
                 'confirm_urls' => $outsourceTo->getOutsourceConfirmUrl(),
+                'order_url' => AppConfig::$TRANSLATED_ORDER_URL,
             ]
         ]);
     }
@@ -91,11 +94,17 @@ class OutsourceToController extends AbstractStatefulKleinController
      * Testability/extension seam: isolates the external quote-service construction so tests can
      * inject a stub returning canned quote data instead of firing a live outbound HTTP call.
      *
+     * A plugin may replace the provider through the outsourceProvider hook.
+     *
      * @throws Exception
      */
     protected function getOutsourceService(): Translated
     {
-        return new Translated($this->sessionStore());
+        $session = $this->sessionStore();
+        $event = new OutsourceProviderEvent(new Translated($session), $session);
+        $this->featureSet->dispatch($event);
+
+        return $event->getFilterable();
     }
 
     /**

@@ -31,7 +31,7 @@ class OutsourceConfirmation
         $class = get_class($this->data);
         $result['create_timestamp'] = strtotime($result['create_date']);
         $result['delivery_timestamp'] = strtotime($result['delivery_date']);
-        $result['quote_review_link'] = $class::REVIEW_ORDER_LINK . $this->data->quote_pid;
+        $result['quote_review_link'] = $class::REVIEW_ORDER_LINK;
         unset($result['id']);
 
         return $result;

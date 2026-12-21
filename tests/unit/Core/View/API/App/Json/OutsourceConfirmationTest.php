@@ -54,8 +54,8 @@ class OutsourceConfirmationTest extends AbstractTest
         $result = $view->render();
 
         $this->assertArrayHasKey('quote_review_link', $result);
-        $this->assertStringContainsString('pid_xyz', $result['quote_review_link']);
-        $this->assertStringContainsString(TranslatedConfirmationStruct::REVIEW_ORDER_LINK, $result['quote_review_link']);
+        // the orders of the customer, not a page of the order
+        $this->assertSame('https://ots.translated.com/ots', $result['quote_review_link']);
     }
 
     public function testRenderDoesNotContainId(): void

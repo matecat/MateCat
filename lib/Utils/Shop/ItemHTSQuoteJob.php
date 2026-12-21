@@ -62,7 +62,13 @@ class ItemHTSQuoteJob extends AbstractItem
         't_subjects' => null,
         'show_revisor_data' => null,
         'r_vote' => null,
-        'link_to_status' => null
+        'link_to_status' => null,
+        // a quote with revision of its own, and the key that opens each quote on the order page
+        'r_quote_pid' => null,
+        'quote_k' => null,
+        'r_quote_k' => null,
+        // a cached quote older than a day is asked again
+        'created_at' => null,
     ];
 
 }

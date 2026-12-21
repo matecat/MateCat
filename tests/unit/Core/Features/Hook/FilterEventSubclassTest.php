@@ -28,6 +28,7 @@ use Model\FeaturesBase\Hook\Event\Filter\HandleJsonNotesBeforeInsertEvent;
 use Model\FeaturesBase\Hook\Event\Filter\InjectExcludedTagsInQaEvent;
 use Model\FeaturesBase\Hook\Event\Filter\IsAnInternalUserEvent;
 use Model\FeaturesBase\Hook\Event\Filter\OutsourceAvailableInfoEvent;
+use Model\FeaturesBase\Hook\Event\Filter\OutsourceProviderEvent;
 use Model\FeaturesBase\Hook\Event\Filter\PopulatePreTranslationsEvent;
 use Model\FeaturesBase\Hook\Event\Filter\PrepareNotesForRenderingEvent;
 use Model\FeaturesBase\Hook\Event\Filter\ProjectUrlsEvent;
@@ -41,6 +42,8 @@ use Model\Projects\ProjectStruct;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionClass;
+use Utils\OutsourceTo\Translated;
+use Utils\Session\ArraySessionStore;
 
 class FilterEventSubclassTest extends AbstractTest
 {
@@ -86,6 +89,7 @@ class FilterEventSubclassTest extends AbstractTest
             'InjectExcludedTagsInQa' => [InjectExcludedTagsInQaEvent::class, 'injectExcludedTagsInQa'],
             'IsAnInternalUser' => [IsAnInternalUserEvent::class, 'isAnInternalUser'],
             'OutsourceAvailableInfo' => [OutsourceAvailableInfoEvent::class, 'outsourceAvailableInfo'],
+            'OutsourceProvider' => [OutsourceProviderEvent::class, 'outsourceProvider'],
             'PopulatePreTranslations' => [PopulatePreTranslationsEvent::class, 'populatePreTranslations'],
             'PrepareNotesForRendering' => [PrepareNotesForRenderingEvent::class, 'prepareNotesForRendering'],
             'ProjectUrls' => [ProjectUrlsEvent::class, 'projectUrls'],
@@ -199,6 +203,21 @@ class FilterEventSubclassTest extends AbstractTest
 
         $event->setFilterable(['outsource' => true]);
         self::assertSame(['outsource' => true], $event->getFilterable());
+    }
+
+    #[Test]
+    public function outsourceProviderEventGettersAndSetter(): void
+    {
+        $session = new ArraySessionStore();
+        $provider = new Translated($session);
+        $event = new OutsourceProviderEvent($provider, $session);
+
+        self::assertSame($provider, $event->getFilterable());
+        self::assertSame($session, $event->getSession());
+
+        $replacement = new Translated($session);
+        $event->setFilterable($replacement);
+        self::assertSame($replacement, $event->getFilterable());
     }
 
     #[Test]

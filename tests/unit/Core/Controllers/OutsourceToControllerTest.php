@@ -8,12 +8,15 @@ use Klein\Request;
 use Klein\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Model\FeaturesBase\FeatureSet;
+use Model\FeaturesBase\Hook\Event\Filter\OutsourceProviderEvent;
 use Model\Users\UserStruct;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionClass;
 use ReflectionException;
 use Utils\Logger\MatecatLogger;
 use Utils\OutsourceTo\Translated;
+use Utils\Registry\AppConfig;
+use Utils\Session\ArraySessionStore;
 
 /**
  * Testable subclass: empty constructor bypasses Klein DI wiring so properties
@@ -34,6 +37,21 @@ class TestableOutsourceToController extends OutsourceToController
         $stub = $this->outsourceServiceStub;
 
         return $stub;
+    }
+}
+
+/**
+ * Keeps the real getOutsourceService(), to see which provider the features leave.
+ */
+class ProviderOutsourceToController extends OutsourceToController
+{
+    public function __construct()
+    {
+    }
+
+    public function provider(): Translated
+    {
+        return $this->getOutsourceService();
     }
 }
 
@@ -341,6 +359,8 @@ class OutsourceToControllerTest extends AbstractTest
             ['https://example.org/confirm/5901/6decb661a182'],
             $body['return_url']['confirm_urls']
         );
+        self::assertSame(AppConfig::$TRANSLATED_ORDER_URL, $body['return_url']['order_url']);
+        self::assertSame('https://translated.com/order/', AppConfig::$TRANSLATED_ORDER_URL);
     }
 
     /**
@@ -358,5 +378,54 @@ class OutsourceToControllerTest extends AbstractTest
         $this->expectExceptionMessage('No id project provided');
 
         $this->controller->outsource();
+    }
+
+    /**
+     * @return array{0: ProviderOutsourceToController, 1: ArraySessionStore}
+     * @throws ReflectionException
+     */
+    private function providerController(FeatureSet $featureSet): array
+    {
+        $controller = new ProviderOutsourceToController();
+        $session = new ArraySessionStore();
+        $this->reflector->getProperty('featureSet')->setValue($controller, $featureSet);
+        $this->reflector->getProperty('sessionStore')->setValue($controller, $session);
+
+        return [$controller, $session];
+    }
+
+    /**
+     * @throws ReflectionException
+     */
+    #[Test]
+    public function outsource_service_is_the_translated_provider_when_no_feature_replaces_it(): void
+    {
+        $featureSet = $this->createMock(FeatureSet::class);
+        $featureSet->expects($this->once())->method('dispatch')->willReturnArgument(0);
+        [$controller] = $this->providerController($featureSet);
+
+        self::assertSame(Translated::class, $controller->provider()::class);
+    }
+
+    /**
+     * @throws ReflectionException
+     */
+    #[Test]
+    public function outsource_service_is_the_provider_a_feature_sets_on_the_same_session(): void
+    {
+        $replacement = new Translated(new ArraySessionStore());
+        $featureSet = $this->createMock(FeatureSet::class);
+        [$controller, $session] = $this->providerController($featureSet);
+
+        $featureSet->expects($this->once())->method('dispatch')->willReturnCallback(
+            function (OutsourceProviderEvent $event) use ($replacement, $session): OutsourceProviderEvent {
+                self::assertSame($session, $event->getSession());
+                $event->setFilterable($replacement);
+
+                return $event;
+            }
+        );
+
+        self::assertSame($replacement, $controller->provider());
     }
 }

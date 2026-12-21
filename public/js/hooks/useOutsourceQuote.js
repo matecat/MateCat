@@ -32,6 +32,7 @@ const useOutsourceQuote = ({job, project, getCurrentCurrency}) => {
   const urlOkRef = useRef(null)
   const urlKoRef = useRef(null)
   const confirmUrlsRef = useRef(null)
+  const orderUrlRef = useRef(null)
   const dataKeyRef = useRef(null)
   const selectedDateRef = useRef(null)
 
@@ -88,6 +89,7 @@ const useOutsourceQuote = ({job, project, getCurrentCurrency}) => {
             urlOkRef.current = quoteData.return_url.url_ok
             urlKoRef.current = quoteData.return_url.url_ko
             confirmUrlsRef.current = quoteData.return_url.confirm_urls
+            orderUrlRef.current = quoteData.return_url.order_url
             dataKeyRef.current = chunk.get('id')
 
             const isRevision = chunk.get('typeOfService') === 'premium'
@@ -197,6 +199,7 @@ const useOutsourceQuote = ({job, project, getCurrentCurrency}) => {
     urlOkRef,
     urlKoRef,
     confirmUrlsRef,
+    orderUrlRef,
     dataKeyRef,
     selectedDateRef,
 

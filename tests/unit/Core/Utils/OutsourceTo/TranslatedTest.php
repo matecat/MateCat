@@ -903,4 +903,25 @@ class TranslatedTest extends AbstractTest
             Level::Error
         ));
     }
+
+    /**
+     * A plugin's provider builds its quotes from the same project data: a subclass must reach it.
+     */
+    public function testSubclassReadsTheProjectData(): void
+    {
+        $provider = new class (self::$store) extends Translated {
+            /**
+             * @return array{0: string, 1: array<string, mixed>}
+             */
+            public function projectData(): array
+            {
+                return $this->__getProjectData();
+            }
+        };
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('FeatureSet is required');
+
+        $provider->projectData();
+    }
 }
