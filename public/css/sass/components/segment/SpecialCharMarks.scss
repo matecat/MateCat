@@ -7,9 +7,11 @@
 
 $mark-color: colors.$blue500;
 
-// A zero-width mark is a 3px bar; each family has its own shape.
+// A zero-width mark is a 3px bar with 2px of room on each side, off the letters around it; each family has its own
+// shape.
 @mixin bar($background) {
   display: inline-block;
+  margin: 0 2px;
   width: 3px;
   height: 1em;
   vertical-align: text-bottom;
@@ -47,6 +49,36 @@ $mark-color: colors.$blue500;
 .special-char-mark-space > .special-char-mark-label {
   left: 50%;
   transform: translateX(-50%);
+}
+
+// A space narrower than about 0.4em gets room on both sides (`widen` in specialChars.js), so its mark can be seen: the
+// amounts bring the widths of Calibri, the cattool font, to about 0.4em (its hair space is 0.05em). Padding of the
+// mark, never a box of its own: an inline-block would be a wrap opportunity next to a non-breaking space.
+.special-char-space-widen-small {
+  padding: 0 0.09em;
+}
+
+.special-char-space-widen-medium {
+  padding: 0 0.13em;
+}
+
+.special-char-space-widen-large {
+  padding: 0 0.17em;
+}
+
+// An ordinary space is marked only while the user's show whitespace option is on: then it also gets room on both sides,
+// about 0.4em in all, so its dot can be seen. The text moves when the option is turned on, and back when it is off.
+.special-char-space {
+  padding: 0 0.1em;
+}
+
+// The dot of an ordinary space (show whitespace): bigger and bolder than the text, centred on the space.
+.special-char-space > .special-char-mark-label {
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 1.5em;
+  font-weight: bold;
+  line-height: 1;
 }
 
 .special-char-narrow-nbsp > .special-char-mark-label {
