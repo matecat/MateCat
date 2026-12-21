@@ -9,11 +9,14 @@ use Klein\Request;
 use LogicException;
 use Matecat\TestHelpers\AbstractTest;
 use PHPUnit\Framework\Attributes\Test;
+use ReflectionProperty;
 use ReflectionClass;
 use RuntimeException;
 use Utils\Logger\MatecatLogger;
+use Utils\Registry\AppConfig;
 use Utils\Shop\AbstractItem;
 use Utils\Shop\Cart;
+use Utils\Tools\SimpleJWT;
 
 // ─── Stubs ────────────────────────────────────────────────────────────────────
 
@@ -73,9 +76,13 @@ class StubOutsourceController extends AbstractController
         return $this->filteredInput;
     }
 
+    /** @var array<string, mixed> */
+    public array $viewParams = [];
+
     public function setView(string $template_name, array $params = [], int $code = 200): void
     {
-        // no-op: skip view-stack initialisation in unit tests
+        // skip view-stack initialisation in unit tests, keep the params for assertions
+        $this->viewParams = $params;
     }
 
     public function render(?int $code = null): never
@@ -261,6 +268,132 @@ class AbstractControllerTest extends AbstractTest
         $this->expectExceptionMessage('render() reached in test');
 
         $ctrl->renderView();
+    }
+
+    // ─── renderView(): confirm token for the review page (regression: field was dropped) ──
+
+    private ?string $savedAuthSecret = null;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $prop = new ReflectionProperty(AppConfig::class, 'AUTHSECRET');
+        $this->savedAuthSecret = $prop->isInitialized() ? AppConfig::$AUTHSECRET : null;
+        AppConfig::$AUTHSECRET = 'test-outsource-secret';
+    }
+
+    protected function tearDown(): void
+    {
+        if ($this->savedAuthSecret !== null) {
+            AppConfig::$AUTHSECRET = $this->savedAuthSecret;
+        }
+        parent::tearDown();
+    }
+
+    #[Test]
+    public function renderView_passes_a_signed_confirm_token_for_standard_service(): void
+    {
+        $payload = $this->renderAndReadConfirmPayload([
+            'id'            => '42-abc123def456-1',
+            'currency'      => 'EUR',
+            'quote_pid'     => '1008314361',
+            'price'         => '99.00',
+            'r_price'       => '20.00',
+            'typeOfService' => 'professional',
+            'delivery'      => '2026-07-01T12:00:00Z',
+            'r_delivery'    => '2026-06-30T12:00:00Z',
+        ]);
+
+        $this->assertSame([
+            'id_vendor'     => 1,
+            'vendor_name'   => 'TestVendor',
+            'id_job'        => 42,
+            'password'      => 'abc123def456',
+            'currency'      => 'EUR',
+            'price'         => 99, // the JSON claims carry 99.0 as 99
+            'delivery_date' => '2026-07-01T12:00:00Z',
+            'quote_pid'     => '1008314361',
+        ], $payload);
+    }
+
+    #[Test]
+    public function renderView_confirm_token_adds_revision_price_and_date_for_premium(): void
+    {
+        $payload = $this->renderAndReadConfirmPayload([
+            'id'            => '42-abc123def456-1',
+            'currency'      => 'EUR',
+            'quote_pid'     => '1008314361',
+            'price'         => '13.80',
+            'r_price'       => '4.06',
+            'typeOfService' => 'premium',
+            'delivery'      => '2026-07-01T12:00:00Z',
+            'r_delivery'    => '2026-06-30T12:00:00Z',
+        ]);
+
+        $this->assertSame(17.9, $payload['price']);
+        $this->assertSame('2026-06-30T12:00:00Z', $payload['delivery_date']);
+    }
+
+    #[Test]
+    public function renderView_confirm_token_falls_back_for_premium_without_revision_data(): void
+    {
+        $payload = $this->renderAndReadConfirmPayload([
+            'id'            => '42-abc123def456-1',
+            'currency'      => 'EUR',
+            'quote_pid'     => '1008314361',
+            'price'         => '13.80',
+            'typeOfService' => 'premium',
+            'delivery'      => '2026-07-01T12:00:00Z',
+        ]);
+
+        $this->assertSame(13.8, $payload['price']);
+        $this->assertSame('2026-07-01T12:00:00Z', $payload['delivery_date']);
+    }
+
+    #[Test]
+    public function renderView_confirm_token_has_zero_price_when_the_item_has_none(): void
+    {
+        $payload = $this->renderAndReadConfirmPayload([
+            'id'            => '42-abc123def456-1',
+            'currency'      => 'EUR',
+            'quote_pid'     => '1008314361',
+            'r_price'       => '4.06',
+            'typeOfService' => 'premium',
+        ]);
+
+        $this->assertEquals(0, $payload['price']);
+        $this->assertNull($payload['delivery_date']);
+    }
+
+    #[Test]
+    public function redirect_page_posts_the_confirm_token_to_the_review_page(): void
+    {
+        $template = (string)file_get_contents(__DIR__ . '/../../../../../../lib/View/templates/_redirectSuccessPage.html');
+
+        $this->assertStringContainsString('name="confirm_tokens"', $template);
+        $this->assertStringContainsString("getElementById('confirm_tokens').value = config.confirm_tokens", $template);
+    }
+
+    /**
+     * Render the success page for one cart item and return the claims of the confirm token it carries.
+     *
+     * @param array<string, mixed> $itemData
+     * @return array<string, mixed>
+     */
+    private function renderAndReadConfirmPayload(array $itemData): array
+    {
+        $ctrl = $this->makeSuccessController($itemData);
+
+        try {
+            $ctrl->renderView();
+            $this->fail('render() was not reached');
+        } catch (RuntimeException $e) {
+            $this->assertSame('render() reached in test', $e->getMessage());
+        }
+
+        $this->assertIsString($ctrl->viewParams['confirm_tokens']);
+
+        return SimpleJWT::getValidatedInstanceFromString($ctrl->viewParams['confirm_tokens'], 'test-outsource-secret')->getPayload();
     }
 
     // ─── helpers ─────────────────────────────────────────────────────────────
