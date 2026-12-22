@@ -5,7 +5,7 @@ namespace Matecat\Core\Controllers;
 use Controller\API\App\SetTranslationController;
 use Exception;
 use InvalidArgumentException;
-use Klein\Request;
+use Matecat\Jagua\Request;
 use Matecat\SubFiltering\MateCatFilter;
 use Matecat\TestHelpers\AbstractTest;
 use Model\Analysis\Constants\InternalMatchesConstants;

@@ -3,8 +3,8 @@
 namespace Model\FeaturesBase;
 
 use DirectoryIterator;
-use Klein\Klein;
-use Klein\Request;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Router;
 use Plugins\Features\BaseFeature;
 use Plugins\Features\UnknownFeature;
 use RuntimeException;
@@ -176,10 +176,10 @@ class PluginsLoader
     /**
      * Give your plugins the possibility to install routes
      *
-     * @param Klein $klein
+     * @param Router $router
      * @throws RuntimeException
      */
-    public static function loadRoutes(Klein $klein): void
+    public static function loadRoutes(Router $router): void
     {
         $path = explode('/', Request::createFromGlobals()->uri());
 
@@ -199,11 +199,11 @@ class PluginsLoader
              */
             $cls = static::getPluginClass($path[2]);
             if ($cls) {
-                $klein->with("/plugins/" . $path[2], function () use ($cls, $klein) {
+                $router->with("/plugins/" . $path[2], function () use ($cls, $router) {
                     /**
                      * @var $cls BaseFeature
                      */
-                    $cls::loadRoutes($klein);
+                    $cls::loadRoutes($router);
                 });
             }
         }

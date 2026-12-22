@@ -2,10 +2,10 @@
 
 namespace Matecat\Core\Controller\API\Commons\Validators;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Exceptions\AuthorizationError;
 use Controller\API\Commons\Validators\IsOwnerInternalUserValidator;
-use Klein\Request;
+use Matecat\Jagua\Request;
 use Matecat\TestHelpers\AbstractTest;
 use Model\FeaturesBase\FeatureSet;
 use Model\FeaturesBase\Hook\Event\Filter\IsAnInternalUserEvent;
@@ -15,10 +15,10 @@ use ReflectionClass;
 
 /**
  * Minimal controller stub exposing the seams IsOwnerInternalUserValidator touches:
- * getRequest() and getFeatureSet(). The empty ctor bypasses the full KleinController
+ * getRequest() and getFeatureSet(). The empty ctor bypasses the full JaguaController
  * bootstrap; featureSet is injected via the public setFeatureSet() seam.
  */
-class IsOwnerInternalUserValidatorTestController extends KleinController
+class IsOwnerInternalUserValidatorTestController extends JaguaController
 {
     public function __construct()
     {
@@ -43,7 +43,7 @@ class IsOwnerInternalUserValidatorTest extends AbstractTest
 
         $this->controller = new IsOwnerInternalUserValidatorTestController();
 
-        $ctrlRef = new ReflectionClass(KleinController::class);
+        $ctrlRef = new ReflectionClass(JaguaController::class);
         $p = $ctrlRef->getProperty('request');
         $p->setAccessible(true);
         $p->setValue(

@@ -2,7 +2,7 @@
 
 namespace Controller\API\App;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Validators\ChunkPasswordValidator;
 use Controller\API\Commons\Validators\LoginValidator;
 use Controller\Traits\ChunkNotFoundHandlerTrait;
@@ -35,7 +35,7 @@ use Utils\Registry\AppConfig;
 use Utils\Url\JobUrlBuilder;
 use Utils\Validation\UserSuppliedName;
 
-class CommentController extends KleinController
+class CommentController extends JaguaController
 {
     /** `comments`.`full_name` is a varchar(100). */
     private const int COMMENTER_NAME_MAX_LENGTH = 100;

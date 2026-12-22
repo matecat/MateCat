@@ -2,10 +2,10 @@
 
 namespace Matecat\Core\Controller\API\Commons\Validators;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Exceptions\AuthorizationError;
 use Controller\API\Commons\Validators\TeamAccessValidator;
-use Klein\Request;
+use Matecat\Jagua\Request;
 use Matecat\TestHelpers\AbstractTest;
 use Model\DataAccess\Database;
 use Model\Teams\TeamStruct;
@@ -17,7 +17,7 @@ use ReflectionClass;
  * Minimal controller exposing the seams TeamAccessValidator touches:
  * getRequest(), getUser(), and setTeam() (so the method_exists() branch fires).
  */
-class TeamAccessValidatorTestController extends KleinController
+class TeamAccessValidatorTestController extends JaguaController
 {
     public ?TeamStruct $capturedTeam = null;
 
@@ -53,7 +53,7 @@ class TeamAccessValidatorTest extends AbstractTest
         $this->seedTestData();
 
         $this->controller = new TeamAccessValidatorTestController();
-        $this->ctrlRef = new ReflectionClass(KleinController::class);
+        $this->ctrlRef = new ReflectionClass(JaguaController::class);
 
         $user = new UserStruct();
         $user->uid = self::UID;

@@ -12,7 +12,7 @@ use Utils\Session\SessionStore;
  *
  * The split exists because that cart lives in the session, and only the UI has one. The 2015 predecessor
  * of the shared controller declared its session explicitly (`//SESSION ENABLED` plus a sessionStart() in
- * its constructor); the migration to the stateless KleinController dropped it, and the invalidation has
+ * its constructor); the migration to the stateless JaguaController dropped it, and the invalidation has
  * been writing to a throwaway array ever since. Declaring the shared class stateful would have restored
  * it at the cost of opening a session on every api-key call, so the statefulness lives here instead —
  * the same App-stateful / V3-stateless pairing already used by TmKeyManagementController.
@@ -28,7 +28,7 @@ class SplitJobController extends \Controller\API\V2\SplitJobController
 
     /**
      * The one reason this class exists. Re-declared here rather than by extending
-     * AbstractStatefulKleinController, because the behaviour to inherit lives in the v2 controller and
+     * AbstractStatefulJaguaController, because the behaviour to inherit lives in the v2 controller and
      * PHP has no multiple inheritance. Statefulness stays a static property of the class, so the
      * boundary remains decidable from the hierarchy alone.
      */

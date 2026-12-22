@@ -9,7 +9,7 @@
 
 namespace Controller\API\V2;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Validators\LoginValidator;
 use Controller\API\Commons\Validators\TeamAccessValidator;
 use Controller\Traits\TeamInvitationRateLimitTrait;
@@ -24,7 +24,7 @@ use RuntimeException;
 use Utils\Redis\RedisHandler;
 use View\API\V2\Json\Membership;
 
-class TeamMembersController extends KleinController
+class TeamMembersController extends JaguaController
 {
 
     use TeamInvitationRateLimitTrait;

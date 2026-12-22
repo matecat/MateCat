@@ -2,7 +2,7 @@
 
 namespace Controller\API\V2;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Exceptions\AuthorizationError;
 use Controller\API\Commons\Exceptions\ConflictError;
 use Controller\API\Commons\JobRestructureLock;
@@ -34,7 +34,7 @@ use Utils\Session\SessionStore;
  *  - the 2015 predecessor of this controller opened its own session in its constructor under an
  *    explicit `//SESSION ENABLED` comment — the spelling of `$useSession = true` at the time — so
  *    JobSplitMergeService's cart invalidation would take effect
- *  - the migration to KleinController, which defaults $useSession to false, silently dropped it, and
+ *  - the migration to JaguaController, which defaults $useSession to false, silently dropped it, and
  *    the emptyCart()/deleteCart() calls have operated on a throwaway array ever since, leaving a
  *    split job's cached quote stale for the life of the user's session
  *
@@ -44,7 +44,7 @@ use Utils\Session\SessionStore;
  *
  * @see \Controller\API\App\SplitJobController
  */
-class SplitJobController extends KleinController
+class SplitJobController extends JaguaController
 {
 
     protected function registerValidators(): void

@@ -10,7 +10,7 @@
 namespace Controller\API\App;
 
 
-use Controller\Abstracts\AbstractStatefulKleinController;
+use Controller\Abstracts\AbstractStatefulJaguaController;
 use Controller\API\Commons\Exceptions\AuthorizationError;
 use Controller\API\Commons\Exceptions\ConflictError;
 use Controller\API\Commons\JobRestructureLock;
@@ -26,7 +26,7 @@ use Throwable;
 use Utils\Registry\AppConfig;
 use Utils\Tools\SimpleJWT;
 
-class OutsourceConfirmationController extends AbstractStatefulKleinController
+class OutsourceConfirmationController extends AbstractStatefulJaguaController
 {
 
     /**

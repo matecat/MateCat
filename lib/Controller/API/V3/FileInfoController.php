@@ -8,7 +8,7 @@
 
 namespace Controller\API\V3;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Exceptions\AuthenticationError;
 use Controller\API\Commons\Exceptions\NotFoundException;
 use Controller\API\Commons\Validators\ChunkPasswordValidator;
@@ -32,7 +32,7 @@ use TypeError;
 use Utils\Tools\InstructionsSanitizer;
 
 
-class FileInfoController extends KleinController
+class FileInfoController extends JaguaController
 {
     use ChunkNotFoundHandlerTrait;
 

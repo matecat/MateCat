@@ -2,22 +2,24 @@
 
 namespace Controller\API\App;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Validators\LoginValidator;
 use Exception;
-use Klein\Exceptions\LockedResponseException;
-use Klein\Exceptions\ResponseAlreadySentException;
+use InvalidArgumentException;
+use Matecat\Jagua\Exceptions\LockedResponseException;
+use Matecat\Jagua\Exceptions\ResponseAlreadySentException;
 use Model\FeaturesBase\FeatureSet;
 use Utils\Engines\EnginesFactory;
 use Utils\Engines\MyMemory;
 
-class MyMemoryEntryStatusController extends KleinController
+class MyMemoryEntryStatusController extends JaguaController
 {
 
     /**
      * @return void
      * @throws LockedResponseException
      * @throws ResponseAlreadySentException
+     * @throws InvalidArgumentException
      */
     public function status(): void
     {

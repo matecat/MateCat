@@ -2,7 +2,7 @@
 
 namespace Controller\API\App;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Exceptions\AuthorizationError;
 use Controller\API\Commons\Validators\LoginValidator;
 use Controller\API\Commons\Validators\ProjectAccessValidator;
@@ -10,7 +10,7 @@ use Controller\API\Commons\Validators\ProjectPasswordValidator;
 use Controller\Services\RateLimiterService;
 use Exception;
 use InvalidArgumentException;
-use Klein\Response;
+use Matecat\Jagua\Response;
 use Utils\Tools\Utils;
 use Model\Exceptions\NotFoundException;
 use Model\Files\FileDao;
@@ -31,7 +31,7 @@ use Utils\Validator\JSONSchema\JSONValidator;
 use Utils\Validator\JSONSchema\JSONValidatorObject;
 use TypeError;
 
-class ContextUrlController extends KleinController
+class ContextUrlController extends JaguaController
 {
     /**
      * Sustained budget of 5 requests/second per identifier.

@@ -2,12 +2,13 @@
 
 namespace Controller\API\V3;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Exceptions\NotFoundException;
 use Controller\API\Commons\Exceptions\ValidationError;
 use Controller\API\Commons\Validators\LoginValidator;
 use Exception;
-use Klein\Response;
+use InvalidArgumentException;
+use Matecat\Jagua\Response;
 use Model\Projects\ProjectTemplateDao;
 use Model\Projects\ProjectTemplateStruct;
 use PDOException;
@@ -24,7 +25,7 @@ use Utils\Validator\JSONSchema\JSONValidatorObject;
 /**
  * @phpstan-import-type HydrationInput from ProjectTemplateStruct
  */
-class ProjectTemplateController extends KleinController
+class ProjectTemplateController extends JaguaController
 {
     private ProjectTemplateDao $projectTemplateDao;
 
@@ -206,6 +207,7 @@ class ProjectTemplateController extends KleinController
      *
      * @return Response
      * @throws RuntimeException
+     * @throws InvalidArgumentException
      */
     public function schema(): Response
     {

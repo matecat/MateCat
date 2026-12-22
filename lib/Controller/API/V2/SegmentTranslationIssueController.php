@@ -2,7 +2,7 @@
 
 namespace Controller\API\V2;
 
-use Controller\Abstracts\AbstractStatefulKleinController;
+use Controller\Abstracts\AbstractStatefulJaguaController;
 use Controller\API\Commons\Exceptions\AuthorizationError;
 use Controller\API\Commons\Validators\ChunkPasswordValidator;
 use Controller\API\Commons\Validators\LoginValidator;
@@ -10,6 +10,7 @@ use Controller\API\Commons\Validators\ProjectAccessValidator;
 use Controller\API\Commons\Validators\SegmentTranslationIssueValidator;
 use Controller\Traits\ChunkNotFoundHandlerTrait;
 use Exception;
+use InvalidArgumentException;
 use Model\Exceptions\NotFoundException;
 use Model\Exceptions\ValidationError;
 use Model\Jobs\JobStruct;
@@ -32,7 +33,7 @@ use Utils\Constants\SourcePages;
 use View\API\V2\Json\SegmentTranslationIssue as TranslationIssueFormatter;
 use View\API\V2\Json\TranslationIssueComment;
 
-class SegmentTranslationIssueController extends AbstractStatefulKleinController {
+class SegmentTranslationIssueController extends AbstractStatefulJaguaController {
 
     use ChunkNotFoundHandlerTrait;
 
@@ -50,6 +51,7 @@ class SegmentTranslationIssueController extends AbstractStatefulKleinController 
 
     /**
      * @throws RuntimeException
+     * @throws InvalidArgumentException
      */
     public function index(): void {
         $result = (new EntryDao($this->getDatabase()))->findAllByTranslationVersion(
@@ -265,6 +267,7 @@ class SegmentTranslationIssueController extends AbstractStatefulKleinController 
 
       /**
        * @throws RuntimeException
+       * @throws InvalidArgumentException
        */
       public function getComments(): void {
           $dao = new EntryCommentDao($this->getDatabase());
@@ -283,6 +286,7 @@ class SegmentTranslationIssueController extends AbstractStatefulKleinController 
       * @throws NotFoundException
       * @throws RuntimeException
       * @throws TypeError
+       * @throws InvalidArgumentException
       */
       public function createComment(): void {
          $data = [

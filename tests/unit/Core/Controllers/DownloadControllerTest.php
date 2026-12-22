@@ -9,12 +9,12 @@ use Controller\Abstracts\AbstractDownloadController;
 use Controller\API\Commons\Exceptions\ExternalServiceException;
 use Controller\API\V2\DownloadController;
 use Controller\Exceptions\RenderTerminatedException;
-use Controller\Traits\KleinResponseFileStream;
+use Controller\Traits\JaguaResponseFileStream;
 use Exception;
 use Google_Client;
 use Google_Service_Drive_DriveFile;
-use Klein\Request;
-use Klein\Response;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
 use Matecat\SimpleS3\Client as S3Client;
 use Matecat\TestHelpers\AbstractTest;
 use Matecat\TestHelpers\ControllerSeedFragments;
@@ -73,7 +73,7 @@ class TestableDownloadController extends DownloadController
 {
     public ?AbstractFilesStorage $storage = null;
     public ?Filters $filters = null;
-    public ?KleinResponseFileStream $stream = null;
+    public ?JaguaResponseFileStream $stream = null;
     public ?RemoteFileService $remoteService = null;
 
     public function __construct()
@@ -90,7 +90,7 @@ class TestableDownloadController extends DownloadController
         return $this->filters ?? parent::createFilters();
     }
 
-    protected function createFileStream(): KleinResponseFileStream
+    protected function createFileStream(): JaguaResponseFileStream
     {
         return $this->stream ?? parent::createFileStream();
     }
@@ -104,7 +104,7 @@ class TestableDownloadController extends DownloadController
 /**
  * Keeps what a download sends instead of writing it to the response.
  */
-class RecordingFileStream extends KleinResponseFileStream
+class RecordingFileStream extends JaguaResponseFileStream
 {
     public ?string $body = null;
     public ?string $mimeType = null;
@@ -732,22 +732,37 @@ class DownloadControllerTest extends AbstractTest
         $this->assertIsString($result);
     }
 
-    // ─── outputResultForRemoteFiles (private, echoes JSON from injected remoteFiles) ───
+    // ─── outputResultForRemoteFiles (private, sends JSON from injected remoteFiles) ───
 
     /**
      * @throws Throwable
      */
     #[Test]
-    public function outputResultForRemoteFilesEchoesJsonUrls(): void
+    public function outputResultForRemoteFilesSendsJsonUrls(): void
     {
         $this->setProp('remoteFiles', [
             9029020 => ['webViewLink' => 'https://drive.example/a'],
             9029021 => ['webViewLink' => 'https://drive.example/b'],
         ]);
+        $this->setProp('downloadToken', 'token_gdrive');
+        $response = new Response();
+        $this->setProp('response', $response);
 
         ob_start();
-        $this->invokePrivate('outputResultForRemoteFiles');
-        $output = ob_get_clean();
+        // The response sends its headers; under PHPUnit the output has already started.
+        set_error_handler(static fn (int $errno, string $errstr): bool => str_contains($errstr, 'Cannot modify header information'), E_WARNING);
+        try {
+            $this->invokePrivate('outputResultForRemoteFiles');
+        } finally {
+            restore_error_handler();
+            $output = ob_get_clean();
+        }
+
+        // The token cookie is set before the response is sent, and the body is the JSON of the links.
+        $this->assertNull($this->reflector->getProperty('downloadToken')->getValue($this->controller));
+        $this->assertTrue($response->isSent());
+        $this->assertSame('application/json', $response->headers()->get('Content-Type'));
+        $this->assertSame($response->body(), $output);
 
         $decoded = json_decode((string)$output, true);
         $this->assertIsArray($decoded);
@@ -1572,10 +1587,13 @@ class DownloadControllerTest extends AbstractTest
         });
         $this->controller->remoteService = $service;
 
+        $response = new Response();
+        $this->setProp('response', $response);
         $output = $this->runDownload([]);
 
         $this->assertSame(['remote_translation' => 'converted-' . $this->fileId(self::BASE)], $uploaded);
         $this->assertSame('{"urls":[{"localId":9029020,"alternateLink":"https:\/\/drive.example\/translation"}]}', $output);
+        $this->assertTrue($response->isSent());
         $this->assertNull($this->stream()->body);
     }
 
@@ -1612,9 +1630,12 @@ class DownloadControllerTest extends AbstractTest
         ]);
         $this->controller->remoteService = $service;
 
+        $response = new Response();
+        $this->setProp('response', $response);
         $output = $this->runDownload(['original' => '1']);
 
         $this->assertSame('{"urls":[{"localId":9029021,"alternateLink":"https:\/\/drive.example\/original"}]}', $output);
+        $this->assertTrue($response->isSent());
     }
 
     /**

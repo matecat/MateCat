@@ -6,8 +6,8 @@ use Utils\Session\ArraySessionStore;
 
 use Controller\API\V2\UserController;
 use InvalidArgumentException;
-use Klein\Request;
-use Klein\Response;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Matecat\TestHelpers\ControllerSeedFragments;
 use Model\DataAccess\Database;

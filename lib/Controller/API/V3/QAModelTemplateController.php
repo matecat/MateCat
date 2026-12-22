@@ -2,13 +2,14 @@
 
 namespace Controller\API\V3;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Validators\LoginValidator;
 use DivisionByZeroError;
 use Exception;
-use Klein\Exceptions\LockedResponseException;
-use Klein\Exceptions\ResponseAlreadySentException;
-use Klein\Response;
+use InvalidArgumentException;
+use Matecat\Jagua\Exceptions\LockedResponseException;
+use Matecat\Jagua\Exceptions\ResponseAlreadySentException;
+use Matecat\Jagua\Response;
 use Model\LQA\QAModelTemplate\QAModelTemplateDao;
 use RuntimeException;
 use Swaggest\JsonSchema\InvalidValue;
@@ -21,7 +22,7 @@ use Utils\Validator\JSONSchema\JSONValidator;
 use Utils\Validator\JSONSchema\JSONValidatorObject;
 
 
-class QAModelTemplateController extends KleinController
+class QAModelTemplateController extends JaguaController
 {
     private ?QAModelTemplateDao $qaModelTemplateDao = null;
 
@@ -247,6 +248,7 @@ class QAModelTemplateController extends KleinController
      *
      * @return Response
      * @throws RuntimeException
+     * @throws InvalidArgumentException
      */
     public function schema(): Response
     {
@@ -259,6 +261,7 @@ class QAModelTemplateController extends KleinController
      * @return Response
      * @throws LockedResponseException
      * @throws ResponseAlreadySentException
+     * @throws InvalidArgumentException
      */
     public function validate(): Response
     {

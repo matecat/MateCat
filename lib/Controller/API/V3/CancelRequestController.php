@@ -8,13 +8,13 @@
 
 namespace Controller\API\V3;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Exceptions\ConflictError;
 use Controller\API\Commons\Validators\LoginValidator;
 use Controller\Traits\ChunkNotFoundHandlerTrait;
 use Controller\Traits\RateLimiterTrait;
 use Exception;
-use Klein\Response;
+use Matecat\Jagua\Response;
 use Model\Exceptions\NotFoundException;
 use Model\Jobs\JobStruct;
 use Model\Segments\SegmentDisabledService;
@@ -31,7 +31,7 @@ use Utils\Registry\AppConfig;
 use Utils\Tools\Utils;
 use TypeError;
 
-class CancelRequestController extends KleinController
+class CancelRequestController extends JaguaController
 {
     use RateLimiterTrait;
     use ChunkNotFoundHandlerTrait;

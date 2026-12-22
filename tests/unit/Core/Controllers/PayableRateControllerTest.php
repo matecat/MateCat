@@ -6,10 +6,10 @@ namespace Matecat\Core\Controllers;
 
 use Controller\API\V3\PayableRateController;
 use Exception;
-use Klein\DataCollection\HeaderDataCollection;
-use Klein\HttpStatus;
-use Klein\Request;
-use Klein\Response;
+use Matecat\Jagua\DataCollection\ReadOnlyDataCollection;
+use Matecat\Jagua\HttpStatus;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Model\DataAccess\IDatabase;
 use Model\PayableRates\CustomPayableRateDao;
@@ -100,8 +100,7 @@ class PayableRateControllerTest extends AbstractTest
      */
     private function setRequest(array $params = [], ?string $body = null, string $contentType = 'application/json'): void
     {
-        $headers = $this->createStub(HeaderDataCollection::class);
-        $headers->method('get')->willReturn($contentType);
+        $headers = new ReadOnlyDataCollection(['Content-Type' => $contentType]);
 
         $request = $this->createStub(Request::class);
         $request->method('param')->willReturnCallback(static fn(string $key, $default = null) => $params[$key] ?? $default);
@@ -114,7 +113,7 @@ class PayableRateControllerTest extends AbstractTest
     private function responseMock(): Response&MockObject
     {
         $mock = $this->createMock(Response::class);
-        $mock->method('status')->willReturn($this->createStub(HttpStatus::class));
+        $mock->method('status')->willReturn(new HttpStatus(200));
         $mock->method('code')->willReturnSelf();
         $mock->method('json')->willReturnSelf();
         $this->reflector->getProperty('response')->setValue($this->controller, $mock);

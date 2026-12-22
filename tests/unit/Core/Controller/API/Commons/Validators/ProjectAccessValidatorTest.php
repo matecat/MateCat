@@ -2,10 +2,10 @@
 
 namespace Matecat\Core\Controller\API\Commons\Validators;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Exceptions\AuthorizationError;
 use Controller\API\Commons\Validators\ProjectAccessValidator;
-use Klein\Request;
+use Matecat\Jagua\Request;
 use Matecat\TestHelpers\AbstractTest;
 use Model\DataAccess\Database;
 use Model\Projects\ProjectStruct;
@@ -18,7 +18,7 @@ use ReflectionClass;
  * Minimal controller exposing the seams ProjectAccessValidator touches:
  * getRequest(), getUser(), and setTeam() (so the method_exists() branch fires).
  */
-class ProjectAccessValidatorTestController extends KleinController
+class ProjectAccessValidatorTestController extends JaguaController
 {
     public ?TeamStruct $capturedTeam = null;
 
@@ -35,7 +35,7 @@ class ProjectAccessValidatorTestController extends KleinController
 /**
  * Minimal controller WITHOUT setTeam — exercises the branch where method_exists() returns false.
  */
-class ProjectAccessValidatorTestControllerNoSetTeam extends KleinController
+class ProjectAccessValidatorTestControllerNoSetTeam extends JaguaController
 {
     public function __construct()
     {
@@ -78,9 +78,9 @@ class ProjectAccessValidatorTest extends AbstractTest
         parent::tearDown();
     }
 
-    private function setCtrlProp(KleinController $ctrl, string $name, mixed $value): void
+    private function setCtrlProp(JaguaController $ctrl, string $name, mixed $value): void
     {
-        $c = new ReflectionClass(KleinController::class);
+        $c = new ReflectionClass(JaguaController::class);
         while ($c !== false && !$c->hasProperty($name)) {
             $c = $c->getParentClass();
         }

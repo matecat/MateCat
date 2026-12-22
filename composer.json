@@ -15,7 +15,6 @@
         "league/oauth2-github": "^3.1",
         "league/oauth2-linkedin": "^5.1",
         "matecat/cwh": "^3.1",
-        "matecat/klein": "^3.2",
         "matecat/simple-s3": "^v2.0.0",
         "matecat/subfiltering": "^4.4.2",
         "matecat/whole-text-finder": "^2.0",
@@ -51,7 +50,8 @@
         "ext-openssl": "*",
         "ext-simplexml": "*",
         "ext-intl": "*",
-        "ext-redis": "*"
+        "ext-redis": "*",
+        "matecat/jagua": "^4.0.2"
     },
     "config": {
         "use-include-path": true,

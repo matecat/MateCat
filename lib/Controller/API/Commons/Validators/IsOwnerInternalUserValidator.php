@@ -9,7 +9,7 @@
 
 namespace Controller\API\Commons\Validators;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Exceptions\AuthenticationError;
 use Controller\API\Commons\Exceptions\AuthorizationError;
 use Exception;
@@ -21,7 +21,7 @@ class IsOwnerInternalUserValidator extends Base
 
     private JobStruct $jobStruct;
 
-    public function __construct(KleinController $controller, JobStruct $jobStruct)
+    public function __construct(JaguaController $controller, JobStruct $jobStruct)
     {
         parent::__construct($controller);
         $this->jobStruct = $jobStruct;

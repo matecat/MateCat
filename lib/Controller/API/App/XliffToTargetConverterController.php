@@ -9,17 +9,17 @@
 namespace Controller\API\App;
 
 use Controller\Abstracts\AbstractDownloadController;
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use JsonException;
-use Klein\Exceptions\ResponseAlreadySentException;
 use LogicException;
+use Matecat\Jagua\Exceptions\ResponseAlreadySentException;
 use Model\Conversion\Filters;
 use Model\Conversion\MimeTypes\MimeTypes;
 use RuntimeException;
 
 set_time_limit(180);
 
-class XliffToTargetConverterController extends KleinController
+class XliffToTargetConverterController extends JaguaController
 {
 
     /**
@@ -79,7 +79,7 @@ class XliffToTargetConverterController extends KleinController
             $this->response->header("Content-Type", "application/download");
             // The name comes from the file the caller uploaded, by way of the filters service, so a
             // quote or a CR in it either closes the quoted value early or ends the header. Called
-            // statically because this controller extends KleinController directly and so does not
+            // statically because this controller extends JaguaController directly and so does not
             // inherit the download hierarchy's copy of the sweep.
             $safeFilename = AbstractDownloadController::sanitizeContentDispositionFilename($filename);
             $this->response->header(

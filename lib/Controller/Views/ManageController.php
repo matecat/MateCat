@@ -9,7 +9,7 @@
 
 namespace Controller\Views;
 
-use Controller\Abstracts\BaseKleinViewController;
+use Controller\Abstracts\BaseJaguaViewController;
 use Controller\Abstracts\IController;
 use Controller\API\Commons\ViewValidators\ViewLoginRedirectValidator;
 use Exception;
@@ -18,7 +18,7 @@ use Model\ActivityLog\ActivityLogStruct;
 use Utils\Templating\PHPTalBoolean;
 use Utils\Tools\Utils;
 
-class ManageController extends BaseKleinViewController implements IController
+class ManageController extends BaseJaguaViewController implements IController
 {
 
     protected string $_outsource_login_API = '//signin.translated.net/';

@@ -9,13 +9,13 @@
 namespace Controller\Abstracts;
 
 use Exception;
-use Klein\App;
+use Matecat\Jagua\App;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
+use Matecat\Jagua\ServiceProvider;
 use TypeError;
-use Klein\Request;
-use Klein\Response;
-use Klein\ServiceProvider;
 
-abstract class AbstractStatefulKleinController extends KleinController implements IController
+abstract class AbstractStatefulJaguaController extends JaguaController implements IController
 {
 
     protected bool $useSession = true;

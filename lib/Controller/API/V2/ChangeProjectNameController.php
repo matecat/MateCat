@@ -2,7 +2,7 @@
 
 namespace Controller\API\V2;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Validators\LoginValidator;
 use Controller\API\Commons\Validators\ProjectAccessValidator;
 use Controller\API\Commons\Validators\ProjectPasswordValidator;
@@ -18,7 +18,7 @@ use Throwable;
 use Utils\Tools\CatUtils;
 use Utils\Validation\UserSuppliedName;
 
-class ChangeProjectNameController extends KleinController
+class ChangeProjectNameController extends JaguaController
 {
 
     private ?ProjectStruct $project;

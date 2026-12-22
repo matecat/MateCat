@@ -2,7 +2,7 @@
 
 namespace Controller\API\App;
 
-use Controller\Abstracts\AbstractStatefulKleinController;
+use Controller\Abstracts\AbstractStatefulJaguaController;
 use Controller\API\Commons\Validators\LoginValidator;
 use Exception;
 use Model\Engines\Structs\EngineStruct;
@@ -22,7 +22,7 @@ use Utils\TmKeyManagement\Filter;
 use Utils\TmKeyManagement\TmKeyStruct;
 use Utils\Tools\CatUtils;
 
-class TmKeyManagementController extends AbstractStatefulKleinController
+class TmKeyManagementController extends AbstractStatefulJaguaController
 {
 
     protected function registerValidators(): void

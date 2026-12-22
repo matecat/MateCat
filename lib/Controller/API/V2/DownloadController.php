@@ -775,7 +775,7 @@ class DownloadController extends AbstractDownloadController
             ];
         }
 
-        echo json_encode($response);
+        $this->sendGDriveLinks($response);
     }
 
     /**
@@ -792,7 +792,24 @@ class DownloadController extends AbstractDownloadController
             ];
         }
 
-        echo json_encode($response);
+        $this->sendGDriveLinks($response);
+    }
+
+    /**
+     * Sends the Google Drive links of the files as JSON, for example
+     * `{"urls":[{"localId":12,"alternateLink":"https://docs.google.com/..."}]}`.
+     *
+     * The download token cookie goes first: json() sends the response at once, and a cookie set
+     * after the body is lost.
+     *
+     * @param array<string, mixed> $response
+     *
+     * @throws Exception
+     */
+    private function sendGDriveLinks(array $response): void
+    {
+        $this->unlockToken();
+        $this->response->json($response);
     }
 
     /**

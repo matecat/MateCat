@@ -5,7 +5,7 @@ namespace Plugins\Features;
 use Controller\API\Commons\Exceptions\ValidationError;
 use DomainException;
 use Exception;
-use Klein\Klein;
+use Matecat\Jagua\Router;
 use Model\ChunksCompletion\ChunkCompletionEventStruct;
 use Model\Exceptions\NotFoundException;
 use Model\FeaturesBase\BasicFeatureStruct;
@@ -72,7 +72,7 @@ abstract class AbstractRevisionFeature extends BaseFeature
         $event->setProjectFeatures($projectFeatures);
     }
 
-    public static function loadRoutes(Klein $klein): void
+    public static function loadRoutes(Router $router): void
     {
         route('/project/[:id_project]/[:password]/reviews', 'POST', ['Controller\API\V2\ReviewsController', 'createReview']);
     }

@@ -9,17 +9,17 @@
 
 namespace Controller\API\App\Authentication;
 
-use Controller\Abstracts\AbstractStatefulKleinController;
+use Controller\Abstracts\AbstractStatefulJaguaController;
 use Controller\API\App\Authentication\Traits\LaraAuthTrait;
 use Controller\API\Commons\Validators\ChunkPasswordValidator;
 use Controller\API\Commons\Validators\IsOwnerInternalUserValidator;
 use Controller\API\Commons\Validators\LoginValidator;
 use Exception;
-use Klein\App;
+use Matecat\Jagua\App;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
+use Matecat\Jagua\ServiceProvider;
 use RuntimeException;
-use Klein\Request;
-use Klein\Response;
-use Klein\ServiceProvider;
 use Lara\LaraException;
 use Model\Jobs\JobStruct;
 use Utils\Engines\EnginesFactory;
@@ -33,7 +33,7 @@ use Utils\TmKeyManagement\TmKeyStruct;
 use TypeError;
 use Utils\Tools\Utils;
 
-class LaraAuthController extends AbstractStatefulKleinController
+class LaraAuthController extends AbstractStatefulJaguaController
 {
 
     use LaraAuthTrait;

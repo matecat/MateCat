@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Matecat\Core\Controllers\Api\V2;
 
 use Controller\API\V2\ProjectCompletionStatus;
-use Klein\Request;
-use Klein\Response;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Matecat\TestHelpers\ControllerSeedFragments;
 use Model\DataAccess\IDatabase;
@@ -21,7 +21,7 @@ use RuntimeException;
 use Utils\Logger\MatecatLogger;
 
 /**
- * Testable subclass: empty constructor bypasses Klein DI wiring so properties
+ * Testable subclass: empty constructor bypasses Jagua DI wiring so properties
  * can be injected via reflection (GDrive/OAuthControllerTest pattern). The
  * protected registerValidators()/validateRequest() are exposed as public
  * pass-throughs so the whole request lifecycle can be driven explicitly.
@@ -135,7 +135,7 @@ class ProjectCompletionStatusV2ControllerTest extends AbstractTest
     }
 
     /**
-     * Wire request + the merged params array the way KleinController's
+     * Wire request + the merged params array the way JaguaController's
      * constructor normally would (bypassed by the empty Testable ctor).
      *
      * @param array<string, mixed> $params

@@ -4,7 +4,7 @@ namespace Controller\Abstracts;
 
 use Controller\Abstracts\Authentication\CookieManager;
 use Controller\Exceptions\RenderTerminatedException;
-use Controller\Traits\KleinResponseFileStream;
+use Controller\Traits\JaguaResponseFileStream;
 use Exception;
 use Model\Files\FileDao;
 use Model\FilesStorage\AbstractFilesStorage;
@@ -23,7 +23,7 @@ use Utils\Tools\Utils;
 use View\API\Commons\ZipContentObject;
 use ZipArchive;
 
-abstract class AbstractDownloadController extends AbstractStatefulKleinController
+abstract class AbstractDownloadController extends AbstractStatefulJaguaController
 {
     /**
      * Age, in seconds, after which getWorkDir() deletes a work folder as abandoned. 12 hours.
@@ -182,9 +182,9 @@ abstract class AbstractDownloadController extends AbstractStatefulKleinControlle
     /**
      * The object that writes a file to the response. A method so a test can see what is sent.
      */
-    protected function createFileStream(): KleinResponseFileStream
+    protected function createFileStream(): JaguaResponseFileStream
     {
-        return new KleinResponseFileStream($this->response);
+        return new JaguaResponseFileStream($this->response);
     }
 
     /**

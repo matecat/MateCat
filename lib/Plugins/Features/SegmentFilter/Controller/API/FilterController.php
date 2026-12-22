@@ -3,7 +3,7 @@
 
 namespace Plugins\Features\SegmentFilter\Controller\API;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Exceptions\ValidationError;
 use Controller\API\Commons\Validators\ChunkPasswordValidator;
 use Controller\API\Commons\Validators\LoginValidator;
@@ -15,7 +15,7 @@ use Plugins\Features\SegmentFilter\Model\SegmentFilterDao;
 use Plugins\Features\SegmentFilter\Model\SegmentFilterModel;
 
 
-class FilterController extends KleinController
+class FilterController extends JaguaController
 {
     use ChunkNotFoundHandlerTrait;
 

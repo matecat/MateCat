@@ -8,9 +8,9 @@ use Controller\API\Commons\Exceptions\ValidationError;
 use Controller\API\Commons\Validators\LoginValidator;
 use Controller\API\V3\CountWordController;
 use Exception;
-use Klein\HttpStatus;
-use Klein\Request;
-use Klein\Response;
+use Matecat\Jagua\HttpStatus;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Model\DataAccess\IDatabase;
 use Model\FeaturesBase\FeatureSet;
@@ -37,7 +37,7 @@ class TestableCountWordController extends CountWordController
 
 /**
  * Subclass that allows registerValidators() to run the REAL production code,
- * while still bypassing the real constructor (no Klein App / session needed).
+ * while still bypassing the real constructor (no Jagua App / session needed).
  */
 class ValidatorTestableCountWordController extends CountWordController
 {
@@ -118,7 +118,7 @@ class CountWordControllerTest extends AbstractTest
     private function setResponse(TestableCountWordController $controller): Response&MockObject
     {
         $mock = $this->createMock(Response::class);
-        $mock->method('status')->willReturn($this->createStub(HttpStatus::class));
+        $mock->method('status')->willReturn(new HttpStatus(200));
         $mock->method('json')->willReturnSelf();
         $this->reflector->getProperty('response')->setValue($controller, $mock);
         return $mock;
@@ -239,7 +239,7 @@ class CountWordControllerTest extends AbstractTest
 
         // response mock
         $response = $this->createMock(Response::class);
-        $response->method('status')->willReturn($this->createStub(HttpStatus::class));
+        $response->method('status')->willReturn(new HttpStatus(200));
         $response->expects(self::once())
             ->method('json')
             ->with([
@@ -260,7 +260,7 @@ class CountWordControllerTest extends AbstractTest
         $controller = $this->buildRawWordsController();
         $ref = new ReflectionClass(CountWordController::class);
 
-        // Use a real Klein Request so isset($request->limit) works via __isset/__get magic
+        // Use a real Jagua Request so isset($request->limit) works via __isset/__get magic
         $request = new Request(
             ['text' => 'hello world', 'limit' => '100'],  // params_get
         );
@@ -275,7 +275,7 @@ class CountWordControllerTest extends AbstractTest
 
         // response mock
         $response = $this->createMock(Response::class);
-        $response->method('status')->willReturn($this->createStub(HttpStatus::class));
+        $response->method('status')->willReturn(new HttpStatus(200));
         $response->expects(self::once())
             ->method('json')
             ->with([

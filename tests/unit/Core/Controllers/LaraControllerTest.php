@@ -3,9 +3,9 @@
 namespace Matecat\Core\Controllers;
 
 use Controller\API\V3\LaraController;
-use Klein\HttpStatus;
-use Klein\Request;
-use Klein\Response;
+use Matecat\Jagua\HttpStatus;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Model\DataAccess\IDatabase;
 use Model\Engines\Structs\EngineStruct;
@@ -19,7 +19,7 @@ use Utils\Engines\Lara;
 
 /**
  * A minimal testable subclass: no-arg constructor so the controller
- * can be instantiated without Klein's full dispatch lifecycle.
+ * can be instantiated without Jagua's full dispatch lifecycle.
  */
 class TestableLaraController extends LaraController
 {
@@ -78,9 +78,8 @@ class LaraControllerTest extends AbstractTest
         $fsProp = $this->reflector->getProperty('featureSet');
         $fsProp->setValue($this->controller, $this->createStub(FeatureSet::class));
 
-        // Wire response mock: status() returns an HttpStatus stub, json() captures the payload
-        $statusStub = $this->createStub(HttpStatus::class);
-        $this->responseMock->method('status')->willReturn($statusStub);
+        // Wire response mock: status() returns a real HttpStatus, json() captures the payload
+        $this->responseMock->method('status')->willReturn(new HttpStatus(200));
         $this->responseMock->method('json')->willReturnCallback(function (mixed $data): Response {
             $this->lastJsonResponse = $data;
 

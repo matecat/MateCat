@@ -10,13 +10,13 @@
 namespace Controller\API\App;
 
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Validators\EngineOwnershipValidator;
 use Controller\API\Commons\Validators\LoginValidator;
 use Exception;
 use Utils\Engines\Intento;
 
-class IntentoController extends KleinController
+class IntentoController extends JaguaController
 {
 
     protected Intento $intentoEngine;

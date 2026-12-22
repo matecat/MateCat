@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "fa91a33712509e4c3b951bc34f548a86",
+    "content-hash": "ee39fad931861992a0b3a7978637b7e0",
     "packages": [
         {
             "name": "aws/aws-crt-php",
@@ -1817,34 +1817,40 @@
             "time": "2026-12-09T14:06:43+00:00"
         },
         {
-            "name": "matecat/klein",
-            "version": "v3.3.1",
+            "name": "matecat/jagua",
+            "version": "v4.0.2",
             "source": {
                 "type": "git",
-                "url": "https://github.com/matecat/klein.php.git",
-                "reference": "261f470f848e8ae2da0400de002f01a1214828f8"
+                "url": "https://github.com/matecat/jagua.git",
+                "reference": "51de00bf191cffa87965003987d3caaa89a40957"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/matecat/klein.php/zipball/261f470f848e8ae2da0400de002f01a1214828f8",
-                "reference": "261f470f848e8ae2da0400de002f01a1214828f8",
+                "url": "https://api.github.com/repos/matecat/jagua/zipball/51de00bf191cffa87965003987d3caaa89a40957",
+                "reference": "51de00bf191cffa87965003987d3caaa89a40957",
                 "shasum": ""
             },
             "require": {
                 "ext-ctype": "*",
                 "ext-fileinfo": "*",
-                "php": ">=8.3"
+                "ext-mbstring": "*",
+                "php": ">=8.3",
+                "psr/log": "^3"
             },
             "require-dev": {
+                "infection/infection": "^0.35.15",
                 "phpstan/phpstan": "@stable",
                 "phpunit/php-code-coverage": "^12",
                 "phpunit/phpunit": "^12",
-                "squizlabs/php_codesniffer": "^4"
+                "squizlabs/php_codesniffer": "^4.0.4"
+            },
+            "suggest": {
+                "ext-zend-opcache": "Caches the compiled route file in shared memory; lets a rewrite drop the stale copy"
             },
             "type": "library",
             "autoload": {
                 "psr-4": {
-                    "Klein\\": "src/Klein/"
+                    "Matecat\\Jagua\\": "src/Jagua/"
                 }
             },
             "notification-url": "https://packagist.org/downloads/",
@@ -1853,25 +1859,14 @@
             ],
             "authors": [
                 {
-                    "name": "Chris O'Hara",
-                    "email": "cohara87@gmail.com",
-                    "homepage": "http://chris6f.com/",
-                    "role": "Creator/Developer"
-                },
-                {
-                    "name": "Trevor Suarez",
-                    "email": "rican7@gmail.com",
-                    "homepage": "https://trevorsuarez.com/",
-                    "role": "Contributor/Developer"
-                },
-                {
                     "name": "Domenico Lupinetti",
                     "email": "ostico@gmail.com",
-                    "role": "Contributor/Developer"
+                    "homepage": "https://github.com/Ostico",
+                    "role": "Maintainer/Developer"
                 }
             ],
             "description": "A lightning fast router for PHP",
-            "homepage": "https://github.com/matecat/klein.php",
+            "homepage": "https://github.com/matecat/jagua",
             "keywords": [
                 "boilerplate",
                 "router",
@@ -1879,10 +1874,10 @@
                 "sinatra"
             ],
             "support": {
-                "issues": "https://github.com/matecat/klein.php/issues",
-                "source": "https://github.com/matecat/klein.php/tree/v3.3.1"
+                "issues": "https://github.com/matecat/jagua/issues",
+                "source": "https://github.com/matecat/jagua/tree/v4.0.2"
             },
-            "time": "2026-07-14T21:26:20+00:00"
+            "time": "2026-12-22T19:01:06+00:00"
         },
         {
             "name": "matecat/simple-s3",

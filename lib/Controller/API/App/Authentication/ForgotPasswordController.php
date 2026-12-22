@@ -9,13 +9,13 @@
 
 namespace Controller\API\App\Authentication;
 
-use Controller\Abstracts\AbstractStatefulKleinController;
+use Controller\Abstracts\AbstractStatefulJaguaController;
 use Controller\Abstracts\Authentication\SessionTokenStoreHandler;
 use Controller\Abstracts\FlashMessage;
 use Controller\API\Commons\Exceptions\ValidationError;
 use Controller\Traits\RateLimiterTrait;
 use Exception;
-use Klein\Response;
+use Matecat\Jagua\Response;
 use Model\Teams\TeamDao;
 use Model\Users\Authentication\PasswordResetModel;
 use Model\Users\Authentication\PasswordRules;
@@ -31,7 +31,7 @@ use Utils\Session\SessionStore;
 use Utils\Tools\Utils;
 use Utils\Url\CanonicalRoutes;
 
-class ForgotPasswordController extends AbstractStatefulKleinController
+class ForgotPasswordController extends AbstractStatefulJaguaController
 {
 
     use RateLimiterTrait;

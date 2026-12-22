@@ -2,7 +2,7 @@
 
 namespace Controller\API\V3;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Validators\LoginValidator;
 use Exception;
 use Model\Conversion\Upload;
@@ -14,7 +14,7 @@ use InvalidArgumentException;
 use TypeError;
 use Utils\Validation\UserSuppliedName;
 
-class DeepLGlossaryController extends KleinController
+class DeepLGlossaryController extends JaguaController
 {
 
     /**

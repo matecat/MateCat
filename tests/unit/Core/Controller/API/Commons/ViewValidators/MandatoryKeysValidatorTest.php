@@ -2,22 +2,22 @@
 
 namespace Matecat\Core\Controller\API\Commons\ViewValidators;
 
-use Controller\Abstracts\BaseKleinViewController;
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\BaseJaguaViewController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\ViewValidators\MandatoryKeysValidator;
 use Controller\Exceptions\RenderTerminatedException;
-use Klein\Request;
+use Matecat\Jagua\Request;
 use Matecat\TestHelpers\AbstractTest;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionClass;
 use Utils\Registry\AppConfig;
 
 /**
- * Minimal controller stub. Extends BaseKleinViewController with empty
- * constructor to avoid the full Klein bootstrap. Overrides setView/render
+ * Minimal controller stub. Extends BaseJaguaViewController with empty
+ * constructor to avoid the full Jagua bootstrap. Overrides setView/render
  * so the validator's failure path can be tested without PHPTAL or HTTP output.
  */
-class MandatoryKeysValidatorTestController extends BaseKleinViewController
+class MandatoryKeysValidatorTestController extends BaseJaguaViewController
 {
     public string $capturedTemplate = '';
     /** @var array<string, mixed> */
@@ -59,7 +59,7 @@ class MandatoryKeysValidatorTest extends AbstractTest
 
         // Base::__construct calls $controller->getRequest() which reads $request.
         // Inject a minimal Request so the validator can be constructed.
-        $ref = new ReflectionClass(KleinController::class);
+        $ref = new ReflectionClass(JaguaController::class);
         $prop = $ref->getProperty('request');
         $prop->setAccessible(true);
         $prop->setValue(

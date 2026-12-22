@@ -7,8 +7,8 @@ namespace Matecat\Core\Controllers\Views\OutsourceTo;
 use Controller\Views\OutsourceTo\AbstractController;
 use DOMDocument;
 use DOMXPath;
-use Klein\Request;
 use LogicException;
+use Matecat\Jagua\Request;
 use Matecat\TestHelpers\AbstractTest;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionProperty;
@@ -38,7 +38,7 @@ class NullMatecatLogger extends MatecatLogger
 
 /**
  * Testable concrete subclass:
- * - empty ctor bypasses Klein/DB/HTTP constructor chain
+ * - empty ctor bypasses Jagua/DB/HTTP constructor chain
  * - createLogger() returns NullMatecatLogger (avoids Monolog array-message coercion error)
  * - createShopCart() returns an injected Cart stub
  * - getInputFiltered() seam returns the injected array
@@ -162,7 +162,7 @@ class AbstractControllerTest extends AbstractTest
         $ctrl->callValidateTheRequest();
     }
 
-    // ─── validateTheRequest() happy path (requires seam + Klein\Request) ─────
+    // ─── validateTheRequest() happy path (requires seam + Matecat\Jagua\Request) ─────
 
     #[Test]
     public function validateTheRequest_succeeds_when_all_properties_set(): void

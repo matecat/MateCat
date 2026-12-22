@@ -241,12 +241,12 @@ class PluginsLoaderTest extends AbstractTest
 
         $_SERVER['REQUEST_URI'] = '/plugins/project_completion/anything';
 
-        $klein = $this->createMock(\Klein\Klein::class);
-        $klein->expects(self::once())
+        $router = $this->createMock(\Matecat\Jagua\Router::class);
+        $router->expects(self::once())
             ->method('with')
             ->with('/plugins/project_completion', self::isCallable());
 
-        PluginsLoader::loadRoutes($klein);
+        PluginsLoader::loadRoutes($router);
     }
 
     #[Test]
@@ -256,10 +256,10 @@ class PluginsLoaderTest extends AbstractTest
 
         $_SERVER['REQUEST_URI'] = '/plugins/not_valid/anything';
 
-        $klein = $this->createMock(\Klein\Klein::class);
-        $klein->expects(self::never())->method('with');
+        $router = $this->createMock(\Matecat\Jagua\Router::class);
+        $router->expects(self::never())->method('with');
 
-        PluginsLoader::loadRoutes($klein);
+        PluginsLoader::loadRoutes($router);
     }
 
     private function invokeProtectedGetInstance(): PluginsLoader

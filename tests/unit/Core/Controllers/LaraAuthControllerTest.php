@@ -7,8 +7,8 @@ use Controller\API\Commons\Validators\ChunkPasswordValidator;
 use Controller\API\Commons\Validators\IsOwnerInternalUserValidator;
 use Controller\API\Commons\Validators\LoginValidator;
 use Controller\Services\RateLimiterService;
-use Klein\Request;
-use Klein\Response;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Model\Jobs\JobStruct;
 use Model\Users\UserStruct;
@@ -43,7 +43,7 @@ class TestableLaraAuthController extends LaraAuthController
         MatecatLogger $logger,
     ): void {
         $ref = new ReflectionClass(LaraAuthController::class);
-        $parentRef = $ref->getParentClass()->getParentClass(); // KleinController
+        $parentRef = $ref->getParentClass()->getParentClass(); // JaguaController
 
         $parentRef->getProperty('request')->setValue($this, $request);
         $parentRef->getProperty('response')->setValue($this, $response);
@@ -68,7 +68,7 @@ class TestableLaraAuthController extends LaraAuthController
     public function setParams(array $params): void
     {
         $ref = new ReflectionProperty(
-            \Controller\Abstracts\KleinController::class,
+            \Controller\Abstracts\JaguaController::class,
             'params'
         );
         $ref->setValue($this, $params);
@@ -353,7 +353,7 @@ class LaraAuthControllerTest extends AbstractTest
         $ref->invoke($this->controller);
 
         $validatorsProp = new ReflectionProperty(
-            \Controller\Abstracts\KleinController::class,
+            \Controller\Abstracts\JaguaController::class,
             'validators'
         );
         $validators = $validatorsProp->getValue($this->controller);

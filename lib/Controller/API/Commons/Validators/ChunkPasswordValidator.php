@@ -13,7 +13,7 @@
 
 namespace Controller\API\Commons\Validators;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Exception;
 use Model\Exceptions\NotFoundException;
 use Model\Jobs\JobDao;
@@ -43,10 +43,10 @@ class ChunkPasswordValidator extends Base
     private int $ttl;
 
     /**
-     * @param KleinController $controller
+     * @param JaguaController $controller
      * @param int             $ttl
      */
-    public function __construct(KleinController $controller, int $ttl = 0)
+    public function __construct(JaguaController $controller, int $ttl = 0)
     {
         parent::__construct($controller);
 

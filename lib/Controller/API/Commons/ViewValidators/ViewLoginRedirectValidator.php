@@ -10,16 +10,16 @@
 namespace Controller\API\Commons\ViewValidators;
 
 
-use Controller\Abstracts\BaseKleinViewController;
+use Controller\Abstracts\BaseJaguaViewController;
 use Controller\API\Commons\Validators\Base;
 
 class ViewLoginRedirectValidator extends Base
 {
 
     /**
-     * @param BaseKleinViewController $controller
+     * @param BaseJaguaViewController $controller
      */
-    public function __construct(BaseKleinViewController $controller)
+    public function __construct(BaseJaguaViewController $controller)
     {
         parent::__construct($controller);
     }
@@ -27,11 +27,11 @@ class ViewLoginRedirectValidator extends Base
     public function _validate(): void
     {
         if (!$this->controller->isLoggedIn()) {
-            /** @var BaseKleinViewController $controller */
+            /** @var BaseJaguaViewController $controller */
             $controller = $this->controller;
             $controller->redirectToSignin();
         } else {
-            /** @var BaseKleinViewController $controller */
+            /** @var BaseJaguaViewController $controller */
             $controller = $this->controller;
 
             // handle redirect after login

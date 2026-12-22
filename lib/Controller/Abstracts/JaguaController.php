@@ -9,10 +9,10 @@ use Controller\Exceptions\MissingDatabaseException;
 use Controller\Traits\TimeLoggerTrait;
 use Exception;
 use InvalidArgumentException;
-use Klein\App;
-use Klein\Request;
-use Klein\Response;
-use Klein\ServiceProvider;
+use Matecat\Jagua\App;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
+use Matecat\Jagua\ServiceProvider;
 use Model\ApiKeys\ApiKeyStruct;
 use Model\DataAccess\IDatabase;
 use Model\FeaturesBase\FeatureSet;
@@ -22,7 +22,7 @@ use TypeError;
 use Utils\Logger\LoggerFactory;
 use Utils\Logger\MatecatLogger;
 
-abstract class KleinController implements IController
+abstract class JaguaController implements IController
 {
 
     use TimeLoggerTrait;
@@ -79,7 +79,7 @@ abstract class KleinController implements IController
      *
      * @return $this
      */
-    public function setFeatureSet(FeatureSet $featureSet): KleinController
+    public function setFeatureSet(FeatureSet $featureSet): JaguaController
     {
         $this->featureSet = $featureSet;
 
@@ -155,7 +155,7 @@ abstract class KleinController implements IController
             $injected = $this->app?->getDatabase();
             if (!$injected instanceof IDatabase) {
                 throw new MissingDatabaseException(
-                    'KleinController requires a database: dispatch through a Klein App exposing a "getDatabase" service, or inject $database directly.'
+                    'JaguaController requires a database: dispatch through a Jagua App exposing a "getDatabase" service, or inject $database directly.'
                 );
             }
             $this->database = $injected;
@@ -219,7 +219,7 @@ abstract class KleinController implements IController
         $this->afterValidate();
     }
 
-    protected function appendValidator(Base $validator): KleinController
+    protected function appendValidator(Base $validator): JaguaController
     {
         $this->validators[] = $validator;
 

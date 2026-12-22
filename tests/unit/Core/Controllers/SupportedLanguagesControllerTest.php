@@ -3,8 +3,8 @@
 namespace Matecat\Core\Controllers;
 
 use Controller\API\App\SupportedLanguagesController;
-use Klein\Request;
-use Klein\Response;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
 use Matecat\Locales\Languages;
 use Matecat\TestHelpers\AbstractTest;
 use PHPUnit\Framework\Attributes\Test;

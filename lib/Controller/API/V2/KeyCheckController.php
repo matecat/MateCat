@@ -9,7 +9,7 @@
 namespace Controller\API\V2;
 
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Exceptions\AuthenticationError;
 use Controller\API\Commons\Exceptions\NotFoundException;
 use Controller\Traits\RateLimiterTrait;
@@ -17,7 +17,7 @@ use Exception;
 use Model\ApiKeys\ApiKeyDao;
 use Utils\Tools\Utils;
 
-class KeyCheckController extends KleinController
+class KeyCheckController extends JaguaController
 {
 
     use RateLimiterTrait;

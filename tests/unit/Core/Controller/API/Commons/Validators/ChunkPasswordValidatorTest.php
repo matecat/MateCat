@@ -2,9 +2,9 @@
 
 namespace Matecat\Core\Controller\API\Commons\Validators;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Validators\ChunkPasswordValidator;
-use Klein\Request;
+use Matecat\Jagua\Request;
 use Matecat\TestHelpers\AbstractTest;
 use Model\Exceptions\NotFoundException;
 use Model\Jobs\JobStruct;
@@ -17,7 +17,7 @@ use RuntimeException;
  * Minimal controller exposing the seams ChunkPasswordValidator touches:
  * getRequest() and getParams() (the validator ctor reads getParams()).
  */
-class ChunkPasswordValidatorTestController extends KleinController
+class ChunkPasswordValidatorTestController extends JaguaController
 {
     public function __construct()
     {
@@ -46,7 +46,7 @@ class ChunkPasswordValidatorTest extends AbstractTest
         $this->seedTestData();
 
         $this->controller = new ChunkPasswordValidatorTestController();
-        $this->ctrlRef = new ReflectionClass(KleinController::class);
+        $this->ctrlRef = new ReflectionClass(JaguaController::class);
         $this->setCtrlProp('database', obtainTestDatabase());
     }
 

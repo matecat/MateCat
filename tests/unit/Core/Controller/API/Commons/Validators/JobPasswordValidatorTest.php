@@ -2,9 +2,9 @@
 
 namespace Matecat\Core\Controller\API\Commons\Validators;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Validators\JobPasswordValidator;
-use Klein\Request;
+use Matecat\Jagua\Request;
 use Matecat\TestHelpers\AbstractTest;
 use Model\DataAccess\Database;
 use Model\Exceptions\NotFoundException;
@@ -18,7 +18,7 @@ use ReflectionClass;
  * getRequest() (read in Base::__construct) and the public $params array
  * (read directly by JobPasswordValidator::_validate()).
  */
-class JobPasswordValidatorTestController extends KleinController
+class JobPasswordValidatorTestController extends JaguaController
 {
     public function __construct()
     {
@@ -46,7 +46,7 @@ class JobPasswordValidatorTest extends AbstractTest
         $this->seedTestData();
 
         $this->controller = new JobPasswordValidatorTestController();
-        $this->ctrlRef = new ReflectionClass(KleinController::class);
+        $this->ctrlRef = new ReflectionClass(JaguaController::class);
 
         $user = new UserStruct();
         $user->uid = self::B;

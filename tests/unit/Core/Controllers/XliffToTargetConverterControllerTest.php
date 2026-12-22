@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Matecat\Core\Controllers;
 
 use Controller\API\App\XliffToTargetConverterController;
-use Klein\DataCollection\DataCollection;
-use Klein\Request;
-use Klein\Response;
+use Matecat\Jagua\DataCollection\ReadOnlyDataCollection;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Model\Conversion\Filters;
 use PHPUnit\Framework\Attributes\Group;
@@ -80,7 +80,7 @@ class XliffToTargetConverterControllerTest extends AbstractTest
     /**
      * The name comes from the file the caller uploaded, by way of the filters service. A quote in it
      * closes the quoted `filename=` value early and a CR ends the header, so this endpoint could be
-     * handed a second header of the caller's choosing. It extends KleinController directly, which is
+     * handed a second header of the caller's choosing. It extends JaguaController directly, which is
      * how it was left out of the sweep that covered the download hierarchy.
      *
      * @throws ReflectionException
@@ -178,8 +178,7 @@ class XliffToTargetConverterControllerTest extends AbstractTest
     #[Test]
     public function prepareUploadedXliffAppendsXlfExtensionToTmpName(): void
     {
-        $files = $this->createStub(DataCollection::class);
-        $files->method('get')->willReturn(['tmp_name' => '/tmp/php_upload_abc']);
+        $files = new ReadOnlyDataCollection(['xliff' => ['tmp_name' => '/tmp/php_upload_abc']]);
 
         $request = $this->createStub(Request::class);
         $request->method('files')->willReturn($files);

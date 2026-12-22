@@ -10,9 +10,9 @@ use Controller\API\Commons\Exceptions\NotFoundException;
 use Controller\API\Commons\Exceptions\ValidationError;
 use DomainException;
 use Exception;
-use Klein\HttpStatus;
-use Klein\Request;
-use Klein\Response;
+use Matecat\Jagua\HttpStatus;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Model\Jobs\JobStruct;
 use Model\Users\UserStruct;
@@ -143,7 +143,7 @@ class GlossaryControllerTest extends AbstractTest
     private function responseMock(): Response&MockObject
     {
         $mock = $this->createMock(Response::class);
-        $mock->method('status')->willReturn($this->createStub(HttpStatus::class));
+        $mock->method('status')->willReturn(new HttpStatus(200));
         $mock->method('json')->willReturnSelf();
         $this->reflector->getProperty('response')->setValue($this->controller, $mock);
         return $mock;
@@ -152,7 +152,7 @@ class GlossaryControllerTest extends AbstractTest
     private function responseStub(): void
     {
         $stub = $this->createStub(Response::class);
-        $stub->method('status')->willReturn($this->createStub(HttpStatus::class));
+        $stub->method('status')->willReturn(new HttpStatus(200));
         $this->reflector->getProperty('response')->setValue($this->controller, $stub);
     }
 

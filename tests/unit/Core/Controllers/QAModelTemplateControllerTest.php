@@ -4,9 +4,9 @@ namespace Matecat\Core\Controllers;
 
 use Controller\API\V3\QAModelTemplateController;
 use Exception;
-use Klein\DataCollection\HeaderDataCollection;
-use Klein\Request;
-use Klein\Response;
+use Matecat\Jagua\DataCollection\ReadOnlyDataCollection;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Model\LQA\QAModelTemplate\QAModelTemplateDao;
 use Model\LQA\QAModelTemplate\QAModelTemplateStruct;
@@ -29,7 +29,7 @@ class TestableQAModelTemplateController extends QAModelTemplateController
 {
     public function __construct()
     {
-        // do NOT call parent – ctor wires Klein + DB + session
+        // do NOT call parent – ctor wires Jagua + DB + session
     }
 
     protected function initDependencies(): void
@@ -139,15 +139,13 @@ class QAModelTemplateControllerTest extends AbstractTest
 
     private function setJsonContentType(): void
     {
-        $headers = $this->createMock(HeaderDataCollection::class);
-        $headers->method('get')->with('Content-Type')->willReturn('application/json');
+        $headers = new ReadOnlyDataCollection(['Content-Type' => 'application/json']);
         $this->requestStub->method('headers')->willReturn($headers);
     }
 
     private function setNonJsonContentType(): void
     {
-        $headers = $this->createMock(HeaderDataCollection::class);
-        $headers->method('get')->with('Content-Type')->willReturn('text/plain');
+        $headers = new ReadOnlyDataCollection(['Content-Type' => 'text/plain']);
         $this->requestStub->method('headers')->willReturn($headers);
     }
 
@@ -226,15 +224,15 @@ class QAModelTemplateControllerTest extends AbstractTest
         $this->daoMock->method('getAllPaginated')
             ->willThrowException(new Exception('DB error', 500));
 
-        $statusMock = $this->createMock(\Klein\HttpStatus::class);
-        $statusMock->expects($this->once())->method('setCode')->with(500);
-        $this->responseMock->method('status')->willReturn($statusMock);
+        $status = new \Matecat\Jagua\HttpStatus(200);
+        $this->responseMock->method('status')->willReturn($status);
 
         $this->responseMock->expects($this->once())
             ->method('json')
             ->with(['error' => 'DB error']);
 
         $this->controller->index();
+        $this->assertSame(500, $status->getCode());
     }
 
     #[Test]
@@ -245,11 +243,11 @@ class QAModelTemplateControllerTest extends AbstractTest
         $this->daoMock->method('getAllPaginated')
             ->willThrowException(new Exception('Not found', 404));
 
-        $statusMock = $this->createMock(\Klein\HttpStatus::class);
-        $statusMock->expects($this->once())->method('setCode')->with(404);
-        $this->responseMock->method('status')->willReturn($statusMock);
+        $status = new \Matecat\Jagua\HttpStatus(200);
+        $this->responseMock->method('status')->willReturn($status);
 
         $this->controller->index();
+        $this->assertSame(404, $status->getCode());
     }
 
     #[Test]
@@ -742,15 +740,16 @@ class QAModelTemplateControllerTest extends AbstractTest
             ->with(42)
             ->willReturn($expected);
 
-        $statusMock = $this->createMock(\Klein\HttpStatus::class);
-        $statusMock->expects($this->once())->method('setCode')->with(200);
-        $this->responseMock->method('status')->willReturn($statusMock);
+        // Starts at 0, so the assertion below sees the code the controller sets.
+        $status = new \Matecat\Jagua\HttpStatus(0);
+        $this->responseMock->method('status')->willReturn($status);
 
         $this->responseMock->expects($this->once())
             ->method('json')
             ->with($expected);
 
         $this->controller->default();
+        $this->assertSame(200, $status->getCode());
     }
 
     #[Test]

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Matecat\Core\Controllers;
 
 use Controller\API\App\LaraController;
-use Klein\Request;
+use Matecat\Jagua\Request;
 use Matecat\TestHelpers\AbstractTest;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;

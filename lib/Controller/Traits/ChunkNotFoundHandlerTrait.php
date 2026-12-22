@@ -4,8 +4,9 @@ namespace Controller\Traits;
 
 use Controller\Exceptions\RenderTerminatedException;
 use Exception;
-use Klein\Exceptions\LockedResponseException;
-use Klein\Exceptions\ResponseAlreadySentException;
+use InvalidArgumentException;
+use Matecat\Jagua\Exceptions\LockedResponseException;
+use Matecat\Jagua\Exceptions\ResponseAlreadySentException;
 use Model\Jobs\JobDao;
 use Model\Jobs\JobStruct;
 use Model\LQA\ChunkReviewDao;
@@ -48,6 +49,7 @@ trait ChunkNotFoundHandlerTrait
      * @throws RenderTerminatedException
      * @throws LockedResponseException
      * @throws ResponseAlreadySentException
+     * @throws InvalidArgumentException
      */
     protected function return404IfTheJobWasDeleted(): void
     {
@@ -62,7 +64,7 @@ trait ChunkNotFoundHandlerTrait
 
             // Production terminates the request after the 404 has been sent.
             // Under tests a throwable is raised instead so the PHPUnit worker
-            // survives and the branch is assertable (matches BaseKleinViewController
+            // survives and the branch is assertable (matches BaseJaguaViewController
             // and DownloadQRController). RenderTerminatedException is unchecked.
             if (AppConfig::$ENV === 'testing') {
                 throw new RenderTerminatedException();

@@ -2,7 +2,7 @@
 
 namespace Controller\API\V3;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Exceptions\NotFoundException;
 use Controller\Traits\ChunkNotFoundHandlerTrait;
 use DomainException;
@@ -10,7 +10,7 @@ use Model\DataAccess\ShapelessConcreteStruct;
 use Model\Translations\SegmentTranslationDao;
 use ReflectionException;
 
-class IssueCheckController extends KleinController
+class IssueCheckController extends JaguaController
 {
     use ChunkNotFoundHandlerTrait;
 

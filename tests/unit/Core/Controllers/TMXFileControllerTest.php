@@ -6,8 +6,8 @@ use Controller\API\App\TMXFileController;
 use Controller\API\Commons\Validators\LoginValidator;
 use Exception;
 use InvalidArgumentException;
-use Klein\Request;
-use Klein\Response;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Matecat\TestHelpers\ControllerSeedFragments;
 use Model\DataAccess\Database;
@@ -159,8 +159,8 @@ class TMXFileControllerTest extends AbstractTest
     }
 
     /**
-     * Builds a Klein request whose files() collection contains one real,
-     * on-disk upload file (Klein's Request::files() just wraps the raw
+     * Builds a Jagua request whose files() collection contains one real,
+     * on-disk upload file (Jagua's Request::files() just wraps the raw
      * $_FILES-shaped array, so a real temp file drives Upload::uploadFiles()
      * through its genuine mime/extension/copy logic without any HTTP layer).
      *

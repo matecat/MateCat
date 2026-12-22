@@ -14,7 +14,7 @@ use Controller\Abstracts\FlashMessage;
 use Controller\API\Commons\Exceptions\ValidationError;
 use DomainException;
 use Exception;
-use Klein\Response;
+use Matecat\Jagua\Response;
 use Model\Users\UserDao;
 use Model\Users\UserStruct;
 use ReflectionException;

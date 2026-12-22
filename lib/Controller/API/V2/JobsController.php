@@ -8,7 +8,7 @@
 
 namespace Controller\API\V2;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Validators\ChunkPasswordValidator;
 use Controller\API\Commons\Validators\LoginValidator;
 use Controller\API\Commons\Validators\ProjectAccessValidator;
@@ -25,7 +25,7 @@ use Utils\Constants\JobStatus;
 use Utils\Tools\Utils;
 use View\API\V2\Json\Chunk;
 
-class JobsController extends KleinController
+class JobsController extends JaguaController
 {
     use ChunkNotFoundHandlerTrait;
 

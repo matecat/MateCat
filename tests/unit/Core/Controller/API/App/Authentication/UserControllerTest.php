@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Matecat\Core\Controller\API\App\Authentication;
 
 use Controller\Abstracts\Authentication\UserStateStore;
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\App\Authentication\UserController;
 use Controller\API\Commons\Exceptions\ValidationError;
 use Controller\API\Commons\Validators\LoginValidator;
 use Controller\Services\RateLimiterService;
-use Klein\Request;
-use Klein\Response;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Model\DataAccess\IDatabase;
 use Model\DataAccess\XFetchEnvelope;
@@ -44,7 +44,7 @@ class TestableUserController extends UserController
         ?RateLimiterService $rateLimiter = null,
         ?IDatabase          $database = null,
     ): void {
-        $ref = new ReflectionClass(KleinController::class);
+        $ref = new ReflectionClass(JaguaController::class);
         $ref->getProperty('request')->setValue($this, $request);
         $ref->getProperty('response')->setValue($this, $response);
         $ref->getProperty('user')->setValue($this, $user);
@@ -75,7 +75,7 @@ class TestableUserController extends UserController
 
     public function getResponse(): Response
     {
-        return (new ReflectionClass(KleinController::class))->getProperty('response')->getValue($this);
+        return (new ReflectionClass(JaguaController::class))->getProperty('response')->getValue($this);
     }
 
     private function createStubLogger(): MatecatLogger
@@ -199,7 +199,7 @@ class UserControllerTest extends AbstractTest
         ob_start();
         try {
             $this->controller->show();
-        } catch (\Klein\Exceptions\ResponseAlreadySentException) {
+        } catch (\Matecat\Jagua\Exceptions\ResponseAlreadySentException) {
         }
         $output = ob_get_clean();
 
@@ -226,7 +226,7 @@ class UserControllerTest extends AbstractTest
         ob_start();
         try {
             $this->controller->show();
-        } catch (\Klein\Exceptions\ResponseAlreadySentException) {
+        } catch (\Matecat\Jagua\Exceptions\ResponseAlreadySentException) {
         }
         $output = ob_get_clean();
 
@@ -252,7 +252,7 @@ class UserControllerTest extends AbstractTest
         ob_start();
         try {
             $controller->show();
-        } catch (\Klein\Exceptions\ResponseAlreadySentException) {
+        } catch (\Matecat\Jagua\Exceptions\ResponseAlreadySentException) {
         }
         $decoded = json_decode(ob_get_clean(), true);
 
@@ -294,7 +294,7 @@ class UserControllerTest extends AbstractTest
             ob_start();
             try {
                 $controller->show();
-            } catch (\Klein\Exceptions\ResponseAlreadySentException) {
+            } catch (\Matecat\Jagua\Exceptions\ResponseAlreadySentException) {
             }
             $decoded = json_decode(ob_get_clean(), true);
         } finally {
@@ -315,7 +315,7 @@ class UserControllerTest extends AbstractTest
         ob_start();
         try {
             $this->controller->show();
-        } catch (\Klein\Exceptions\ResponseAlreadySentException) {
+        } catch (\Matecat\Jagua\Exceptions\ResponseAlreadySentException) {
         }
         $output = ob_get_clean();
 
@@ -424,7 +424,7 @@ class UserControllerTest extends AbstractTest
         $ref = new ReflectionMethod($this->controller, 'registerValidators');
         $ref->invoke($this->controller);
 
-        $validatorsProp = new ReflectionProperty(KleinController::class, 'validators');
+        $validatorsProp = new ReflectionProperty(JaguaController::class, 'validators');
         $validators = $validatorsProp->getValue($this->controller);
 
         $this->assertNotEmpty($validators);

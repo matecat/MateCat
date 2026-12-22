@@ -2,7 +2,7 @@
 
 namespace Controller\API\App;
 
-use Controller\Abstracts\AbstractStatefulKleinController;
+use Controller\Abstracts\AbstractStatefulJaguaController;
 use Controller\API\Commons\Exceptions\NotFoundException;
 use Controller\API\Commons\Validators\ChunkPasswordValidator;
 use Exception;
@@ -13,7 +13,7 @@ use Model\Jobs\JobDao;
 use Model\Jobs\JobStruct;
 use ReflectionException;
 
-class FilesController extends AbstractStatefulKleinController
+class FilesController extends AbstractStatefulJaguaController
 {
 
     /**

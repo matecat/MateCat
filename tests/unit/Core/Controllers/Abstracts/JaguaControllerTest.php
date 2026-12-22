@@ -2,13 +2,13 @@
 
 namespace Matecat\Core\Controllers\Abstracts;
 
+use Controller\Abstracts\JaguaController;
+use Matecat\Jagua\App;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
 use Model\DataAccess\Database;
-use Controller\Abstracts\KleinController;
 use Controller\API\Commons\Validators\Base;
 use Controller\Exceptions\MissingDatabaseException;
-use Klein\App;
-use Klein\Request;
-use Klein\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Model\FeaturesBase\FeatureSet;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -17,19 +17,19 @@ use ReflectionClass;
 use ReflectionMethod;
 
 /**
- * Concrete neutered subclass: empty ctor so it can be built without the Klein
+ * Concrete neutered subclass: empty ctor so it can be built without the Jagua
  * lifecycle, leaving $database unset and $app null to exercise getDatabase()'s
  * missing-database contract.
  */
-class ContractTestableKleinController extends KleinController
+class ContractTestableJaguaController extends JaguaController
 {
     public function __construct()
     {
     }
 }
 
-#[CoversClass(KleinController::class)]
-class KleinControllerTest extends AbstractTest
+#[CoversClass(JaguaController::class)]
+class JaguaControllerTest extends AbstractTest
 {
     #[Test]
     public function parseIdSegmentReturnsIdAndSplitNum(): void
@@ -146,7 +146,7 @@ class KleinControllerTest extends AbstractTest
         $response = new Response();
         $app = new App();
         $app->register('getDatabase', static fn() => obtainTestDatabase());
-        $controller = new class ($request, $response, null, $app) extends KleinController {
+        $controller = new class ($request, $response, null, $app) extends JaguaController {
             protected bool $useSession = false;
             protected function identifyUser(?bool $useSession = true): void { $this->userIsLogged = false; }
         };
@@ -163,7 +163,7 @@ class KleinControllerTest extends AbstractTest
         $response = new Response();
         $app = new App();
         $app->register('getDatabase', static fn() => obtainTestDatabase());
-        $controller = new class ($request, $response, null, $app) extends KleinController {
+        $controller = new class ($request, $response, null, $app) extends JaguaController {
             protected bool $useSession = false;
             protected function identifyUser(?bool $useSession = true): void { $this->userIsLogged = false; }
         };
@@ -201,9 +201,9 @@ class KleinControllerTest extends AbstractTest
     #[Test]
     public function getDatabaseThrowsWhenNoAppAndNoInjectedDatabase(): void
     {
-        // Neither a Klein App with a getDatabase service nor a pre-injected
+        // Neither a Jagua App with a getDatabase service nor a pre-injected
         // $database: getDatabase() must reject rather than reach for a singleton.
-        $controller = (new ReflectionClass(ContractTestableKleinController::class))
+        $controller = (new ReflectionClass(ContractTestableJaguaController::class))
             ->newInstanceWithoutConstructor();
 
         $this->expectException(MissingDatabaseException::class);
@@ -214,26 +214,26 @@ class KleinControllerTest extends AbstractTest
     #[Test]
     public function isApiPathIsTrueForApiPrefixedPaths(): void
     {
-        $this->assertTrue(KleinController::isApiPath('/api/v2/projects'));
-        $this->assertTrue(KleinController::isApiPath('/api/app/user'));
+        $this->assertTrue(JaguaController::isApiPath('/api/v2/projects'));
+        $this->assertTrue(JaguaController::isApiPath('/api/app/user'));
     }
 
     #[Test]
     public function isApiPathIsFalseForPageAndUnmatchedPaths(): void
     {
-        $this->assertFalse(KleinController::isApiPath('/'));
-        $this->assertFalse(KleinController::isApiPath('/translate/some-project/en-US/1-abc'));
-        $this->assertFalse(KleinController::isApiPath('/this-page-does-not-exist'));
+        $this->assertFalse(JaguaController::isApiPath('/'));
+        $this->assertFalse(JaguaController::isApiPath('/translate/some-project/en-US/1-abc'));
+        $this->assertFalse(JaguaController::isApiPath('/this-page-does-not-exist'));
     }
 
-    private function createController(): KleinController
+    private function createController(): JaguaController
     {
         $request = Request::createFromGlobals();
         $response = new Response();
         $app = new App();
         $app->register('getDatabase', static fn() => obtainTestDatabase());
 
-        return new class ($request, $response, null, $app) extends KleinController {
+        return new class ($request, $response, null, $app) extends JaguaController {
             protected bool $useSession = false;
 
             protected function identifyUser(?bool $useSession = true): void

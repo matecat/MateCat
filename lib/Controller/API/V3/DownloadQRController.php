@@ -3,7 +3,7 @@
 namespace Controller\API\V3;
 
 use Controller\Abstracts\AbstractDownloadController;
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Exceptions\AuthorizationError;
 use Controller\Exceptions\RenderTerminatedException;
 use DivisionByZeroError;
@@ -20,7 +20,7 @@ use Utils\Files\CsvCell;
 use Utils\Registry\AppConfig;
 
 
-class DownloadQRController extends KleinController
+class DownloadQRController extends JaguaController
 {
 
     /**
@@ -564,7 +564,7 @@ class DownloadQRController extends KleinController
      */
     private function downloadFile(string $mimeType, string $filename, string $filePath): never
     {
-        // This class extends KleinController, so it never inherited the sweep that fixed the other
+        // This class extends JaguaController, so it never inherited the sweep that fixed the other
         // downloads — the same reason XliffToTargetConverterController was missed. The value here is
         // built from the job password, which getByIdAndPasswordOrFail() has already matched against
         // a generated random string, so it cannot hold a quote or a CR today; that safety comes from

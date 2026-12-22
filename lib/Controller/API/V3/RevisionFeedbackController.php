@@ -2,13 +2,14 @@
 
 namespace Controller\API\V3;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Exceptions\AuthorizationError;
 use Controller\API\Commons\Validators\ChunkPasswordValidator;
 use Controller\API\Commons\Validators\LoginValidator;
 use Controller\Traits\ChunkNotFoundHandlerTrait;
-use Klein\Exceptions\LockedResponseException;
-use Klein\Exceptions\ResponseAlreadySentException;
+use InvalidArgumentException;
+use Matecat\Jagua\Exceptions\LockedResponseException;
+use Matecat\Jagua\Exceptions\ResponseAlreadySentException;
 use Model\LQA\ChunkReviewStruct;
 use Model\ReviseFeedback\FeedbackDAO;
 use Model\ReviseFeedback\FeedbackStruct;
@@ -16,7 +17,7 @@ use PDOException;
 use Plugins\Features\ReviewExtended\ReviewUtils;
 use TypeError;
 
-class RevisionFeedbackController extends KleinController
+class RevisionFeedbackController extends JaguaController
 {
     use ChunkNotFoundHandlerTrait;
 
@@ -28,6 +29,7 @@ class RevisionFeedbackController extends KleinController
      * @throws PDOException
      * @throws LockedResponseException
      * @throws ResponseAlreadySentException
+     * @throws InvalidArgumentException
      */
     public function feedback(): void
     {

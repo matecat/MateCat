@@ -10,8 +10,8 @@ namespace Matecat\Core\Controllers\Cors;
  * Pure/DI unit test: the handler takes its config as constructor primitives
  * (no AppConfig coupling), so cases construct it directly and assert against
  * the built allowlist, the framework-agnostic {@see CorsHandler::isAllowed()}
- * and {@see CorsHandler::responseHeaders()}, and the Klein
- * {@see CorsHandler::apply()} adapter using real Klein Request/Response objects
+ * and {@see CorsHandler::responseHeaders()}, and the Jagua
+ * {@see CorsHandler::apply()} adapter using real Jagua Request/Response objects
  * (no mocks). No DB or Redis is touched.
  *
  * Domain-sharding CORS model: the page is served from the app host
@@ -24,8 +24,8 @@ namespace Matecat\Core\Controllers\Cors;
  */
 
 use Controller\Cors\CorsHandler;
-use Klein\Request;
-use Klein\Response;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
 use Matecat\TestHelpers\AbstractTest;
 
 class CorsHandlerTest extends AbstractTest
@@ -176,7 +176,7 @@ class CorsHandlerTest extends AbstractTest
         $this->assertNotSame('*', $headers['Access-Control-Allow-Origin']);
     }
 
-    // ── apply (Klein middleware adapter, real Request/Response) ────────────
+    // ── apply (Jagua middleware adapter, real Request/Response) ────────────
 
     public function testApplyStampsHeadersForAllowedOrigin(): void
     {

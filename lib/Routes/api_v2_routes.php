@@ -6,9 +6,9 @@
  * Time: 10:08
  */
 
-global $klein;
+global $router;
 
-$klein->with('/api/v2/projects/[i:id_project]/[:password]', function () {
+$router->with('/api/v2/projects/[i:id_project]/[:password]', function () {
     route('', 'GET', ['Controller\API\V2\ProjectsController', 'get']); //this do not show some info like teams and translators
     route('/urls', 'GET', ['Controller\API\V2\UrlsController', 'urls']);
     route('/jobs/[:id_job]/merge', 'POST', ['Controller\API\V2\SplitJobController', 'merge']);
@@ -29,13 +29,13 @@ $klein->with('/api/v2/projects/[i:id_project]/[:password]', function () {
     route('/change-name', 'POST', ['Controller\API\V2\ChangeProjectNameController', 'changeName']);
 });
 
-$klein->with('/api/v2/activity', function () {
+$router->with('/api/v2/activity', function () {
     route('/project/[:id_project]/[:password]', 'GET', ['\Controller\API\V2\ActivityLogController', 'allOnProject']);
     route('/project/[:id_project]/[:password]/last', 'GET', ['\Controller\API\V2\ActivityLogController', 'lastOnProject']);
     route('/job/[:id_job]/[:password]/last', 'GET', ['Controller\API\V2\ActivityLogController', 'lastOnJob']);
 });
 
-$klein->with('/api/v2/jobs/[:id_job]/[:password]', function () {
+$router->with('/api/v2/jobs/[:id_job]/[:password]', function () {
     route('', 'GET', ['Controller\API\V2\JobsController', 'show']);
     route('/comments', 'GET', ['Controller\API\V2\CommentsController', 'index']);
 
@@ -69,7 +69,7 @@ $klein->with('/api/v2/jobs/[:id_job]/[:password]', function () {
     route('/active', 'POST', ['Controller\API\V2\JobsController', 'active']);
 });
 
-$klein->with('/api/v2/glossaries', function () {
+$router->with('/api/v2/glossaries', function () {
     route('/check/', 'POST', ['\Controller\API\V2\GlossaryFilesController', 'check']);
     route('/import/', 'POST', ['\Controller\API\V2\GlossaryFilesController', 'import']);
     route('/import/status/[:uuid]', 'GET', ['\Controller\API\V2\GlossaryFilesController', 'importStatus']);
@@ -82,7 +82,7 @@ route('/api/v2/user/[:user_api_key]', 'GET', ['\Controller\API\V2\KeyCheckContro
 route('/api/v2/keys/list', 'GET', ['\Controller\API\V2\MemoryKeysController', 'listKeys']);
 route('/api/v2/engines/list', 'GET', ['\Controller\API\V2\EnginesController', 'listEngines']);
 
-$klein->with('/api/v2/teams', function () {
+$router->with('/api/v2/teams', function () {
     route('', 'GET', ['\Controller\API\V2\TeamsController', 'getTeamList']);
     route('', 'POST', ['\Controller\API\V2\TeamsController', 'create']);
     route('/[i:id_team]', 'PUT', ['\Controller\API\V2\TeamsController', 'update']);
@@ -95,16 +95,16 @@ $klein->with('/api/v2/teams', function () {
     route('/[i:id_team]/projects/[:project]', 'GET', ['Controller\API\V2\TeamsProjectsController', 'getByIdOrName']);
 });
 
-$klein->with('/api/v2/languages', function () {
+$router->with('/api/v2/languages', function () {
     route('', 'GET', ['\Controller\API\V2\SupportedLanguagesController', 'index']);
 });
 
 
-$klein->with('/api/v2/files', function () {
+$router->with('/api/v2/files', function () {
     route('', 'GET', ['\Controller\API\V2\SupportedFilesController', 'index']);
 });
 
-$klein->with('/api/v2/payable_rate', function () {
+$router->with('/api/v2/payable_rate', function () {
     route('/schema', 'GET', ['\Controller\API\V3\PayableRateController', 'schema']);
     route('/validate', 'POST', ['\Controller\API\V3\PayableRateController', 'validate']);
     route('', 'GET', ['\Controller\API\V3\PayableRateController', 'index']);

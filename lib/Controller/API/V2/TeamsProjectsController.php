@@ -9,7 +9,7 @@
 namespace Controller\API\V2;
 
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Exceptions\AuthorizationError;
 use Controller\API\Commons\Exceptions\NotFoundException;
 use Controller\API\Commons\Validators\LoginValidator;
@@ -29,7 +29,7 @@ use Throwable;
 use TypeError;
 use View\API\V2\Json\Project;
 
-class TeamsProjectsController extends KleinController
+class TeamsProjectsController extends JaguaController
 {
 
     /**

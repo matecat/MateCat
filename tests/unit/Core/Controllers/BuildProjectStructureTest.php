@@ -110,7 +110,7 @@ class BuildProjectStructureTest extends AbstractTest
         $this->createProjectController = $refCreate->newInstanceWithoutConstructor();
 
         // Inject database so getDatabase() works in tests that construct DAOs
-        $dbProp = (new ReflectionClass(\Controller\Abstracts\KleinController::class))->getProperty('database');
+        $dbProp = (new ReflectionClass(\Controller\Abstracts\JaguaController::class))->getProperty('database');
         $dbProp->setAccessible(true);
         $dbProp->setValue($this->newController, $dbStub);
         $dbProp->setValue($this->createProjectController, $dbStub);

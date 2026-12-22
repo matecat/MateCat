@@ -4,7 +4,7 @@ namespace Matecat\Core\Controller\Traits;
 
 use Controller\Services\RateLimiterService;
 use Controller\Traits\TeamInvitationRateLimitTrait;
-use Klein\Response;
+use Matecat\Jagua\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Model\Teams\TeamModel;
 use Model\Users\UserStruct;

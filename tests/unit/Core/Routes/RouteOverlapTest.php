@@ -2,8 +2,8 @@
 
 namespace Matecat\Core\Routes;
 
-use Klein\Klein;
-use Klein\Routes\Route;
+use Matecat\Jagua\Router;
+use Matecat\Jagua\Routes\Route;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -62,27 +62,27 @@ class RouteOverlapTest extends TestCase
     }
 
     /**
-     * Registers lib/Routes/*.php on a real Klein, through the test route() helper.
+     * Registers lib/Routes/*.php on a real Jagua, through the test route() helper.
      *
      * @return list<Route>
      */
     private function loadRoutes(): array
     {
-        $previous = $GLOBALS['klein'] ?? null;
-        $GLOBALS['klein'] = $klein = new Klein();
+        $previous = $GLOBALS['router'] ?? null;
+        $GLOBALS['router'] = $router = new Router();
 
         try {
             foreach (glob(__DIR__ . '/../../../../lib/Routes/*.php') ?: [] as $file) {
                 (static function (string $file): void {
-                    $klein = $GLOBALS['klein'];
+                    $router = $GLOBALS['router'];
                     require $file;
                 })($file);
             }
         } finally {
-            $GLOBALS['klein'] = $previous;
+            $GLOBALS['router'] = $previous;
         }
 
-        return array_values($klein->routes()->all());
+        return array_values($router->routes()->all());
     }
 
     /**
