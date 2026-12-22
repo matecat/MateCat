@@ -177,7 +177,7 @@ class GlossaryControllerTest extends AbstractTest
     public function check_filters_owner_keys_and_enqueues_read(): void
     {
         $this->controller->payload = [
-            'userRole' => Filter::ROLE_TRANSLATOR,
+            'phaseRole' => Filter::ROLE_TRANSLATOR,
             'tmKeys' => [
                 ['key' => 'owned', 'r' => 1, 'owner' => true, 'uid_transl' => null, 'r_transl' => null, 'uid_rev' => null, 'r_rev' => null],
             ],
@@ -197,7 +197,7 @@ class GlossaryControllerTest extends AbstractTest
     public function check_includes_translator_added_keys_when_logged_in(): void
     {
         $this->controller->payload = [
-            'userRole' => Filter::ROLE_TRANSLATOR,
+            'phaseRole' => Filter::ROLE_TRANSLATOR,
             'tmKeys' => [
                 ['key' => 'mine', 'r' => 0, 'owner' => false, 'uid_transl' => 1, 'r_transl' => true, 'uid_rev' => null, 'r_rev' => null],
             ],
@@ -291,7 +291,7 @@ class GlossaryControllerTest extends AbstractTest
     #[Test]
     public function get_enqueues_read(): void
     {
-        $this->controller->payload = ['userRole' => Filter::ROLE_TRANSLATOR, 'tmKeys' => []];
+        $this->controller->payload = ['phaseRole' => Filter::ROLE_TRANSLATOR, 'tmKeys' => []];
 
         $response = $this->responseMock();
         $response->expects(self::once())->method('json')->with(['success' => true]);
@@ -317,7 +317,7 @@ class GlossaryControllerTest extends AbstractTest
     #[Test]
     public function search_enqueues_read(): void
     {
-        $this->controller->payload = ['userRole' => Filter::ROLE_TRANSLATOR, 'tmKeys' => []];
+        $this->controller->payload = ['phaseRole' => Filter::ROLE_TRANSLATOR, 'tmKeys' => []];
 
         $response = $this->responseMock();
         $response->expects(self::once())->method('json')->with(['success' => true]);
@@ -471,7 +471,7 @@ class GlossaryControllerTest extends AbstractTest
 
     /**
      * Someone who translates and revises the same job added a key in each phase: each phase reads its own key only,
-     * besides the owner's. MyMemory gets the job password whatever the phase.
+     * besides the owner's. The same holds when they are the job owner. MyMemory gets the job password whatever the phase.
      *
      * @throws Exception
      */
@@ -482,7 +482,9 @@ class GlossaryControllerTest extends AbstractTest
     #[TestWith(['search', true, ['owned', 'revise']])]
     #[TestWith(['check', false, ['owned', 'translate']])]
     #[TestWith(['check', true, ['owned', 'revise']])]
-    public function a_read_uses_only_the_keys_of_the_current_phase(string $action, bool $isRevision, array $expected): void
+    #[TestWith(['get', false, ['owned', 'translate'], 'owner@example.org'])]
+    #[TestWith(['get', true, ['owned', 'revise'], 'owner@example.org'])]
+    public function a_read_uses_only_the_keys_of_the_current_phase(string $action, bool $isRevision, array $expected, string $email = 'someone-else@example.org'): void
     {
         $none = ['glos' => true, 'owner' => false, 'r' => null, 'w' => null, 'uid_transl' => null, 'r_transl' => null, 'w_transl' => null, 'uid_rev' => null, 'r_rev' => null, 'w_rev' => null];
         $job = new JobStruct();
@@ -496,7 +498,7 @@ class GlossaryControllerTest extends AbstractTest
             ['key' => 'other', 'uid_transl' => 8, 'r_transl' => true, 'uid_rev' => 9, 'r_rev' => true] + $none,
         ]);
 
-        $controller = $this->loggedInPayloadController('{"id_job":1,"password":"sent"}', $job, 'someone-else@example.org', $isRevision);
+        $controller = $this->loggedInPayloadController('{"id_job":1,"password":"sent"}', $job, $email, $isRevision);
         $controller->$action();
 
         $payload = $controller->lastParams['payload'];

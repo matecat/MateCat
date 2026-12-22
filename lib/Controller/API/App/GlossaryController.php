@@ -55,7 +55,7 @@ class GlossaryController extends KleinController
     public function check(): void
     {
         $json = $this->createThePayloadForWorker('check.json');
-        $json['tmKeys'] = $this->readableKeys($json['tmKeys'], $json['userRole']);
+        $json['tmKeys'] = $this->readableKeys($json['tmKeys'], $json['phaseRole']);
 
         // Don't use the keys sent by the FE
         $tmKeys = $json['tmKeys'];
@@ -143,7 +143,7 @@ class GlossaryController extends KleinController
     public function get(): void
     {
         $json = $this->createThePayloadForWorker('get.json');
-        $json['tmKeys'] = $this->readableKeys($json['tmKeys'], $json['userRole']);
+        $json['tmKeys'] = $this->readableKeys($json['tmKeys'], $json['phaseRole']);
 
         $params = [
             'action' => 'get',
@@ -201,7 +201,7 @@ class GlossaryController extends KleinController
     public function search(): void
     {
         $json = $this->createThePayloadForWorker('search.json');
-        $json['tmKeys'] = $this->readableKeys($json['tmKeys'], $json['userRole']);
+        $json['tmKeys'] = $this->readableKeys($json['tmKeys'], $json['phaseRole']);
 
         $params = [
             'action' => 'search',
@@ -321,17 +321,16 @@ class GlossaryController extends KleinController
         $json['jobData'] = $job->toArray();
         $json['tmKeys'] = json_decode($job->tm_keys, true);
         $json['userKeys'] = [];
-        $json['userRole'] = Filter::ROLE_TRANSLATOR;
+        $json['phaseRole'] = Filter::ROLE_TRANSLATOR;
 
         // Add user keys
         if ($this->isLoggedIn()) {
-            if ($this->user->email == $job->owner) {
-                $json['userRole'] = Filter::OWNER;
-            } elseif ($this->isRevisionFromIdJobAndPassword($json['id_job'], $json['password'])) {
-                $json['userRole'] = Filter::ROLE_REVISOR;
+            if ($this->isRevisionFromIdJobAndPassword($json['id_job'], $json['password'])) {
+                $json['phaseRole'] = Filter::ROLE_REVISOR;
             }
 
-            $userKeys = new UserKeysModel($this->user, $this->getDatabase(), $json['userRole']);
+            $userRole = $this->user->email == $job->owner ? Filter::OWNER : $json['phaseRole'];
+            $userKeys = new UserKeysModel($this->user, $this->getDatabase(), $userRole);
 
             $json['userKeys'] = $userKeys->getKeys($job->tm_keys)['job_keys'];
         }
@@ -361,20 +360,20 @@ class GlossaryController extends KleinController
 
     /**
      * The job keys whose terms the user reads in the current phase, as for the TM matches: the job owner's keys, and
-     * the keys this user added in this phase.
+     * the keys this user added in this phase, also when they are the job owner.
      *
      * @param array<int, array<string, mixed>> $tmKeys
      *
      * @return list<array<string, mixed>>
      * @throws Exception
      */
-    private function readableKeys(array $tmKeys, string $userRole): array
+    private function readableKeys(array $tmKeys, string $phaseRole): array
     {
         $filter = (new Filter($this->isLoggedIn() ? $this->user->uid : null))->setGrants('r');
 
         return array_values(array_filter(
             $tmKeys,
-            $userRole === Filter::ROLE_REVISOR ? $filter->byRevisor(...) : $filter->byTranslator(...)
+            $phaseRole === Filter::ROLE_REVISOR ? $filter->byRevisor(...) : $filter->byTranslator(...)
         ));
     }
 
