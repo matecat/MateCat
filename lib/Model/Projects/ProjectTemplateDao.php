@@ -526,6 +526,11 @@ class ProjectTemplateDao extends AbstractDao
     {
         $id = $projectTemplateStruct->id ?? throw new Exception("ProjectTemplateStruct::id must not be null when updating");
 
+        // read before any write: a failure here leaves both default flags as they were. The UPDATE is scoped by
+        // owner, so when the uid is not this template's owner it matches no row, and resetting that user's
+        // default would clear a template this call never touched
+        $resetOtherDefaults = $projectTemplateStruct->is_default === true && $this->isOwnedBy($id, $projectTemplateStruct->uid);
+
         // the owner never changes: `uid` only scopes the row, so an update can never move a template
         $sql = "UPDATE " . self::TABLE . " SET 
             `name` = :name, 
@@ -601,9 +606,7 @@ class ProjectTemplateDao extends AbstractDao
         $this->destroyQueryByIdAndUserCache($conn, $id, $projectTemplateStruct->uid);
         $this->destroyQueryPaginated($projectTemplateStruct->uid);
 
-        // the UPDATE is scoped by owner: when it matched no row, the uid is not this template's owner,
-        // and resetting that user's default would clear a template this call never touched
-        if ($projectTemplateStruct->is_default === true && $this->isOwnedBy($id, $projectTemplateStruct->uid)) {
+        if ($resetOtherDefaults) {
             $this->markAsNotDefault($projectTemplateStruct->uid, $id);
         }
 

@@ -846,6 +846,29 @@ class GDriveControllerTest extends AbstractTest
     }
 
     #[Test]
+    public function open_hides_a_database_error_from_the_client(): void
+    {
+        $db = $this->createStub(\Model\DataAccess\IDatabase::class);
+        $db->method('getConnection')->willThrowException(new \PDOException('SQLSTATE[HY000] secret-db-host'));
+        $this->setProp('database', $db);
+        $logger = $this->createMock(MatecatLogger::class);
+        $logger->expects($this->once())->method('error');
+        $this->setProp('logger', $logger);
+        $this->setRequestParams([
+            'isAsync'                                   => 'true',
+            'state'                                     => json_encode(['exportIds' => ['file-9']]),
+            'filters_extraction_parameters_template_id' => '42',
+        ]);
+        $this->responseMock->expects($this->once())
+            ->method('json')
+            ->with($this->callback(static fn(array $data): bool => $data['success'] === false
+                && $data['error_msg'] === 'An internal error occurred, please try again'
+                && !str_contains((string)json_encode($data), 'secret-db-host')));
+
+        $this->controller->open();
+    }
+
+    #[Test]
     public function open_non_async_refused_before_the_upload_token_writes_only_the_outcome(): void
     {
         // refused at the state check, before the non-async branch creates an upload token:

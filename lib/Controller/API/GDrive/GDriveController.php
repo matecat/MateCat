@@ -200,12 +200,20 @@ class GDriveController extends AbstractStatefulKleinController
     }
 
     /**
+     * The message a client may read: a database error is logged and replaced, never forwarded.
+     *
      * @param Exception $e
      *
      * @return string
      */
     private function getExceptionMessage(Exception $e): string
     {
+        if ($e instanceof PDOException) {
+            $this->logger->error('GDrive request failed on the database', ['exception' => $e]);
+
+            return 'An internal error occurred, please try again';
+        }
+
         $rawMessage = $e->getMessage();
 
         // parse Google APIs errors
@@ -401,13 +409,8 @@ class GDriveController extends AbstractStatefulKleinController
                 'msg' => $this->getExceptionMessage($e)
             ];
 
-            // a database failure is not the client's to read: log it, answer with a generic message
-            if ($e instanceof PDOException) {
-                $this->logger->error('GDrive changeConversionParameters failed', ['exception' => $e]);
-                $this->error['msg'] = 'An internal error occurred, please try again';
-            }
-
-            // every other exception above comes from the request parameters: refuse it, never answer with an empty body
+            // every exception above comes from the request parameters, or is a database error the message hides:
+            // refuse it, never answer with an empty body
             $this->response->code(400);
             $this->response->json([
                 'success' => false,
