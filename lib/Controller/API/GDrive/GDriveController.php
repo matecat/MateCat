@@ -115,7 +115,6 @@ class GDriveController extends AbstractStatefulKleinController
             $this->doImport($listOfIds);
             $this->sessionStore()->set(Constants::SESSION_ACTUAL_SOURCE_LANG, $this->source_lang);
 
-            $this->finalize();
         } catch (Exception $e) {
             $this->isImportingSuccessful = false;
             $this->error = [
@@ -123,9 +122,10 @@ class GDriveController extends AbstractStatefulKleinController
                 'class' => get_class($e),
                 'msg' => $this->getExceptionMessage($e)
             ];
-
-            return;
         }
+
+        // once, outside the try: a refused request is answered like a failed import, never with an empty body
+        $this->finalize();
     }
 
     /**
@@ -398,6 +398,15 @@ class GDriveController extends AbstractStatefulKleinController
                 'class' => get_class($e),
                 'msg' => $this->getExceptionMessage($e)
             ];
+
+            // every exception above comes from the request parameters: refuse it, never answer with an empty body
+            $this->response->code(400);
+            $this->response->json([
+                'success' => false,
+                'error_msg' => $this->error['msg'],
+                'error_class' => $this->error['class'],
+                'error_code' => $this->error['code'],
+            ]);
 
             return;
         }

@@ -567,7 +567,7 @@ class GDriveControllerTest extends AbstractTest
     // ─── changeConversionParameters ───
 
     #[Test]
-    public function changeConversionParameters_catches_invalid_language_and_returns_without_json(): void
+    public function changeConversionParameters_refuses_an_invalid_language_with_400(): void
     {
         $this->sessionStore->set(Constants::SESSION_ACTUAL_SOURCE_LANG, 'en-US');
         $sessionData = ['uid' => self::BASE + 6];
@@ -578,8 +578,11 @@ class GDriveControllerTest extends AbstractTest
             'segmentation_rule' => 'standard',
         ]);
 
-        // The invalid language is caught; method returns early without json().
-        $this->responseMock->expects($this->never())->method('json');
+        // The invalid language is refused with a 400 and the error, never an empty body.
+        $this->responseMock->expects($this->once())->method('code')->with(400);
+        $this->responseMock->expects($this->once())
+            ->method('json')
+            ->with($this->callback(static fn(array $data): bool => $data['success'] === false && $data['error_msg'] !== ''));
 
         $this->controller->changeConversionParameters();
 
@@ -760,7 +763,11 @@ class GDriveControllerTest extends AbstractTest
             'state'                                  => json_encode(['exportIds' => ['file-9']]),
             'filters_extraction_parameters_template' => json_encode(['name' => 'CtrlTpl', 'uid' => 56]),
         ]);
-        $this->responseMock->method('json');
+        // answered like a failed import: the client reads the error instead of an empty body
+        $this->responseMock->expects($this->once())
+            ->method('json')
+            ->with($this->callback(static fn(array $data): bool => $data['success'] === false
+                && str_contains((string)json_encode($data['error_msg']), 'uid')));
 
         $this->controller->open();
 
@@ -812,7 +819,11 @@ class GDriveControllerTest extends AbstractTest
             'source'                                 => 'it-IT',
             'filters_extraction_parameters_template' => json_encode(['name' => 'CtrlTpl', 'uid' => 56]),
         ]);
-        $this->responseMock->expects($this->never())->method('json');
+        $this->responseMock->expects($this->once())->method('code')->with(400);
+        $this->responseMock->expects($this->once())
+            ->method('json')
+            ->with($this->callback(static fn(array $data): bool => $data['success'] === false
+                && str_contains((string)json_encode($data['error_msg']), 'uid')));
 
         $this->controller->changeConversionParameters();
 
@@ -943,13 +954,10 @@ class GDriveControllerTest extends AbstractTest
     #[Test]
     public function open_non_async_clears_file_list_and_redirects(): void
     {
-        // Non-async open() generates a new upload_token (lines 88-101), calls
-        // clearFileListFromSession(), then finalize() → doRedirect() (lines 247-285).
-        // doRedirect() throws RenderTerminatedException in testing env, but since
-        // RenderTerminatedException extends RuntimeException extends Exception, it
-        // IS caught by open()'s outer catch — so open() returns normally.
-        // We verify the redirect executed by checking that the error class recorded
-        // is RenderTerminatedException (proving doRedirect() ran).
+        // Non-async open() generates a new upload_token, calls clearFileListFromSession(), then
+        // finalize() → doRedirect(). finalize() runs once, after open()'s catch, so the
+        // RenderTerminatedException doRedirect() throws in the testing env (die() in production)
+        // leaves open() instead of being recorded as an import error.
         $this->setProp('gdriveUserSession', new NoOpImportGDriveSession());
 
         $this->setRequestParams([
@@ -960,14 +968,14 @@ class GDriveControllerTest extends AbstractTest
         // Seed a valid-looking UUID so the non-async branch has a cookie to copy
         $_COOKIE['upload_token'] = '00000000-0000-0000-0000-000000000000';
 
-        $this->controller->open();
+        try {
+            $this->controller->open();
+            $this->fail('the non-async import must end with the redirect');
+        } catch (RenderTerminatedException) {
+        }
 
-        // doRedirect() throws RenderTerminatedException which is caught by open()'s
-        // outer catch — the error class proves lines 247-285 executed.
-        $error = $this->getProp('error');
-        $this->assertIsArray($error);
-        $this->assertSame(RenderTerminatedException::class, $error['class']);
-        $this->assertFalse($this->getProp('isImportingSuccessful'));
+        $this->assertSame([], $this->getProp('error'));
+        $this->assertTrue($this->getProp('isImportingSuccessful'));
 
         // doRedirect() emits the outcome payload the frontend reads, then the file-list token.
         $writes = $this->controller->cookieWrites;

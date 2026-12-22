@@ -601,11 +601,28 @@ class ProjectTemplateDao extends AbstractDao
         $this->destroyQueryByIdAndUserCache($conn, $id, $projectTemplateStruct->uid);
         $this->destroyQueryPaginated($projectTemplateStruct->uid);
 
-        if ($projectTemplateStruct->is_default === true) {
+        // the UPDATE is scoped by owner: when it matched no row, the uid is not this template's owner,
+        // and resetting that user's default would clear a template this call never touched
+        if ($projectTemplateStruct->is_default === true && $this->isOwnedBy($id, $projectTemplateStruct->uid)) {
             $this->markAsNotDefault($projectTemplateStruct->uid, $id);
         }
 
         return $projectTemplateStruct;
+    }
+
+    /**
+     * Read uncached on purpose: it guards a write.
+     *
+     * @throws PDOException
+     */
+    private function isOwnedBy(int $id, int $uid): bool
+    {
+        $stmt = $this->database->getConnection()->prepare(
+            "SELECT 1 FROM " . self::TABLE . " WHERE id = :id AND uid = :uid"
+        );
+        $stmt->execute(['id' => $id, 'uid' => $uid]);
+
+        return $stmt->fetchColumn() !== false;
     }
 
     /**
