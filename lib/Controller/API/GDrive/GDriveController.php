@@ -18,7 +18,6 @@ use Model\ConnectedServices\GDrive\Session;
 use Model\ConnectedServices\Oauth\Google\GoogleProvider;
 use Model\Filters\FiltersConfigTemplateDao;
 use Model\Filters\FiltersConfigTemplateStruct;
-use PDOException;
 use ReflectionException;
 use TypeError;
 use Utils\Constants\Constants;
@@ -40,6 +39,22 @@ class GDriveController extends AbstractStatefulKleinController
     private ?FiltersConfigTemplateStruct $filters_extraction_parameters = null;
     private bool $isAsyncReq = true;
     private bool $isImportingSuccessful = true;
+    /** true once this request has issued the upload token the file-list cookie points at */
+    private bool $uploadTokenIssued = false;
+
+    /**
+     * Exceptions whose message is written for the client: everything else is internal (database, cache, HTTP
+     * transport) and is logged instead. A plain Exception is matched by exact class: its subclasses are not ours.
+     */
+    private const array CLIENT_FACING_EXCEPTIONS = [
+        InvalidArgumentException::class,
+        DomainException::class,
+        InvalidLanguageException::class,
+        JSONValidatorException::class,
+        JsonValidatorGenericException::class,
+        Google_Service_Exception::class,
+        S3Exception::class,
+    ];
 
     /**
      * @var Session
@@ -97,6 +112,7 @@ class GDriveController extends AbstractStatefulKleinController
                 $this->sessionStore()->set(Constants::COOKIE_UPLOAD_TOKEN, $guid);
                 $_COOKIE[Constants::COOKIE_UPLOAD_TOKEN] = $guid;
                 $this->gdriveUserSession->clearFileListFromSession();
+                $this->uploadTokenIssued = true;
             }
 
             $guid = $_COOKIE[Constants::COOKIE_UPLOAD_TOKEN];
@@ -200,7 +216,7 @@ class GDriveController extends AbstractStatefulKleinController
     }
 
     /**
-     * The message a client may read: a database error is logged and replaced, never forwarded.
+     * The message a client may read: an internal failure is logged and replaced, never forwarded.
      *
      * @param Exception $e
      *
@@ -208,8 +224,8 @@ class GDriveController extends AbstractStatefulKleinController
      */
     private function getExceptionMessage(Exception $e): string
     {
-        if ($e instanceof PDOException) {
-            $this->logger->error('GDrive request failed on the database', ['exception' => $e]);
+        if (!$this->isClientFacing($e)) {
+            $this->logger->error('GDrive request failed', ['exception' => $e]);
 
             return 'An internal error occurred, please try again';
         }
@@ -291,10 +307,10 @@ class GDriveController extends AbstractStatefulKleinController
             'Strict'
         );
 
-        // set a cookie to allow the frontend to call list endpoint; a request refused before the
-        // upload token was created has no list to show, only the outcome above
+        // set a cookie to allow the frontend to call list endpoint. Only for the token this request issued: a request
+        // refused before that has no list to show, and pointing at an older token would skip its cleanup
         $uploadToken = $this->sessionStore()->get(Constants::COOKIE_UPLOAD_TOKEN);
-        if (is_string($uploadToken)) {
+        if ($this->uploadTokenIssued && is_string($uploadToken)) {
             $cookieManager->set(self::GDRIVE_LIST_COOKIE_NAME, $uploadToken, time() + 86400);
         }
 
@@ -339,6 +355,21 @@ class GDriveController extends AbstractStatefulKleinController
         }
 
         return $message;
+    }
+
+    private function isClientFacing(Exception $e): bool
+    {
+        if (get_class($e) === Exception::class) {
+            return true;
+        }
+
+        foreach (self::CLIENT_FACING_EXCEPTIONS as $class) {
+            if ($e instanceof $class) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

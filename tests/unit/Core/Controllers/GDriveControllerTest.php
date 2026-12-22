@@ -376,6 +376,46 @@ class GDriveControllerTest extends AbstractTest
         $this->assertSame('plain boom', $result);
     }
 
+    /** @return array<string, array{Exception}> */
+    public static function clientFacingExceptionProvider(): array
+    {
+        return [
+            'invalid argument' => [new InvalidArgumentException('client msg')],
+            'domain'           => [new \DomainException('client msg')],
+            'invalid language' => [new \Matecat\Locales\InvalidLanguageException('client msg')],
+            'schema generic'   => [new \Utils\Validator\JSONSchema\Errors\JsonValidatorGenericException('client msg')],
+            's3'               => [new \Aws\S3\Exception\S3Exception('client msg', new \Aws\Command('GetObject'))],
+        ];
+    }
+
+    #[Test]
+    #[\PHPUnit\Framework\Attributes\DataProvider('clientFacingExceptionProvider')]
+    public function getExceptionMessage_forwards_a_client_facing_message(Exception $e): void
+    {
+        $this->assertSame('client msg', $this->invokePrivate('getExceptionMessage', [$e]));
+    }
+
+    /** @return array<string, array{Exception}> */
+    public static function internalExceptionProvider(): array
+    {
+        return [
+            'database'           => [new \PDOException('SQLSTATE[HY000] secret-db-host')],
+            'cache connection'   => [new \RuntimeException('Connection refused [tcp://secret-redis:6379]')],
+            'exception subclass' => [new \UnexpectedValueException('secret internal detail')],
+        ];
+    }
+
+    #[Test]
+    #[\PHPUnit\Framework\Attributes\DataProvider('internalExceptionProvider')]
+    public function getExceptionMessage_hides_and_logs_an_internal_failure(Exception $e): void
+    {
+        $logger = $this->createMock(MatecatLogger::class);
+        $logger->expects($this->once())->method('error')->with($this->anything(), ['exception' => $e]);
+        $this->setProp('logger', $logger);
+
+        $this->assertSame('An internal error occurred, please try again', $this->invokePrivate('getExceptionMessage', [$e]));
+    }
+
     #[Test]
     public function getExceptionMessage_extracts_google_error_message(): void
     {
@@ -890,6 +930,27 @@ class GDriveControllerTest extends AbstractTest
         $outcome = json_decode($writes[0]['value'], true);
         $this->assertIsArray($outcome);
         $this->assertFalse($outcome['success']);
+    }
+
+    #[Test]
+    public function open_non_async_refused_early_never_points_the_list_cookie_at_an_older_token(): void
+    {
+        // the session already holds the token of an earlier upload: this request did not issue it, so the
+        // list cookie must not point at it, or the next new-project page would skip that token's cleanup
+        $this->sessionStore->set('upload_token', '11111111-1111-1111-1111-111111111111');
+        $this->setRequestParams([
+            'isAsync' => 'false',
+            'state'   => json_encode(['somethingElse' => 1]),
+        ]);
+
+        try {
+            $this->controller->open();
+            $this->fail('the non-async import must end with the redirect');
+        } catch (RenderTerminatedException) {
+        }
+
+        $names = array_column($this->controller->cookieWrites, 'name');
+        $this->assertSame([GDriveController::GDRIVE_OUTCOME_COOKIE_NAME], $names);
     }
 
     #[Test]
