@@ -20,6 +20,7 @@ $mark-color: colors.$blue500;
 }
 
 .special-char-mark-space,
+.special-char-mark-glyph,
 .special-char-mark-tab,
 .special-char-mark-line-break {
   position: relative;
@@ -45,8 +46,9 @@ $mark-color: colors.$blue500;
   display: none;
 }
 
-// The label sits over the character: the space keeps its own width.
-.special-char-mark-space > .special-char-mark-label {
+// The label sits over the character: the space (or the glyph) keeps its own width.
+.special-char-mark-space > .special-char-mark-label,
+.special-char-mark-glyph > .special-char-mark-label {
   left: 50%;
   transform: translateX(-50%);
 }
@@ -68,16 +70,25 @@ $mark-color: colors.$blue500;
 
 // An ordinary space is marked only while the user's show whitespace option is on: then it also gets room on both sides,
 // about 0.4em in all, so its dot can be seen. The text moves when the option is turned on, and back when it is off.
+// Each marked space keeps its width where the text around collapses a run of spaces (SegmentView), so the dots of a run
+// never pile up; the line still wraps after it.
 .special-char-space {
   padding: 0 0.1em;
+  white-space: pre-wrap;
 }
 
-// The dot of an ordinary space (show whitespace): bigger and bolder than the text, centred on the space.
+// The dot of an ordinary space (show whitespace): bigger than the text, centred on the space.
 .special-char-space > .special-char-mark-label {
   top: 50%;
   transform: translate(-50%, -50%);
   font-size: 1.5em;
-  font-weight: bold;
+  line-height: 1;
+}
+
+// The ° of the non-breaking hyphen: small, above the hyphen.
+.special-char-nb-hyphen > .special-char-mark-label {
+  top: -0.45em;
+  font-size: 0.7em;
   line-height: 1;
 }
 
@@ -159,7 +170,23 @@ $mark-color: colors.$blue500;
   vertical-align: middle;
 }
 
-.special-char-mark-separator {
+// A bidi mark: a bar with the arrow of its direction at its top, in the flow. The mark holds its character (no width of
+// its own), outside the bar, so it still orders the text around it.
+.special-char-mark-bidi > .special-char-mark-label {
+  position: static;
+  display: inline-block;
+  margin: 0 1px;
+  padding-left: 1px;
+  height: 1.3em;
+  border-left: 2px solid $mark-color;
+  font-size: 0.75em;
+  line-height: 1;
+  vertical-align: text-bottom;
+}
+
+// Also inside the carriage return chip, which reverts every span of it (Tag.scss): hence the two classes.
+.special-char-mark.special-char-mark-separator {
+  position: relative;
   display: inline-block;
   padding: 0 2px;
   border: 1px solid $mark-color;

@@ -5,8 +5,9 @@
 // A mark is a span with an `aria-label` (its tooltip: the cattool tooltip, commons/_aria-label-tooltip.scss, owns
 // `::before`/`::after` of every element that has one) whose visual parts are child elements that hold no text:
 // `special-char-mark-label` draws `label` with its own `::before`, `special-char-mark-<shape>` draws an outline.
-// `keepsWidth`: the mark holds the character itself, so it takes its real width and draws over it; every other mark
-// stands for a character that has no width of its own (or that would break the line).
+// `keepsWidth`: the mark holds the character itself, so it takes its real width and draws over it (a bidi mark holds
+// it for its effect on the order of the text around it); every other mark stands for a character that has no width of
+// its own (or that would break the line).
 
 // `widen`: the room a narrow space gets on both sides (`small`, `medium`, `large`), so its mark is about 0.4em wide.
 const space = (
@@ -26,6 +27,23 @@ const zeroWidth = (title, className) => ({
   className: `special-char-mark special-char-mark-zero-width ${className}`,
   title,
   keepsWidth: false,
+})
+// A glyph of the font that looks like another one (the non-breaking hyphen): its label is drawn over it.
+const glyph = (title, className, label) => ({
+  label,
+  shape: '',
+  className: `special-char-mark special-char-mark-glyph ${className}`,
+  title,
+  keepsWidth: true,
+})
+// A bidi mark (left-to-right, right-to-left, Arabic letter): a bar with the arrow of its direction, its `label`. The
+// mark holds the character, so the text around it is still ordered as the character says.
+const bidiMark = (title, className, label) => ({
+  label,
+  shape: '',
+  className: `special-char-mark special-char-mark-bidi ${className}`,
+  title,
+  keepsWidth: true,
 })
 const separator = (title, label) => ({
   label,
@@ -53,6 +71,12 @@ export const SPECIAL_CHARS = {
     shape: 'bracket',
   }),
   ' ': space('Em space (U+2003)', 'special-char-typographic-space', {
+    shape: 'bracket',
+  }),
+  '\u2000': space('En quad (U+2000)', 'special-char-typographic-space', {
+    shape: 'bracket',
+  }),
+  '\u2001': space('Em quad (U+2001)', 'special-char-typographic-space', {
     shape: 'bracket',
   }),
   ' ': space('Three-per-em space (U+2004)', 'special-char-typographic-space', {
@@ -97,6 +121,14 @@ export const SPECIAL_CHARS = {
   '‌': zeroWidth('Zero-width non-joiner (U+200C)', 'special-char-zwnj'),
   '‍': zeroWidth('Zero-width joiner (U+200D)', 'special-char-zwj'),
   '­': zeroWidth('Soft hyphen (U+00AD)', 'special-char-soft-hyphen'),
+  '\u2011': glyph(
+    'Non-breaking hyphen (U+2011)',
+    'special-char-nb-hyphen',
+    '°',
+  ),
+  '\u200e': bidiMark('Left-to-right mark (U+200E)', 'special-char-lrm', '→'),
+  '\u200f': bidiMark('Right-to-left mark (U+200F)', 'special-char-rlm', '←'),
+  '\u061c': bidiMark('Arabic letter mark (U+061C)', 'special-char-alm', '⇠'),
   ' ': separator('Line separator (U+2028)', 'LS'),
   ' ': separator('Paragraph separator (U+2029)', 'PS'),
 }
@@ -124,6 +156,12 @@ export const LINE_BREAK = {
   title: 'Line break',
   keepsWidth: false,
 }
+
+/**
+ * The carriage return (the cattool carriage return tag): the editor keeps it a tag, and its chip shows this mark in
+ * place of a label.
+ */
+export const CARRIAGE_RETURN = separator('Carriage return', 'CR')
 
 /**
  * The tags of a segment string that stand for one character, which the editor holds as that character and both

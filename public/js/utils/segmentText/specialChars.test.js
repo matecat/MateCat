@@ -16,7 +16,7 @@ const CANDIDATES = [
   '\t',
   '\n',
   '\r',
-  '‎',
+  '\u202e',
   '⁦',
   ...Object.keys(SPECIAL_CHARS),
 ]
@@ -26,7 +26,8 @@ describe('specialCharMark', () => {
     expect(specialCharMark('\t')).toBe(TAB)
     expect(specialCharMark('\n')).toBe(LINE_BREAK)
     expect(specialCharMark('a')).toBeNull()
-    expect(specialCharMark('‎')).toBeNull()
+    // a bidi control with no mark of its own: the editor leaves it to CodeMirror
+    expect(specialCharMark('\u202e')).toBeNull()
     // a typed degree sign is text, not the nbsp mark that shows one
     expect(specialCharMark('°')).toBeNull()
   })
