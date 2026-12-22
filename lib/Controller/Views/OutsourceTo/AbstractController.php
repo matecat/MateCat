@@ -11,7 +11,10 @@ use LogicException;
 use Model\Outsource\ConfirmationStruct;
 use TypeError;
 use Utils\Logger\LoggerFactory;
+use Utils\Registry\AppConfig;
+use Utils\Shop\AbstractItem;
 use Utils\Shop\Cart;
+use Utils\Tools\SimpleJWT;
 
 /**
  * Class AbstractController
@@ -191,8 +194,75 @@ abstract class AbstractController extends BaseKleinViewController
             'tokenAuth'      => $this->tokenAuth,
             'data'           => json_encode([$item]),
             'redirect_url'   => $this->review_order_page,
-            'data_key' => $this->data_key_content,
+            'data_key'       => $this->data_key_content,
+            'confirm_tokens' => $this->buildConfirmToken($item),
         ];
+    }
+
+    /**
+     * Build the signed token that lets the provider confirm this order back to MateCat.
+     *
+     * The review page posts it back as "payload" to the confirm URL, where
+     * OutsourceConfirmationController checks the signature and stores the confirmation.
+     * Without it no confirmation is stored and the panel offers the same job for sale again.
+     *
+     * Example: item id "42-abc123def456-1" gives a token for id_job 42 and password "abc123def456".
+     *
+     * @throws Exception
+     * @throws TypeError
+     */
+    private function buildConfirmToken(AbstractItem $item): string
+    {
+        [$id_job, $password,] = explode("-", $item['id']);
+
+        $payload = [
+            'id_vendor'     => $this->id_vendor,
+            'vendor_name'   => $this->vendor_name,
+            'id_job'        => (int)$id_job,
+            'password'      => $password,
+            'currency'      => $item['currency'],
+            'price'         => $this->calculatePrice($item),
+            'delivery_date' => $this->calculateDeliveryDate($item),
+            'quote_pid'     => $item['quote_pid'],
+        ];
+
+        $JWT = new SimpleJWT(
+            $payload,
+            AppConfig::MATECAT_USER_AGENT . AppConfig::$BUILD_NUMBER,
+            AppConfig::$AUTHSECRET,
+            60 * 20 // 20 minutes to complete the order
+        );
+
+        return $JWT->jsonSerialize();
+    }
+
+    /**
+     * Total price of the item: the translation price, plus the revision price for a premium service.
+     *
+     * Rounded to one decimal, as every stored confirmation so far. Example: 13.80 + 4.06 gives 17.9.
+     */
+    private function calculatePrice(AbstractItem $item): float
+    {
+        $price = (float)$item['price'];
+
+        if ($item['typeOfService'] === "premium") {
+            $price += (float)$item['r_price'];
+        }
+
+        return round($price, 1);
+    }
+
+    /**
+     * Delivery date of the item: the revision delivery for a premium service, the translation delivery
+     * otherwise. Example: premium with r_delivery "2026-06-30T12:00:00Z" gives "2026-06-30T12:00:00Z".
+     */
+    private function calculateDeliveryDate(AbstractItem $item): ?string
+    {
+        if ($item['typeOfService'] === "premium" && !empty($item['r_delivery'])) {
+            return $item['r_delivery'];
+        }
+
+        return $item['delivery'] ?? null;
     }
 
 }
