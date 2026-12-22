@@ -1872,4 +1872,28 @@ class TmKeyManagementTest extends AbstractTest
         $this->assertStringContainsString('&#60;script&#62;', $result->key);
     }
 
+
+    /**
+     * A revision saved without a user (anonymous, or a contribution queued before the saver's uid was sent) must not
+     * be written to a key a translator added: a missing uid is not a match on the key's empty revisor uid.
+     *
+     * @throws Exception
+     */
+    #[Test]
+    public function getJobTmKeys_never_gives_a_revisor_without_a_uid_a_key_someone_added(): void
+    {
+        $keys = json_encode([
+            ['tm' => true, 'glos' => true, 'owner' => false, 'uid_transl' => 200, 'uid_rev' => null, 'key' => 'TRANSLATORKEY', 'r' => null, 'w' => null, 'r_transl' => true, 'w_transl' => true, 'r_rev' => null, 'w_rev' => true],
+            ['tm' => true, 'glos' => true, 'owner' => false, 'uid_transl' => null, 'uid_rev' => null, 'key' => 'ANONYMOUSKEY', 'r' => null, 'w' => null, 'r_transl' => null, 'w_transl' => null, 'r_rev' => null, 'w_rev' => true],
+            ['tm' => true, 'glos' => true, 'owner' => false, 'uid_transl' => null, 'uid_rev' => 300, 'key' => 'REVISORKEY', 'r' => null, 'w' => null, 'r_transl' => null, 'w_transl' => null, 'r_rev' => true, 'w_rev' => true],
+        ]);
+
+        foreach ([null, 0] as $uid) {
+            $selected = array_map(fn($k) => $k->key, TmKeyManager::getJobTmKeys((string)$keys, 'w', 'tm', $uid, Filter::ROLE_REVISOR));
+            $this->assertSame(['ANONYMOUSKEY'], array_values($selected), 'uid ' . var_export($uid, true));
+        }
+
+        $selected = array_map(fn($k) => $k->key, TmKeyManager::getJobTmKeys((string)$keys, 'w', 'tm', 300, Filter::ROLE_REVISOR));
+        $this->assertSame(['ANONYMOUSKEY', 'REVISORKEY'], array_values($selected));
+    }
 }
