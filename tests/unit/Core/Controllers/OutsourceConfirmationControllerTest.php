@@ -140,6 +140,21 @@ class OutsourceConfirmationControllerTest extends AbstractTest
         $this->seedJob(self::BASE, $owner, self::JOB_PASSWORD);
         $this->seedSegment(self::BASE);
         $this->seedSegmentTranslation(self::BASE);
+
+        // A test that seeds a translator leaves it in the translator cache, so the next test would
+        // read a translator that its own data no longer has.
+        $this->clearTranslatorCache();
+    }
+
+    /**
+     * confirm() reads the translator through a day-long cache: drop it so the job's rows decide.
+     *
+     * @throws Exception
+     */
+    private function clearTranslatorCache(): void
+    {
+        $job = (new JobDao(obtainTestDatabase()))->getByIdAndPassword($this->jobId(self::BASE), self::JOB_PASSWORD);
+        (new JobsTranslatorsDao(obtainTestDatabase()))->destroyCacheByJobStruct($job);
     }
 
     /**
@@ -206,10 +221,8 @@ class OutsourceConfirmationControllerTest extends AbstractTest
             . ", 'translator_" . self::BASE . "@example.org', 'en-US', 'it-IT')"
         );
 
-        // confirm() reads the translator through a day-long cache, which a previous run may have
-        // filled with the job having none.
-        $job = (new JobDao(obtainTestDatabase()))->getByIdAndPassword($this->jobId(self::BASE), self::JOB_PASSWORD);
-        (new JobsTranslatorsDao(obtainTestDatabase()))->destroyCacheByJobStruct($job);
+        // a previous run may have cached the job having no translator
+        $this->clearTranslatorCache();
     }
 
     /**
@@ -260,6 +273,15 @@ class OutsourceConfirmationControllerTest extends AbstractTest
         $this->seedTranslator();
         $this->requestConfirmation();
         $key = JobRestructureLock::KEY_PREFIX . $this->jobId(self::BASE);
+
+        // The rotated password is the job's new credential: the response must not carry it.
+        $this->responseMock->expects($this->once())
+            ->method('json')
+            ->with($this->callback(function (array $data): bool {
+                $this->assertArrayNotHasKey('password', $data['confirm']);
+                $this->assertSame($this->jobId(self::BASE), (int) $data['confirm']['id_job']);
+                return true;
+            }));
 
         $this->controller->confirm();
 
@@ -322,8 +344,9 @@ class OutsourceConfirmationControllerTest extends AbstractTest
                 $this->assertArrayHasKey('confirm', $data);
                 $this->assertSame([], $data['errors']);
                 $this->assertIsArray($data['confirm']);
-                // confirm() unsets the auto-increment id before responding.
+                // confirm() unsets the auto-increment id and the job password before responding.
                 $this->assertArrayNotHasKey('id', $data['confirm']);
+                $this->assertArrayNotHasKey('password', $data['confirm']);
                 $this->assertSame($this->jobId(self::BASE), (int) $data['confirm']['id_job']);
                 $this->assertArrayHasKey('vendor_name', $data['confirm']);
                 $this->assertNotEmpty($data['confirm']['create_date']);
