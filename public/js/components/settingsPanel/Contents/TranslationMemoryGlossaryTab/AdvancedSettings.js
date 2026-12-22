@@ -8,6 +8,7 @@ import {
   PRETRANSLATE_STATUS_OPTIONS,
   toStatusLockId,
 } from '../../../../utils/editorStatusLock'
+import {Radio} from '../../../common/Radio/Radio'
 
 const PRETRANSLATE_MATCHES = [
   {key: 'match_101', label: 'Pre-confirm 101% matches'},
@@ -87,11 +88,9 @@ export const AdvancedSettings = () => {
                 {label}
               </div>
               <div className="translation-memory-glossary-pretranslate-status">
-                <span className="translation-memory-glossary-pretranslate-status-label">
-                  State in editor
-                </span>
                 <Select
                   isPortalDropdown={true}
+                  label="State in editor"
                   name={`pretranslate-${key}-status`}
                   options={PRETRANSLATE_STATUS_OPTIONS}
                   maxHeightDroplist={260}
@@ -130,12 +129,11 @@ export const AdvancedSettings = () => {
         >
           {VARIANT_MATCHING_OPTIONS.map(({dialectStrict, label}) => (
             <label key={label}>
-              <input
-                type="radio"
+              <Radio
                 name="variant-matching"
                 checked={Boolean(isDialectStrictActive) === dialectStrict}
                 onChange={() => setIsDialectStrictActive(dialectStrict)}
-                data-testid={`variant-matching-${dialectStrict ? 'exact' : 'all'}`}
+                testId={`variant-matching-${dialectStrict ? 'exact' : 'all'}`}
               />
               {label}
             </label>

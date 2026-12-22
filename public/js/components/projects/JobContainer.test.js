@@ -112,7 +112,7 @@ const fakeProjectsData = {
           pee: 0,
           tte: 0,
           private_tm_key: [
-            {key: 'c52da4a03d6aea33f242', r: 1, w: 1, name: 'Test'},
+            {key: '00000000000000000007', r: 1, w: 1, name: 'Test'},
           ],
           warnings_count: 0,
           warning_segments: [],
@@ -184,7 +184,7 @@ const fakeProjectsData = {
           pee: 0,
           tte: 0,
           private_tm_key: [
-            {key: 'c52da4a03d6aea33f242', r: 1, w: 1, name: 'Test'},
+            {key: '00000000000000000007', r: 1, w: 1, name: 'Test'},
           ],
           warnings_count: 0,
           warning_segments: [],
@@ -256,7 +256,7 @@ const fakeProjectsData = {
           pee: 0,
           tte: 0,
           private_tm_key: [
-            {key: 'c52da4a03d6aea33f242', r: 1, w: 1, name: 'Test'},
+            {key: '00000000000000000007', r: 1, w: 1, name: 'Test'},
           ],
           warnings_count: 0,
           warning_segments: [],
@@ -328,7 +328,7 @@ const fakeProjectsData = {
           pee: 0,
           tte: 0,
           private_tm_key: [
-            {key: 'c52da4a03d6aea33f242', r: 1, w: 1, name: 'Test'},
+            {key: '00000000000000000007', r: 1, w: 1, name: 'Test'},
           ],
           warnings_count: 0,
           warning_segments: [],
@@ -600,7 +600,7 @@ const fakeProjectsData = {
           pee: 0,
           tte: 0,
           private_tm_key: [
-            {key: 'c52da4a03d6aea33f242', r: 1, w: 1, name: 'Test'},
+            {key: '00000000000000000007', r: 1, w: 1, name: 'Test'},
           ],
           warnings_count: 0,
           warning_segments: [],
@@ -687,7 +687,7 @@ const fakeProjectsData = {
           pee: 0,
           tte: 0,
           private_tm_key: [
-            {key: 'c52da4a03d6aea33f242', r: 1, w: 1, name: 'Test'},
+            {key: '00000000000000000007', r: 1, w: 1, name: 'Test'},
           ],
           warnings_count: 0,
           warning_segments: [],
@@ -759,7 +759,7 @@ const fakeProjectsData = {
           pee: 0,
           tte: 0,
           private_tm_key: [
-            {key: 'c52da4a03d6aea33f242', r: 1, w: 1, name: 'Test'},
+            {key: '00000000000000000007', r: 1, w: 1, name: 'Test'},
           ],
           warnings_count: 0,
           warning_segments: [],
@@ -831,7 +831,7 @@ const fakeProjectsData = {
           pee: 0,
           tte: 0,
           private_tm_key: [
-            {key: 'c52da4a03d6aea33f242', r: 1, w: 1, name: 'Test'},
+            {key: '00000000000000000007', r: 1, w: 1, name: 'Test'},
           ],
           warnings_count: 0,
           warning_segments: [],
@@ -1174,7 +1174,7 @@ describe('Extended interactions (menu actions, outsource, notifications)', () =>
     )
   })
 
-  test('Delete permanently: confirmation modal success/cancel callbacks', async () => {
+  test('Delete permanently: asks to confirm in the delete modal, then deletes', async () => {
     const data = cloneData(fakeProjectsData.jobWithoutActivity.data)
     data.jobs[0].status = 'cancelled'
     const {props} = buildFakeProperties(data, {
@@ -1186,10 +1186,15 @@ describe('Extended interactions (menu actions, outsource, notifications)', () =>
     await userEvent.click(screen.getByTestId('menu-delete'))
 
     expect(ModalsActions.showModalComponent).toHaveBeenCalledTimes(1)
-    const [, modalProps, title] = ModalsActions.showModalComponent.mock.calls[0]
-    expect(title).toBe('Confirmation required')
+    const [modalKey, modalProps, title] =
+      ModalsActions.showModalComponent.mock.calls[0]
+    expect(modalKey).toBe('Delete')
+    expect(title).toBe('Delete job permanently?')
+    expect(modalProps.text).toBe(
+      "This job will be deleted permanently. You won't be able to recover it.",
+    )
+    expect(ManageActions.changeJobStatus).not.toHaveBeenCalled()
 
-    modalProps.cancelCallback()
     modalProps.successCallback()
 
     expect(ManageActions.changeJobStatus).toHaveBeenCalledWith(

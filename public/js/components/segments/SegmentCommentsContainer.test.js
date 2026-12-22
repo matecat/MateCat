@@ -48,7 +48,7 @@ jest.mock('../../actions/CommentsActions', () => ({
   saveDraftComment: jest.fn(),
   sendComment: jest.fn(() => Promise.resolve()),
   deleteComment: jest.fn(),
-  resolveThread: jest.fn(),
+  resolveThread: jest.fn(() => Promise.resolve()),
 }))
 
 jest.mock('../../constants/CommentsConstants', () => ({
@@ -142,12 +142,24 @@ describe('SegmentCommentsContainer', () => {
   })
 
   test('renders the comment composer with an empty thread', () => {
-    const {container} = renderContainer()
+    renderContainer()
+    expect(screen.getByRole('complementary')).toBeInTheDocument()
+    expect(screen.getByRole('heading', {name: 'Comments'})).toBeInTheDocument()
+    expect(screen.getByTestId('comment-input')).toBeInTheDocument()
+    expect(screen.queryByTestId('comment-card')).not.toBeInTheDocument()
+  })
+
+  test('a mentioned user whose name contains markup is shown as text, not run as HTML', () => {
+    CommentsStore.getTeamUsers.mockReturnValue([
+      {uid: 7, first_name: '<img src=x onerror=alert(1)>', last_name: 'Doe'},
+    ])
+    CommentsStore.getCommentsBySegment.mockReturnValue([
+      buildComment({message: 'ping {@7@}'}),
+    ])
+    renderContainer()
+    expect(screen.queryByRole('img')).not.toBeInTheDocument()
     expect(
-      container.querySelector('.comment-balloon-outer'),
-    ).toBeInTheDocument()
-    expect(
-      container.querySelector('[data-testid="comment-input"]'),
+      screen.getByText('<img src=x onerror=alert(1)> Doe'),
     ).toBeInTheDocument()
   })
 
@@ -156,8 +168,9 @@ describe('SegmentCommentsContainer', () => {
     const {container} = renderContainer()
     expect(container).toHaveTextContent(/Jane Doe/)
     expect(container).toHaveTextContent(/hello there/)
+    expect(screen.getByTestId('thread-open')).toBeInTheDocument()
     expect(
-      container.querySelector('.comment-thread-active'),
+      screen.getByRole('heading', {name: 'Comments 1'}),
     ).toBeInTheDocument()
   })
 
@@ -173,10 +186,10 @@ describe('SegmentCommentsContainer', () => {
     CommentsStore.getCommentsBySegment.mockReturnValue([
       buildComment({is_anonymous: 1}),
     ])
-    const {container} = renderContainer()
-    expect(container.querySelector('.comment-username-label')).toHaveTextContent(
-      'Jane Doe',
-    )
+    renderContainer()
+    const card = screen.getByTestId('comment-card')
+    expect(card).toHaveTextContent('Jane Doe')
+    expect(card).not.toHaveTextContent(/\(translator\)/)
   })
 
   test('renders a resolved marker for a resolve-type comment', () => {
@@ -184,9 +197,7 @@ describe('SegmentCommentsContainer', () => {
       buildComment({message_type: '2', is_anonymous: 0}),
     ])
     const {container} = renderContainer()
-    expect(
-      container.querySelector('.comment-thread-resolved'),
-    ).toBeInTheDocument()
+    expect(screen.getByTestId('thread-resolved')).toBeInTheDocument()
     expect(container).toHaveTextContent(/marked as resolved/)
   })
 
@@ -209,13 +220,8 @@ describe('SegmentCommentsContainer', () => {
     CommentsStore.getCommentsBySegment.mockReturnValue([
       buildComment({uid: 42, source_page: 1}),
     ])
-    const {container} = renderContainer()
-    const deleteBtn = container.querySelector('.comment-item button')
-    expect(deleteBtn).toBeInTheDocument()
-
-    act(() => {
-      deleteBtn.click()
-    })
+    renderContainer()
+    fireEvent.click(screen.getByTitle('Delete comment'))
 
     expect(CommentsActions.deleteComment).toHaveBeenCalledWith(1, 1)
   })
@@ -224,34 +230,47 @@ describe('SegmentCommentsContainer', () => {
     CommentsStore.getCommentsBySegment.mockReturnValue([
       buildComment({uid: 999}),
     ])
-    const {container} = renderContainer()
-    expect(
-      container.querySelector('.comment-item button'),
-    ).not.toBeInTheDocument()
+    renderContainer()
+    expect(screen.queryByTitle('Delete comment')).not.toBeInTheDocument()
   })
 
   test('clicking resolve dispatches resolveThread', () => {
     CommentsStore.getCommentsBySegment.mockReturnValue([buildComment()])
-    const {container} = renderContainer()
-    const resolveButton = Array.from(container.querySelectorAll('button')).find(
-      (btn) => btn.textContent.includes('Resolve'),
-    )
-
-    act(() => {
-      resolveButton.click()
-    })
+    renderContainer()
+    fireEvent.click(screen.getByRole('button', {name: /Resolve/}))
 
     expect(CommentsActions.resolveThread).toHaveBeenCalledWith(1, false)
   })
 
-  test('closeComments prevents default and dispatches closeSegmentComment', () => {
-    const {container} = renderContainer()
-    const closeBtn = container.querySelector('.comment-close-btn')
-    expect(closeBtn).toBeInTheDocument()
+  test('a resolve that fails tells the user the thread is still open', async () => {
+    CommentsActions.resolveThread.mockReturnValueOnce(Promise.reject())
+    CommentsStore.getCommentsBySegment.mockReturnValue([buildComment()])
+    renderContainer()
 
-    act(() => {
-      closeBtn.click()
-    })
+    fireEvent.click(screen.getByRole('button', {name: /Resolve/}))
+
+    expect(
+      await screen.findByText(/the thread could not be resolved/),
+    ).toBeInTheDocument()
+  })
+
+  test('a resolve that succeeds shows no error', async () => {
+    CommentsStore.getCommentsBySegment.mockReturnValue([buildComment()])
+    renderContainer()
+
+    fireEvent.click(screen.getByRole('button', {name: /Resolve/}))
+
+    await waitFor(() =>
+      expect(CommentsActions.resolveThread).toHaveBeenCalled(),
+    )
+    expect(
+      screen.queryByText(/the thread could not be resolved/),
+    ).not.toBeInTheDocument()
+  })
+
+  test('closeComments prevents default and dispatches closeSegmentComment', () => {
+    renderContainer()
+    fireEvent.click(screen.getByTitle('Close'))
 
     expect(SegmentActions.closeSegmentComment).toHaveBeenCalledWith('1-1')
   })
@@ -432,6 +451,15 @@ describe('SegmentCommentsContainer', () => {
     expect(container).toHaveTextContent(/2nd pass revisor/)
   })
 
+  test('labels the composer with the name the comment is posted under', () => {
+    commonUtils.getFromStorage.mockReturnValue('true')
+    window.config = {isReview: true, revisionNumber: 1}
+    renderContainer()
+    expect(
+      screen.getByRole('heading', {name: 'Comment as Revisor'}),
+    ).toHaveClass('sectionTitleLabel')
+  })
+
   test('renders anonymously with the translator label outside review mode', () => {
     commonUtils.getFromStorage.mockReturnValue('true')
     window.config = {isReview: false, revisionNumber: 0}
@@ -440,13 +468,8 @@ describe('SegmentCommentsContainer', () => {
   })
 
   test('toggling the anonymous checkbox persists the preference', () => {
-    const {container} = renderContainer()
-    const checkbox = container.querySelector('input[type="checkbox"]')
-    expect(checkbox).toBeInTheDocument()
-
-    act(() => {
-      checkbox.click()
-    })
+    renderContainer()
+    fireEvent.click(screen.getByRole('checkbox'))
 
     expect(commonUtils.addInStorage).toHaveBeenCalledWith(
       'anonymous-comments42',

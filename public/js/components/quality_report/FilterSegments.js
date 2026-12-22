@@ -40,7 +40,21 @@ const getSeverities = (categories) => {
 }
 
 const getFilterClassName = (value) =>
-  value && value !== '' ? 'filtered' : 'not-filtered'
+  (Array.isArray(value) ? value.length > 0 : value && value !== '')
+    ? 'filtered'
+    : 'not-filtered'
+
+// Add the id when missing, remove it when present; an empty selection becomes null (no filter)
+const toggleInList = (list, id) => {
+  const ids = list ? [...list] : []
+  const index = ids.indexOf(id)
+  if (index > -1) {
+    ids.splice(index, 1)
+  } else {
+    ids.push(id)
+  }
+  return ids.length ? ids : null
+}
 
 const REVISION_OPTIONS = [
   {id: '1', name: 'Revise 1'},
@@ -106,8 +120,12 @@ const FilterSegments = ({
         .map((item) => ({
           name: (
             <>
-              <div className={`status-dot ${item.label.toLowerCase()}-color`} />
-              {item.label}
+              <span className="status-dropdown-option">
+                <span
+                  className={`status-dot ${item.label.toLowerCase()}-color`}
+                />
+                {item.label}
+              </span>
             </>
           ),
           id: item.value,
@@ -158,7 +176,6 @@ const FilterSegments = ({
               undefined
             }
             placeholder="Segment status"
-            checkSpaceToReverse={false}
             showResetButton={true}
             resetFunction={() =>
               updateFilter({status: '', revision_number: null})
@@ -166,20 +183,17 @@ const FilterSegments = ({
           />
         </div>
         {secondPassReviewEnabled && (
-          <div className={`filter-status ${getFilterClassName(filter.status)}`}>
+          <div
+            className={`filter-status ${getFilterClassName(filter.issues_in_r)}`}
+          >
             <Select
               options={REVISION_OPTIONS}
               onSelect={(value) => filterSelectChanged('issues_in_r', value.id)}
-              activeOption={
-                filter.issues_in_r
-                  ? {
-                      id: filter.issues_in_r,
-                      name: filter.issues_in_r === 1 ? 'Revise 1' : 'Revise 2',
-                    }
-                  : undefined
-              }
+              // The stored id may come back as a number or a string
+              activeOption={REVISION_OPTIONS.find(
+                (option) => option.id === String(filter.issues_in_r),
+              )}
               placeholder="Revision phase"
-              checkSpaceToReverse={false}
               showResetButton={true}
               resetFunction={() => updateFilter({issues_in_r: null})}
             />
@@ -191,18 +205,12 @@ const FilterSegments = ({
           <Select
             multipleSelect="dropdown"
             options={optionsCategory}
-            onToggleOption={(value) => {
-              const optionsIds = filter.issue_category
-                ? [...filter.issue_category]
-                : []
-              const index = optionsIds.indexOf(value.id)
-              if (index > -1) {
-                optionsIds.splice(index, 1)
-              } else {
-                optionsIds.push(value.id)
-              }
-              filterSelectChanged('issue_category', optionsIds)
-            }}
+            onToggleOption={(value) =>
+              filterSelectChanged(
+                'issue_category',
+                toggleInList(filter.issue_category, value.id),
+              )
+            }
             activeOptions={
               filter.issue_category?.length
                 ? optionsCategory.filter(
@@ -211,23 +219,30 @@ const FilterSegments = ({
                 : undefined
             }
             placeholder="Issue category"
-            checkSpaceToReverse={false}
             showResetButton={true}
             resetFunction={() => updateFilter({issue_category: null})}
           />
         </div>
         <div
-          className={`filter-category ${getFilterClassName(filter.severity)}`}
+          className={`filter-severity ${getFilterClassName(filter.severity)}`}
         >
           <Select
+            multipleSelect="dropdown"
             options={optionsSeverities}
-            onSelect={(value) => filterSelectChanged('severity', value.id)}
-            activeOption={
-              optionsSeverities.find((item) => item.id == filter.severity) ||
-              undefined
+            onToggleOption={(value) =>
+              filterSelectChanged(
+                'severity',
+                toggleInList(filter.severity, value.id),
+              )
+            }
+            activeOptions={
+              filter.severity?.length
+                ? optionsSeverities.filter((item) =>
+                    filter.severity.includes(item.id),
+                  )
+                : undefined
             }
             placeholder="Issue severity"
-            checkSpaceToReverse={false}
             showResetButton={true}
             resetFunction={() => updateFilter({severity: null})}
           />

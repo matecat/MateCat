@@ -12,13 +12,6 @@ $klein->with('/api/v3/projects', function () {
     route('/analysis/status/[i:id_project]/[:password]', 'GET', ['\Controller\API\V3\StatusController', 'index']);
 });
 
-$klein->with('/api/v3/projects/[i:id_project]/[:password]', function () {
-    route('/cancel', 'POST', ['Controller\API\V2\ProjectsController', 'cancel']);
-    route('/delete', 'POST', ['Controller\API\V2\ProjectsController', 'delete']);
-    route('/archive', 'POST', ['Controller\API\V2\ProjectsController', 'archive']);
-    route('/active', 'POST', ['Controller\API\V2\ProjectsController', 'active']);
-});
-
 $klein->with('/api/v3/jobs/[i:id_job]/[:password]', function () {
     route('', 'GET', ['\Controller\API\V3\ChunkController', 'show']); //this does not show some info like teams and translators
     route('/quality-report/segments', 'GET', ['Controller\API\V3\QualityReportControllerAPI', 'segments']);
@@ -28,12 +21,14 @@ $klein->with('/api/v3/jobs/[i:id_job]/[:password]', function () {
     route('/file/[i:id_file]/instructions', 'POST', ['\Controller\API\V3\FileInfoController', 'setInstructions']);
     route('/metadata', 'GET', ['\Controller\API\V3\MetaDataController', 'index']);
 
+    // Download files
+    route('/translation', 'GET', ['Controller\API\V2\DownloadController', 'index']);
+    route('/xliff', 'GET', ['Controller\API\V2\DownloadController', 'forceXliff']);
+    route('/tmx', 'GET', ['Controller\API\V2\DownloadJobTMXController', 'index']);
+
     route('/warnings', 'GET', ['Controller\API\App\GetWarningController', 'global']);
 
-    route('/delete', 'POST', ['Controller\API\V2\JobsController', 'delete']);
-    route('/cancel', 'POST', ['Controller\API\V2\JobsController', 'cancel']);
-    route('/archive', 'POST', ['Controller\API\V2\JobsController', 'archive']);
-    route('/active', 'POST', ['Controller\API\V2\JobsController', 'active']);
+    // delete, cancel, archive and active are registered once, in the [:id_job] block below.
 
     route('/segment/disable/[i:id_segment]', 'POST', ['\Controller\API\V3\CancelRequestController', 'cancelRequest']);
     route('/segment/enable/[i:id_segment]', 'POST', ['\Controller\API\V3\CancelRequestController', 'enableRequest']);
@@ -80,20 +75,6 @@ route('/api/v3/create-key', 'POST', ['Controller\API\V3\MyMemoryController', 'cr
 // LARA
 $klein->with('/api/v3/lara/[i:engineId]', function () {
     route('/glossaries', 'GET', ['Controller\API\V3\LaraController', 'glossaries']);
-});
-
-// MMT
-$klein->with('/api/v3/mmt/[i:engineId]', function () {
-    route('/keys', 'GET', ['\Controller\API\V3\ModernMTController', 'keys']);
-    route('/import-status/[:uuid]', 'GET', ['\Controller\API\V3\ModernMTController', 'importStatus']);
-    route('/memory/create', 'POST', ['\Controller\API\V3\ModernMTController', 'createMemory']);
-    route('/memory/update/[:memoryId]', 'POST', ['\Controller\API\V3\ModernMTController', 'updateMemory']);
-    route('/memory/delete/[:memoryId]', 'DELETE', ['\Controller\API\V3\ModernMTController', 'deleteMemory']);
-
-    route('/glossary/create-memory-and-import', 'POST', ['\Controller\API\V3\ModernMTController', 'createMemoryAndImportGlossary']);
-    route('/glossary/import-status/[:uuid]', 'GET', ['\Controller\API\V3\ModernMTController', 'importStatus']);
-    route('/glossary/import', 'POST', ['\Controller\API\V3\ModernMTController', 'importGlossary']);
-    route('/glossary/modify', 'POST', ['\Controller\API\V3\ModernMTController', 'modifyGlossary']);
 });
 
 // DEEPL
@@ -148,7 +129,7 @@ $klein->with('/api/v3/context-url', function () {
  ***************************************************************************
  */
 
-$klein->with('/api/v3/projects/[:id_project]/[:password]', function () {
+$klein->with('/api/v3/projects/[i:id_project]/[:password]', function () {
     route('', 'GET', ['Controller\API\V2\ProjectsController', 'get']); //this do not show some info like teams and translators
     route('/urls', 'GET', ['Controller\API\V2\UrlsController', 'urls']);
     route('/jobs/[:id_job]/merge', 'POST', ['Controller\API\V2\SplitJobController', 'merge']);
@@ -159,6 +140,7 @@ $klein->with('/api/v3/projects/[:id_project]/[:password]', function () {
     route('/due_date', 'PUT', ['Controller\API\V2\ProjectsController', 'updateDueDate']);
     route('/due_date', 'POST', ['Controller\API\V2\ProjectsController', 'setDueDate']);
     route('/due_date', 'DELETE', ['Controller\API\V2\ProjectsController', 'deleteDueDate']);
+    route('/delete', 'POST', ['Controller\API\V2\ProjectsController', 'delete']);
     route('/cancel', 'POST', ['Controller\API\V2\ProjectsController', 'cancel']);
     route('/archive', 'POST', ['Controller\API\V2\ProjectsController', 'archive']);
     route('/active', 'POST', ['Controller\API\V2\ProjectsController', 'active']);
@@ -174,7 +156,7 @@ $klein->with('/api/v3/activity', function () {
 });
 
 $klein->with('/api/v3/jobs/[:id_job]/[:password]', function () {
-    route('', 'GET', ['Controller\API\V2\JobsController', 'show']);
+    // GET '' is ChunkController::show, in the '/api/v3/jobs/[i:id_job]/[:password]' group
     route('/comments', 'GET', ['Controller\API\V2\CommentsController', 'index']);
 
     route('/quality-report', 'GET', ['Controller\API\V3\QualityReportControllerAPI', 'show']);
@@ -222,9 +204,15 @@ route('/api/v3/engines/list', 'GET', ['\Controller\API\V2\EnginesController', 'l
 
 // Download files
 route('/api/v3/original/[:id_job]/[:password]', 'GET', ['Controller\API\V2\DownloadOriginalController', 'index']);
+
+// Deprecated aliases of /api/v3/jobs/[:id_job]/[:password]/{translation,xliff,tmx}, kept for existing integrations.
+// Each path must be registered only once: Klein runs every matching route, and a GDrive download does not exit.
+// The [:filename] segment is ignored by the controller.
 route('/api/v3/translation/[:id_job]/[:password]', 'GET', ['Controller\API\V2\DownloadController', 'index']);
 route('/api/v3/xliff/[:id_job]/[:password]/[:filename]', 'GET', ['Controller\API\V2\DownloadController', 'forceXliff']);
+route('/api/v3/SDLXLIFF/[:id_job]/[:password]/[:filename]', 'GET', ['Controller\API\V2\DownloadController', 'forceXliff']);
 route('/api/v3/tmx/[:id_job]/[:password]', 'GET', ['Controller\API\V2\DownloadJobTMXController', 'index']);
+route('/api/v3/TMX/[:id_job]/[:password]', 'GET', ['Controller\API\V2\DownloadJobTMXController', 'index']);
 
 $klein->with('/api/v3/teams', function () {
     route('', 'GET', ['\Controller\API\V2\TeamsController', 'getTeamList']);
@@ -236,8 +224,7 @@ $klein->with('/api/v3/teams', function () {
     route('/[i:id_team]/members/[i:uid_member]', 'DELETE', ['\Controller\API\V2\TeamMembersController', 'delete']);
 
     route('/[i:id_team]/projects/[i:id_project]', 'PUT', ['Controller\API\V2\TeamsProjectsController', 'update']);
-    route('/[i:id_team]/projects/[i:id_project]', 'GET', ['Controller\API\V2\TeamsProjectsController', 'get']);
-    route('/[i:id_team]/projects/[:project_name]', 'GET', ['Controller\API\V2\TeamsProjectsController', 'getByName']);
+    route('/[i:id_team]/projects/[:project]', 'GET', ['Controller\API\V2\TeamsProjectsController', 'getByIdOrName']);
 });
 
 $klein->with('/api/v3/languages', function () {
@@ -250,12 +237,6 @@ $klein->with('/api/v3/files', function () {
 
 // change password
 route('/api/v3/change-password', 'POST', ['Controller\API\V2\ChangePasswordController', 'changePassword']);
-
-// Download files
-route('/api/v3/original/[:id_job]/[:password]', 'GET', ['Controller\API\V2\DownloadOriginalController', 'index']);
-route('/api/v3/translation/[:id_job]/[:password]', 'GET', ['Controller\API\V2\DownloadController', 'index']);
-route('/api/v3/SDLXLIFF/[:id_job]/[:password]/[:filename]', 'GET', ['Controller\API\V2\DownloadController', 'forceXliff']);
-route('/api/v3/TMX/[:id_job]/[:password]', 'GET', ['Controller\API\V2\DownloadJobTMXController', 'index']);
 
 // User
 route('/api/v3/user', 'PUT', ['Controller\API\V2\UserController', 'edit']);

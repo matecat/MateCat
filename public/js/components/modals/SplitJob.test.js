@@ -29,6 +29,11 @@ const successData = {
 
 afterEach(() => jest.clearAllMocks())
 
+// The chunk word-count inputs share `type="text"` with the chunk-count
+// stepper's own input, so `getAllByRole('textbox')` can no longer assume
+// index 0 is the first chunk — scope to the chunk-specific class instead.
+const getChunkInputs = (container) => container.querySelectorAll('.input-small')
+
 test('shows a loader before the split data resolves', () => {
   checkSplitRequest.mockReturnValue(new Promise(() => {}))
   const {container} = render(
@@ -37,13 +42,13 @@ test('shows a loader before the split data resolves', () => {
   expect(container.querySelector('.split-loader')).toBeInTheDocument()
 })
 
-test('renders chunks and a Confirm button once the split is balanced', async () => {
+test('renders chunks and a Split job button once the split is balanced', async () => {
   checkSplitRequest.mockResolvedValue({data: successData})
   const {container} = render(
     <SplitJobModal job={baseJob} project={baseProject} callback={jest.fn()} />,
   )
 
-  expect(await screen.findByText('Confirm')).toBeInTheDocument()
+  expect(await screen.findByText('Split job')).toBeInTheDocument()
   expect(screen.getByText('Chunk 1')).toBeInTheDocument()
   expect(screen.getByText('Chunk 2')).toBeInTheDocument()
   expect(container.querySelector('.total-w')).toHaveTextContent('100')
@@ -58,8 +63,8 @@ test('confirming the split calls confirmSplitRequest and closes the modal on suc
     <SplitJobModal job={baseJob} project={baseProject} callback={callback} />,
   )
 
-  await waitFor(() => screen.getByText('Confirm'))
-  fireEvent.click(screen.getByText('Confirm'))
+  await screen.findByText('Split job')
+  fireEvent.click(screen.getByText('Split job'))
 
   await waitFor(() => expect(callback).toHaveBeenCalledTimes(1))
   expect(ModalsActions.onCloseModal).toHaveBeenCalledTimes(1)
@@ -72,8 +77,8 @@ test('shows an error and disables further checks when confirmSplitRequest fails'
     <SplitJobModal job={baseJob} project={baseProject} callback={jest.fn()} />,
   )
 
-  await waitFor(() => screen.getByText('Confirm'))
-  fireEvent.click(screen.getByText('Confirm'))
+  await screen.findByText('Split job')
+  fireEvent.click(screen.getByText('Split job'))
 
   expect(await screen.findByText('confirm failed')).toBeInTheDocument()
   expect(screen.getByText('Check split')).toBeInTheDocument()
@@ -93,6 +98,28 @@ test('shows the "too few segments" message and disables split when the API retur
   expect(screen.getByText('Check split')).toBeDisabled()
 })
 
+test.each([
+  ['without an errors list', {response: {ok: false}}],
+  ['with no value', null],
+])(
+  'shows the fallback message and stops loading when the API rejects %s',
+  async (_, rejection) => {
+    checkSplitRequest.mockRejectedValue(rejection)
+    render(
+      <SplitJobModal
+        job={baseJob}
+        project={baseProject}
+        callback={jest.fn()}
+      />,
+    )
+
+    expect(
+      await screen.findByText('Something went wrong. Please try again.'),
+    ).toBeInTheDocument()
+    expect(screen.getByText('Check split')).toBeEnabled()
+  },
+)
+
 test('shows a generic error message for other API errors', async () => {
   checkSplitRequest.mockRejectedValue({
     errors: [{code: -1, message: 'generic failure'}],
@@ -111,9 +138,9 @@ test('editing a chunk word count shows the words-exceeding difference and re-ena
     <SplitJobModal job={baseJob} project={baseProject} callback={jest.fn()} />,
   )
 
-  await waitFor(() => screen.getByText('Confirm'))
+  await screen.findByText('Split job')
 
-  const inputs = screen.getAllByRole('textbox')
+  const inputs = getChunkInputs(container)
   fireEvent.change(inputs[0], {target: {value: '80'}})
 
   expect(screen.getByText('Check split')).toBeInTheDocument()
@@ -121,29 +148,51 @@ test('editing a chunk word count shows the words-exceeding difference and re-ena
   expect(container.querySelector('.diff-w')).toHaveTextContent('30')
 })
 
-test('changing the split-number select recalculates the chunk count', async () => {
-  checkSplitRequest.mockResolvedValue({data: successData})
-  const {container} = render(
-    <SplitJobModal job={baseJob} project={baseProject} callback={jest.fn()} />,
-  )
-
-  await waitFor(() => screen.getByText('Confirm'))
-
-  const select = container.querySelector('select.splitselect')
-  fireEvent.change(select, {target: {value: '4'}})
-
-  expect(screen.getByText('Chunk 4')).toBeInTheDocument()
-  expect(screen.getByText('Check split')).toBeInTheDocument()
-})
-
-test('clicking "Check split" re-issues the split request', async () => {
+test('changing the chunk count via the stepper recalculates the chunks', async () => {
   checkSplitRequest.mockResolvedValue({data: successData})
   render(
     <SplitJobModal job={baseJob} project={baseProject} callback={jest.fn()} />,
   )
 
-  await waitFor(() => screen.getByText('Confirm'))
-  const inputs = screen.getAllByRole('textbox')
+  await screen.findByText('Split job')
+
+  const stepperInput = screen.getByDisplayValue('2')
+  fireEvent.change(stepperInput, {target: {value: '4'}})
+  fireEvent.blur(stepperInput)
+
+  expect(screen.getByText('Chunk 4')).toBeInTheDocument()
+  expect(screen.getByText('Check split')).toBeInTheDocument()
+})
+
+test('typing a new chunk count changes the list only once the value is committed', async () => {
+  checkSplitRequest.mockResolvedValue({data: successData})
+  render(
+    <SplitJobModal job={baseJob} project={baseProject} callback={jest.fn()} />,
+  )
+
+  await screen.findByText('Split job')
+
+  const stepperInput = screen.getByDisplayValue('2')
+  fireEvent.change(stepperInput, {target: {value: '4'}})
+
+  // While typing only the stepper changes: the list keeps the committed chunks
+  expect(stepperInput).toHaveValue('4')
+  expect(screen.queryByText('Chunk 3')).not.toBeInTheDocument()
+  expect(screen.getByText('Split job')).toBeInTheDocument()
+
+  fireEvent.blur(stepperInput)
+
+  expect(screen.getByText('Chunk 4')).toBeInTheDocument()
+})
+
+test('clicking "Check split" re-issues the split request', async () => {
+  checkSplitRequest.mockResolvedValue({data: successData})
+  const {container} = render(
+    <SplitJobModal job={baseJob} project={baseProject} callback={jest.fn()} />,
+  )
+
+  await screen.findByText('Split job')
+  const inputs = getChunkInputs(container)
   fireEvent.change(inputs[0], {target: {value: '80'}})
 
   checkSplitRequest.mockClear()
@@ -155,12 +204,12 @@ test('clicking "Check split" re-issues the split request', async () => {
 
 test('shows an error when "Check split" fails', async () => {
   checkSplitRequest.mockResolvedValue({data: successData})
-  render(
+  const {container} = render(
     <SplitJobModal job={baseJob} project={baseProject} callback={jest.fn()} />,
   )
 
-  await waitFor(() => screen.getByText('Confirm'))
-  const inputs = screen.getAllByRole('textbox')
+  await screen.findByText('Split job')
+  const inputs = getChunkInputs(container)
   fireEvent.change(inputs[0], {target: {value: '80'}})
 
   checkSplitRequest.mockReset()
@@ -176,7 +225,7 @@ test('clicking Cancel closes the modal', async () => {
     <SplitJobModal job={baseJob} project={baseProject} callback={jest.fn()} />,
   )
 
-  await waitFor(() => screen.getByText('Confirm'))
+  await screen.findByText('Split job')
   fireEvent.click(screen.getByText('Cancel'))
 
   expect(ModalsActions.onCloseModal).toHaveBeenCalledTimes(1)
@@ -190,7 +239,7 @@ test('shows a disabled tooltip checkbox when the weighted word count is 0', asyn
     <SplitJobModal job={baseJob} project={baseProject} callback={jest.fn()} />,
   )
 
-  await waitFor(() => screen.getByText('Confirm'))
+  await screen.findByText('Split job')
   const checkbox = container.querySelector(
     '.split-checkbox input[type="checkbox"]',
   )
@@ -203,7 +252,7 @@ test('toggling the raw-word checkbox switches the displayed total', async () => 
     <SplitJobModal job={baseJob} project={baseProject} callback={jest.fn()} />,
   )
 
-  await waitFor(() => screen.getByText('Confirm'))
+  await screen.findByText('Split job')
   const checkbox = container.querySelector(
     '.split-checkbox input[type="checkbox"]',
   )
@@ -268,7 +317,7 @@ const deferred = () => {
 
 const renderUntilConfirm = async (callback = jest.fn()) => {
   render(<SplitJobModal job={job} project={project} callback={callback} />)
-  return screen.findByRole('button', {name: 'Confirm'})
+  return screen.findByRole('button', {name: 'Split job'})
 }
 
 describe('SplitJobModal confirm', () => {
@@ -319,7 +368,7 @@ describe('SplitJobModal confirm', () => {
     })
 
     expect(await screen.findByText('Split failed')).toBeInTheDocument()
-    expect(screen.queryByRole('button', {name: 'Confirm'})).toBeNull()
+    expect(screen.queryByRole('button', {name: 'Split job'})).toBeNull()
     expect(screen.getByRole('button', {name: 'Check split'})).toBeEnabled()
     expect(confirmSplitRequest).toHaveBeenCalledTimes(1)
   })
@@ -336,4 +385,17 @@ describe('SplitJobModal confirm', () => {
     await waitFor(() => expect(confirm).toBeEnabled())
     expect(confirmSplitRequest).toHaveBeenCalledTimes(1)
   })
+})
+
+test('shows the job and its payable words as supporting text, with each chunk share', async () => {
+  checkSplitRequest.mockResolvedValue({data: successData})
+  render(
+    <SplitJobModal job={baseJob} project={baseProject} callback={jest.fn()} />,
+  )
+
+  await screen.findByText('Split job')
+  const supporting = screen.getByText(/ID 55 · en-US → it-IT/)
+  expect(supporting).toHaveClass('matecat-modal-supporting')
+  expect(supporting).toHaveTextContent('100 payable words')
+  expect(screen.getAllByText('50%')).toHaveLength(2)
 })

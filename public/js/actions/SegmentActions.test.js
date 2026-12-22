@@ -79,7 +79,7 @@ jest.mock('../components/segments/utils/translationMatches', () => ({
   },
 }))
 
-jest.mock('../components/segments/utils/DraftMatecatUtils', () => ({
+jest.mock('../utils/segmentText/segmentStringUtils', () => ({
   __esModule: true,
   default: {
     removePlaceholdersForGlossary: jest.fn((t) => t),
@@ -141,7 +141,6 @@ jest.mock('../api/getTranslationMismatches', () => ({
   getTranslationMismatches: jest.fn(),
 }))
 
-jest.mock('react', () => ({createElement: jest.fn()}))
 jest.mock('jquery', () => {
   const $ = jest.fn(() => ({find: jest.fn()}))
   $.each = (arr, cb) =>
@@ -154,13 +153,10 @@ jest.mock('lodash', () => {
     each: actual.each,
     forEach: actual.forEach,
     isUndefined: (v) => typeof v === 'undefined',
+    debounce: (fn) => fn,
   }
 })
-jest.mock('lodash/function', () => ({
-  debounce: (fn) => fn,
-}))
 jest.mock('immutable', () => ({fromJS: jest.fn()}))
-jest.mock('lodash/array', () => ({union: jest.fn()}))
 
 jest.mock('../utils/speech2text', () => ({
   __esModule: true,
@@ -189,10 +185,12 @@ jest.mock('../utils/segmentLocalStorage', () => ({
 }))
 
 import React from 'react'
-import SegmentActions from './SegmentActions'
+import {render, screen} from '@testing-library/react'
+import SegmentActions, {GLOSSARY_PENDING_TIMEOUT_MS} from './SegmentActions'
 import SegmentUtils from '../utils/segmentUtils'
 import ModalsActions from './ModalsActions'
 import CatToolStore from '../stores/CatToolStore'
+import {JobMetadataProxy} from '../stores/JobMetadataProxy'
 import AppDispatcher from '../stores/AppDispatcher'
 import SegmentStore from '../stores/SegmentStore'
 import CatToolActions from './CatToolActions'
@@ -289,23 +287,18 @@ describe('SegmentActions.handleClickOnReadOnly', () => {
     SegmentActions.handleClickOnReadOnly(segment)
 
     expect(ModalsActions.showModalComponent).toHaveBeenCalledWith(
-      'Alert',
+      'Warning',
       expect.any(Object),
       'Locked segment',
     )
 
-    // `react` is mocked to a bare `createElement` stub in this file (see the
-    // jest.mock('react', ...) above), so the locked-segment alert's JSX `text`
-    // can't be rendered here — instead verify the message was built by
-    // inspecting the arguments passed to the mocked createElement.
-    const lockedTextCall = React.createElement.mock.calls.find((call) =>
-      call.some(
-        (arg) =>
-          typeof arg === 'string' &&
-          arg.includes("locked and shouldn't be edited"),
-      ),
+    const [, {text}] = ModalsActions.showModalComponent.mock.calls.find(
+      ([, , title]) => title === 'Locked segment',
     )
-    expect(lockedTextCall).toBeDefined()
+    render(text)
+    expect(
+      screen.getByText(/locked and shouldn't be edited/),
+    ).toBeInTheDocument()
   })
 
   test('does not show disabled modal when translation_disabled is false', () => {
@@ -364,10 +357,15 @@ describe('SegmentActions.clickOnApprovedButton — mandatory issues gate', () =>
     versions: [],
   })
 
+  // fed through the real JobMetadataProxy so the job/project merge rules
+  // (job overrides project) are actually exercised, not just assumed
+  const mockJobMetadata = (job, project = {}) =>
+    CatToolStore.getJobMetadata.mockReturnValue(
+      new JobMetadataProxy({job, project}).proxy,
+    )
+
   test('opens issues panel when mandatory_issues is undefined (non-array defaults to required)', () => {
-    CatToolStore.getJobMetadata.mockReturnValue({
-      job: {mandatory_issues: undefined},
-    })
+    mockJobMetadata({mandatory_issues: undefined})
     SegmentActions.clickOnApprovedButton(makeSegment(), false)
     expect(openIssuesSpy).toHaveBeenCalledWith({sid: '1-1'}, true)
   })
@@ -381,52 +379,42 @@ describe('SegmentActions.clickOnApprovedButton — mandatory issues gate', () =>
   })
 
   test('opens issues panel when current revision is in mandatory_issues array', () => {
-    CatToolStore.getJobMetadata.mockReturnValue({
-      job: {mandatory_issues: ['r1', 'r2']},
-    })
+    mockJobMetadata({mandatory_issues: ['r1', 'r2']})
     SegmentActions.clickOnApprovedButton(makeSegment(), false)
     expect(openIssuesSpy).toHaveBeenCalledWith({sid: '1-1'}, true)
   })
 
   test('skips issues panel when current revision is absent from mandatory_issues', () => {
-    CatToolStore.getJobMetadata.mockReturnValue({
-      job: {mandatory_issues: ['r2']},
-    })
+    mockJobMetadata({mandatory_issues: ['r2']})
     SegmentActions.clickOnApprovedButton(makeSegment(), false)
     expect(openIssuesSpy).not.toHaveBeenCalled()
   })
 
   test('skips issues panel when mandatory_issues is empty (none required)', () => {
-    CatToolStore.getJobMetadata.mockReturnValue({
-      job: {mandatory_issues: []},
-    })
+    mockJobMetadata({mandatory_issues: []})
     SegmentActions.clickOnApprovedButton(makeSegment(), false)
     expect(openIssuesSpy).not.toHaveBeenCalled()
   })
 
   test('opens issues panel for revision 2 when r2 is in mandatory_issues', () => {
     global.config.revisionNumber = 2
-    CatToolStore.getJobMetadata.mockReturnValue({
-      job: {mandatory_issues: ['r1', 'r2']},
-    })
+    mockJobMetadata({mandatory_issues: ['r1', 'r2']})
     SegmentActions.clickOnApprovedButton(makeSegment(), false)
     expect(openIssuesSpy).toHaveBeenCalledWith({sid: '1-1'}, true)
   })
 
   test('skips issues panel for revision 2 when only r1 is in mandatory_issues', () => {
     global.config.revisionNumber = 2
-    CatToolStore.getJobMetadata.mockReturnValue({
-      job: {mandatory_issues: ['r1']},
-    })
+    mockJobMetadata({mandatory_issues: ['r1']})
     SegmentActions.clickOnApprovedButton(makeSegment(), false)
     expect(openIssuesSpy).not.toHaveBeenCalled()
   })
 
   test('skips a per-job "only r2" override even if project-level default still lists r1 (regression)', () => {
-    CatToolStore.getJobMetadata.mockReturnValue({
-      project: {mandatory_issues: ['r1', 'r2']},
-      job: {mandatory_issues: ['r2']},
-    })
+    mockJobMetadata(
+      {mandatory_issues: ['r2']},
+      {mandatory_issues: ['r1', 'r2']},
+    )
     SegmentActions.clickOnApprovedButton(makeSegment(), false)
     expect(openIssuesSpy).not.toHaveBeenCalled()
   })
@@ -529,6 +517,13 @@ describe('SegmentActions — simple dispatch actions', () => {
     )
   })
 
+  test('replaceCurrentSearch returns the outcome the editor reports on', () => {
+    AppDispatcher.dispatch.mockImplementationOnce((action) => {
+      action.outcome.refused = true
+    })
+    expect(SegmentActions.replaceCurrentSearch('foo')).toEqual({refused: true})
+  })
+
   test('setOpenSegment dispatches sid and fid', () => {
     SegmentActions.setOpenSegment('1', 2)
     expect(AppDispatcher.dispatch).toHaveBeenCalledWith(
@@ -537,7 +532,7 @@ describe('SegmentActions — simple dispatch actions', () => {
   })
 
   test('updateTranslation dispatches full payload', () => {
-    SegmentActions.updateTranslation('1', 't', 'd', {}, [], 'l')
+    SegmentActions.updateTranslation('1', 't', 'd', [], 'l')
     expect(AppDispatcher.dispatch).toHaveBeenCalledWith(
       expect.objectContaining({id: '1', translation: 't'}),
     )
@@ -663,14 +658,11 @@ describe('SegmentActions — simple dispatch actions', () => {
     expect(AppDispatcher.dispatch).toHaveBeenCalledTimes(3)
   })
 
-  test('showSelection / issueAdded / openIssueComments / confirmDeletedIssue / addTranslationIssuesToSegment / showIssuesMessage', () => {
+  test('showSelection / addTranslationIssuesToSegment / showIssuesMessage', () => {
     SegmentActions.showSelection('1', {})
-    SegmentActions.issueAdded('1', 9)
-    SegmentActions.openIssueComments('1', 9)
-    SegmentActions.confirmDeletedIssue('1', 9)
     SegmentActions.addTranslationIssuesToSegment('1', [])
     SegmentActions.showIssuesMessage('1', 1)
-    expect(AppDispatcher.dispatch).toHaveBeenCalledTimes(6)
+    expect(AppDispatcher.dispatch).toHaveBeenCalledTimes(3)
   })
 
   test('bulk dispatchers', () => {
@@ -690,9 +682,8 @@ describe('SegmentActions — simple dispatch actions', () => {
   })
 
   test('editarea / misc dispatchers', () => {
-    SegmentActions.copyFragmentToClipboard('f', 'p')
     SegmentActions.editAreaChanged('1', true)
-    SegmentActions.highlightTags('t', 'p', 'k', true)
+    SegmentActions.highlightTags('t', 'p', 'k')
     SegmentActions.hideAiAssistant()
     SegmentActions.characterCounter({
       sid: '1',
@@ -709,7 +700,6 @@ describe('SegmentActions — simple dispatch actions', () => {
       hasError: false,
     })
     SegmentActions.setIsCurrentSearchOccurrenceTag(true)
-    SegmentActions.focusTags(['a'])
     SegmentActions.aiAlternativeSuggestion({sid: '1', data: {}})
     SegmentActions.aiFeedbackSuggestion({sid: '1', data: {}})
     SegmentActions.changeCharactersCounterRules()
@@ -834,6 +824,48 @@ describe('SegmentActions.saveSegmentBeforeClose', () => {
     ).resolves.toBeUndefined()
     expect(SetTranslationUtil.segmentTranslation).not.toHaveBeenCalled()
   })
+
+  test('shows again the saved translation when the target is left empty', async () => {
+    const calls = []
+    const updateOrigSpy = jest
+      .spyOn(SegmentActions, 'updateOriginalTranslation')
+      .mockImplementation((...args) => calls.push(['original', ...args]))
+    const replaceSpy = jest
+      .spyOn(SegmentActions, 'replaceEditAreaTextContent')
+      .mockImplementation((...args) => calls.push(['editor', ...args]))
+
+    await SegmentActions.saveSegmentBeforeClose({
+      sid: '1',
+      translation: '',
+      savedTranslation: 'Ciao',
+    })
+
+    // The original first, so the restored text does not count as a change
+    expect(calls).toEqual([
+      ['original', '1', 'Ciao'],
+      ['editor', '1', 'Ciao'],
+    ])
+    expect(SetTranslationUtil.segmentTranslation).not.toHaveBeenCalled()
+    updateOrigSpy.mockRestore()
+    replaceSpy.mockRestore()
+  })
+
+  test('leaves an empty target alone when nothing was ever saved', async () => {
+    SetTranslationUtil.translationIsToSaveBeforeClose.mockReturnValue(false)
+
+    const replaceSpy = jest
+      .spyOn(SegmentActions, 'replaceEditAreaTextContent')
+      .mockReturnValue()
+
+    await SegmentActions.saveSegmentBeforeClose({
+      sid: '1',
+      translation: '',
+      savedTranslation: '',
+    })
+
+    expect(replaceSpy).not.toHaveBeenCalled()
+    replaceSpy.mockRestore()
+  })
 })
 
 describe('SegmentActions.splitSegment (async)', () => {
@@ -888,9 +920,9 @@ describe('SegmentActions.clickOnApprovedButton — translation path', () => {
     global.config = baseConfig()
     global.config.isReview = true
     jest.clearAllMocks()
-    CatToolStore.getJobMetadata.mockReturnValue({
-      job: {mandatory_issues: []},
-    })
+    CatToolStore.getJobMetadata.mockReturnValue(
+      new JobMetadataProxy({job: {mandatory_issues: []}, project: {}}).proxy,
+    )
   })
 
   test('runs approve and goes to next segment (no goToNextUnapproved)', () => {
@@ -1043,14 +1075,20 @@ describe('SegmentActions.propagateTranslation', () => {
     const setStatusSpy = jest
       .spyOn(SegmentActions, 'setStatus')
       .mockReturnValue()
+    const setSavedSpy = jest
+      .spyOn(SegmentActions, 'setSavedTranslation')
+      .mockReturnValue()
     const setAltSpy = jest
       .spyOn(SegmentActions, 'setAlternatives')
       .mockReturnValue()
     SegmentActions.propagateTranslation('1', ['2', '3'], 'TRANSLATED')
     expect(updateOrigSpy).toHaveBeenCalledWith('2', 'hola')
+    // The server propagated it: that is now the translation it holds for the repetition
+    expect(setSavedSpy).toHaveBeenCalledWith('2', 'hola')
     expect(setStatusSpy).toHaveBeenCalledWith('2', null, 'TRANSLATED')
     expect(setAltSpy).toHaveBeenCalledWith('1', undefined)
     updateOrigSpy.mockRestore()
+    setSavedSpy.mockRestore()
     setStatusSpy.mockRestore()
     setAltSpy.mockRestore()
   })
@@ -1283,7 +1321,7 @@ describe('SegmentActions copySource flows', () => {
     expect(ModalsActions.showModalComponent).toHaveBeenCalledWith(
       'CopySource',
       expect.any(Object),
-      'Copy source to ALL segments',
+      'Copy source to all new segments?',
     )
   })
 
@@ -1441,6 +1479,7 @@ describe('SegmentActions glossary flows', () => {
     global.config = baseConfig()
     jest.clearAllMocks()
     CatToolStore.haveKeysGlossary = true
+    SegmentActions.clearAllPendingGlossaryRequests()
   })
 
   test('getGlossaryForSegment returns early without glossary keys', () => {
@@ -1468,6 +1507,85 @@ describe('SegmentActions glossary flows', () => {
     SegmentStore.getSegmentByIdToJS.mockReturnValue({glossary: undefined})
     SegmentActions.getGlossaryForSegment({sid: '1', fid: 2, text: 'hi'})
     expect(getGlossaryForSegment).toHaveBeenCalled()
+  })
+
+  describe('pending glossary requests', () => {
+    beforeEach(() => {
+      getGlossaryForSegment.mockReturnValue(Promise.resolve())
+      SegmentStore.getNextSegment.mockReturnValue(null)
+      SegmentStore.getSegmentByIdToJS.mockReturnValue({glossary: undefined})
+    })
+
+    afterEach(() => {
+      jest.useRealTimers()
+      SegmentActions.clearAllPendingGlossaryRequests()
+    })
+
+    const openSegment = (sid = '1') =>
+      SegmentActions.getGlossaryForSegment({sid, fid: 2, text: 'hello'})
+
+    test('reopening a segment whose result has not arrived does not request it again', () => {
+      openSegment()
+      openSegment()
+      expect(getGlossaryForSegment).toHaveBeenCalledTimes(1)
+    })
+
+    test('the SSE result frees the segment for a new request', () => {
+      openSegment()
+      SegmentActions.setGlossaryForSegment(1, [])
+      openSegment()
+      expect(getGlossaryForSegment).toHaveBeenCalledTimes(2)
+    })
+
+    test('a prefetched segment still waiting for its result is not requested again', () => {
+      SegmentStore.getNextSegment.mockImplementation(({current_sid}) =>
+        current_sid === '1' ? {sid: '2', fid: 2, segment: 'next'} : null,
+      )
+      openSegment('1')
+      openSegment('1')
+      const requested = getGlossaryForSegment.mock.calls.map(
+        ([{idSegment}]) => idSegment,
+      )
+      expect(requested).toEqual(['1', '2'])
+    })
+
+    test('a failed request frees the segment, since no result will arrive', async () => {
+      getGlossaryForSegment.mockReturnValueOnce(Promise.reject(new Error('x')))
+      openSegment()
+      await Promise.resolve()
+      await Promise.resolve()
+      openSegment()
+      expect(getGlossaryForSegment).toHaveBeenCalledTimes(2)
+      expect(OfflineUtils.failedConnection).toHaveBeenCalled()
+    })
+
+    test('a result that never arrives frees the segment after the timeout', () => {
+      jest.useFakeTimers()
+      openSegment()
+      jest.advanceTimersByTime(GLOSSARY_PENDING_TIMEOUT_MS - 1)
+      openSegment()
+      expect(getGlossaryForSegment).toHaveBeenCalledTimes(1)
+      jest.advanceTimersByTime(1)
+      openSegment()
+      expect(getGlossaryForSegment).toHaveBeenCalledTimes(2)
+    })
+
+    test('a refresh asks again even while a result is pending', () => {
+      openSegment()
+      SegmentActions.getGlossaryForSegment({
+        sid: '1',
+        text: 'hello',
+        shouldRefresh: true,
+      })
+      expect(getGlossaryForSegment).toHaveBeenCalledTimes(2)
+    })
+
+    test('clearing all pending requests frees every segment', () => {
+      openSegment('1')
+      SegmentActions.clearAllPendingGlossaryRequests()
+      openSegment('1')
+      expect(getGlossaryForSegment).toHaveBeenCalledTimes(2)
+    })
   })
 
   test('searchGlossary calls api and tracks target search flag', () => {
@@ -1647,20 +1765,15 @@ describe('SegmentActions issues api flows', () => {
     )
   })
 
-  test('deleteIssue confirms deletion and reloads report', async () => {
+  test('deleteIssue refreshes the issues and reloads report', async () => {
     deleteSegmentIssue.mockResolvedValue()
-    const confirmSpy = jest
-      .spyOn(SegmentActions, 'confirmDeletedIssue')
-      .mockReturnValue()
     const versionsSpy = jest
       .spyOn(SegmentActions, 'getSegmentVersionsIssues')
       .mockReturnValue()
     SegmentActions.deleteIssue({id: 9}, '1')
     await flushDynamicImports()
-    expect(confirmSpy).toHaveBeenCalledWith('1', 9)
     expect(versionsSpy).toHaveBeenCalledWith('1')
     expect(CatToolActions.reloadQualityReport).toHaveBeenCalled()
-    confirmSpy.mockRestore()
     versionsSpy.mockRestore()
   })
 
@@ -1681,59 +1794,79 @@ describe('SegmentActions bulk approve/translate', () => {
     jest.clearAllMocks()
   })
 
-  test('approveFilteredSegments approves small batches', async () => {
+  const bulkWarningText = () => {
+    expect(ModalsActions.showModalComponent).toHaveBeenCalledTimes(1)
+    const [, {text}] = ModalsActions.showModalComponent.mock.calls[0]
+    render(<div data-testid="bulk-warning">{text}</div>)
+    return screen.getByTestId('bulk-warning').textContent
+  }
+
+  test('approveFilteredSegments sends every selected segment, in chunks of 100', async () => {
     approveSegments.mockResolvedValue({unchangeble_segments: []})
-    const promise = SegmentActions.approveFilteredSegments([1, 2])
-    await promise
-    expect(approveSegments).toHaveBeenCalledWith([1, 2])
+    const ids = Array.from({length: 150}, (_, i) => i + 1)
+    await SegmentActions.approveFilteredSegments(ids)
+    expect(approveSegments.mock.calls.map(([chunk]) => chunk)).toEqual([
+      ids.slice(0, 100),
+      ids.slice(100),
+    ])
   })
 
-  test('approveFilteredSegments recurses for large batches', async () => {
+  test('translateFilteredSegments sends every selected segment, in chunks of 100', async () => {
+    translateSegments.mockResolvedValue({unchangeble_segments: []})
+    const ids = Array.from({length: 201}, (_, i) => i + 1)
+    await SegmentActions.translateFilteredSegments(ids)
+    expect(translateSegments.mock.calls.map(([chunk]) => chunk)).toEqual([
+      ids.slice(0, 100),
+      ids.slice(100, 200),
+      ids.slice(200),
+    ])
+  })
+
+  test('a bulk change lists, in one warning, the segments every chunk left unchanged', async () => {
+    global.config.isReview = false
+    translateSegments
+      .mockResolvedValueOnce({unchangeble_segments: [3]})
+      .mockResolvedValueOnce({unchangeble_segments: [104, 120]})
+    const ids = Array.from({length: 150}, (_, i) => i + 1)
+    const unchangeable = await SegmentActions.translateFilteredSegments(ids)
+    expect(unchangeable).toEqual([3, 104, 120])
+    const text = bulkWarningText()
+    expect(text).toContain('It was not possible to translate all segments.')
+    expect(text).toContain('Segments not saved: 3, 104, 120')
+  })
+
+  test('a bulk change shows no warning when every segment was changed', async () => {
     approveSegments.mockResolvedValue({unchangeble_segments: []})
-    const arr = Array.from({length: 150}, (_, i) => i)
-    const promise = SegmentActions.approveFilteredSegments(arr)
-    await promise
-    expect(approveSegments).toHaveBeenCalled()
+    await SegmentActions.approveFilteredSegments([1, 2])
+    expect(ModalsActions.showModalComponent).not.toHaveBeenCalled()
   })
 
-  test('translateFilteredSegments translates small batches', async () => {
-    translateSegments.mockResolvedValue({unchangeble_segments: []})
-    await SegmentActions.translateFilteredSegments([1, 2])
-    expect(translateSegments).toHaveBeenCalledWith([1, 2])
-  })
-
-  test('translateFilteredSegments recurses for large batches', async () => {
-    translateSegments.mockResolvedValue({unchangeble_segments: []})
-    const arr = Array.from({length: 150}, (_, i) => i)
-    await SegmentActions.translateFilteredSegments(arr)
-    expect(translateSegments).toHaveBeenCalled()
-  })
-
-  test('checkUnchangebleSegments shows translate warning when not review', () => {
-    const spy = jest
-      .spyOn(SegmentActions, 'showTranslateAllModalWarnirng')
-      .mockReturnValue()
-    SegmentActions.checkUnchangebleSegments({unchangeble_segments: [1]})
-    expect(spy).toHaveBeenCalled()
-    spy.mockRestore()
-  })
-
-  test('checkUnchangebleSegments shows approve warning when review', () => {
+  test('a bulk approval warns with the approve message in revise', async () => {
     global.config.isReview = true
-    const spy = jest
-      .spyOn(SegmentActions, 'showApproveAllModalWarnirng')
-      .mockReturnValue()
-    SegmentActions.checkUnchangebleSegments({unchangeble_segments: [1]})
-    expect(spy).toHaveBeenCalled()
-    spy.mockRestore()
+    approveSegments.mockResolvedValue({unchangeble_segments: [7]})
+    await SegmentActions.approveFilteredSegments([7, 8])
+    const text = bulkWarningText()
+    expect(text).toContain('It was not possible to approve all segments.')
+    expect(text).toContain('Segments not saved: 7')
+    global.config.isReview = false
   })
 
-  test('showApproveAllModalWarnirng and showTranslateAllModalWarnirng show modals with callbacks', () => {
-    SegmentActions.showApproveAllModalWarnirng()
-    SegmentActions.showTranslateAllModalWarnirng()
-    const calls = ModalsActions.showModalComponent.mock.calls
-    calls.forEach((c) => c[1].successCallback && c[1].successCallback())
-    expect(ModalsActions.showModalComponent).toHaveBeenCalledTimes(2)
+  test('the bulk warning lists 20 segments and counts the rest', () => {
+    const ids = Array.from({length: 25}, (_, i) => i + 1)
+    SegmentActions.showTranslateAllModalWarnirng(ids)
+    expect(bulkWarningText()).toContain(
+      `Segments not saved: ${ids.slice(0, 20).join(', ')} and 5 more`,
+    )
+  })
+
+  test('a failed chunk rejects the bulk change and stops the next chunks', async () => {
+    approveSegments.mockRejectedValueOnce({errors: [{message: 'nope'}]})
+    const ids = Array.from({length: 150}, (_, i) => i + 1)
+    await expect(SegmentActions.approveFilteredSegments(ids)).rejects.toEqual({
+      errors: [{message: 'nope'}],
+    })
+    expect(approveSegments).toHaveBeenCalledTimes(1)
+    expect(ModalsActions.showModalComponent).not.toHaveBeenCalled()
   })
 
   test('bulkChangeStatusCallback updates present segments', () => {
@@ -1741,6 +1874,8 @@ describe('SegmentActions bulk approve/translate', () => {
     const statusSpy = jest.spyOn(SegmentActions, 'setStatus').mockReturnValue()
     SegmentActions.bulkChangeStatusCallback(['1'], 'TRANSLATED')
     expect(statusSpy).toHaveBeenCalledWith('1', 7, 'TRANSLATED')
+    // The worker publishes this message after committing: the statistics now include the change
+    expect(CatToolActions.updateFooterStatistics).toHaveBeenCalledTimes(1)
     statusSpy.mockRestore()
   })
 
@@ -1748,7 +1883,14 @@ describe('SegmentActions bulk approve/translate', () => {
     const statusSpy = jest.spyOn(SegmentActions, 'setStatus').mockReturnValue()
     SegmentActions.bulkChangeStatusCallback([], 'TRANSLATED')
     expect(statusSpy).not.toHaveBeenCalled()
+    expect(CatToolActions.updateFooterStatistics).not.toHaveBeenCalled()
     statusSpy.mockRestore()
+  })
+
+  test('a bulk request does not refresh the statistics before the worker has changed them', async () => {
+    translateSegments.mockResolvedValue({unchangeble_segments: []})
+    await SegmentActions.translateFilteredSegments([1, 2])
+    expect(CatToolActions.updateFooterStatistics).not.toHaveBeenCalled()
   })
 })
 
@@ -1787,7 +1929,7 @@ describe('SegmentActions lock/unlock', () => {
     expect(ModalsActions.showModalComponent).toHaveBeenCalledWith(
       'UnlockAllSegments',
       {},
-      'Unlock all locked segments',
+      'Unlock all locked segments?',
     )
   })
 
@@ -2025,5 +2167,16 @@ describe('SegmentActions.refreshTagMap', () => {
     expect(renderSpy).toHaveBeenCalledWith([{sid: '1'}], '1')
     expect(AppDispatcher.dispatch).toHaveBeenCalled()
     renderSpy.mockRestore()
+  })
+})
+
+describe('SegmentActions.setCurrentSegment', () => {
+  // MATECAT-5NX: called on mount with the sid of a segment that has none
+  test('does nothing when no segment id is given', () => {
+    jest.clearAllMocks()
+
+    expect(() => SegmentActions.setCurrentSegment(undefined)).not.toThrow()
+    expect(setLastSegmentFromLocalStorage).not.toHaveBeenCalled()
+    expect(setCurrentSegment).not.toHaveBeenCalled()
   })
 })

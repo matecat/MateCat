@@ -27,7 +27,13 @@ class CommentDao extends AbstractDao
     const int TYPE_MENTION = 3;
 
     /**
-     * Returns a structure that lists open threads count
+     * Count the open comment threads of every job in the given projects.
+     *
+     * The ids are bound parameters, so the cache key names the projects: each project list gets
+     * its own Redis key and its own TTL.
+     *
+     * Example: with TTL 600, `getOpenThreadsForProjects([42])` is cached under
+     * `Model\Comments\CommentDao::getOpenThreadsForProjects-42` for 10 minutes.
      *
      * @param list<int> $projectIds
      *
@@ -39,12 +45,26 @@ class CommentDao extends AbstractDao
      */
     public function getOpenThreadsForProjects(array $projectIds): array
     {
-        $ids = implode(',', array_map(function ($id) {
-            return (int)$id;
-        }, $projectIds));
+        if ($projectIds === []) {
+            return [];
+        }
 
+        $ids = array_map(fn($id): int => (int)$id, array_values($projectIds));
 
-        $sql = "
+        $stmt = $this->_getStatementForQuery(self::openThreadsForProjectsQuery(count($ids)));
+
+        return array_values($this->_fetchObjectMap($stmt, OpenThreadsStruct::class, $ids));
+    }
+
+    /**
+     * The query text is half the cache key, so the read and its eviction build it here: one
+     * placeholder per project id.
+     */
+    private static function openThreadsForProjectsQuery(int $projectCount): string
+    {
+        $placeholders = implode(',', array_fill(0, $projectCount, '?'));
+
+        return "
         SELECT id_project, jobs.password, id_job, COUNT( DISTINCT id_segment ) AS count
             FROM projects
             JOIN jobs ON jobs.id_project = projects.id
@@ -53,15 +73,59 @@ class CommentDao extends AbstractDao
               AND comments.id_segment <= jobs.job_last_segment
               AND comments.resolve_date IS NULL
 
-        WHERE projects.id IN ( $ids )
+        WHERE projects.id IN ( $placeholders )
 
         GROUP BY id_project, id_job, jobs.password
  ";
+    }
 
-        $con = $this->database->getConnection();
-        $stmt = $con->prepare($sql);
+    /**
+     * Evict getOpenThreadsForProjects() for one project, the only shape it is read in (the job rows
+     * of the projects page). Every write that opens or closes a thread calls it, so the comments
+     * alert on that page follows the editor without waiting for the TTL.
+     *
+     * @throws ReflectionException
+     * @throws PDOException
+     */
+    private function destroyCacheOpenThreadsForProjects(?int $id_project): bool
+    {
+        if ($id_project === null) {
+            return false;
+        }
 
-        return array_values($this->_fetchObjectMap($stmt, OpenThreadsStruct::class, []));
+        $stmt = $this->_getStatementForQuery(self::openThreadsForProjectsQuery(1));
+
+        return $this->_destroyObjectCache($stmt, OpenThreadsStruct::class, [$id_project]);
+    }
+
+    /**
+     * Read live and uncached: it feeds a cache eviction.
+     *
+     * @throws PDOException
+     */
+    private function getProjectIdByJobId(int $id_job): ?int
+    {
+        $stmt = $this->database->getConnection()->prepare("SELECT id_project FROM jobs WHERE id = :id_job LIMIT 1");
+        $stmt->execute(['id_job' => $id_job]);
+        $id_project = $stmt->fetchColumn();
+
+        return $id_project === false ? null : (int)$id_project;
+    }
+
+    /**
+     * Read live and uncached, before the row is gone: it feeds a cache eviction.
+     *
+     * @throws PDOException
+     */
+    private function getProjectIdByCommentId(int $id_comment): ?int
+    {
+        $stmt = $this->database->getConnection()->prepare(
+            "SELECT jobs.id_project FROM comments JOIN jobs ON jobs.id = comments.id_job WHERE comments.id = :id_comment LIMIT 1"
+        );
+        $stmt->execute(['id_comment' => $id_comment]);
+        $id_project = $stmt->fetchColumn();
+
+        return $id_project === false ? null : (int)$id_project;
     }
 
     /**
@@ -73,15 +137,21 @@ class CommentDao extends AbstractDao
      */
     public function deleteComment(BaseCommentStruct $comment): bool
     {
+        $id_project = $this->getProjectIdByCommentId($comment->id);
+
         $sql = "DELETE from comments WHERE id = :id";
         $con = $this->database->getConnection();
         $stmt = $con->prepare($sql);
 
-        $this->destroySegmentIdSegmentCache($comment->id_segment);
-
-        return $stmt->execute([
+        $deleted = $stmt->execute([
             'id' => $comment->id
         ]);
+
+        // After the DELETE: evicting first would let a concurrent read cache the row again.
+        $this->destroySegmentIdSegmentCache($comment->id_segment);
+        $this->destroyCacheOpenThreadsForProjects($id_project);
+
+        return $deleted;
     }
 
     /**
@@ -161,6 +231,8 @@ class CommentDao extends AbstractDao
         $obj->id = (int)$id;
 
         $this->destroySegmentIdSegmentCache($obj->id_segment);
+        // A new comment opens a thread, or reopens a resolved one.
+        $this->destroyCacheOpenThreadsForProjects($this->getProjectIdByJobId($obj->id_job));
 
         return $obj;
     }
@@ -178,6 +250,8 @@ class CommentDao extends AbstractDao
         $obj->message_type = self::TYPE_RESOLVE;
         $obj->resolve_date = date('Y-m-d H:i:s');
 
+        // saveComment() runs inside this scope, so its open-threads eviction is held until the
+        // commit, after the resolve_date stamp below that closes the thread.
         $comment = $this->database->transaction(function () use ($obj): CommentStruct {
             $comment = $this->saveComment($obj);
 

@@ -1,7 +1,11 @@
 import React from 'react'
-import {render, act} from '@testing-library/react'
+import {render, act, fireEvent, screen} from '@testing-library/react'
 import RowSegment, {ProjectBar} from './RowSegment'
 import SegmentUtils from '../../../../utils/segmentUtils'
+import CommonUtils from '../../../../utils/commonUtils'
+import CatToolStore from '../../../../stores/CatToolStore'
+import ModalsActions from '../../../../actions/ModalsActions'
+import JobMetadataModal from '../../../modals/JobMetadataModal'
 
 global.ResizeObserver = class ResizeObserver {
   constructor(cb) {
@@ -56,6 +60,26 @@ const createMockListRef = (scrollTop = 0) => {
 
 describe('ProjectBar', () => {
   afterEach(() => jest.restoreAllMocks())
+
+  describe('file notes', () => {
+    it('opens the notes of the segment file in the file notes modal', () => {
+      jest.spyOn(CommonUtils, 'fileHasInstructions').mockReturnValue(true)
+      jest.spyOn(CatToolStore, 'getJobFilesInfo').mockReturnValue(mockFiles)
+      const showModal = jest
+        .spyOn(ModalsActions, 'showModalComponent')
+        .mockImplementation(() => {})
+      render(<ProjectBar {...defaultProjectBarProps} />)
+
+      fireEvent.click(screen.getByText('View notes'))
+
+      expect(showModal).toHaveBeenCalledWith(
+        JobMetadataModal,
+        {showCurrent: true, files: mockFiles, currentFile: 1},
+        'File notes',
+        {width: '90%', maxWidth: '720px'},
+      )
+    })
+  })
 
   describe('rendering', () => {
     it('renders without crashing with default props', () => {
@@ -204,9 +228,9 @@ describe('ProjectBar', () => {
       const {container} = render(
         <ProjectBar {...defaultProjectBarProps} isSticky={true} />,
       )
-      expect(
-        container.querySelector('.projectbar-filename'),
-      ).not.toHaveClass('project-bar-blink')
+      expect(container.querySelector('.projectbar-filename')).not.toHaveClass(
+        'project-bar-blink',
+      )
     })
 
     it('blinks when isSegmentOpenedNotRendered describes "true"', () => {
@@ -230,9 +254,9 @@ describe('ProjectBar', () => {
           isSegmentOpenedNotRendered={Symbol(false)}
         />,
       )
-      expect(
-        container.querySelector('.projectbar-filename'),
-      ).not.toHaveClass('project-bar-blink')
+      expect(container.querySelector('.projectbar-filename')).not.toHaveClass(
+        'project-bar-blink',
+      )
     })
 
     it('does not blink when not sticky, even if the signal says true', () => {
@@ -243,9 +267,9 @@ describe('ProjectBar', () => {
           isSegmentOpenedNotRendered={Symbol(true)}
         />,
       )
-      expect(
-        container.querySelector('.projectbar-filename'),
-      ).not.toHaveClass('project-bar-blink')
+      expect(container.querySelector('.projectbar-filename')).not.toHaveClass(
+        'project-bar-blink',
+      )
     })
 
     it('clears the blink automatically after the animation duration, even without an animationend event', () => {
@@ -265,9 +289,9 @@ describe('ProjectBar', () => {
         jest.advanceTimersByTime(BLINK_ANIMATION_DURATION)
       })
 
-      expect(
-        container.querySelector('.projectbar-filename'),
-      ).not.toHaveClass('project-bar-blink')
+      expect(container.querySelector('.projectbar-filename')).not.toHaveClass(
+        'project-bar-blink',
+      )
     })
 
     it('re-triggers the blink when a new Symbol signal describes "true" again', () => {
@@ -283,9 +307,9 @@ describe('ProjectBar', () => {
       act(() => {
         jest.advanceTimersByTime(BLINK_ANIMATION_DURATION)
       })
-      expect(
-        container.querySelector('.projectbar-filename'),
-      ).not.toHaveClass('project-bar-blink')
+      expect(container.querySelector('.projectbar-filename')).not.toHaveClass(
+        'project-bar-blink',
+      )
 
       act(() => {
         rerender(

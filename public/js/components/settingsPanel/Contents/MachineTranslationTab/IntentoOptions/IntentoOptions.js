@@ -28,16 +28,22 @@ export const IntentoOptions = ({id, isCattoolPage}) => {
   useEffect(() => {
     let cleanup = false
 
-    getIntentoRouting(id).then((data) => {
-      if (!cleanup) {
-        const items = Object.values(data)
-        setRoutings(
-          items
-            .map((item) => ({...item, id: item.name}))
-            .sort((a) => (a.id === 'smart_routing' ? -1 : 1)),
-        )
-      }
-    })
+    // The routing list is fetched with the engine owner's API key, so only the engine owner may
+    // fetch it: anyone else is refused and keeps the providers alone.
+    if (!config.ownerIsMe) return
+
+    getIntentoRouting(id)
+      .then((data) => {
+        if (!cleanup) {
+          const items = Object.values(data)
+          setRoutings(
+            items
+              .map((item) => ({...item, id: item.name}))
+              .sort((a) => (a.id === 'smart_routing' ? -1 : 1)),
+          )
+        }
+      })
+      .catch(() => {})
 
     return () => (cleanup = true)
   }, [id])
@@ -53,10 +59,10 @@ export const IntentoOptions = ({id, isCattoolPage}) => {
 
     return {
       ...(isFirstRouting && {
-        beforeRow: <h4>Routings</h4>,
+        beforeRow: <h5>Routings</h5>,
       }),
       ...(isFirstProvider && {
-        beforeRow: <h4>Providers</h4>,
+        beforeRow: <h5>Providers</h5>,
       }),
     }
   }
@@ -94,7 +100,6 @@ export const IntentoOptions = ({id, isCattoolPage}) => {
         <Controller
           control={control}
           name={routingOrProviderKey}
-          disabled={isCattoolPage}
           render={({field: {value, name, disabled}}) => (
             <Select
               name={name}
@@ -108,10 +113,11 @@ export const IntentoOptions = ({id, isCattoolPage}) => {
                   : KEY_PROVIDER
 
                 setValue(actualKey, option.id)
+                setValue(actualKey === KEY_ROUTING ? KEY_PROVIDER : KEY_ROUTING)
               }}
               isPortalDropdown={true}
               isActiveOptionOnTop={false}
-              dropdownClassName="select-intento-routing-providers"
+              dropdownClassName="select-dropdown__wrapper-portal select-intento-routing-providers"
               maxHeightDroplist={260}
               isDisabled={disabled}
             >

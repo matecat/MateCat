@@ -1,22 +1,31 @@
 import React from 'react'
-import {render, act} from '@testing-library/react'
+import {render, act, screen} from '@testing-library/react'
 import '@testing-library/jest-dom'
 
 import SegmentTarget from './SegmentTarget'
 import {SegmentContext} from './SegmentContext'
 import SegmentStore from '../../stores/SegmentStore'
 import SegmentActions from '../../actions/SegmentActions'
-import DraftMatecatUtils from './utils/DraftMatecatUtils'
 import OfflineUtils from '../../utils/offlineUtils'
+import SegmentUtils from '../../utils/segmentUtils'
+import CursorUtils from '../../utils/cursorUtils'
+import {Base64} from 'js-base64'
+import {setTagSignatureMiddleware} from '../../utils/segmentText/tagModel'
 
-jest.mock('./Editarea', () => (props) => (
-  <div
-    data-testid="edit-area"
-    data-translation={props.translation}
-    data-sid={props.segment?.sid}
-  />
-))
-
+jest.mock('../editor/matecat/TargetEditor', () => {
+  const React = require('react')
+  return React.forwardRef((props, ref) => {
+    React.useImperativeHandle(ref, () => mockTargetHandle)
+    return (
+      <div
+        data-testid="target-editor"
+        data-value={props.value}
+        data-translation={props.translation}
+      />
+    )
+  })
+})
+const mockTargetHandle = {addMissingSourceTagsToTarget: jest.fn()}
 jest.mock('./SegmentButtons', () => (props) => (
   <div data-testid="segment-buttons" data-disabled={String(props.disabled)} />
 ))
@@ -56,12 +65,11 @@ jest.mock('../../actions/SegmentActions', () => ({
   characterCounter: jest.fn(),
 }))
 
-jest.mock('./utils/DraftMatecatUtils', () => ({
-  transformTagsToHtml: jest.fn((text) => text),
+jest.mock('../../utils/segmentText/segmentStringUtils', () => ({
   autoFillTagsInTarget: jest.fn(() => 'auto-filled-translation'),
 }))
 
-jest.mock('./utils/DraftMatecatUtils/tagUtils', () => ({
+jest.mock('../../utils/segmentText/tagUtils', () => ({
   removeTagsFromText: jest.fn((text) => `clean-${text}`),
   textHasTags: jest.fn(() => false),
 }))
@@ -75,11 +83,15 @@ jest.mock('../../utils/cursorUtils', () => ({
 }))
 
 jest.mock('../../utils/segmentUtils', () => ({
+  checkCurrentSegmentTPEnabled: jest.fn(() => false),
   getRelativeTransUnitCharactersCounter: jest.fn(({charactersCounter}) => ({
     segmentCharacters: charactersCounter?.segmentCharacters ?? 0,
     unitCharacters: charactersCounter?.counter ?? 0,
   })),
 }))
+
+const ph = (html) =>
+  `<ph id="m1" ctype="x-html" equiv-text="base64:${Base64.encode(html)}"/>`
 
 const buildSegment = (overrides = {}) => ({
   sid: '1-1',
@@ -146,7 +158,7 @@ describe('SegmentTarget', () => {
   })
 
   describe('locked edit area', () => {
-    test('renders the read-only highlighted view instead of EditArea', () => {
+    test('renders the read-only highlighted view instead of the editor', () => {
       const {container} = renderTarget({
         segment: buildSegment({edit_area_locked: true}),
       })
@@ -154,7 +166,7 @@ describe('SegmentTarget', () => {
         container.querySelector('.issuesHighlightArea'),
       ).toBeInTheDocument()
       expect(
-        container.querySelector('[data-testid="edit-area"]'),
+        container.querySelector('[data-testid="target-editor"]'),
       ).not.toBeInTheDocument()
     })
 
@@ -191,13 +203,18 @@ describe('SegmentTarget', () => {
       renderTarget({
         segment: buildSegment({
           edit_area_locked: true,
-          versions: [{translation: 'versioned text'}],
+          translation: 'current',
+          versions: [{translation: 'versioned&amp;text'}],
         }),
       })
-      expect(DraftMatecatUtils.transformTagsToHtml).toHaveBeenCalledWith(
-        'versioned text',
-        false,
+      // The issue selection offsets count the area's direct children, so the
+      // text must sit straight in the area, not in a wrapper.
+      expect(screen.getByText('versioned&text')).toHaveClass(
+        'targetarea',
+        'issuesHighlightArea',
+        'errorTaggingArea',
       )
+      expect(screen.queryByText('current')).not.toBeInTheDocument()
     })
 
     test('renders SegmentButtons with disabled computed from translation/offline state', () => {
@@ -211,16 +228,32 @@ describe('SegmentTarget', () => {
   })
 
   describe('editable area', () => {
-    test('renders EditArea and the target toolbar', () => {
+    test('renders the editor and the target toolbar', () => {
       const {container} = renderTarget({
         segment: buildSegment({edit_area_locked: false}),
       })
       expect(
-        container.querySelector('[data-testid="edit-area"]'),
+        container.querySelector('[data-testid="target-editor"]'),
       ).toBeInTheDocument()
       expect(
         container.querySelector('[data-testid="segment-target-toolbar"]'),
       ).toBeInTheDocument()
+    })
+
+    test('does not render the target toolbar on a locked segment', () => {
+      renderTarget({
+        segment: buildSegment({locked: true}),
+      })
+      expect(
+        screen.queryByTestId('segment-target-toolbar'),
+      ).not.toBeInTheDocument()
+    })
+
+    test('renders the target toolbar on a locked segment the user unlocked', () => {
+      renderTarget({
+        segment: buildSegment({locked: true, unlocked: true}),
+      })
+      expect(screen.getByTestId('segment-target-toolbar')).toBeInTheDocument()
     })
 
     test('passes a well-formed qrLink and issue count to the toolbar', () => {
@@ -278,5 +311,188 @@ describe('SegmentTarget', () => {
         expect.any(Function),
       )
     })
+  })
+  describe('locked translation area', () => {
+    beforeAll(() => setTagSignatureMiddleware('space', () => false))
+    afterAll(() => setTagSignatureMiddleware('space', () => undefined))
+
+    const lockedWith = (translation) =>
+      renderTarget({
+        segment: buildSegment({edit_area_locked: true, translation}),
+      })
+
+    test('shows the translation text and its tags as chips, with entities decoded', () => {
+      lockedWith(`Tom &amp; ${ph('&lt;br/&gt;')}Jerry`)
+      expect(
+        screen.getByText('<br/>', {selector: '.tag.tag-ph > .tag-text'}),
+      ).toBeInTheDocument()
+      expect(screen.getByText(/Tom &/)).toHaveClass('errorTaggingArea')
+      expect(screen.queryByText(/equiv-text/)).not.toBeInTheDocument()
+    })
+
+    // CursorUtils.getSelectionData counts the area's direct children to turn a
+    // selection into issue offsets: a wrapper in between would break them.
+    test('puts text and chips directly inside the area, with no wrapper', () => {
+      lockedWith(`Tom ${ph('&lt;br/&gt;')}Jerry`)
+      const area = screen.getByText(/Tom/)
+      expect(area).toHaveClass('errorTaggingArea')
+      // eslint-disable-next-line testing-library/no-node-access
+      expect(screen.getByText('<br/>').parentElement.parentElement).toBe(area)
+      // eslint-disable-next-line testing-library/no-node-access
+      expect(Array.from(area.childNodes).map((n) => n.textContent)).toEqual([
+        'Tom ',
+        '<br/>',
+        'Jerry',
+      ])
+    })
+
+    test('shows the latest version translation instead of the current one', () => {
+      renderTarget({
+        segment: buildSegment({
+          edit_area_locked: true,
+          translation: 'current',
+          versions: [{translation: 'revised', issues: []}],
+        }),
+      })
+      expect(screen.getByText('revised')).toHaveClass('errorTaggingArea')
+      expect(screen.queryByText('current')).not.toBeInTheDocument()
+    })
+  })
+
+  describe('filling tags in the target', () => {
+    const fillTagsListener = () =>
+      SegmentStore.addListener.mock.calls.find(
+        ([event]) => event === 'FILL_TAGS_IN_TARGET',
+      )[1]
+
+    beforeEach(() => {
+      jest.clearAllMocks()
+      jest.useFakeTimers()
+    })
+    afterEach(() => jest.useRealTimers())
+
+    test('replaces the edit area content with the auto-filled translation', () => {
+      const {segment} = renderTarget()
+      fillTagsListener()(segment.sid)
+      jest.advanceTimersByTime(100)
+      expect(SegmentActions.replaceEditAreaTextContent).toHaveBeenCalledWith(
+        segment.sid,
+        'auto-filled-translation',
+      )
+      expect(SegmentActions.getSegmentsQa).toHaveBeenCalled()
+    })
+
+    test('ignores the event for another segment', () => {
+      renderTarget()
+      fillTagsListener()('other-sid')
+      jest.advanceTimersByTime(100)
+      expect(SegmentActions.replaceEditAreaTextContent).not.toHaveBeenCalled()
+    })
+  })
+})
+
+describe('SegmentTarget editor', () => {
+  beforeEach(() => {
+    window.config = {target_code: 'en', isTargetRTL: false, isReview: false}
+  })
+  afterEach(() => {
+    SegmentUtils.checkCurrentSegmentTPEnabled.mockReturnValue(false)
+  })
+
+  test('the target opens on the translation', () => {
+    renderTarget()
+    const editor = screen.getByTestId('target-editor')
+    expect(editor).toHaveAttribute('data-value', 'some translation')
+  })
+
+  test('with tag projection on, the target starts from the translation without tags', () => {
+    SegmentUtils.checkCurrentSegmentTPEnabled.mockReturnValue(true)
+    renderTarget()
+    const editor = screen.getByTestId('target-editor')
+    expect(editor).toHaveAttribute('data-value', 'clean-some translation')
+    expect(editor).toHaveAttribute('data-translation', 'some translation')
+  })
+
+  test('the toolbar reaches the target editor through its handle', () => {
+    const {rerender, segment} = renderTarget()
+    rerender(
+      <SegmentContext.Provider
+        value={{
+          segment,
+          removeSelection: jest.fn(),
+          speech2textEnabledFn: jest.fn(() => false),
+        }}
+      >
+        <SegmentTarget segment={segment} />
+      </SegmentContext.Provider>,
+    )
+    const props = mockSegmentTargetToolbar.mock.calls.at(-1)[0]
+    expect(props.editArea).toBe(mockTargetHandle)
+    expect(props.addMissingSourceTagsToTarget).toBe(
+      mockTargetHandle.addMissingSourceTagsToTarget,
+    )
+  })
+})
+
+describe('SegmentTarget issue selection', () => {
+  beforeEach(() => {
+    window.config = {target_code: 'en', isTargetRTL: false, isReview: true}
+    jest.clearAllMocks()
+  })
+
+  const selectIn = (node, from, to) => {
+    const range = document.createRange()
+    range.setStart(node, from)
+    range.setEnd(node, to)
+    const selection = document.getSelection()
+    selection.removeAllRanges()
+    selection.addRange(range)
+  }
+
+  test('selecting text of the locked translation opens the issues panel with that selection', () => {
+    jest.useFakeTimers()
+    const removeSelection = jest.fn()
+    renderTarget(
+      {segment: buildSegment({edit_area_locked: true, translation: 'locked'})},
+      {removeSelection},
+    )
+    const area = screen.getByText('locked')
+    // eslint-disable-next-line testing-library/no-node-access
+    selectIn(area.firstChild, 1, 4)
+    act(() => {
+      area.dispatchEvent(new MouseEvent('mouseup', {bubbles: true}))
+      jest.runAllTimers()
+    })
+    expect(CursorUtils.getSelectionData).toHaveBeenCalledWith(
+      expect.anything(),
+      area,
+    )
+    expect(SegmentActions.openIssuesPanel).toHaveBeenCalledWith(
+      {sid: '1-1', selection: {selectionData: true}},
+      true,
+    )
+    expect(SegmentActions.showIssuesMessage).toHaveBeenCalledWith('1-1', 2)
+    expect(removeSelection).not.toHaveBeenCalled()
+    jest.useRealTimers()
+  })
+
+  test('a mouse up without a selection in the locked translation clears the selection instead', () => {
+    jest.useFakeTimers()
+    const removeSelection = jest.fn()
+    renderTarget(
+      {segment: buildSegment({edit_area_locked: true, translation: 'locked'})},
+      {removeSelection},
+    )
+    const area = screen.getByText('locked')
+    // eslint-disable-next-line testing-library/no-node-access
+    selectIn(area.firstChild, 2, 2)
+    act(() => {
+      area.dispatchEvent(new MouseEvent('mouseup', {bubbles: true}))
+      jest.runAllTimers()
+    })
+    expect(SegmentActions.openIssuesPanel).not.toHaveBeenCalled()
+    expect(removeSelection).toHaveBeenCalled()
+    expect(SegmentActions.showIssuesMessage).toHaveBeenCalledWith('1-1', 0)
+    jest.useRealTimers()
   })
 })

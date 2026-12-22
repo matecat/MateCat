@@ -1,3 +1,36 @@
+@use '../tokens/colors';
+
 .success-modal {
-  padding: 20px;
+  display: flex;
+  flex-direction: column;
+
+  // Without actions the header closes the modal
+  .matecat-modal-header:last-child {
+    padding-bottom: 32px;
+  }
+
+  .success-modal-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .success-modal-icon {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: rgba(colors.$green600, 0.08);
+    color: colors.$green600;
+  }
+
+  .success-modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 16px 32px 32px;
+  }
 }

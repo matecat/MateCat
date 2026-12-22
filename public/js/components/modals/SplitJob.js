@@ -7,9 +7,14 @@ import ModalsActions from '../../actions/ModalsActions'
 import {Button, BUTTON_MODE, BUTTON_TYPE} from '../common/Button/Button'
 import Tooltip from '../common/Tooltip'
 import {SpinnerLoader} from '../common/SpinnerLoader'
+import {Checkbox, CHECKBOX_SIZE, CHECKBOX_STATE} from '../common/Checkbox'
+import {NumericStepper} from '../common/NumericStepper/NumericStepper'
 
 const SplitJobModal = ({job, project, callback}) => {
   const [numSplit, setNumSplit] = useState(2)
+  // Value shown by the stepper while it is edited: the chunk list follows numSplit, which
+  // changes only once the value is committed
+  const [numSplitInput, setNumSplitInput] = useState(2)
   const [wordsArray, setWordsArray] = useState(null)
   const [splitChecked, setSplitChecked] = useState(false)
   const [showLoader, setShowLoader] = useState(true)
@@ -24,9 +29,6 @@ const SplitJobModal = ({job, project, callback}) => {
   const [jobSplttable, setJobSplittable] = useState(true)
   const [isConfirming, setIsConfirming] = useState(false)
 
-  const splitSelectRef = useRef(null)
-  // A second split-job-apply on the same job re-splits it on top of the first one.
-  // The ref blocks a second click that lands before React re-renders the disabled button.
   const isConfirmingRef = useRef(false)
   const tooltipRef = useRef()
 
@@ -37,6 +39,38 @@ const SplitJobModal = ({job, project, callback}) => {
   useEffect(() => {
     checkSplitData()
   }, [splitData, splitRawWord])
+
+  const calculateSplitComputation = (numSplit) => {
+    let numWords,
+      array = []
+    let totalInt = Math.round(total)
+
+    let wordsXjob = Math.floor(totalInt / numSplit)
+    let diff = totalInt - wordsXjob * numSplit
+    for (let i = 0; i < numSplit; i++) {
+      numWords = wordsXjob
+      if (i < diff) {
+        numWords++
+      }
+
+      array.push(numWords)
+    }
+    return array
+  }
+
+  // Only runs when the stepper's value is committed (+/-, blur, Enter), not on
+  // every keystroke — mirrors the old <select onChange> firing only on an
+  // actual selection. Recomputing on every `total`/`showLoader` change (as a
+  // useEffect watching them would) reset splitChecked right back to false the
+  // moment checkSplitData() had just set it to true.
+  const changeSplitNumber = (newNumSplit) => {
+    const arraySplitNew = calculateSplitComputation(newNumSplit)
+    setNumSplit(newNumSplit)
+    setNumSplitInput(newNumSplit)
+    setWordsArray(arraySplitNew)
+    setSplitChecked(false)
+    setShowLoader(false)
+  }
 
   const checkSplitData = () => {
     let arrayChunks = []
@@ -83,52 +117,22 @@ const SplitJobModal = ({job, project, callback}) => {
       .then(({data}) => {
         setSplitData(data)
       })
-      .catch(({errors}) => {
-        if (errors !== 'undefined' && errors.length) {
-          if (errors[0].code === -7) {
-            setJobSplittable(false)
-            setErrorMsg('Split unsuccessful: the job has too few segments.')
-          } else {
-            setErrorMsg(errors[0].message)
-          }
-          setShowError(true)
-          setShowLoader(false)
-          setShowStartLoader(false)
-          setSplitChecked(false)
+      .catch((rejection) => {
+        if (rejection?.errors?.[0]?.code === -7) {
+          setJobSplittable(false)
+          setErrorMsg('Split unsuccessful: the job has too few segments.')
+        } else {
+          setErrorMsg(getApiErrorMessage(rejection))
         }
+        setShowError(true)
+        setShowLoader(false)
+        setShowStartLoader(false)
+        setSplitChecked(false)
       })
   }
 
   const closeModal = () => {
     ModalsActions.onCloseModal()
-  }
-
-  const changeSplitNumber = () => {
-    const arraySplitNew = calculateSplitComputation(
-      splitSelectRef.current.value,
-    )
-    setNumSplit(splitSelectRef.current.value)
-    setWordsArray(arraySplitNew)
-    setSplitChecked(false)
-    setShowLoader(false)
-  }
-
-  const calculateSplitComputation = (numSplit) => {
-    let numWords,
-      array = []
-    let totalInt = Math.round(total)
-
-    let wordsXjob = Math.floor(totalInt / numSplit)
-    let diff = totalInt - wordsXjob * numSplit
-    for (let i = 0; i < numSplit; i++) {
-      numWords = wordsXjob
-      if (i < diff) {
-        numWords++
-      }
-
-      array.push(numWords)
-    }
-    return array
   }
 
   const changeInputWordsCount = (indexChanged, e) => {
@@ -169,13 +173,11 @@ const SplitJobModal = ({job, project, callback}) => {
       .then(({data}) => {
         setSplitData(data)
       })
-      .catch(({errors}) => {
-        if (typeof errors !== 'undefined' && errors.length) {
-          setErrorMsg(errors[0].message)
-          setShowError(true)
-          setShowLoader(false)
-          setSplitChecked(false)
-        }
+      .catch((rejection) => {
+        setErrorMsg(getApiErrorMessage(rejection))
+        setShowError(true)
+        setShowLoader(false)
+        setSplitChecked(false)
       })
   }
 
@@ -225,45 +227,59 @@ const SplitJobModal = ({job, project, callback}) => {
 
   const getJobParts = () => {
     if (!jobSplttable) {
-      return <div className="split-loader" style={{height: '126px'}}></div>
+      return <div className="split-loader"></div>
     } else if (!wordsArray) {
       return (
-        <div className="split-loader" style={{height: '126px'}}>
+        <div className="split-loader">
           <SpinnerLoader />
         </div>
       )
     }
-    return Array.from({length: numSplit}, (_, i) => {
-      let value =
-        wordsArray[i] && parseInt(wordsArray[i]) !== 0 ? wordsArray[i] : 0
-      let disableClass = value > 0 ? '' : 'void'
-      let emptyClass = value === 0 && splitChecked ? 'empty' : ''
-      return (
-        <li key={'split-' + i} className={disableClass}>
-          <div>
-            <h4>Chunk {i + 1}</h4>
-          </div>
-          <div className="job-details">
-            <div className="job-perc">
-              <p>
-                {!splitChecked ? (
-                  <span className="aprox">Approx. words:</span>
-                ) : (
-                  ''
-                )}
-                <span className="correct none">Words:</span>
-              </p>
-              <input
-                type="text"
-                className={'input-small ' + emptyClass}
-                value={value}
-                onChange={(e) => changeInputWordsCount(i, e)}
-              />
-            </div>
-          </div>
-        </li>
-      )
-    })
+    const values = Array.from({length: numSplit}, (_, i) =>
+      wordsArray[i] && parseInt(wordsArray[i]) !== 0 ? wordsArray[i] : 0,
+    )
+    const sum = values.reduce((a, b) => a + b, 0)
+    return (
+      <>
+        {/* Each chunk's share of the words, in the colour of its dot */}
+        <div className="split-bar">
+          {values.map(
+            (value, i) =>
+              value > 0 && (
+                <span
+                  key={i}
+                  className={`split-bar-share split-color-${i % 2}`}
+                  style={{flexGrow: value}}
+                />
+              ),
+          )}
+        </div>
+        <ul className="split-chunks">
+          {values.map((value, i) => {
+            const emptyClass = value === 0 && splitChecked ? 'empty' : ''
+            return (
+              <li key={'split-' + i} className={value > 0 ? '' : 'void'}>
+                <span className={`split-dot split-color-${i % 2}`} />
+                <h4>Chunk {i + 1}</h4>
+                <span className="split-chunk-share">
+                  {sum > 0 ? Math.round((value / sum) * 100) : 0}%
+                </span>
+                <input
+                  type="text"
+                  className={'input-small ' + emptyClass}
+                  value={value}
+                  aria-label={`Chunk ${i + 1} words`}
+                  onChange={(e) => changeInputWordsCount(i, e)}
+                />
+                <span className="split-chunk-unit">
+                  {splitChecked ? 'words' : 'approx. words'}
+                </span>
+              </li>
+            )
+          })}
+        </ul>
+      </>
+    )
   }
 
   let splitParts = getJobParts()
@@ -275,26 +291,77 @@ const SplitJobModal = ({job, project, callback}) => {
       : 'Words exceeding'
   let totalWords = Math.round(total)
 
+  const rawWordLabel = (
+    <span className="split-raw-label">
+      <span>Split based on raw word count</span>
+      <span className="split-raw-hint">
+        Use all words, including repetitions and matches, instead of payable
+        words.
+      </span>
+    </span>
+  )
+
   return (
-    <div className="modal popup-split">
-      <div id="split-modal-cont">
-        <div className="splitbtn-cont">
-          <div>
-            <h3>
-              <span className="popup-split-job-id">ID: {job.get('id')} </span>
-              <span className="popup-split-job-title">
-                {job.get('sourceTxt') + ' > ' + job.get('targetTxt')}
-              </span>
-            </h3>
-          </div>
-          <div>
+    <div className="message-modal popup-split">
+      <div className="matecat-modal-middle">
+        <div className="modal-grid">
+          <div className="modal-grid__body">
+            <p className="matecat-modal-supporting">
+              ID {job.get('id')} · {job.get('sourceTxt')} →{' '}
+              {job.get('targetTxt')}
+              {!showStartLoader && (
+                <>
+                  {' · '}
+                  <span className="total-w">
+                    {CommonUtils.addCommas(totalWords)}
+                  </span>{' '}
+                  {splitRawWord ? 'raw' : 'payable'} words
+                </>
+              )}
+            </p>
+            <div className="split-into">
+              <span className="split-into-label">Split into</span>
+              <NumericStepper
+                value={numSplitInput}
+                onChange={setNumSplitInput}
+                onChangeCommitted={changeSplitNumber}
+                minimumValue={2}
+                maximumValue={50}
+                stepValue={1}
+                disabled={!jobSplttable}
+              />
+              <span className="split-into-unit">chunks</span>
+            </div>
+            <div className="split-distribution">
+              {splitParts}
+              {/* Always takes its line, so the modal does not grow when the count is off */}
+              <p className="error-count">
+                {showSplitDiffError && (
+                  <>
+                    Current count:{' '}
+                    <span className="curr-w">
+                      {CommonUtils.addCommas(checkSplit.sum)}
+                    </span>
+                    {' · '}
+                    <span className="txt">{errorLabel}</span>:{' '}
+                    <span className="diff-w">
+                      {Math.abs(checkSplit.difference)}
+                    </span>
+                  </>
+                )}
+              </p>
+            </div>
             <div className="split-checkbox">
-              <span>Split based on raw word count</span>
               {splitData && parseInt(splitData.eq_word_count) !== 0 ? (
-                <input
-                  type="checkbox"
-                  checked={splitRawWord}
-                  onChange={(e) => setSplitRawWords(e.target.checked)}
+                <Checkbox
+                  size={CHECKBOX_SIZE.SMALL}
+                  label={rawWordLabel}
+                  value={
+                    splitRawWord
+                      ? CHECKBOX_STATE.CHECKED
+                      : CHECKBOX_STATE.UNCHECKED
+                  }
+                  onChange={(checked) => setSplitRawWords(checked)}
                 />
               ) : (
                 <Tooltip
@@ -302,86 +369,49 @@ const SplitJobModal = ({job, project, callback}) => {
                     'The weighted word count for this job is 0, splitting is only available based on raw word count.'
                   }
                 >
-                  <input
-                    ref={tooltipRef}
-                    type="checkbox"
-                    checked="false"
-                    disabled="true"
-                  />
+                  <div ref={tooltipRef}>
+                    <Checkbox
+                      size={CHECKBOX_SIZE.SMALL}
+                      label={rawWordLabel}
+                      value={CHECKBOX_STATE.UNCHECKED}
+                      onChange={() => {}}
+                      disabled
+                    />
+                  </div>
                 </Tooltip>
               )}
             </div>
-            <div className="container-split-select">
-              <div className="label left">Split job in:</div>
-              <select
-                name="popup-splitselect"
-                className="splitselect left"
-                ref={splitSelectRef}
-                onChange={changeSplitNumber}
-                disabled={!jobSplttable}
+          </div>
+          <div className="modal-grid__footer modal-grid__footer-split">
+            {showError ? <span className="err-msg">{errorMsg}</span> : <span />}
+            <div className="modal-grid__footer-actions">
+              <Button
+                type={BUTTON_TYPE.DEFAULT}
+                mode={BUTTON_MODE.GHOST}
+                onClick={closeModal}
               >
-                {Array.from({length: 49}, (_, i) => (
-                  <option key={i + 2} value={i + 2}>
-                    {i + 2}
-                  </option>
-                ))}
-              </select>
-              <div className="label left">Chunks</div>
+                Cancel
+              </Button>
+              {!showSplitDiffError && splitChecked && (
+                <Button
+                  type={BUTTON_TYPE.PRIMARY}
+                  onClick={confirmSplitJob}
+                  disabled={isConfirming}
+                >
+                  Split job
+                </Button>
+              )}
+              {!splitChecked && !showStartLoader && (
+                <Button
+                  type={BUTTON_TYPE.PRIMARY}
+                  onClick={checkSplitJob}
+                  disabled={!jobSplttable || showLoader}
+                >
+                  Check split
+                </Button>
+              )}
             </div>
           </div>
-        </div>
-        <div className="popup-box split-box3">
-          <ul className="jobs">{splitParts}</ul>
-          <div className="total">
-            <p className="wordsum">
-              Total words: <span className="total-w">{totalWords}</span>
-            </p>
-            {showSplitDiffError && (
-              <p className="error-count current">
-                Current count:{' '}
-                <span className="curr-w">
-                  {CommonUtils.addCommas(checkSplit.sum)}
-                </span>
-              </p>
-            )}
-            {showSplitDiffError && (
-              <p className="error-count">
-                <span className="txt">{errorLabel}</span>:{' '}
-                <span className="diff-w">
-                  {Math.abs(checkSplit.difference)}
-                </span>
-              </p>
-            )}
-          </div>
-        </div>
-        <div className="popup-box split-box4">
-          {showError && (
-            <div className="error">
-              <span className="err-msg">{errorMsg}</span>
-            </div>
-          )}
-          {showLoader && <div className="button-loader show" />}
-          <Button mode={BUTTON_MODE.OUTLINE} onClick={closeModal}>
-            Cancel
-          </Button>
-          {!showSplitDiffError && splitChecked && (
-            <Button
-              type={BUTTON_TYPE.PRIMARY}
-              onClick={confirmSplitJob}
-              disabled={isConfirming}
-            >
-              Confirm
-            </Button>
-          )}
-          {!splitChecked && !showStartLoader && (
-            <Button
-              type={BUTTON_TYPE.PRIMARY}
-              onClick={checkSplitJob}
-              disabled={!jobSplttable}
-            >
-              Check split
-            </Button>
-          )}
         </div>
       </div>
     </div>

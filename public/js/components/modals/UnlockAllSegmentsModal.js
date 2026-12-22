@@ -1,14 +1,15 @@
-import React, {useRef} from 'react'
+import React, {useState} from 'react'
 import SegmentStore from '../../stores/SegmentStore'
 import {getFilteredSegments} from '../../api/getFilteredSegments'
 import SegmentActions from '../../actions/SegmentActions'
 import ModalsActions from '../../actions/ModalsActions'
-import {Button, BUTTON_TYPE} from '../common/Button/Button'
+import {Button, BUTTON_MODE, BUTTON_TYPE} from '../common/Button/Button'
+import {Checkbox, CHECKBOX_SIZE, CHECKBOX_STATE} from '../common/Checkbox'
 
 export const HIDE_UNLOCK_ALL_SEGMENTS_MODAL_STORAGE =
   'unlock-segments-modal' + config.id_job
 export const UnlockAllSegmentsModal = () => {
-  const checkbox = useRef()
+  const [dontShowAgain, setDontShowAgain] = useState(false)
   const successCallback = () => {
     // currentPassword, not password: in a revision the job password names the translate phase, and
     // the server reads the phase off the credential it is given, so asking with it returns the locked
@@ -24,42 +25,57 @@ export const UnlockAllSegmentsModal = () => {
   }
 
   const checkboxCheck = () => {
-    if (checkbox.current.checked) {
+    if (dontShowAgain) {
       localStorage.setItem(HIDE_UNLOCK_ALL_SEGMENTS_MODAL_STORAGE, 1)
     }
+  }
+
+  const cancel = () => {
+    SegmentStore.consecutiveUnlockSegments = []
+    checkboxCheck()
+    ModalsActions.onCloseModal()
   }
 
   return (
     <div className="message-modal">
       <div className="matecat-modal-middle">
-        <div className={'modal-grid'}>
-          <div className="modal-grid__body" style={{fontSize: '18px'}}>
-            Would you like to unlock all locked segments?
-          </div>
-          <div className="modal-buttons">
-            <Button
-              onClick={() => {
-                SegmentStore.consecutiveUnlockSegments = []
-                checkboxCheck()
-                ModalsActions.onCloseModal()
-              }}
-            >
-              Cancel
-            </Button>
-            <Button type={BUTTON_TYPE.PRIMARY} onClick={successCallback}>
-              Confirm
-            </Button>
-          </div>
+        <div className="modal-grid">
           <div className="modal-grid__body">
-            <input
+            <p className="matecat-modal-supporting">
+              You&apos;ve unlocked several segments in a row. Do you want to
+              unlock all locked segments in this job?
+            </p>
+          </div>
+          <div className="modal-grid__footer modal-grid__footer-split">
+            <Checkbox
               id="checkbox_unlock"
-              type="checkbox"
-              className=""
-              ref={checkbox}
+              className="modal-grid__footer-checkbox"
+              label="Don't show again for this job"
+              size={CHECKBOX_SIZE.SMALL}
+              value={
+                dontShowAgain
+                  ? CHECKBOX_STATE.CHECKED
+                  : CHECKBOX_STATE.UNCHECKED
+              }
+              onChange={(isChecked) => setDontShowAgain(isChecked)}
             />
-            <label htmlFor="checkbox_unlock">
-              {` Don't show this dialog again for the current job`}
-            </label>
+            <div className="modal-grid__footer-actions">
+              <Button
+                type={BUTTON_TYPE.DEFAULT}
+                mode={BUTTON_MODE.GHOST}
+                tabIndex={0}
+                onClick={cancel}
+              >
+                Cancel
+              </Button>
+              <Button
+                type={BUTTON_TYPE.PRIMARY}
+                tabIndex={0}
+                onClick={successCallback}
+              >
+                Unlock all
+              </Button>
+            </div>
           </div>
         </div>
       </div>

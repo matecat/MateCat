@@ -20,9 +20,6 @@ const SegmentQRLine = ({
   rev,
 }) => {
   const textRef = useRef()
-  const allowHTML = (string) => {
-    return {__html: string}
-  }
   const getTimeToEdit = (tte) => {
     let str_pad_left = function (string, pad, length) {
       return (new Array(length + 1).join(pad) + string).slice(-length)
@@ -53,10 +50,16 @@ const SegmentQRLine = ({
   }
   let suggestionMatch, suggestionMatchClass
   if (showSuggestionSource) {
-    suggestionMatch =
-      segment.get('match_type').toUpperCase() === 'ICE'
-        ? 101
-        : parseInt(segment.get('suggestion_match'))
+    // suggestion_ice tells whether the suggestion the translator started from was an
+    // in-context match; match_type is the analysis result, kept as a fallback for
+    // payloads without the field.
+    const suggestionIce =
+      typeof segment.get('suggestion_ice') === 'boolean'
+        ? segment.get('suggestion_ice')
+        : segment.get('match_type').toUpperCase() === 'ICE'
+    suggestionMatch = suggestionIce
+      ? 101
+      : parseInt(segment.get('suggestion_match'))
     suggestionMatchClass =
       segment.get('suggestion_source') === 'MT'
         ? BADGE_TYPE.YELLOW
@@ -72,6 +75,8 @@ const SegmentQRLine = ({
   }
 
   const copyText = async (e) => {
+    // A SegmentView in here already wrote its own copy (see SegmentView)
+    if (e.defaultPrevented) return
     const internalClipboard = document.getSelection()
     if (internalClipboard) {
       e.preventDefault()
@@ -115,8 +120,9 @@ const SegmentQRLine = ({
         ref={textRef}
         onCopy={copyText}
         onCut={copyText}
-        dangerouslySetInnerHTML={allowHTML(text)}
-      />
+      >
+        {text}
+      </div>
 
       {showSegmentWords ? (
         <div className="segment-content qr-spec">

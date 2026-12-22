@@ -1,7 +1,7 @@
 import PropTypes from 'prop-types'
 import React, {useEffect, useMemo, useRef, useState} from 'react'
 import {JobContainer} from './JobContainer'
-import {Checkbox, CHECKBOX_STATE} from '../common/Checkbox'
+import {Checkbox, CHECKBOX_SIZE, CHECKBOX_STATE} from '../common/Checkbox'
 import IconDown from '../../../img/icons/IconDown'
 import JobMenu from './JobMenu'
 import useShowMore from '../../hooks/useShowMore'
@@ -9,9 +9,9 @@ import {AnimatedCollapse} from '../common/AnimatedCollapse'
 import Download from '../../../img/icons/Download'
 import CommonUtils from '../../utils/commonUtils'
 import ModalsActions from '../../actions/ModalsActions'
+import {MODAL_KEY} from '../../constants/ModalKeys'
 import ManageActions from '../../actions/ManageActions'
 import CatToolActions from '../../actions/CatToolActions'
-import ConfirmMessageModal from '../modals/ConfirmMessageModal'
 import Tooltip from '../common/Tooltip'
 import ProjectsStore from '../../stores/ProjectsStore'
 import ManageConstants from '../../constants/ManageConstants'
@@ -146,7 +146,6 @@ export const ChunksJobContainer = ({
         text: `The selected jobs has been successfully archived.`,
         type: 'warning',
         position: 'bl',
-        allowHtml: true,
         timer: 10000,
       })
     }
@@ -160,7 +159,6 @@ export const ChunksJobContainer = ({
         text: `The selected jobs has been successfully unarchived.`,
         type: 'warning',
         position: 'bl',
-        allowHtml: true,
         timer: 10000,
       })
     }
@@ -174,7 +172,6 @@ export const ChunksJobContainer = ({
         text: `The selected jobs has been successfully canceled.`,
         type: 'warning',
         position: 'bl',
-        allowHtml: true,
         timer: 10000,
       })
     }
@@ -182,10 +179,7 @@ export const ChunksJobContainer = ({
 
   const deleteJob = () => {
     const props = {
-      text:
-        'You are about to delete this job permanently. This action cannot be undone.</br>' +
-        ' Are you sure you want to proceed?',
-      successText: 'Yes, delete it',
+      text: "This job will be deleted permanently. You won't be able to recover it.",
       successCallback: () => {
         ManageActions.changeJobStatus(project, job, 'delete')
         if (project.get('jobs').size > 1) {
@@ -194,30 +188,21 @@ export const ChunksJobContainer = ({
             text: `The selected jobs has been successfully deleted permanently.`,
             type: 'warning',
             position: 'bl',
-            allowHtml: true,
             timer: 10000,
           })
         }
       },
-      cancelCallback: () => {},
     }
     ModalsActions.showModalComponent(
-      ConfirmMessageModal,
+      MODAL_KEY.DELETE,
       props,
-      'Confirmation required',
+      'Delete job permanently?',
     )
   }
 
   const getJobMenu = () => {
-    const jobTMXUrl = '/api/v2/tmx/' + job.get('id') + '/' + job.get('password')
-    const exportXliffUrl =
-      '/api/v2/xliff/' +
-      job.get('id') +
-      '/' +
-      job.get('password') +
-      '/' +
-      props.project.get('project_slug') +
-      '.zip'
+    const jobTMXUrl = `/api/v3/jobs/${job.get('id')}/${job.get('password')}/tmx`
+    const exportXliffUrl = `/api/v3/jobs/${job.get('id')}/${job.get('password')}/xliff`
 
     const originalUrl = `/api/v2/original/${job.get('id')}/${job.get('password')}`
 
@@ -258,6 +243,7 @@ export const ChunksJobContainer = ({
       <div className="chunks-job-container-line">
         <div className="chunks-job-container-line-sx">
           <Checkbox
+            size={CHECKBOX_SIZE.SMALL}
             onChange={() => props.onCheckedJob(job.get('id'))}
             value={
               props.isChecked

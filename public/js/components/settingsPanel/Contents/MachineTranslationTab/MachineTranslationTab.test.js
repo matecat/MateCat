@@ -5,11 +5,7 @@ import {MachineTranslationTab} from './MachineTranslationTab'
 import {mswServer} from '../../../../../mocks/mswServer'
 import {http, HttpResponse} from 'msw'
 import projectTemplatesMock from '../../../../../mocks/projectTemplateMock'
-import {
-  engineListMock,
-  mmtKeysMock,
-  mtEnginesMock,
-} from '../../../../../mocks/mtEnginesMock'
+import {engineListMock, mtEnginesMock} from '../../../../../mocks/mtEnginesMock'
 import userEvent from '@testing-library/user-event'
 import ModalsActions from '../../../../actions/ModalsActions'
 
@@ -27,11 +23,6 @@ beforeEach(() => {
     isLoggedIn: 1,
   }
 
-  mswServer.use(
-    http.get(`${config.basepath}api/v3/mmt/:engineId/keys`, () => {
-      return HttpResponse.json(mmtKeysMock)
-    }),
-  )
   mswServer.use(
     http.post(config.basepath, () => {
       return HttpResponse.json()
@@ -94,6 +85,28 @@ test('Render Machine translation tab - logged', async () => {
   expect(checkboxMtActive[1]).not.toBeChecked()
 })
 
+test('A saved engine id missing from the engine list renders no active MT', () => {
+  global.config.isLoggedIn = true
+  config.is_cattool = false
+  const values = {
+    mtEngines: mtEnginesMock,
+    setMtEngines: () => {},
+    openLoginModal: jest.fn(),
+    modifyingCurrentTemplate: () => {},
+    currentProjectTemplate: {...projectTemplatesMock.items[0], mt: {id: 0}},
+    projectTemplates: projectTemplatesMock.items,
+  }
+  render(
+    <SettingsPanelContext.Provider value={values}>
+      <MachineTranslationTab />
+    </SettingsPanelContext.Provider>,
+  )
+
+  const checkboxes = screen.getAllByTitle('Use in this project')
+  expect(checkboxes).toHaveLength(mtEnginesMock.length)
+  checkboxes.forEach((checkbox) => expect(checkbox).not.toBeChecked())
+})
+
 test('Add MT', async () => {
   global.config.isLoggedIn = true
   const values = {
@@ -115,11 +128,36 @@ test('Add MT', async () => {
   const select = screen.getByPlaceholderText('Choose provider')
   expect(select).toBeInTheDocument()
   await userEvent.click(select)
-  const container = screen.getByTestId('add-mt-provider')
   engineListMock.forEach((en) => {
-    const mtName = within(container).getAllByText(en.name)[0]
+    const mtName = screen.getAllByText(en.name)[0]
     expect(mtName).toBeInTheDocument()
   })
+})
+
+test('Add MT provider dropdown renders through a portal', async () => {
+  global.config.isLoggedIn = true
+  const values = {
+    mtEngines: mtEnginesMock,
+    setMtEngines: () => {},
+    openLoginModal: jest.fn(),
+    modifyingCurrentTemplate: () => {},
+    currentProjectTemplate: projectTemplatesMock.items[0],
+    projectTemplates: projectTemplatesMock.items,
+  }
+  render(
+    <SettingsPanelContext.Provider value={values}>
+      <MachineTranslationTab />
+    </SettingsPanelContext.Provider>,
+  )
+  await userEvent.click(screen.getByTitle('Add MT engine'))
+  await userEvent.click(screen.getByPlaceholderText('Choose provider'))
+
+  const engineName = 'Google Translate'
+  const providerWrapper = screen.getByTestId('add-mt-provider')
+  expect(
+    within(providerWrapper).queryByText(engineName),
+  ).not.toBeInTheDocument()
+  expect(screen.getByText(engineName)).toBeInTheDocument()
 })
 
 test('In cattool', async () => {
@@ -214,79 +252,6 @@ test('Delete MT Confirm', async () => {
   expect(values.modifyingCurrentTemplate.call.length).toBe(1)
 })
 
-test('Modern MT and glossary', async () => {
-  const user = userEvent.setup()
-
-  global.config.isLoggedIn = true
-  config.is_cattool = false
-
-  const projectTemplates = [
-    ...projectTemplatesMock.items,
-    {
-      ...projectTemplatesMock.items[1],
-      id: 4,
-      mt: {id: 5, extra: {mmt_glossaries: [374333]}},
-    },
-  ]
-  const currentProjectTemplate = {
-    ...projectTemplates[1],
-    mt: {id: 5, extra: {}},
-  }
-
-  let modifiedTemplate = currentProjectTemplate
-  const modifyingCurrentTemplateFn = (value) =>
-    (modifiedTemplate = value(currentProjectTemplate))
-
-  const values = {
-    mtEngines: mtEnginesMock,
-    setMtEngines: () => {},
-    openLoginModal: jest.fn(),
-    modifyingCurrentTemplate: modifyingCurrentTemplateFn,
-    currentProjectTemplate,
-    projectTemplates,
-  }
-  render(<WrapperComponent {...values} />)
-  let activeMTContainert = screen.getByTestId('active-mt')
-  let mtName = within(activeMTContainert).getByText('ModernMT')
-  expect(mtName).toBeInTheDocument()
-  const glossaryButton = await screen.findByTitle('Glossary options')
-  expect(glossaryButton).toBeInTheDocument()
-
-  await user.click(glossaryButton)
-
-  const rowGlossary1 = screen.getByTestId('mtglossary-active-374333')
-  const rowGlossary2 = screen.getByTestId('mtglossary-active-374533')
-  expect(rowGlossary1).toBeInTheDocument()
-  expect(rowGlossary2).toBeInTheDocument()
-
-  await user.click(rowGlossary1)
-
-  expect(modifiedTemplate).toEqual({
-    ...currentProjectTemplate,
-    mt: {id: 5, extra: {mmt_glossaries: [374333]}},
-  })
-
-  const spyShowModal = jest.spyOn(ModalsActions, 'showModalComponent')
-
-  await user.click(screen.getByTestId('delete-mtglossary-374333'))
-
-  const modalContent = spyShowModal.mock.calls[0][1].content
-  expect(modalContent).toBe(
-    'The glossary you are about to delete is linked to an MT license and used in the following project creation template(s):',
-  )
-
-  const newButton = screen.getByText('New glossary')
-  expect(newButton).toBeInTheDocument()
-
-  await user.click(newButton)
-
-  const inputName = screen.getByTestId('mtglossary-create-name')
-  expect(inputName).toBeInTheDocument()
-
-  const confirm = screen.getByTestId('mtglossary-create-confirm')
-  expect(confirm).toBeDisabled()
-})
-
 test('DeepL and glossary', async () => {
   mswServer.use(
     http.get(`${config.basepath}api/v3/deepl/:engineId/glossaries`, () => {
@@ -318,6 +283,7 @@ test('DeepL and glossary', async () => {
   const user = userEvent.setup()
 
   global.config.isLoggedIn = true
+  global.config.ownerIsMe = true
   config.is_cattool = false
 
   const projectTemplates = [

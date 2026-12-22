@@ -1,6 +1,7 @@
 import React from 'react'
 import {render, screen, act, fireEvent} from '@testing-library/react'
 import {SegmentFooterTabLaraStyles} from './SegmentFooterTabLaraStyles'
+import {setTagSignatureMiddleware} from '../../utils/segmentText/tagModel'
 import SegmentStore from '../../stores/SegmentStore'
 import SegmentConstants from '../../constants/SegmentConstants'
 import {SegmentContext} from './SegmentContext'
@@ -31,14 +32,7 @@ jest.mock('../../utils/segmentUtils', () => ({
   })),
 }))
 
-jest.mock('./utils/DraftMatecatUtils', () => ({
-  __esModule: true,
-  default: {
-    transformTagsToHtml: jest.fn((text) => text),
-  },
-}))
-
-jest.mock('./utils/DraftMatecatUtils/tagUtils', () => ({
+jest.mock('../../utils/segmentText/tagUtils', () => ({
   __esModule: true,
   decodePlaceholdersToPlainText: jest.fn((t) => t),
   encodePlaceholdersToTags: jest.fn((t) => t),
@@ -47,7 +41,6 @@ jest.mock('./utils/DraftMatecatUtils/tagUtils', () => ({
 jest.mock('./utils/translationMatches', () => ({
   __esModule: true,
   default: {
-    segmentsWaitingForContributions: [],
     renderContributionErrors: jest.fn(),
   },
 }))
@@ -79,6 +72,8 @@ jest.mock('../common/Button/Button', () => ({
     <button onClick={onClick}>{children}</button>
   ),
   BUTTON_MODE: {OUTLINE: 'outline'},
+  // AlertModal, loaded through commonUtils, reads it for its propTypes
+  BUTTON_TYPE: {PRIMARY: 'primary'},
 }))
 
 jest.mock('../../utils/MemoizeRequest', () => ({
@@ -132,6 +127,9 @@ const stylesPayload = {
     {id: 'casual', name: 'Casual', isDefault: false},
   ],
 }
+
+// Spaces as plain text, as with the show-whitespace switch off
+setTagSignatureMiddleware('space', () => false)
 
 const laraValues = [
   {
@@ -188,6 +186,8 @@ describe('SegmentFooterTabLaraStyles', () => {
     expect(screen.getByText('Formal')).toBeInTheDocument()
     expect(screen.getByText('Casual')).toBeInTheDocument()
     expect(screen.getByText('(Original)')).toBeInTheDocument()
+    expect(screen.getByText('Formal translation')).toBeInTheDocument()
+    expect(screen.getByText('Casual translation')).toBeInTheDocument()
   })
 
   test('renders error message when lara translate rejects', async () => {
@@ -294,7 +294,7 @@ describe('SegmentFooterTabLaraStyles', () => {
     const {getSegmentContext} = require('../../utils/segmentUtils')
     const {
       decodePlaceholdersToPlainText,
-    } = require('./utils/DraftMatecatUtils/tagUtils')
+    } = require('../../utils/segmentText/tagUtils')
     const {laraAuthJob} = require('../../api/laraAuth')
     const {laraTranslate} = require('../../api/laraTranslate')
 
@@ -349,36 +349,6 @@ describe('SegmentFooterTabLaraStyles', () => {
       'Formal translation',
     )
     jest.useRealTimers()
-  })
-
-  test('removes the segment from the waiting list once getContributions resolves', async () => {
-    const {laraAuthJob} = require('../../api/laraAuth')
-    const {laraTranslate} = require('../../api/laraTranslate')
-    const {getContributions} = require('../../api/getContributions')
-    const TranslationMatches = require('./utils/translationMatches').default
-
-    TranslationMatches.segmentsWaitingForContributions.push(defaultSegment.sid)
-    getContributions.mockResolvedValue()
-
-    laraAuthJob.mockResolvedValue({token: 'tok'})
-    laraTranslate
-      .mockResolvedValueOnce(laraValues[0])
-      .mockResolvedValueOnce(laraValues[1])
-
-    renderComponent()
-
-    await act(async () => {
-      SegmentStore.__emit(SegmentConstants.LARA_STYLES, stylesPayload)
-    })
-
-    const switchButtons = screen.getAllByRole('button')
-    await act(async () => {
-      fireEvent.click(switchButtons[0])
-    })
-
-    expect(
-      TranslationMatches.segmentsWaitingForContributions,
-    ).not.toContain(defaultSegment.sid)
   })
 
   test('processes errors when getContributions rejects after switching style', async () => {

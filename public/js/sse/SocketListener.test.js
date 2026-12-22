@@ -4,7 +4,9 @@ import SocketListener from './SocketListener'
 import useSocketLayer, {ConnectionStates} from '../hooks/useSocketLayer'
 import CatToolActions from '../actions/CatToolActions'
 import SegmentActions from '../actions/SegmentActions'
+import TranslationMatches from '../components/segments/utils/translationMatches'
 import UserActions from '../actions/UserActions'
+import Cookies from 'js-cookie'
 import {ApplicationWrapperContext} from '../components/common/ApplicationWrapper/ApplicationWrapperContext'
 
 jest.mock('../hooks/useSocketLayer', () => ({
@@ -135,6 +137,83 @@ describe('SocketListener', () => {
         }),
       )
     })
+  })
+
+  describe('global_messages', () => {
+    const message = (fields = {}) => ({
+      message: {
+        token: 'release-1',
+        expire: '2999-01-01T00:00:00Z',
+        title: 'Welcome to the new <b>Matecat</b>!',
+        message:
+          'Write to <a href="mailto:info@matecat.com">info@matecat.com</a><script>window.hacked = true</script>',
+        ...fields,
+      },
+    })
+    const shown = () => CatToolActions.addNotification.mock.calls[0][0]
+
+    afterEach(() => jest.restoreAllMocks())
+
+    test('passes the server title and text on as HTML to render', () => {
+      eventHandlers.global_messages(message())
+
+      expect(shown()).toMatchObject({
+        title: 'Welcome to the new <b>Matecat</b>!',
+        text: expect.stringContaining('<a href="mailto:info@matecat.com">'),
+        allowHtml: true,
+        autoDismiss: false,
+      })
+    })
+
+    test('only closing it with the X hides it for good', () => {
+      const setCookie = jest.spyOn(Cookies, 'set').mockImplementation(() => {})
+      eventHandlers.global_messages(message())
+
+      shown().closeCallback(false)
+      expect(setCookie).not.toHaveBeenCalled()
+
+      shown().closeCallback(true)
+      expect(setCookie).toHaveBeenCalledWith(
+        'msg-release-1',
+        '',
+        expect.objectContaining({secure: true}),
+      )
+    })
+  })
+
+  describe('pending contributions', () => {
+    beforeEach(() => {
+      global.config = {...global.config, translation_matches_enabled: false}
+      TranslationMatches.clearAllPendingContributions()
+    })
+
+    afterEach(() => TranslationMatches.clearAllPendingContributions())
+
+    test('a contribution result frees its segment for a new request', () => {
+      TranslationMatches.markContributionPending(101)
+      TranslationMatches.markContributionPending(102)
+
+      eventHandlers.contribution({id_segment: '101', matches: []})
+
+      expect(TranslationMatches.isContributionPending(101)).toBe(false)
+      expect(TranslationMatches.isContributionPending(102)).toBe(true)
+    })
+
+    test.each(['disconnected', 'reconnected'])(
+      '%s frees every pending segment, since their results are lost',
+      (event) => {
+        TranslationMatches.markContributionPending(101)
+        TranslationMatches.markContributionPending(102)
+
+        eventHandlers[event]()
+
+        expect(TranslationMatches.isContributionPending(101)).toBe(false)
+        expect(TranslationMatches.isContributionPending(102)).toBe(false)
+        expect(
+          SegmentActions.clearAllPendingGlossaryRequests,
+        ).toHaveBeenCalled()
+      },
+    )
   })
 
   describe('ack', () => {

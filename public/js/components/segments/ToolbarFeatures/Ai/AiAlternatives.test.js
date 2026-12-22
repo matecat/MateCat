@@ -4,7 +4,6 @@ import {AiAlternatives} from './AiAlternatives'
 import SegmentActions from '../../../../actions/SegmentActions'
 import {ApplicationWrapperContext} from '../../../common/ApplicationWrapper/ApplicationWrapperContext'
 import CommonUtils from '../../../../utils/commonUtils'
-import {getSelectedTextWithTags} from '../../utils/DraftMatecatUtils/getSelectedTextWithTags'
 
 jest.mock('../../../../actions/SegmentActions', () => ({
   aiAlternativeTab: jest.fn(),
@@ -14,15 +13,10 @@ jest.mock('../../../../utils/commonUtils', () => ({
   dispatchTrackingEvents: jest.fn(),
 }))
 
-jest.mock('../../utils/DraftMatecatUtils/getSelectedTextWithTags', () => ({
-  getSelectedTextWithTags: jest.fn(),
-}))
-
 beforeAll(() => {
   global.config = {
     ...global.config,
     id_job: '42',
-    isReview: false,
   }
 })
 
@@ -45,13 +39,6 @@ const renderComponent = (props = {}) =>
   )
 
 describe('AiAlternatives', () => {
-  test('renders nothing when config.isReview is true', () => {
-    global.config.isReview = true
-    const {container} = renderComponent()
-    expect(container).toBeEmptyDOMElement()
-    global.config.isReview = false
-  })
-
   test('is disabled with no selected text and no editArea', () => {
     renderComponent()
     expect(screen.getByRole('button')).toBeDisabled()
@@ -62,20 +49,11 @@ describe('AiAlternatives', () => {
   })
 
   test('renders enabled with selected text and focused editArea, then opens the tab', () => {
-    getSelectedTextWithTags.mockReturnValue([
-      {value: 'Hello'},
-      {value: ' world'},
-    ])
-    const editAreaRef = document.createElement('div')
-    document.body.appendChild(editAreaRef)
-    editAreaRef.focus = () => {}
-    Object.defineProperty(document, 'activeElement', {
-      value: editAreaRef,
-      configurable: true,
-    })
-
     const editArea = {
-      state: {editorState: {}},
+      getSelection: () => ({
+        textWithTags: 'Hello world',
+        textWithoutTags: 'Hello world',
+      }),
       editAreaRef: {contains: () => true},
     }
 
@@ -83,10 +61,7 @@ describe('AiAlternatives', () => {
 
     const button = screen.getByRole('button')
     expect(button).toBeEnabled()
-    expect(button).toHaveAttribute(
-      'title',
-      'Alternative translations by Lara',
-    )
+    expect(button).toHaveAttribute('title', 'Alternative translations by Lara')
 
     fireEvent.click(button)
 
@@ -103,8 +78,6 @@ describe('AiAlternatives', () => {
         selectedText: 'Hello world',
       }),
     )
-
-    document.body.removeChild(editAreaRef)
   })
 
   test('renders bundled label and classnames when isIconsBundled is true', () => {
@@ -113,12 +86,40 @@ describe('AiAlternatives', () => {
   })
 
   test('is disabled when selected text exists but editArea is not focused', () => {
-    getSelectedTextWithTags.mockReturnValue([{value: 'Hello'}])
     const editArea = {
-      state: {editorState: {}},
+      getSelection: () => ({textWithTags: 'Hello', textWithoutTags: 'Hello'}),
       editAreaRef: {contains: () => false},
     }
     renderComponent({editArea})
+    expect(screen.getByRole('button')).toBeDisabled()
+  })
+
+  test('offers the selection with its tags to Lara', () => {
+    const editArea = {
+      getSelection: () => ({
+        textWithTags: 'Hello <g id="1">world</g>',
+        textWithoutTags: 'Hello world',
+      }),
+      editAreaRef: {contains: () => true},
+    }
+
+    renderComponent({editArea})
+    fireEvent.click(screen.getByRole('button'))
+
+    expect(SegmentActions.aiAlternativeTab).toHaveBeenCalledWith({
+      sid: '10',
+      text: 'Hello <g id="1">world</g>',
+    })
+  })
+
+  test('with nothing selected in the target the button is disabled', () => {
+    const editArea = {
+      getSelection: () => ({textWithTags: '', textWithoutTags: ''}),
+      editAreaRef: {contains: () => true},
+    }
+
+    renderComponent({editArea})
+
     expect(screen.getByRole('button')).toBeDisabled()
   })
 })

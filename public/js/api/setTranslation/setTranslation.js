@@ -1,4 +1,5 @@
 import {getMatecatApiDomain} from '../../utils/getMatecatApiDomain'
+import {toDraftTranslation} from '../../utils/segmentText/draftTagTextCompat'
 /**
  * Set segment to translation on review extended issue panel
  *
@@ -7,7 +8,11 @@ import {getMatecatApiDomain} from '../../utils/getMatecatApiDomain'
  */
 export const setTranslation = async (objRequest) => {
   const dataParams = Object.fromEntries(
-    Object.entries(objRequest).filter(([_, v]) => v != null),
+    Object.entries({
+      ...objRequest,
+      // TEMPORARY, see draftTagTextCompat.js
+      translation: toDraftTranslation(objRequest.translation),
+    }).filter(([_, v]) => v != null),
   )
 
   const formData = new FormData()
@@ -24,17 +29,20 @@ export const setTranslation = async (objRequest) => {
     },
   )
 
-  if (!response.ok) {
-    if (response.headers.get('Content-Length') !== '0') {
-      const data = await response.json()
-      return Promise.reject({response, errors: data.errors ?? data})
-    } else {
-      return Promise.reject({response})
-    }
-  }
+  // Every failure after this point carries the response: the server answered, so the connection is
+  // not what failed. An unreadable body (such as a proxy error page) is one of them.
+  const body =
+    response.headers.get('Content-Length') !== '0'
+      ? await response.json().catch(() => undefined)
+      : undefined
 
-  const {errors, ...data} = await response.json()
-  if (errors && errors.length > 0) return Promise.reject({errors})
+  if (!response.ok) {
+    return Promise.reject({response, errors: body?.errors ?? body})
+  }
+  if (!body) return Promise.reject({response})
+
+  const {errors, ...data} = body
+  if (errors && errors.length > 0) return Promise.reject({response, errors})
 
   return data
 }

@@ -1,5 +1,5 @@
 import React from 'react'
-import {render, screen, fireEvent, act} from '@testing-library/react'
+import {render, screen, fireEvent, act, waitFor} from '@testing-library/react'
 import {fromJS} from 'immutable'
 import {ModifyTeam} from './ModifyTeam'
 import ManageActions from '../../actions/ManageActions'
@@ -65,78 +65,121 @@ test('renders team name, member list and pending invitations', () => {
   renderModifyTeam()
 
   expect(screen.getByText('Team Rocket')).toBeInTheDocument()
+  expect(screen.queryByLabelText('Team name')).not.toBeInTheDocument()
+  expect(screen.getByText('Members (2)')).toBeInTheDocument()
   expect(screen.getByText('John Doe')).toBeInTheDocument()
   expect(screen.getByText('Jane Smith')).toBeInTheDocument()
   expect(screen.getByText('pending@member.com')).toBeInTheDocument()
   expect(screen.getByText('Pending user')).toBeInTheDocument()
 })
 
-test('editing the team name and confirming calls ManageActions.changeTeamName', async () => {
+const startEditingName = () => {
+  fireEvent.click(screen.getByRole('button', {name: 'Edit team name'}))
+  return screen.getByLabelText('Team name')
+}
+
+test('the pencil opens the name editor with the current name, focused', () => {
+  renderModifyTeam()
+
+  const input = startEditingName()
+
+  expect(input).toHaveValue('Team Rocket')
+  expect(input).toHaveFocus()
+  expect(screen.getByRole('button', {name: 'Confirm'})).toBeInTheDocument()
+})
+
+test('editing the team name and pressing Enter calls ManageActions.changeTeamName', () => {
   ManageActions.changeTeamName.mockResolvedValue()
   const team = buildTeam()
   renderModifyTeam(team)
 
-  fireEvent.click(document.querySelector('.button-edit'))
-  const input = screen.getByDisplayValue('Team Rocket')
+  const input = startEditingName()
   fireEvent.change(input, {target: {value: 'New Team Name'}})
-  fireEvent.click(screen.getByText('Confirm'))
+  fireEvent.keyDown(input, {key: 'Enter'})
 
   expect(ManageActions.changeTeamName).toHaveBeenCalledWith(
     team.toJS(),
     'New Team Name',
   )
-  expect(await screen.findByText('New Team Name')).toBeInTheDocument()
 })
 
-test('shows the name validation error and keeps editing open when the rename is rejected', async () => {
-  ManageActions.changeTeamName.mockRejectedValue({
-    errors: [{message: 'That name is not allowed'}],
-  })
+test('Confirm saves the new name and closes the editor', async () => {
+  ManageActions.changeTeamName.mockResolvedValue()
   const team = buildTeam()
   renderModifyTeam(team)
 
-  fireEvent.click(document.querySelector('.button-edit'))
-  const input = screen.getByDisplayValue('Team Rocket')
+  fireEvent.change(startEditingName(), {target: {value: 'Confirmed name'}})
+  fireEvent.click(screen.getByRole('button', {name: 'Confirm'}))
+
+  expect(ManageActions.changeTeamName).toHaveBeenCalledWith(
+    team.toJS(),
+    'Confirmed name',
+  )
+  await waitFor(() =>
+    expect(screen.queryByLabelText('Team name')).not.toBeInTheDocument(),
+  )
+  expect(screen.getByText('Confirmed name')).toBeInTheDocument()
+})
+
+test('Confirm with the name unchanged closes the editor without saving', () => {
+  renderModifyTeam()
+
+  startEditingName()
+  fireEvent.click(screen.getByRole('button', {name: 'Confirm'}))
+
+  expect(ManageActions.changeTeamName).not.toHaveBeenCalled()
+  expect(screen.queryByLabelText('Team name')).not.toBeInTheDocument()
+})
+
+test('shows the name validation error and keeps the editor open when the rename is rejected', async () => {
+  ManageActions.changeTeamName.mockRejectedValue({
+    errors: [{message: 'That name is not allowed'}],
+  })
+  renderModifyTeam()
+
+  const input = startEditingName()
   fireEvent.change(input, {target: {value: 'http://example.com'}})
-  fireEvent.click(screen.getByText('Confirm'))
+  fireEvent.click(screen.getByRole('button', {name: 'Confirm'}))
 
   expect(
     await screen.findByText('That name is not allowed'),
   ).toBeInTheDocument()
-  expect(screen.getByDisplayValue('http://example.com')).toBeInTheDocument()
+  expect(screen.getByLabelText('Team name')).toHaveValue('http://example.com')
 })
 
-test('canceling the team name edit restores the original value without saving', () => {
+test('the cancel button restores the original name without saving', () => {
   renderModifyTeam()
 
-  fireEvent.click(document.querySelector('.button-edit'))
-  const input = screen.getByDisplayValue('Team Rocket')
-  fireEvent.change(input, {target: {value: 'Discarded'}})
+  fireEvent.change(startEditingName(), {target: {value: 'Discarded'}})
+  fireEvent.click(screen.getByRole('button', {name: 'Cancel name change'}))
 
-  // The cancel icon-button is rendered right after the Confirm button.
-  fireEvent.click(screen.getByText('Confirm').nextSibling)
+  expect(ManageActions.changeTeamName).not.toHaveBeenCalled()
+  expect(screen.getByText('Team Rocket')).toBeInTheDocument()
+  expect(screen.queryByLabelText('Team name')).not.toBeInTheDocument()
+})
+
+test('closing the name editor gives focus back to the pencil', () => {
+  renderModifyTeam()
+
+  startEditingName()
+  fireEvent.click(screen.getByRole('button', {name: 'Cancel name change'}))
+
+  expect(screen.getByRole('button', {name: 'Edit team name'})).toHaveFocus()
+})
+
+test('pressing Escape restores the original name without saving', () => {
+  renderModifyTeam()
+
+  const input = startEditingName()
+  fireEvent.change(input, {target: {value: 'Discarded'}})
+  fireEvent.keyDown(input, {key: 'Escape'})
 
   expect(ManageActions.changeTeamName).not.toHaveBeenCalled()
   expect(screen.getByText('Team Rocket')).toBeInTheDocument()
 })
 
-test('pressing Enter while editing the team name saves it', () => {
-  ManageActions.changeTeamName.mockResolvedValue()
-  const team = buildTeam()
-  renderModifyTeam(team)
-
-  fireEvent.click(document.querySelector('.button-edit'))
-  const input = screen.getByDisplayValue('Team Rocket')
-  fireEvent.change(input, {target: {value: 'Enter Saved'}})
-  fireEvent.keyDown(input, {key: 'Enter'})
-
-  expect(ManageActions.changeTeamName).toHaveBeenCalledWith(
-    team.toJS(),
-    'Enter Saved',
-  )
-})
-
 test('inviting members calls ManageActions.addUserToTeam and resets the field', () => {
+  ManageActions.addUserToTeam.mockResolvedValue({})
   const team = buildTeam()
   renderModifyTeam(team)
 
@@ -146,6 +189,17 @@ test('inviting members calls ManageActions.addUserToTeam and resets the field', 
   expect(ManageActions.addUserToTeam).toHaveBeenCalledWith(team, [
     'new@member.com',
   ])
+})
+
+test('pressing Enter on Done does not send the invitations', async () => {
+  renderModifyTeam()
+
+  fireEvent.click(screen.getByTestId('emails-badge-mock'))
+  fireEvent.keyDown(screen.getByText('Done'), {key: 'Enter'})
+  // The invitations would be sent on a later timer
+  await new Promise((resolve) => setTimeout(resolve, 150))
+
+  expect(ManageActions.addUserToTeam).not.toHaveBeenCalled()
 })
 
 test('the invite button is disabled until a valid email is added', () => {
@@ -164,6 +218,7 @@ test('personal teams hide the manage-members / invite section', () => {
 })
 
 test('resending an invite marks it as sent', () => {
+  ManageActions.addUserToTeam.mockResolvedValue({})
   const team = buildTeam()
   renderModifyTeam(team)
 
@@ -177,17 +232,28 @@ test('resending an invite marks it as sent', () => {
   expect(screen.queryByText('Resend invite')).not.toBeInTheDocument()
 })
 
-test('searching filters the member list and shows "No results!" when nothing matches', () => {
+test('searching filters the member list and shows "No results" when nothing matches', () => {
   renderModifyTeam()
 
-  const search = screen.getByPlaceholderText('Search member')
+  const search = screen.getByPlaceholderText('Search members')
   fireEvent.change(search, {target: {value: 'Jane'}})
 
   expect(screen.queryByText('John Doe')).not.toBeInTheDocument()
   expect(screen.getByText('Jane Smith')).toBeInTheDocument()
 
   fireEvent.change(search, {target: {value: 'nobody-matches'}})
-  expect(screen.getByText('No results!')).toBeInTheDocument()
+  expect(screen.getByText('No results')).toBeInTheDocument()
+})
+
+test('the clear-search button empties the member search', () => {
+  renderModifyTeam()
+
+  const search = screen.getByPlaceholderText('Search members')
+  fireEvent.change(search, {target: {value: 'Jane'}})
+  fireEvent.click(screen.getByRole('button', {name: 'Clear member search'}))
+
+  expect(search).toHaveValue('')
+  expect(screen.getByText('John Doe')).toBeInTheDocument()
 })
 
 test('clicking Remove then Confirm removes another member without closing the modal', () => {
@@ -255,16 +321,16 @@ test('canceling a remove-member confirmation clears the pending state', () => {
   fireEvent.click(removeButtons[0])
   expect(screen.getByText('Confirm')).toBeInTheDocument()
 
-  fireEvent.click(screen.getByText('Confirm').nextSibling)
+  fireEvent.click(screen.getByText('Cancel'))
 
   expect(ManageActions.removeUserFromTeam).not.toHaveBeenCalled()
   expect(screen.getAllByText('Remove').length).toBe(2)
 })
 
-test('clicking Close calls ModalsActions.onCloseModal', () => {
+test('clicking Done calls ModalsActions.onCloseModal', () => {
   renderModifyTeam()
 
-  fireEvent.click(screen.getByText('Close'))
+  fireEvent.click(screen.getByText('Done'))
 
   expect(ModalsActions.onCloseModal).toHaveBeenCalledTimes(1)
 })
@@ -294,4 +360,63 @@ test('re-renders when UserStore emits an update for this team', () => {
   act(() => listener(updatedTeam))
 
   expect(screen.getByText('New Member')).toBeInTheDocument()
+})
+
+const inviteRejection = {
+  errors: [
+    {
+      code: 400,
+      message: 'Wrong parameter: a member email address is not valid',
+    },
+  ],
+}
+
+test('a rejected invite shows the server message and keeps the addresses', async () => {
+  ManageActions.addUserToTeam.mockRejectedValue(inviteRejection)
+  renderModifyTeam()
+
+  fireEvent.click(screen.getByTestId('emails-badge-mock'))
+  fireEvent.click(screen.getByText('Invite members'))
+
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'Wrong parameter: a member email address is not valid',
+  )
+  expect(screen.getByText('Invite members')).toBeEnabled()
+})
+
+test('a successful invite clears the addresses and shows no error', async () => {
+  ManageActions.addUserToTeam.mockResolvedValue({})
+  renderModifyTeam()
+
+  fireEvent.click(screen.getByTestId('emails-badge-mock'))
+  fireEvent.click(screen.getByText('Invite members'))
+
+  await waitFor(() => expect(screen.getByText('Invite members')).toBeDisabled())
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+})
+
+test('changing the addresses hides the invite error', async () => {
+  ManageActions.addUserToTeam.mockRejectedValue(inviteRejection)
+  renderModifyTeam()
+
+  fireEvent.click(screen.getByTestId('emails-badge-mock'))
+  fireEvent.click(screen.getByText('Invite members'))
+  await screen.findByRole('alert')
+
+  fireEvent.click(screen.getByTestId('emails-badge-mock'))
+
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+})
+
+test('a rejected resend shows the server message and offers the resend again', async () => {
+  ManageActions.addUserToTeam.mockRejectedValue(inviteRejection)
+  renderModifyTeam()
+
+  fireEvent.click(screen.getByText('Resend invite'))
+
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'Wrong parameter: a member email address is not valid',
+  )
+  expect(screen.getByText('Resend invite')).toBeInTheDocument()
+  expect(screen.queryByText('Invite sent')).not.toBeInTheDocument()
 })

@@ -93,6 +93,7 @@ export const ModifySeverity = ({
       onKeyUp={confirmWithKeyboard}
     >
       <input
+        type="text"
         className={`quality-framework-input input${error ? ' quality-framework-input-error' : ''}`}
         placeholder="Name"
         value={labelState}
@@ -121,7 +122,7 @@ export const ModifySeverity = ({
           </span>
         </div>
         <div
-          className={`${stylesPopover['popover-component-body']}`}
+          className={`${stylesPopover['popover-component-body']} quality-framework-add-popover`}
           onKeyDown={(event) => {
             if (event.key === 'Escape') {
               cancel()

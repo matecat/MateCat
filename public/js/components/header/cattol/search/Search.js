@@ -1,9 +1,6 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react'
 import $ from 'jquery'
-import {isUndefined} from 'lodash'
-import {cloneDeep} from 'lodash/lang'
-import {find, map} from 'lodash/collection'
-import {findIndex, remove} from 'lodash/array'
+import {isUndefined, cloneDeep, find, map, findIndex, remove} from 'lodash'
 
 import CattolConstants from '../../../../constants/CatToolConstants'
 import SegmentStore from '../../../../stores/SegmentStore'
@@ -12,9 +9,8 @@ import SearchUtils from './searchUtils'
 import SegmentConstants from '../../../../constants/SegmentConstants'
 import SegmentActions from '../../../../actions/SegmentActions'
 import CatToolActions from '../../../../actions/CatToolActions'
-import AlertModal from '../../../modals/AlertModal'
 import ModalsActions from '../../../../actions/ModalsActions'
-import {tagSignatures} from '../../../segments/utils/DraftMatecatUtils/tagModel'
+import {tagSignatures} from '../../../../utils/segmentText/tagModel'
 import CommonUtils from '../../../../utils/commonUtils'
 import SegmentUtils from '../../../../utils/segmentUtils'
 import {
@@ -27,6 +23,8 @@ import {Button, BUTTON_MODE, BUTTON_SIZE} from '../../../common/Button/Button'
 import ChevronLeft from '../../../../../img/icons/ChevronLeft'
 import ChevronRight from '../../../../../img/icons/ChevronRight'
 import {MODAL_KEY} from '../../../../constants/ModalKeys'
+import {Checkbox, CHECKBOX_SIZE, CHECKBOX_STATE} from '../../../common/Checkbox'
+import WarningModal from '../../../modals/WarningModal'
 
 // Mirrors TranslationStatus::$REVISION_STATUSES on the server
 const REVISION_STATUSES = [
@@ -82,8 +80,6 @@ const Search = (props) => {
   const [showReplaceOptionsInSearch] = useState(true)
 
   const sourceElRef = useRef(null)
-  const matchCaseCheckRef = useRef(null)
-  const sourceInputRef = useRef(null)
   const targetInputRef = useRef(null)
 
   // mirrors the class's non-reactive instance field: mutating this does not
@@ -110,10 +106,10 @@ const Search = (props) => {
   const handleStatusChange = (value) => {
     const nextSearch = cloneDeep(search)
     nextSearch.selectStatus = value
-    if (value === 'APPROVED-2') {
+    if (value === SEGMENTS_STATUS.APPROVED2) {
       nextSearch.revisionNumber = REVISE_STEP_NUMBER.REVISE2
-      nextSearch.selectStatus = 'APPROVED'
-    } else if (value === 'APPROVED') {
+      nextSearch.selectStatus = SEGMENTS_STATUS.APPROVED2
+    } else if (value === SEGMENTS_STATUS.APPROVED) {
       nextSearch.revisionNumber = REVISE_STEP_NUMBER.REVISE1
     }
     setSearch(nextSearch)
@@ -183,6 +179,9 @@ const Search = (props) => {
 
   const updateAfterReplace = (sid) => {
     let itemReplaced = find(searchResults, (item) => item.id === sid)
+    // The replaced segment can be missing from the results: there is nothing
+    // to update then
+    if (!itemReplaced) return
     let newTotal = total
     newTotal--
     if (itemReplaced.occurrences.length === 1) {
@@ -213,11 +212,11 @@ const Search = (props) => {
   const handleReplaceClick = () => {
     if (search.searchTarget === search.replaceTarget) {
       ModalsActions.showModalComponent(
-        AlertModal,
+        WarningModal,
         {
           text: 'Attention: you are replacing the same text!',
         },
-        'Replace alert',
+        'Same text in find and replace',
       )
       return false
     }
@@ -248,16 +247,20 @@ const Search = (props) => {
       ModalsActions.showModalComponent(
         MODAL_KEY.ALERT,
         {text: 'Setting revised state from translation is not allowed.'},
-        'Error',
+        "Can't replace in a revised segment",
       )
       return false
     }
 
-    SegmentActions.replaceCurrentSearch(search.replaceTarget)
+    const {refused} = SegmentActions.replaceCurrentSearch(search.replaceTarget)
 
     setTimeout(() => {
       const segment = SegmentStore.getSegmentByIdToJS(sid)
-      if (segment) {
+      // The editor refuses a hit it cannot replace (inside a tag label): the
+      // hit stays, and there is nothing to save. A replacement that leaves the
+      // text as it was (same word, or only a case change the search ignores)
+      // is not refused: it moves on and saves like any other
+      if (segment && !refused) {
         updateAfterReplace(segment.original_sid)
         segmentTranslation(
           segment,
@@ -509,7 +512,7 @@ const Search = (props) => {
             <div className="search-result-buttons">
               <p>{segmentIndex + 1 + ' of ' + totalResults + ' segments'}</p>
               <Button
-                size={BUTTON_SIZE.ICON_STANDARD}
+                size={BUTTON_SIZE.ICON_SMALL}
                 mode={BUTTON_MODE.OUTLINE}
                 onClick={goToPrev}
                 tooltip={'Find Previous (Shift + F3)'}
@@ -519,7 +522,7 @@ const Search = (props) => {
               <Button
                 onClick={goToNext}
                 mode={BUTTON_MODE.OUTLINE}
-                size={BUTTON_SIZE.ICON_STANDARD}
+                size={BUTTON_SIZE.ICON_SMALL}
                 tooltip={'Find Next (F3)'}
               >
                 <ChevronRight />
@@ -610,10 +613,12 @@ const Search = (props) => {
     return {
       name: (
         <>
-          <div
-            className={'status-dot ' + item.label.toLowerCase() + '-color'}
-          />
-          {item.label}
+          <span className="status-dropdown-option">
+            <span
+              className={'status-dot ' + item.label.toLowerCase() + '-color'}
+            />
+            {item.label}
+          </span>
         </>
       ),
       id: item.value,
@@ -623,11 +628,13 @@ const Search = (props) => {
     statusOptions.push({
       name: (
         <>
-          <div className={'status-dot approved-2ndpass-color'} />
-          APPROVED
+          <span className="status-dropdown-option">
+            <span className={'status-dot approved-2ndpass-color'} />
+            APPROVED 2
+          </span>
         </>
       ),
-      id: 'APPROVED-2',
+      id: SEGMENTS_STATUS.APPROVED2,
     })
   }
   let findIsDisabled = true
@@ -659,6 +666,7 @@ const Search = (props) => {
     search.searchTarget !== '' ||
     search.searchSource !== '' ||
     (search.selectStatus !== '' && search.selectStatus !== 'all')
+
   return props.active ? (
     <div className="search-form">
       <div className="find-wrapper">
@@ -679,24 +687,38 @@ const Search = (props) => {
                 </div>
                 <div className="find-exact-match">
                   <div className="exact-match">
-                    <input
-                      type="checkbox"
+                    <Checkbox
                       tabIndex={3}
-                      checked={search.matchCase}
-                      onChange={(e) => handleInputChange('matchCase', e)}
-                      ref={matchCaseCheckRef}
+                      label="Match Case"
+                      size={CHECKBOX_SIZE.SMALL}
+                      value={
+                        search.matchCase
+                          ? CHECKBOX_STATE.CHECKED
+                          : CHECKBOX_STATE.UNCHECKED
+                      }
+                      onChange={(isChecked) =>
+                        handleInputChange('matchCase', {
+                          target: {type: 'checkbox', checked: isChecked},
+                        })
+                      }
                     />
-                    <label> Match Case</label>
                   </div>
                   <div className="exact-match">
-                    <input
-                      ref={sourceInputRef}
-                      type="checkbox"
+                    <Checkbox
+                      label="Whole word"
                       tabIndex={4}
-                      checked={search.exactMatch}
-                      onChange={(e) => handleInputChange('exactMatch', e)}
+                      size={CHECKBOX_SIZE.SMALL}
+                      value={
+                        search.exactMatch
+                          ? CHECKBOX_STATE.CHECKED
+                          : CHECKBOX_STATE.UNCHECKED
+                      }
+                      onChange={(isChecked) =>
+                        handleInputChange('exactMatch', {
+                          target: {type: 'checkbox', checked: isChecked},
+                        })
+                      }
                     />
-                    <label> Whole word</label>
                   </div>
                 </div>
               </div>
@@ -722,13 +744,21 @@ const Search = (props) => {
                     <div
                       className={'enable-replace-check ' + replaceCheckboxClass}
                     >
-                      <input
-                        type="checkbox"
+                      <Checkbox
                         tabIndex={5}
-                        checked={search.enableReplace}
-                        onChange={(e) => handleInputChange('enableReplace', e)}
+                        label="Replace with"
+                        size={CHECKBOX_SIZE.SMALL}
+                        value={
+                          search.enableReplace
+                            ? CHECKBOX_STATE.CHECKED
+                            : CHECKBOX_STATE.UNCHECKED
+                        }
+                        onChange={(isChecked) =>
+                          handleInputChange('enableReplace', {
+                            target: {type: 'checkbox', checked: isChecked},
+                          })
+                        }
                       />
-                      <label> Replace with</label>
                     </div>
                   ) : null}
                 </div>
@@ -754,6 +784,7 @@ const Search = (props) => {
                     ' ' +
                     statusDropdownDisabled
                   }
+                  isPortalDropdown={true}
                   isDisabled={
                     search.searchTarget === '' && search.searchSource === ''
                   }
@@ -812,11 +843,19 @@ const Search = (props) => {
                 </div>
                 {jobIsSplittedRef.current && (
                   <div className="find-option">
-                    <input
-                      type="checkbox"
+                    <Checkbox
                       tabIndex={5}
-                      checked={search.entireJob}
-                      onChange={(e) => handleInputChange('entireJob', e)}
+                      size={CHECKBOX_SIZE.SMALL}
+                      value={
+                        search.entireJob
+                          ? CHECKBOX_STATE.CHECKED
+                          : CHECKBOX_STATE.UNCHECKED
+                      }
+                      onChange={(isChecked) =>
+                        handleInputChange('entireJob', {
+                          target: {type: 'checkbox', checked: isChecked},
+                        })
+                      }
                     />
                     <label> Search all chunks</label>
                   </div>

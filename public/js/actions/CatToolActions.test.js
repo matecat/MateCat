@@ -11,7 +11,8 @@ jest.mock('../stores/CatToolStore', () => ({
   getKeysDomains: jest.fn(),
   getHaveKeysGlossary: jest.fn(),
   isClientConnected: jest.fn(),
-  jobMetadata: undefined,
+  getJobMetadata: jest.fn(),
+  setJobMetadata: jest.fn(),
 }))
 
 jest.mock('../stores/SegmentStore', () => ({
@@ -61,6 +62,7 @@ jest.mock('../constants/ModalKeys', () => ({
     COPY_SOURCE: 'CopySource',
     REVISION_FEEDBACK: 'RevisionFeedback',
     CONFIRM_MESSAGE: 'ConfirmMessage',
+    WARNING: 'Warning',
   },
   COPY_SOURCE_COOKIE: 'copySourceCookie',
 }))
@@ -135,7 +137,7 @@ describe('CatToolActions.processErrors', () => {
       'Alert',
       expect.objectContaining({
         text: 'This segment has been disabled by the project owner.<br />Refresh the page to update segment status.',
-        buttonText: 'Refresh page',
+        successText: 'Refresh page',
         successCallback: expect.any(Function),
       }),
       'Segment disabled',
@@ -365,10 +367,13 @@ describe('CatToolActions simple dispatch methods', () => {
     expect(ModalsActions.showModalComponent).toHaveBeenCalledWith(
       'RevisionFeedback',
       expect.objectContaining({feedback: 'great job', revisionNumber: 2}),
-      'Feedback submission',
+      'Leave your feedback',
+      {width: '560px'},
     )
 
     const props = ModalsActions.showModalComponent.mock.calls[0][1]
+    // A centred modal, not the overlay at the bottom left
+    expect(props.overlay).toBeUndefined()
     props.onCloseCallback()
     expect(CommonUtils.addInSessionStorage).toHaveBeenCalledWith(
       'feedback-modal',
@@ -441,6 +446,19 @@ describe('CatToolActions simple dispatch methods', () => {
     expect(AppDispatcher.dispatch).toHaveBeenCalledWith({
       actionType: 'SEGMENT_FILTER_ERROR',
     })
+  })
+})
+
+describe('CatToolActions.openFeedbackModal', () => {
+  test('opens the feedback modal so a click outside cannot close it', () => {
+    CatToolActions.openFeedbackModal(null, 1)
+
+    expect(ModalsActions.showModalComponent).toHaveBeenCalledWith(
+      'RevisionFeedback',
+      expect.objectContaining({revisionNumber: 1, closeOnOutsideClick: false}),
+      'Leave your feedback',
+      {width: '560px'},
+    )
   })
 })
 
@@ -560,29 +578,33 @@ describe('CatToolActions.getJobMetadata', () => {
   beforeEach(() => {
     global.config = {id_job: 2}
     jest.clearAllMocks()
-    CatToolStore.jobMetadata = undefined
+    CatToolStore.getJobMetadata.mockReturnValue(undefined)
   })
 
   test('fetches metadata when not already cached', async () => {
     getJobMetadata.mockResolvedValueOnce({title: 'meta'})
+    CatToolStore.setJobMetadata.mockImplementation((jobMetadata) => {
+      CatToolStore.getJobMetadata.mockReturnValue(jobMetadata)
+    })
 
     CatToolActions.getJobMetadata({idJob: 1, password: 'pwd'})
     await Promise.resolve()
 
     expect(getJobMetadata).toHaveBeenCalledWith(1, 'pwd')
+    expect(CatToolStore.setJobMetadata).toHaveBeenCalledWith({title: 'meta'})
     expect(AppDispatcher.dispatch).toHaveBeenCalledWith({
       actionType: 'GET_JOB_METADATA',
       jobMetadata: {title: 'meta'},
     })
-    expect(CatToolStore.jobMetadata).toEqual({title: 'meta'})
   })
 
   test('reuses cached metadata when already present', () => {
-    CatToolStore.jobMetadata = {title: 'cached'}
+    CatToolStore.getJobMetadata.mockReturnValue({title: 'cached'})
 
     CatToolActions.getJobMetadata({idJob: 1, password: 'pwd'})
 
     expect(getJobMetadata).not.toHaveBeenCalled()
+    expect(CatToolStore.setJobMetadata).not.toHaveBeenCalled()
     expect(AppDispatcher.dispatch).toHaveBeenCalledWith({
       actionType: 'GET_JOB_METADATA',
       jobMetadata: {title: 'cached'},
@@ -604,8 +626,11 @@ describe('CatToolActions.showLaraQuotaExceeded', () => {
     CatToolActions.showLaraQuotaExceeded()
 
     expect(ModalsActions.showModalComponent).toHaveBeenCalledWith(
-      'ConfirmMessage',
-      expect.objectContaining({successText: 'Upgrade your plan'}),
+      'Warning',
+      expect.objectContaining({
+        successText: 'Upgrade your plan',
+        cancelText: 'Dismiss',
+      }),
       'Lara Free Plan Limit Reached',
     )
     const props = ModalsActions.showModalComponent.mock.calls[0][1]
@@ -624,10 +649,15 @@ describe('CatToolActions.showLaraQuotaExceeded', () => {
     CatToolActions.showLaraQuotaExceeded()
 
     expect(ModalsActions.showModalComponent).toHaveBeenCalledWith(
-      'ConfirmMessage',
-      expect.objectContaining({successText: null, successCallback: null}),
+      'Warning',
+      expect.objectContaining({closeOnSuccess: true}),
       'Lara Free Plan Limit Reached',
     )
+    // Only the default "Got it": no upgrade action and no Dismiss next to it
+    const props = ModalsActions.showModalComponent.mock.calls[0][1]
+    expect(props.successText).toBeUndefined()
+    expect(props.successCallback).toBeUndefined()
+    expect(props.cancelText).toBeUndefined()
   })
 
   test('does not show modal again when already dismissed', () => {

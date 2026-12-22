@@ -6,12 +6,12 @@ namespace Matecat\Core\Features\Hook;
 
 use Matecat\TestHelpers\AbstractTest;
 use Model\ActivityLog\ActivityLogStruct;
-use Model\FeaturesBase\Hook\Event\Filter\AnalysisBeforeMTGetContributionEvent;
 use Model\FeaturesBase\Hook\Event\Filter\AppendFieldToAnalysisObjectEvent;
 use Model\FeaturesBase\Hook\Event\Filter\AppendInitialTemplateVarsEvent;
 use Model\FeaturesBase\Hook\Event\Filter\CharacterLengthCountEvent;
 use Model\FeaturesBase\Hook\Event\Filter\CheckTagMismatchEvent;
 use Model\FeaturesBase\Hook\Event\Filter\CheckTagPositionsEvent;
+use Model\FeaturesBase\Hook\Event\Filter\ContentSecurityPolicySourcesEvent;
 use Model\FeaturesBase\Hook\Event\Filter\CorrectTagErrorsEvent;
 use Model\FeaturesBase\Hook\Event\Filter\DecodeInstructionsEvent;
 use Model\FeaturesBase\Hook\Event\Filter\EncodeInstructionsEvent;
@@ -64,12 +64,12 @@ class FilterEventSubclassTest extends AbstractTest
     public static function hookNameProvider(): array
     {
         return [
-            'AnalysisBeforeMTGetContribution' => [AnalysisBeforeMTGetContributionEvent::class, 'analysisBeforeMTGetContribution'],
             'AppendFieldToAnalysisObject' => [AppendFieldToAnalysisObjectEvent::class, 'appendFieldToAnalysisObject'],
             'AppendInitialTemplateVars' => [AppendInitialTemplateVarsEvent::class, 'appendInitialTemplateVars'],
             'CharacterLengthCount' => [CharacterLengthCountEvent::class, 'characterLengthCount'],
             'CheckTagMismatch' => [CheckTagMismatchEvent::class, 'checkTagMismatch'],
             'CheckTagPositions' => [CheckTagPositionsEvent::class, 'checkTagPositions'],
+            'ContentSecurityPolicySources' => [ContentSecurityPolicySourcesEvent::class, 'contentSecurityPolicySources'],
             'CorrectTagErrors' => [CorrectTagErrorsEvent::class, 'correctTagErrors'],
             'DecodeInstructions' => [DecodeInstructionsEvent::class, 'decodeInstructions'],
             'EncodeInstructions' => [EncodeInstructionsEvent::class, 'encodeInstructions'],
@@ -371,22 +371,6 @@ class FilterEventSubclassTest extends AbstractTest
 
         $event->setParameters(['de' => 'it-IT']);
         self::assertSame(['de' => 'it-IT'], $event->getParameters());
-    }
-
-    #[Test]
-    public function analysisBeforeMTGetContributionEventGettersAndSetter(): void
-    {
-        $config = ['timeout' => 30];
-        $mtEngine = new \stdClass();
-        $queueElement = new \stdClass();
-        $event = new AnalysisBeforeMTGetContributionEvent($config, $mtEngine, $queueElement);
-
-        self::assertSame($config, $event->getConfig());
-        self::assertSame($mtEngine, $event->getMtEngine());
-        self::assertSame($queueElement, $event->getQueueElement());
-
-        $event->setConfig(['timeout' => 60]);
-        self::assertSame(['timeout' => 60], $event->getConfig());
     }
 
     #[Test]

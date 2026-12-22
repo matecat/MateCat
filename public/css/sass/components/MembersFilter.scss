@@ -145,7 +145,7 @@
   }
 
   .search-by-name {
-    padding: 0 10px !important;
+    padding: 0 2px !important;
 
     &:hover {
       background-color: unset !important;
@@ -155,8 +155,22 @@
       width: 100%;
 
       input {
-        border: unset;
-        box-shadow: none;
+        margin: 10px 0;
+
+        &::placeholder {
+          color: colors.$grey400;
+        }
+
+        &:hover,
+        &:focus,
+        &:active {
+          border-color: colors.$grey400;
+        }
+      }
+
+      svg {
+        top: 20px;
+        color: colors.$grey600;
       }
     }
   }

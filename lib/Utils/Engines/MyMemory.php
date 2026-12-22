@@ -91,6 +91,7 @@ class MyMemory extends AbstractEngine
         'get_mt' => 1,
         'id_user' => null,
         'mt_key' => null,
+        'mt_threshold' => null,
         'num_result' => 3,
         'mt_only' => false,
         'isConcordance' => false,
@@ -294,6 +295,12 @@ class MyMemory extends AbstractEngine
         (!empty($_config['isConcordance']) ? $parameters['conc'] = 'true' : null);
         (!empty($_config['isConcordance']) ? $parameters['extended'] = '1' : null);
         (!empty($_config['mt_only']) ? $parameters['mtonly'] = '1' : null);
+
+        // The project's MT application threshold, so MyMemory can decide whether to call the MT and where to rank it.
+        // The editor allows up to 101; MyMemory accepts 0-100.
+        if (!empty($parameters['mt']) && isset($_config['mt_threshold']) && is_numeric($_config['mt_threshold'])) {
+            $parameters['mt_threshold'] = max(0, min(100, (int)$_config['mt_threshold']));
+        }
 
         if (isset($_config['context_after']) || isset($_config['context_before'])) {
             $parameters['context_after'] = $_config['context_after'] ?? '';
@@ -502,8 +509,9 @@ class MyMemory extends AbstractEngine
       *
       * @param string $uuid
       *
-      * @return FileImportAndStatusResponse
+      * @return TMSAbstractResponse
       * @throws RuntimeException
+      * @throws Exception
       */
      public function entryStatus(string $uuid): TMSAbstractResponse
      {
@@ -513,7 +521,12 @@ class MyMemory extends AbstractEngine
             ]
         );
 
-        $this->call("entry_status_relative_url", ['uuid' => $uuid]);
+        $this->call("glossary_entry_status_relative_url", ['uuid' => $uuid]);
+
+        // call() leaves a plain array in $this->result when the engine record has no such url
+        if (!$this->result instanceof TMSAbstractResponse) {
+            throw new Exception("MyMemory entry status url is not configured");
+        }
 
         return $this->result;
     }
@@ -762,15 +775,19 @@ class MyMemory extends AbstractEngine
       * @param string $filePath
       * @param string $memoryKey
       * @param UserStruct $user * Not used
+      * @param bool $mtImport true asks MyMemory to also import the TMX into Lara with its own license.
+      *                       Example: `true` → `mt_import=true`.
       *
       * @return FileImportAndStatusResponse
       * @throws RuntimeException
       */
-     public function importMemory(string $filePath, string $memoryKey, UserStruct $user): FileImportAndStatusResponse
+     public function importMemory(string $filePath, string $memoryKey, UserStruct $user, bool $mtImport = false): FileImportAndStatusResponse
      {
         $postFields = [
-            'tmx' => $this->getCurlFile($filePath),
-            'key' => trim($memoryKey)
+            'tmx'       => $this->getCurlFile($filePath),
+            'key'       => trim($memoryKey),
+            // MyMemory expects the literal strings: a bool in multipart becomes "1" or "".
+            'mt_import' => $mtImport ? 'true' : 'false',
         ];
 
         $this->call("tmx_import_relative_url", $postFields, true);
@@ -872,8 +889,9 @@ class MyMemory extends AbstractEngine
 
         $this->call('api_key_check_auth_url', $postFields);
 
-        if (!$this->result->responseStatus == 200) {
-            $this->logger->debug("Error: The check for MyMemory private key correctness failed: " . $this->result['error']['message'] . " ErrNum: " . $this->result['error']['code']);
+        if ($this->result->responseStatus != 200) {
+            $error = is_array($this->result->responseData) ? ($this->result->responseData['error'] ?? []) : [];
+            $this->logger->debug("Error: The check for MyMemory private key correctness failed: " . ($error['message'] ?? '') . " ErrNum: " . ($error['code'] ?? ''));
             throw new Exception("Error: The private TM key you entered ($apiKey) appears to be invalid. Please check that the key is correct.", -2);
         }
 

@@ -36,6 +36,12 @@
   line-height: 1;
 }
 
+.status-dropdown-option {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+}
+
 .status-dot {
   display: inline-block;
   width: 0.875rem;
@@ -74,7 +80,27 @@
 }
 
 .matecat-modal-content .message-modal {
-  padding: 25px 0;
+  padding: 0 0 32px;
+
+  .modal-grid {
+    gap: 32px;
+  }
+
+  .modal-grid__body,
+  .modal-grid .matecat-modal-body,
+  .modal-grid__body p,
+  .modal-grid .matecat-modal-body p {
+    margin: 0;
+    min-height: unset;
+    font-size: variables.$font-size-small;
+    line-height: 20px;
+    color: colors.$modalSupportingText;
+  }
+
+  .buttons-container,
+  .modal-grid__footer {
+    gap: 8px;
+  }
 }
 
 .matecat-modal-content .modal-buttons {
@@ -129,4 +155,44 @@ body svg {
 
 .pull-right {
   float: right !important;
+}
+
+input[type='text'],
+input[type='number'],
+input[type='email'],
+input[type='password'] {
+  outline-offset: 0;
+  border: 1px solid colors.$grey200;
+  border-radius: variables.$border-radius-default;
+  padding: 8px 12px;
+
+  &::placeholder {
+    color: colors.$grey400;
+  }
+  &:not(:disabled) {
+    &:hover {
+      border: 1px solid colors.$grey400;
+    }
+    &:focus,
+    &:active {
+      border: 1px solid colors.$grey400;
+      outline: 1px solid colors.$grey400;
+    }
+  }
+  &:disabled {
+    background-color: colors.$grey75;
+    color: colors.$grey400;
+    cursor: not-allowed;
+  }
+}
+
+.download-alert-modal {
+  .modal-buttons {
+    justify-content: space-between;
+
+    > div {
+      display: flex;
+      gap: 16px;
+    }
+  }
 }

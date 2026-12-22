@@ -111,7 +111,7 @@ class TeamsProjectsV2ControllerTest extends AbstractTest
         $this->seedFile(self::BASE);
         $this->seedJob(self::BASE, $owner);
 
-        // getByName joins jobs on status_owner = 'active'; force the value.
+        // The search by name joins jobs on status_owner = 'active'; force the value.
         $this->seedConnection()->exec(
             "UPDATE jobs SET status_owner = 'active' WHERE id = " . $this->jobId(self::BASE)
         );
@@ -140,16 +140,16 @@ class TeamsProjectsV2ControllerTest extends AbstractTest
         $this->controller->params = $controllerParams ?? $params;
     }
 
-    // ─── get() ───
+    // ─── getByIdOrName(), numeric value: by id ───
 
     /**
      * @throws Throwable
      */
     #[Test]
-    public function get_returns_json_with_seeded_project_id(): void
+    public function getByIdOrName_returns_json_with_seeded_project_id(): void
     {
         $this->setRequestParams([
-            'id_project' => (string) $this->projectId(self::BASE),
+            'project' => (string) $this->projectId(self::BASE),
             'id_team' => (string) $this->teamId(self::BASE),
         ]);
 
@@ -162,39 +162,39 @@ class TeamsProjectsV2ControllerTest extends AbstractTest
                 return true;
             }));
 
-        $this->controller->get();
+        $this->controller->getByIdOrName();
     }
 
     /**
      * @throws Throwable
      */
     #[Test]
-    public function get_throws_not_found_for_nonexistent_project(): void
+    public function getByIdOrName_throws_not_found_for_nonexistent_project(): void
     {
         $this->setRequestParams([
-            'id_project' => '99999999',
+            'project' => '99999999',
             'id_team' => (string) $this->teamId(self::BASE),
         ]);
 
         $this->expectException(ApiNotFoundException::class);
 
-        $this->controller->get();
+        $this->controller->getByIdOrName();
     }
 
     /**
      * @throws Throwable
      */
     #[Test]
-    public function get_throws_not_found_when_team_does_not_match_project(): void
+    public function getByIdOrName_throws_not_found_when_team_does_not_match_project(): void
     {
         $this->setRequestParams([
-            'id_project' => (string) $this->projectId(self::BASE),
+            'project' => (string) $this->projectId(self::BASE),
             'id_team' => '7777777',
         ]);
 
         $this->expectException(ApiNotFoundException::class);
 
-        $this->controller->get();
+        $this->controller->getByIdOrName();
     }
 
     // ─── update() ───
@@ -253,16 +253,16 @@ class TeamsProjectsV2ControllerTest extends AbstractTest
         $this->controller->update();
     }
 
-    // ─── getByName() ───
+    // ─── getByIdOrName(), other value: by name ───
 
     /**
      * @throws Throwable
      */
     #[Test]
-    public function getByName_returns_projects_for_matching_name(): void
+    public function getByIdOrName_returns_projects_for_matching_name(): void
     {
         $this->setRequestParams([
-            'project_name' => 'CtrlTestProject_' . self::BASE,
+            'project' => 'CtrlTestProject_' . self::BASE,
         ]);
 
         $this->responseMock->expects($this->once())
@@ -275,22 +275,22 @@ class TeamsProjectsV2ControllerTest extends AbstractTest
                 return true;
             }));
 
-        $this->controller->getByName();
+        $this->controller->getByIdOrName();
     }
 
     /**
      * @throws Throwable
      */
     #[Test]
-    public function getByName_throws_not_found_when_no_project_matches(): void
+    public function getByIdOrName_throws_not_found_when_no_project_matches(): void
     {
         $this->setRequestParams([
-            'project_name' => 'NoSuchProjectName_' . self::BASE,
+            'project' => 'NoSuchProjectName_' . self::BASE,
         ]);
 
         $this->expectException(NotFoundException::class);
 
-        $this->controller->getByName();
+        $this->controller->getByIdOrName();
     }
 
     // ─── setTeam() ───
@@ -299,14 +299,14 @@ class TeamsProjectsV2ControllerTest extends AbstractTest
      * @throws Throwable
      */
     #[Test]
-    public function setTeam_assigns_team_used_by_getByName(): void
+    public function setTeam_assigns_team_used_by_getByIdOrName(): void
     {
         $team = new TeamStruct();
         $team->id = $this->teamId(self::BASE);
         $this->controller->setTeam($team);
 
         $this->setRequestParams([
-            'project_name' => 'CtrlTestProject_' . self::BASE,
+            'project' => 'CtrlTestProject_' . self::BASE,
         ]);
 
         $this->responseMock->expects($this->once())
@@ -316,6 +316,6 @@ class TeamsProjectsV2ControllerTest extends AbstractTest
                 return true;
             }));
 
-        $this->controller->getByName();
+        $this->controller->getByIdOrName();
     }
 }

@@ -10,7 +10,7 @@ import usePortal from '../hooks/usePortal'
 import Header from '../components/header/Header'
 import {Select} from '../components/common/Select'
 import ModalsActions from '../actions/ModalsActions'
-import AlertModal from '../components/modals/AlertModal'
+import WarningModal from '../components/modals/WarningModal'
 import {getTmKeysUser} from '../api/getTmKeysUser'
 import SettingsIcon from '../../img/icons/SettingsIcon'
 import IconWarning from '../../img/icons/IconWarning'
@@ -39,13 +39,13 @@ import ApplicationActions from '../actions/ApplicationActions'
 import useDeviceCompatibility from '../hooks/useDeviceCompatibility'
 import useProjectTemplates, {SCHEMA_KEYS} from '../hooks/useProjectTemplates'
 import {TemplateSelect} from '../components/settingsPanel/ProjectTemplate/TemplateSelect'
-import {getMMTKeys} from '../api/getMMTKeys'
 import {AlertDeleteResourceProjectTemplates} from '../components/modals/AlertDeleteResourceProjectTemplates'
 import {handleCreationStatus, omitTemplateOwner} from '../utils/newProjectUtils'
 import {getPretranslateParams} from '../utils/editorStatusLock'
 import {ApplicationWrapperContext} from '../components/common/ApplicationWrapper/ApplicationWrapperContext'
 import {mountPage} from './mountPage'
 import {HomePageSection} from '../components/createProject/HomePageSection'
+import {announceSettingsTab} from '../components/releaseAnnouncements/releaseAnnouncements'
 import UserActions from '../actions/UserActions'
 import {getDeepLGlosssaries} from '../api/getDeepLGlosssaries'
 import SocketListener from '../sse/SocketListener'
@@ -221,80 +221,6 @@ const NewProject = () => {
   const createProject = useRef()
   const idTeamPreset = useRef(parseInt(idTeamFromQueryString))
 
-  const checkMMTGlossariesWasCancelledIntoTemplates = useRef(
-    (() => {
-      let wasChecked = false
-
-      return ({engineId, projectTemplates}) => {
-        if (
-          !wasChecked &&
-          typeof engineId === 'number' &&
-          projectTemplates.length &&
-          projectTemplates.find(({isSelected}) => isSelected)?.mt.id ===
-            engineId
-        ) {
-          getMMTKeys({engineId}).then((data) => {
-            const projectTemplatesInvolved = projectTemplates.filter(
-              ({mt}) =>
-                mt.id === engineId &&
-                Array.isArray(mt.extra?.glossaries) &&
-                mt.extra.glossaries.some(
-                  (glossaryId) => !data.find(({id}) => glossaryId === id),
-                ),
-            )
-
-            if (projectTemplatesInvolved.length) {
-              const projectTemplatesUpdated = projectTemplatesInvolved.map(
-                (template) => {
-                  const filteredGlossaries =
-                    template.mt.extra.glossaries.filter((glossaryId) =>
-                      data.find(({id}) => id === glossaryId),
-                    )
-                  const {glossaries, ...prevExtra} = template.mt.extra // eslint-disable-line
-
-                  return {
-                    ...template,
-                    [SCHEMA_KEYS.mt]: {
-                      ...template.mt,
-                      extra: {
-                        ...prevExtra,
-                        ...(filteredGlossaries.length && {
-                          glossaries: filteredGlossaries,
-                        }),
-                      },
-                    },
-                  }
-                },
-              )
-
-              // Notify template to server without glossaries delete
-              CreateProjectActions.updateProjectTemplates({
-                templates: projectTemplatesUpdated,
-                modifiedPropsCurrentProjectTemplate: {
-                  tm: projectTemplatesUpdated.find(
-                    ({isTemporary}) => isTemporary,
-                  )?.tm,
-                },
-              })
-
-              ModalsActions.showModalComponent(
-                AlertDeleteResourceProjectTemplates,
-                {
-                  projectTemplatesInvolved,
-                  content:
-                    'A different user has deleted one or more of the MT glossaries used in the following project creation template(s):',
-                },
-                'MT glossary deletion',
-              )
-            }
-          })
-
-          wasChecked = true
-        }
-      }
-    })(),
-  )
-
   const checkDeepLGlossaryWasCancelledIntoTemplates = useRef(
     (() => {
       let wasChecked = false
@@ -393,11 +319,11 @@ const NewProject = () => {
   const swapLanguages = () => {
     if (targetLangs.length > 1) {
       ModalsActions.showModalComponent(
-        AlertModal,
+        WarningModal,
         {
-          text: 'Cannot swap languages when multiple target languages are selected!',
+          text: "You can't swap source and target when more than one target language is selected.",
         },
-        'Warning',
+        "Can't swap languages",
       )
     } else {
       prevSourceLang.current = sourceLang
@@ -527,8 +453,7 @@ const NewProject = () => {
       ),
     )
 
-    const {mmt_glossaries, lara_glossaries, deepl_id_glossary, ...mtExtra} =
-      mt?.extra ?? {}
+    const {lara_glossaries, deepl_id_glossary, ...mtExtra} = mt?.extra ?? {}
 
     // update store recently used target languages
     setRecentlyUsedLanguages(targetLangs)
@@ -558,9 +483,6 @@ const NewProject = () => {
       get_public_matches: getPublicMatches,
       public_tm_penalty: publicTmPenalty,
       ...mtExtra,
-      ...(mmt_glossaries?.length && {
-        mmt_glossaries: JSON.stringify(mmt_glossaries),
-      }),
       ...(deepl_id_glossary && {
         deepl_id_glossary,
       }),
@@ -896,10 +818,6 @@ const NewProject = () => {
 
   const isLoadingTemplates = !projectTemplates.length
 
-  checkMMTGlossariesWasCancelledIntoTemplates.current({
-    engineId: mtEngines?.find(({engine_type}) => engine_type === 'MMT')?.id,
-    projectTemplates,
-  })
   checkDeepLGlossaryWasCancelledIntoTemplates.current({
     engineId: mtEngines?.find(({engine_type}) => engine_type === 'DeepL')?.id,
     projectTemplates,
@@ -974,11 +892,11 @@ const NewProject = () => {
               <TemplateSelect
                 {...{
                   label: 'Project template',
-                  maxHeightDroplist: SELECT_HEIGHT,
                   projectTemplates,
                   setProjectTemplates,
                   currentProjectTemplate,
                   subtemplatesNotSaved,
+                  dropdownClassName: 'new-project-form-select-portal',
                 }}
               />
             </div>
@@ -988,6 +906,8 @@ const NewProject = () => {
                 label="Team"
                 id="project-team"
                 name={'project-team'}
+                dropdownClassName="new-project-form-select-portal"
+                isPortalDropdown={true}
                 maxHeightDroplist={SELECT_HEIGHT}
                 showSearchBar={true}
                 options={
@@ -1033,6 +953,8 @@ const NewProject = () => {
                 label="Subject"
                 id="project-subject"
                 name={'project-subject'}
+                dropdownClassName="new-project-form-select-portal"
+                isPortalDropdown={true}
                 maxHeightDroplist={SELECT_HEIGHT}
                 showSearchBar={true}
                 options={subjectsArray}
@@ -1086,7 +1008,7 @@ const NewProject = () => {
                     SupportedFilesModal,
                     {supportedFiles: supportedFiles},
                     'Supported file formats',
-                    {width: '80%', maxWidth: '1400px'},
+                    {width: '90%', maxWidth: '720px'},
                   )
                 }}
               >
@@ -1168,6 +1090,7 @@ const NewProject = () => {
         <SettingsPanel
           {...{
             onClose: closeSettings,
+            onTabOpened: announceSettingsTab,
             isOpened: openSettings.isOpen,
             tabOpen: openSettings.tab,
             user: userInfo,

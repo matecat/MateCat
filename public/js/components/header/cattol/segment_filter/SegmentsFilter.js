@@ -28,6 +28,9 @@ const MORE_FILTERS = [
   {value: 'todo', label: 'To do'},
 ]
 
+// Issues are only flagged in revision, so this filter is offered on the R1/R2 pages alone
+const REVISION_MORE_FILTERS = [{value: 'with_issues', label: 'With issues'}]
+
 const DEFAULT_STATE = {
   selectedStatus: undefined,
   samplingType: undefined,
@@ -206,17 +209,17 @@ const SegmentsFilter = ({active}) => {
   const handleFilterSelectChanged = useCallback(
     (value) => {
       let revNum = null
-      if (value === 'APPROVED-2') {
+      if (value === SEGMENTS_STATUS.APPROVED2) {
         revNum = 2
         value = SEGMENTS_STATUS.APPROVED2
       }
 
       const isTodoConflict =
         (!config.isReview &&
-          value === 'TRANSLATED' &&
+          value === SEGMENTS_STATUS.TRANSLATED &&
           stateRef.current.samplingType === 'todo') ||
         (config.isReview &&
-          value === 'APPROVED' &&
+          value === SEGMENTS_STATUS.APPROVED &&
           stateRef.current.samplingType === 'todo')
 
       if (isTodoConflict) {
@@ -234,10 +237,10 @@ const SegmentsFilter = ({active}) => {
     (value) => {
       const isTodoConflict =
         (!config.isReview &&
-          stateRef.current.selectedStatus === 'TRANSLATED' &&
+          stateRef.current.selectedStatus === SEGMENTS_STATUS.TRANSLATED &&
           value === 'todo') ||
         (config.isReview &&
-          stateRef.current.selectedStatus === 'APPROVED' &&
+          stateRef.current.selectedStatus === SEGMENTS_STATUS.APPROVED &&
           value === 'todo')
 
       if (isTodoConflict) {
@@ -305,8 +308,12 @@ const SegmentsFilter = ({active}) => {
   const statusOptions = config.searchable_statuses.map((item) => ({
     name: (
       <>
-        <div className={'status-dot ' + item.label.toLowerCase() + '-color'} />
-        {item.label}
+        <span className="status-dropdown-option">
+          <span
+            className={'status-dot ' + item.label.toLowerCase() + '-color'}
+          />
+          {item.label}
+        </span>
       </>
     ),
     id: item.value,
@@ -316,15 +323,20 @@ const SegmentsFilter = ({active}) => {
     statusOptions.push({
       name: (
         <>
-          <div className={'status-dot approved-2ndpass-color'} />
-          APPROVED 2
+          <span className="status-dropdown-option">
+            <span className={'status-dot approved-2ndpass-color'} />
+            APPROVED 2
+          </span>
         </>
       ),
-      id: 'APPROVED-2',
+      id: SEGMENTS_STATUS.APPROVED2,
     })
   }
 
-  const moreOptions = MORE_FILTERS.map((item) => ({
+  const moreOptions = [
+    ...MORE_FILTERS,
+    ...(config.isReview ? REVISION_MORE_FILTERS : []),
+  ].map((item) => ({
     name: item.label,
     id: item.value,
   }))
@@ -346,6 +358,7 @@ const SegmentsFilter = ({active}) => {
             <div className="filter-dropdown">
               <Select
                 className={'filter-status ' + statusFilterClass}
+                isPortalDropdown={true}
                 options={statusOptions}
                 onSelect={(value) => handleFilterSelectChanged(value.id)}
                 activeOption={
@@ -356,12 +369,13 @@ const SegmentsFilter = ({active}) => {
                 checkSpaceToReverse={false}
                 showResetButton={true}
                 resetFunction={() => handleFilterSelectChanged()}
-                maxHeightDroplist={200}
               />
             </div>
             <div className="filter-dropdown">
               <Select
                 className={'filter-activities ' + filterClassEnabled}
+                dropdownClassName="segment-filter-other-select-portal"
+                isPortalDropdown={true}
                 options={moreOptions}
                 onSelect={(value) => handleMoreFilterSelectChanged(value.id)}
                 activeOption={
@@ -372,7 +386,6 @@ const SegmentsFilter = ({active}) => {
                 checkSpaceToReverse={false}
                 showResetButton={true}
                 resetFunction={() => handleMoreFilterSelectChanged()}
-                maxHeightDroplist={400}
                 enabled={!dataSampleEnabled}
               />
             </div>
@@ -410,13 +423,14 @@ const SegmentsFilter = ({active}) => {
                     </button>
                   </div>
                 )}
-                {filteredCount > 0 && samplingType === 'ice' && (
-                  <div className="select-all-filter">
-                    <button onClick={handleUnlockAll}>
-                      Unlock all filtered segments
-                    </button>
-                  </div>
-                )}
+                {filteredCount > 0 &&
+                  (samplingType === 'ice' || samplingType === 'locked') && (
+                    <div className="select-all-filter">
+                      <button onClick={handleUnlockAll}>
+                        Unlock all filtered segments
+                      </button>
+                    </div>
+                  )}
               </div>
             )}
           </div>

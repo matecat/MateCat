@@ -12,7 +12,7 @@ import {REVISE_STEP_NUMBER, SEGMENTS_STATUS} from '../../constants/Constants'
 import {
   decodePlaceholdersToPlainText,
   removeTagsFromText,
-} from './utils/DraftMatecatUtils/tagUtils'
+} from '../../utils/segmentText/tagUtils'
 import SegmentActions from '../../actions/SegmentActions'
 import UserStore from '../../stores/UserStore'
 import {isMacOS} from '../../utils/Utils'
@@ -336,6 +336,7 @@ export const SegmentButton = ({segment, disabled, isReview}) => {
       <Button
         type={BUTTON_TYPE.PRIMARY}
         size={BUTTON_SIZE.SMALL}
+        disabled={disabled}
         onClick={(e) => clickOnTranslatedButton(e, false)}
         tooltip={`${isMac ? 'CMD' : 'CTRL'}+ENTER`}
       >
@@ -353,6 +354,7 @@ export const SegmentButton = ({segment, disabled, isReview}) => {
       <Button
         type={type}
         size={BUTTON_SIZE.SMALL}
+        disabled={disabled}
         onClick={(event) => clickOnApprovedButton(event, false)}
         tooltip={`${isMac ? 'CMD' : 'CTRL'}+ENTER`}
       >

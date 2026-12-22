@@ -1,16 +1,15 @@
 import React, {useCallback, useRef, useState} from 'react'
 import Cookies from 'js-cookie'
-import DatePicker from 'react-datepicker'
 import {GMTSelect} from './GMTSelect'
 import CommonUtils from '../../utils/commonUtils'
 import {addJobTranslator} from '../../api/addJobTranslator'
 import ModalsActions from '../../actions/ModalsActions'
 import CatToolActions from '../../actions/CatToolActions'
 import ManageActions from '../../actions/ManageActions'
-import 'react-datepicker/dist/react-datepicker.css'
 import {Select} from '../common/Select'
-import {Button, BUTTON_SIZE, BUTTON_TYPE} from '../common/Button/Button'
+import {Button, BUTTON_TYPE} from '../common/Button/Button'
 import {timeOptions} from './outsourceConstants'
+import {DatePicker} from '../common/DatePicker/DatePicker'
 const AssignToTranslator = ({job, project, closeOutsource}) => {
   const getInitialTime = () => {
     if (job.get('translator')) {
@@ -317,6 +316,8 @@ const AssignToTranslator = ({job, project, closeOutsource}) => {
               <div className="field translator-time">
                 <Select
                   label="Time"
+                  isPortalDropdown={true}
+                  maxHeightDroplist={200}
                   onSelect={({id}) => {
                     setTime(id)
                     checkSendToTranslatorButton()
@@ -337,7 +338,6 @@ const AssignToTranslator = ({job, project, closeOutsource}) => {
               <div className="field send-job-box">
                 <Button
                   type={BUTTON_TYPE.PRIMARY}
-                  size={BUTTON_SIZE.SMALL}
                   onClick={shareJob}
                   disabled={isSendDisabled}
                 >

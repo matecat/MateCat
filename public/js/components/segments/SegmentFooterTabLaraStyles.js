@@ -5,12 +5,12 @@ import SegmentConstants from '../../constants/SegmentConstants'
 import {
   decodePlaceholdersToPlainText,
   encodePlaceholdersToTags,
-} from './utils/DraftMatecatUtils/tagUtils'
+} from '../../utils/segmentText/tagUtils'
 import CatToolStore from '../../stores/CatToolStore'
 import {laraTranslate} from '../../api/laraTranslate'
 import {laraAuthJob} from '../../api/laraAuth'
 import SegmentUtils from '../../utils/segmentUtils'
-import DraftMatecatUtils from './utils/DraftMatecatUtils'
+import SegmentView from '../segmentView/SegmentView'
 import SegmentActions from '../../actions/SegmentActions'
 import {Button, BUTTON_MODE} from '../common/Button/Button'
 import SwitchHorizontal from '../../../img/icons/SwitchHorizontal'
@@ -46,10 +46,6 @@ export const SegmentFooterTabLaraStyles = ({
         setTranslationStyles(
           translations.map((value, index) => {
             return {
-              translation: DraftMatecatUtils.transformTagsToHtml(
-                value,
-                config.isTargetRTL,
-              ),
               translationOriginal: value,
               style: styles[index],
             }
@@ -61,7 +57,7 @@ export const SegmentFooterTabLaraStyles = ({
         SegmentUtils.getSegmentContext(sid)
 
       const jobMetadata = CatToolStore.getJobMetadata()
-      const glossaries = jobMetadata?.project?.mt_extra?.lara_glossaries || []
+      const glossaries = jobMetadata?.mt_extra?.lara_glossaries || []
       const decodedSource = decodePlaceholdersToPlainText(
         currentSegment.segment,
       )
@@ -149,30 +145,10 @@ export const SegmentFooterTabLaraStyles = ({
       contextListAfter,
       laraStyle: style.id,
       reasoning: false,
+    }).catch((errors) => {
+      CatToolActions.processErrors(errors, 'getContribution')
+      TranslationMatches.renderContributionErrors(errors, segment.sid)
     })
-      .then(() => {
-        // Remove from waiting list
-        if (
-          TranslationMatches.segmentsWaitingForContributions.indexOf(
-            segment.sid,
-          ) > -1
-        ) {
-          TranslationMatches.segmentsWaitingForContributions.splice(
-            TranslationMatches.segmentsWaitingForContributions.indexOf(
-              segment.sid,
-            ),
-            1,
-          )
-        }
-      })
-      .catch((errors) => {
-        CatToolActions.processErrors(errors, 'getContribution')
-        TranslationMatches.renderContributionErrors(errors, segment.sid)
-      })
-  }
-
-  const allowHTML = (string) => {
-    return {__html: string}
   }
 
   return (
@@ -186,7 +162,7 @@ export const SegmentFooterTabLaraStyles = ({
           <div className="content">
             <div className="ai-feature-options">
               {translationStyles.map(
-                ({style, translation, translationOriginal}) => (
+                ({style, translationOriginal}) => (
                   <div key={style.id}>
                     <div>
                       <h4>
@@ -199,7 +175,11 @@ export const SegmentFooterTabLaraStyles = ({
                           ''
                         )}
                       </h4>
-                      <p dangerouslySetInnerHTML={allowHTML(translation)}></p>
+                      <SegmentView
+                        as="p"
+                        segment={translationOriginal}
+                        isRtl={!!config.isTargetRTL}
+                      />
                     </div>
                     <Button
                       className="ai-feature-button"

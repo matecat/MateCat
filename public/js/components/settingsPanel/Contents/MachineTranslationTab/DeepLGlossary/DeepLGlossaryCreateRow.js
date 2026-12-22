@@ -14,6 +14,7 @@ import {
   BUTTON_TYPE,
 } from '../../../../common/Button/Button'
 import IconClose from '../../../../../../img/icons/IconClose'
+import {Radio, RADIO_SIZE} from '../../../../common/Radio/Radio'
 
 export const DeepLGlossaryCreateRow = ({engineId, row, setRows}) => {
   const {portalTarget} = useContext(SettingsPanelContext)
@@ -25,8 +26,8 @@ export const DeepLGlossaryCreateRow = ({engineId, row, setRows}) => {
 
   const ref = useRef()
 
-  const onChangeIsActive = (e) => {
-    setIsActive(e.currentTarget.checked)
+  const onChangeIsActive = (checked) => {
+    setIsActive(checked)
   }
 
   const onChangeName = (e) => {
@@ -74,7 +75,6 @@ export const DeepLGlossaryCreateRow = ({engineId, row, setRows}) => {
         type: 'error',
         text: !name ? 'Name mandatory' : 'File mandatory',
         position: 'br',
-        allowHtml: true,
         timer: 5000,
       })
       return false
@@ -95,7 +95,6 @@ export const DeepLGlossaryCreateRow = ({engineId, row, setRows}) => {
       type: 'success',
       text: 'Glossary created successfully',
       position: 'br',
-      allowHtml: true,
       timer: 5000,
     })
     setIsWaitingResult(false)
@@ -106,7 +105,6 @@ export const DeepLGlossaryCreateRow = ({engineId, row, setRows}) => {
       type: 'error',
       text: 'Error creating glossary',
       position: 'br',
-      allowHtml: true,
       timer: 5000,
     })
     setIsWaitingResult(false)
@@ -129,10 +127,11 @@ export const DeepLGlossaryCreateRow = ({engineId, row, setRows}) => {
           isWaitingResult ? ' row-content-create-glossary-waiting' : ''
         }`}
       >
-        <input
+        <Radio
+          name="deeplGlossaryNone"
+          size={RADIO_SIZE.SMALL}
           checked={isActive}
           onChange={onChangeIsActive}
-          type="radio"
           title=""
           disabled
         />
@@ -143,6 +142,7 @@ export const DeepLGlossaryCreateRow = ({engineId, row, setRows}) => {
         }`}
       >
         <input
+          type="text"
           className={inputNameClasses}
           placeholder="Please insert a name for the glossary"
           value={name}

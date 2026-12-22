@@ -10,6 +10,8 @@ namespace Model\QualityReport;
 
 use DivisionByZeroError;
 use Exception;
+use Matecat\ICU\MessagePatternComparator;
+use Matecat\ICU\MessagePatternValidator;
 use Matecat\SubFiltering\MateCatFilter;
 use Model\Analysis\Constants\InternalMatchesConstants;
 use Model\DataAccess\AbstractDaoObjectStruct;
@@ -61,6 +63,12 @@ class QualityReportSegmentStruct extends AbstractDaoObjectStruct implements IDao
     public ?string $suggestion_source;
 
     public ?string $suggestion;
+
+    /** JSON list of the suggestions offered when the translation was saved */
+    public ?string $suggestions_array = null;
+
+    /** 1-based index of the suggestion the translator picked; 0 or null when none was */
+    public ?int $suggestion_position = null;
 
     public ?int $edit_distance;
 
@@ -141,6 +149,33 @@ class QualityReportSegmentStruct extends AbstractDaoObjectStruct implements IDao
     }
 
     /**
+     * Whether the suggestion the translation started from was an in-context (101%) match.
+     *
+     * `match_type` is set by the analysis, and `suggestion_match` stores an ICE as 100 like the
+     * analysis does: neither tells what the translator picked in the editor. When they picked a
+     * suggestion, its ICE flag survives only in the saved suggestions list, at the 1-based
+     * `suggestion_position` (0 or null means none was picked). Without a pick, the analysis
+     * match type is the answer.
+     */
+    public function isSuggestionICE(): bool
+    {
+        if ($this->suggestion_source === InternalMatchesConstants::MT) {
+            return false;
+        }
+
+        if (!empty($this->suggestion_position) && !empty($this->suggestions_array)) {
+            $suggestions = json_decode($this->suggestions_array, true);
+            $chosen = is_array($suggestions) ? ($suggestions[$this->suggestion_position - 1] ?? null) : null;
+
+            if (is_array($chosen)) {
+                return !empty($chosen['ICE']);
+            }
+        }
+
+        return $this->isICE();
+    }
+
+    /**
      * @return float
      */
     public function getPEE(): float
@@ -174,11 +209,14 @@ class QualityReportSegmentStruct extends AbstractDaoObjectStruct implements IDao
     }
 
     /**
+     * @param bool $sourceContainsIcu Whether ICU is enabled for the project and the source parses as ICU.
+     *                                The Filter must have been built with the same flag.
+     *
      * @return array<string, mixed>
      * @throws Exception
      * @throws \TypeError
      */
-    public function getLocalWarning(FeatureSet $featureSet, JobStruct $chunk, MateCatFilter $Filter): array
+    public function getLocalWarning(FeatureSet $featureSet, JobStruct $chunk, MateCatFilter $Filter, bool $sourceContainsIcu = false): array
     {
         // When the query for segments is performed, a condition is added to get NULL instead of the translation when the status is NEW
         // so that the local warning check is not displayed/needed
@@ -189,7 +227,17 @@ class QualityReportSegmentStruct extends AbstractDaoObjectStruct implements IDao
         $src_content = $Filter->fromLayer0ToLayer2($this->segment);
         $trg_content = $Filter->fromLayer0ToLayer2($this->translation);
 
-        $QA = new QA($src_content, $trg_content);
+        // An ICU segment is checked for plural-form consistency only, as the editor does in
+        // GetWarningController: the tag checks would report the ICU arguments as mismatched tags.
+        $QA = new QA(
+            $src_content,
+            $trg_content,
+            $sourceContainsIcu ? MessagePatternComparator::fromValidators(
+                new MessagePatternValidator($chunk->source, $this->segment),
+                new MessagePatternValidator($chunk->target, $this->translation)
+            ) : null,
+            $sourceContainsIcu
+        );
         $QA->setSourceSegLang($chunk->source);
         $QA->setTargetSegLang($chunk->target);
         $QA->setChunk($chunk);

@@ -19,7 +19,7 @@ import {createProjectTemplate} from '../../../api/createProjectTemplate'
 import CatToolActions from '../../../actions/CatToolActions'
 import {isEqual} from 'lodash'
 import ModalsActions from '../../../actions/ModalsActions'
-import {ConfirmDeleteResourceProjectTemplates} from '../../modals/ConfirmDeleteResourceProjectTemplates'
+import {ConfirmIdenticalSettingsProjectTemplates} from '../../modals/ConfirmIdenticalSettingsProjectTemplates'
 
 import {TEMPLATE_MODIFIERS} from './ProjectTemplateConstants'
 
@@ -108,17 +108,14 @@ export const ProjectTemplate = () => {
   ) =>
     new Promise((resolve, reject) => {
       ModalsActions.showModalComponent(
-        ConfirmDeleteResourceProjectTemplates,
+        ConfirmIdenticalSettingsProjectTemplates,
         {
           projectTemplatesInvolved,
           successCallback: () => resolve(),
           cancelCallback: () => reject(),
-          content:
-            'The template you are trying to save has identical settings to the following template:',
-          footerContent:
-            'Please confirm that you want to save a template with the same settings as an existing template',
+          content: "The template you're saving has the same settings as:",
         },
-        'Template',
+        'Identical template found',
       )
     })
 

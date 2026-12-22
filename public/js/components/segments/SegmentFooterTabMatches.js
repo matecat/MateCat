@@ -6,15 +6,19 @@ import $ from 'jquery'
 import SegmentConstants from '../../constants/SegmentConstants'
 import SegmentStore from '../../stores/SegmentStore'
 import TranslationMatches from './utils/translationMatches'
-import TextUtils from '../../utils/textUtils'
 import SegmentActions from '../../actions/SegmentActions'
 import CatToolStore from '../../stores/CatToolStore'
 import CatToolConstants from '../../constants/CatToolConstants'
 import matchInfo from './matchInfo'
 import {SegmentContext} from './SegmentContext'
 import {SegmentFooterTabError} from './SegmentFooterTabError'
-import DraftMatecatUtils from './utils/DraftMatecatUtils'
-import {Button, BUTTON_SIZE, BUTTON_TYPE} from '../common/Button/Button'
+import SegmentView from '../segmentView/SegmentView'
+import {
+  Button,
+  BUTTON_MODE,
+  BUTTON_SIZE,
+  BUTTON_TYPE,
+} from '../common/Button/Button'
 import Trash from '../../../img/icons/Trash'
 import {NUM_CONTRIBUTION_RESULTS} from '../../constants/Constants'
 import Tooltip from '../common/Tooltip'
@@ -65,35 +69,16 @@ const SegmentFooterTabMatches = ({segment, code, active_class, tab_class}) => {
       item.percentText = TranslationMatches.getPercentTextForMatch(this)
       item.percentClass = TranslationMatches.getPercentageClass(this)
       item.penalty = this.penalty
+      item.isMT = this.match === 'MT' || this.match === 'ICE_MT'
 
-      // Attention Bug: We are mixing the view mode and the raw data mode.
-      // before doing a enhanced  view you will need to add a data-original tag
-      //
-      item.suggestionDecodedHtml = DraftMatecatUtils.transformTagsToHtml(
-        this.segment,
-        config.isSourceRTL,
-      )
-
-      item.translationDecodedHtml = DraftMatecatUtils.transformTagsToHtml(
-        this.translation,
-        config.isTargetRTL,
-      )
       item.translation = this.translation
-
-      item.sourceDiff = item.suggestionDecodedHtml
       item.memoryKey = this.memory_key
-      if (
+      // Close matches show the source as a diff from the match source to the
+      // segment source.
+      item.diffSource =
         this.match !== 'MT' &&
         parseInt(this.match) > 70 &&
         parseInt(this.match) < 100
-      ) {
-        item.sourceDiff = TextUtils.getDiffHtml(this.segment, segment.segment)
-
-        item.sourceDiff = DraftMatecatUtils.transformTagsToHtml(
-          item.sourceDiff,
-          config.isSourceRTL,
-        )
-      }
 
       if (!isUndefined(this.tm_properties)) {
         item.tm_properties = this.tm_properties
@@ -142,8 +127,17 @@ const SegmentFooterTabMatches = ({segment, code, active_class, tab_class}) => {
     )
   }
 
+  const tooltipRefs = useRef(new Map())
+  const getToolipRef = (id) => {
+    if (!tooltipRefs.current.get(id)) {
+      const ref = createRef()
+      tooltipRefs.current.set(id, ref)
+    }
+
+    return tooltipRefs.current.get(id)
+  }
+
   const getMatchInfo = (match) => {
-    const penaltyPercRef = createRef()
     return (
       <ul className="graysmall-details">
         <li className="graydesc graydesc-sourcekey">
@@ -154,27 +148,32 @@ const SegmentFooterTabMatches = ({segment, code, active_class, tab_class}) => {
           </span>
         </li>
         <li>{match.suggestion_info}</li>
-        {(match.target !== config.target_code ||
-          match.source !== config.source_code) && (
-          <Tooltip
-            content={
-              <div
-                style={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                }}
+        {/* The language variant penalty applies to TM matches only, never to MT. */}
+        {!match.isMT &&
+          (match.target !== config.target_code ||
+            match.source !== config.source_code) && (
+            <Tooltip
+              content={
+                <div
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                  }}
+                >
+                  <span>
+                    Different language pair than the job (1% penalty applied)
+                  </span>
+                </div>
+              }
+            >
+              <li
+                ref={getToolipRef(match.id)}
+                className={`percent per-yellow-variant`}
               >
-                <span>
-                  Different language pair than the job (1% penalty applied)
-                </span>
-              </div>
-            }
-          >
-            <li className={`percent per-yellow-variant`}>
-              {match.source} {'>'} {match.target} (-1%)
-            </li>
-          </Tooltip>
-        )}
+                {match.source} {'>'} {match.target} (-1%)
+              </li>
+            </Tooltip>
+          )}
         <li className={'percent ' + match.percentClass}>{match.percentText}</li>
 
         {match.penalty > 0 && (
@@ -195,7 +194,7 @@ const SegmentFooterTabMatches = ({segment, code, active_class, tab_class}) => {
             }
           >
             <li
-              ref={penaltyPercRef}
+              ref={getToolipRef(match.id)}
               className={`percent ${match.percentClass} per-red-outline`}
             >
               -{Math.round(match.penalty * 100)}%
@@ -258,6 +257,8 @@ const SegmentFooterTabMatches = ({segment, code, active_class, tab_class}) => {
   }, [segment.unlocked])
 
   const copyText = async (e) => {
+    // A SegmentView in here already wrote its own copy (see SegmentView)
+    if (e.defaultPrevented) return
     const internalClipboard = document.getSelection()
     if (internalClipboard) {
       e.preventDefault()
@@ -272,10 +273,6 @@ const SegmentFooterTabMatches = ({segment, code, active_class, tab_class}) => {
         // The browser or OS denied clipboard permission — nothing more we can do here.
       }
     }
-  }
-
-  const allowHTML = (string) => {
-    return {__html: string}
   }
 
   const toggleExtendend = () =>
@@ -309,7 +306,7 @@ const SegmentFooterTabMatches = ({segment, code, active_class, tab_class}) => {
             id={segment.sid + '-tm-' + match.id + '-delete'}
             className="trash"
             title="delete this row"
-            type={BUTTON_TYPE.ICON}
+            mode={BUTTON_MODE.GHOST}
             size={BUTTON_SIZE.ICON_XSMALL}
             onClick={() => deleteSuggestion(match, index)}
           >
@@ -326,11 +323,13 @@ const SegmentFooterTabMatches = ({segment, code, active_class, tab_class}) => {
           onDoubleClick={() => suggestionDblClick(match, index + 1)}
         >
           <li className="sugg-source">
-            <span
+            <SegmentView
               id={segment.sid + '-tm-' + match.id + '-source'}
               className="suggestion_source"
-              dangerouslySetInnerHTML={allowHTML(match.sourceDiff)}
-            ></span>
+              segment={match.diffSource ? segment.segment : match.segment}
+              compareTo={match.diffSource ? match.segment : undefined}
+              isRtl={!!config.isSourceRTL}
+            />
           </li>
           <li className="b sugg-target">
             {/* Only the first three matches have a shortcut bound to them:
@@ -341,11 +340,12 @@ const SegmentFooterTabMatches = ({segment, code, active_class, tab_class}) => {
                 {SUGGESTION_SHORTCUT_LABEL + (index + 1)}
               </span>
             )}
-            <span
+            <SegmentView
               id={segment.sid + '-tm-' + match.id + '-translation'}
               className="translation"
-              dangerouslySetInnerHTML={allowHTML(match.translationDecodedHtml)}
-            ></span>
+              segment={match.translation}
+              isRtl={!!config.isTargetRTL}
+            />
             {trashIcon}
           </li>
           {getMatchInfo(match)}

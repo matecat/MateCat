@@ -32,17 +32,25 @@ export const ActionMenu = ({
     Shortcuts.cattol.events.openShortcutsModal.keystrokes[
       Shortcuts.shortCutsKeyType
     ],
-    (e) => openShortcutsModal(e),
+    (event) => {
+      // Ctrl+H would otherwise open the browser history
+      event.preventDefault()
+      event.stopPropagation()
+      openShortcutsModal()
+    },
     {enableOnContentEditable: true, enableOnFormTags: true},
   )
   const [isExportCsvDisabled, setIsExportCsvDisabled] = useState(false)
   const [isExportJsonDisabled, setIsExportJsonDisabled] = useState(false)
   const [isExportXMLDisabled, setIsExportXMLDisabled] = useState(false)
 
-  const openShortcutsModal = (event) => {
-    event.preventDefault()
-    event.stopPropagation()
-    ModalsActions.showModalComponent(ShortCutsModal, {}, 'Shortcuts')
+  // Not default-prevented from the menu: that keeps the Radix menu open behind
+  // the modal, blocking the wheel until the first click outside it
+  const openShortcutsModal = () => {
+    ModalsActions.showModalComponent(ShortCutsModal, {}, 'Shortcuts', {
+      width: '90%',
+      maxWidth: '720px',
+    })
   }
 
   const getQualityReportMenu = () => {
@@ -185,7 +193,7 @@ export const ActionMenu = ({
             <span title="Shortcuts">Shortcuts</span>
           </>
         ),
-        onClick: openShortcutsModal,
+        onClick: () => openShortcutsModal(),
       },
     ]
   }
@@ -268,6 +276,7 @@ export const ActionMenu = ({
       toggleButtonProps={{
         children: <Icon3Dots />,
         size: BUTTON_SIZE.ICON_STANDARD,
+        'data-onboarding': cattoolMenu ? 'cattool-actions-menu' : undefined,
       }}
       items={
         cattoolMenu ? getCattoolMenu() : qrMenu ? getQualityReportMenu() : null

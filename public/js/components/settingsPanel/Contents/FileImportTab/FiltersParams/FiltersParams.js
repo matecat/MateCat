@@ -1,14 +1,8 @@
-import React, {
-  
-  useContext,
-  useEffect,
-  useRef,
-  useState,
-} from 'react'
+import React, {useContext, useEffect, useRef, useState} from 'react'
 import {SettingsPanelContext} from '../../../SettingsPanelContext'
 import CatToolActions from '../../../../../actions/CatToolActions'
 import ModalsActions from '../../../../../actions/ModalsActions'
-import {ConfirmDeleteResourceProjectTemplates} from '../../../../modals/ConfirmDeleteResourceProjectTemplates'
+import {ConfirmIdenticalSettingsProjectTemplates} from '../../../../modals/ConfirmIdenticalSettingsProjectTemplates'
 import {SubTemplates} from '../../SubTemplates'
 import {SCHEMA_KEYS} from '../../../../../hooks/useProjectTemplates'
 import {createFiltersParamsTemplate} from '../../../../../api/createFiltersParamsTemplate/createFiltersParamsTemplate'
@@ -27,6 +21,7 @@ export const FILTERS_PARAMS_SCHEMA_KEYS = {
   msExcel: 'ms_excel',
   msPowerpoint: 'ms_powerpoint',
   dita: 'dita',
+  markdown: 'markdown',
   createdAt: 'created_at',
   modifiedAt: 'modified_at',
 }
@@ -98,17 +93,15 @@ export const FiltersParams = () => {
   const getModalTryingSaveIdenticalSettingsTemplate = (templatesInvolved) =>
     new Promise((resolve, reject) => {
       ModalsActions.showModalComponent(
-        ConfirmDeleteResourceProjectTemplates,
+        ConfirmIdenticalSettingsProjectTemplates,
         {
           projectTemplatesInvolved: templatesInvolved,
           successCallback: () => resolve(),
           cancelCallback: () => reject(),
           content:
-            'The extraction parameters you are trying to save has identical settings to the following extraction parameters:',
-          footerContent:
-            'Please confirm that you want to save a extraction parameters with the same settings as an existing extraction parameters',
+            "The extraction parameters you're saving have the same settings as:",
         },
-        'Extraction parameters',
+        'Identical extraction parameters found',
       )
     })
 
@@ -158,7 +151,7 @@ export const FiltersParams = () => {
               <h2>Extraction parameters</h2>
               <p>
                 Set specific import preferences for JSON, XML, Word, Excel,
-                YAML, and PowerPoint files.{' '}
+                YAML, PowerPoint, and Markdown files.{' '}
                 <a
                   href="https://guides.matecat.com/file-import#extraction-parameters"
                   target="_blank"

@@ -5,16 +5,12 @@ import ProjectAnalyze from './ProjectAnalyze'
 import {SpinnerLoader} from '../common/SpinnerLoader'
 
 const AnalyzeMain = ({volumeAnalysis, project}) => {
-  const [intervalId, setIntervalId] = useState()
-  const [scrollTop, setScrollTop] = useState()
   const [jobToScroll, setJobToScroll] = useState()
 
   const spinnerContainer = {
     position: 'absolute',
     height: '100%',
     width: '100%',
-    // backgroundColor: 'rgba(76, 69, 69, 0.3)',
-    // top: $(parentRef.current).scrollTop(),
     left: 0,
     zIndex: 3,
   }
@@ -28,29 +24,6 @@ const AnalyzeMain = ({volumeAnalysis, project}) => {
   const openAnalysisReport = (idJob) => {
     setJobToScroll(idJob)
   }
-
-  /*  const scrollStep = () => {
-    if (window.pageYOffset === 0) {
-      clearInterval(intervalId)
-    }
-    window.scroll(0, window.pageYOffset - 50)
-  }
-
-  const scrollToTop = () => {
-    let newIntervalId = setInterval(scrollStep, 16.6)
-    setIntervalId(newIntervalId)
-  }
-
-  const handleScroll = () => {
-    setScrollTop($(parentRef.current).scrollTop())
-  }
-  useEffect(() => {
-    parentRef.current.addEventListener('scroll', debounce(handleScroll, 200))
-    return () => {
-      parentRef.current &&
-        parentRef.current.removeEventListener('scroll', handleScroll)
-    }
-  })*/
 
   return (
     <div className="layout__container">

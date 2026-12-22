@@ -1,6 +1,5 @@
 import React, {useContext, useEffect, useRef, useState} from 'react'
 import {Select} from '../../../common/Select'
-import {ModernMt} from './MtEngines/ModernMt'
 import {AltLang} from './MtEngines/AltLang'
 import {Apertium} from './MtEngines/Apertium'
 import {GoogleTranslate} from './MtEngines/GoogleTranslate'
@@ -26,7 +25,7 @@ import {OptionsContainer} from './OptionsContainer'
 import {ApplicationThreshold} from './ApplicationThreshold'
 import defaultMTOptions from '../../Contents/defaultTemplates/mtOptions.json'
 import {normalizeTemplatesWithNullProps} from '../../../../hooks/useTemplates'
-import {Button, BUTTON_TYPE} from '../../../common/Button/Button'
+import {Button, BUTTON_SIZE, BUTTON_TYPE} from '../../../common/Button/Button'
 import IconClose from '../../../../../img/icons/IconClose'
 import IconAdd from '../../../../../img/icons/IconAdd'
 
@@ -48,11 +47,6 @@ export const MachineTranslationTab = () => {
       name: 'Lara',
       id: 'Lara',
       component: Lara,
-    },
-    {
-      name: 'ModernMT',
-      id: 'mmt',
-      component: ModernMt,
     },
     {name: 'AltLang', id: 'altlang', component: AltLang},
     {name: 'Apertium', id: 'apertium', component: Apertium},
@@ -315,7 +309,8 @@ export const MachineTranslationTab = () => {
             <Select
               placeholder="Choose provider"
               id="mt-engine"
-              maxHeightDroplist={100}
+              isPortalDropdown={true}
+              maxHeightDroplist={400}
               options={enginesList}
               activeOption={activeAddEngine}
               onSelect={(option) => {
@@ -325,9 +320,10 @@ export const MachineTranslationTab = () => {
             />
             <Button
               type={BUTTON_TYPE.WARNING}
+              size={BUTTON_SIZE.ICON_STANDARD}
               onClick={() => setAddMTVisible(false)}
             >
-              <IconClose size={11} />
+              <IconClose size={18} />
             </Button>
           </div>
           {activeAddEngine ? (
@@ -361,7 +357,9 @@ export const MachineTranslationTab = () => {
         <SettingsPanelTable
           columns={COLUMNS_TABLE}
           rows={
-            typeof activeMTEngine === 'number'
+            // A saved engine id that is not in the list (the no-MT engine 0, or an engine that
+            // was removed) leaves no active row, as when MT is off.
+            typeof activeMTEngine === 'number' && activeMTEngineData
               ? [
                   {
                     node: (

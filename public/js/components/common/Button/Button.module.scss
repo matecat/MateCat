@@ -114,7 +114,11 @@ a.button-component-container {
 
     &:not(:disabled):hover,
     &:not(:disabled):focus-visible {
-      background-color: var(--btnBgColorSemitrans);
+      // Neutral types set a dark tint; coloured types fall back to their own
+      background-color: var(
+        --btnBgColorGhostHover,
+        var(--btnBgColorSemitrans)
+      );
       color: var(--btnAltTextColor);
     }
 
@@ -238,7 +242,9 @@ a.button-component-container {
   --btnTextColorDisabled: #{colors.$grey200};
   --btnAltTextColor: #{colors.$black};
   --btnAltTextColorHover: #{colors.$grey600};
-  --btnAltTextColorDisabled: #{rgba(colors.$grey700, 0.12)};
+  // Disabled ghost/outline/link text: muted but still readable (at 12% opacity it
+  // nearly vanished, e.g. "Buy translation" on the analysis page)
+  --btnAltTextColorDisabled: #{colors.$grey400};
 
   --btnBorderColor: #{colors.$grey200};
   --btnBorderColorHover: #{colors.$grey700};
@@ -250,13 +256,16 @@ a.button-component-container {
   --btnBgColorSemitrans: #{rgba(colors.$white, 0.5)};
   --btnBgColorSemitransAlt: #{rgba(colors.$white, 0.5)};
   --btnBgColorOutline: #{rgba(colors.$white, 0.5)};
+  // Ghost hover: visible on light surfaces (a white tint was invisible there);
+  // dark surfaces such as the header switch it back to white
+  --btnBgColorGhostHover: #{colors.$black100};
 }
 .neutral {
   --btnTextColor: #{colors.$black};
   --btnTextColorDisabled: #{colors.$grey200};
   --btnAltTextColor: #{colors.$black};
   --btnAltTextColorHover: #{colors.$grey600};
-  --btnAltTextColorDisabled: #{rgba(colors.$grey700, 0.12)};
+  --btnAltTextColorDisabled: #{colors.$grey400};
 
   --btnBorderColor: #{colors.$grey200};
   --btnBorderColorHover: #{colors.$grey700};
@@ -268,6 +277,9 @@ a.button-component-container {
   --btnBgColorSemitrans: #{rgba(colors.$white, 0.5)};
   --btnBgColorSemitransAlt: #{rgba(colors.$white, 0.5)};
   --btnBgColorOutline: #{rgba(colors.$white, 0.5)};
+  // Ghost hover: visible on light surfaces (a white tint was invisible there);
+  // dark surfaces such as the header switch it back to white
+  --btnBgColorGhostHover: #{colors.$black100};
 }
 .primary {
   --btnTextColor: #{colors.$white};
@@ -391,4 +403,7 @@ a.button-component-container {
   --btnBgColorSemitrans: #{rgba(colors.$white, 0.5)};
   --btnBgColorSemitransAlt: #{rgba(colors.$white, 0.5)};
   --btnBgColorOutline: #{rgba(colors.$white, 0.5)};
+  // Ghost hover: visible on light surfaces (a white tint was invisible there);
+  // dark surfaces such as the header switch it back to white
+  --btnBgColorGhostHover: #{colors.$black100};
 }

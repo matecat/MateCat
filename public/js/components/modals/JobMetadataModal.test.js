@@ -58,9 +58,11 @@ test('renders a single current file with instructions and sanitized references',
 
   expect(
     screen.getByText(
-      'Please read the following notes and references carefully:',
+      'Please read the following notes and references carefully.',
     ),
-  ).toBeInTheDocument()
+  ).toHaveClass('matecat-modal-supporting')
+  expect(screen.getByText('Instructions')).toHaveClass('file-notes-label')
+  expect(screen.getByText('Reference')).toHaveClass('file-notes-label')
   expect(container.querySelector('.instructions-container')).toHaveTextContent(
     'Follow these steps',
   )
@@ -70,6 +72,26 @@ test('renders a single current file with instructions and sanitized references',
   expect(container.querySelector('.instructions-container')).toHaveTextContent(
     '[bad link](https://evil.example)',
   )
+})
+
+test('shows only the entries a file has', () => {
+  render(
+    <JobMetadataModal
+      currentFile={1}
+      showCurrent={true}
+      files={[
+        {
+          id: 1,
+          file_name: 'only-ref.docx',
+          metadata: {instructions: null, 'mtc:references': 'Figma file'},
+        },
+      ]}
+    />,
+  )
+
+  expect(screen.queryByText('Instructions')).not.toBeInTheDocument()
+  expect(screen.getByText('Reference')).toBeInTheDocument()
+  expect(screen.getByText('Figma file')).toHaveClass('file-notes-value')
 })
 
 test('expanding a file accordion toggles the currentFile state', () => {
@@ -302,4 +324,20 @@ describe('JobMetadataModal', () => {
       expect(screen.getByText('Second')).toBeInTheDocument()
     })
   })
+})
+
+test('tells the user to read the file instructions before translating', () => {
+  render(
+    <JobMetadataModal
+      files={[
+        {id: 1, file_name: 'a.docx', metadata: {instructions: 'Keep names'}},
+      ]}
+    />,
+  )
+
+  expect(
+    screen.getByText(
+      'Read the instructions for each file before you start translating.',
+    ),
+  ).toBeInTheDocument()
 })

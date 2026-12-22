@@ -1,4 +1,4 @@
-import {forEach, isUndefined} from 'lodash'
+import {forEach, isUndefined, union} from 'lodash'
 import React, {
   useState,
   useRef,
@@ -6,7 +6,6 @@ import React, {
   useEffect,
   useCallback,
 } from 'react'
-import {union} from 'lodash/array'
 import $ from 'jquery'
 import SegmentCommentsContainer from './SegmentCommentsContainer'
 import SegmentsCommentsIcon from './SegmentsCommentsIcon'
@@ -15,7 +14,7 @@ import SegmentActions from '../../actions/SegmentActions'
 import SegmentConstants from '../../constants/SegmentConstants'
 import SegmentHeader from './SegmentHeader'
 import SegmentFooter from './SegmentFooter'
-import ReviewExtendedPanel from '../review_extended/ReviewExtendedPanel'
+import {ReviewIssuesPanel} from './ReviewIssues'
 import SegmentUtils from '../../utils/segmentUtils'
 import SegmentFilter from '../header/cattol/segment_filter/segment_filter'
 import SegmentFilterUtils from '../header/cattol/segment_filter/segment_filter'
@@ -27,7 +26,7 @@ import ModalsActions from '../../actions/ModalsActions'
 import {SegmentContext} from './SegmentContext'
 import CatToolConstants from '../../constants/CatToolConstants'
 import CatToolStore from '../../stores/CatToolStore'
-import DraftMatecatUtils from './utils/DraftMatecatUtils'
+import SegmentStringUtils from '../../utils/segmentText/segmentStringUtils'
 import CommentsStore from '../../stores/CommentsStore'
 import {SEGMENTS_STATUS} from '../../constants/Constants'
 import {ApplicationWrapperContext} from '../common/ApplicationWrapper/ApplicationWrapperContext'
@@ -44,6 +43,8 @@ import {
   BUTTON_TYPE,
 } from '../common/Button/Button'
 import {TOOLTIP_POSITION} from '../common/Tooltip'
+import {Checkbox, CHECKBOX_SIZE, CHECKBOX_STATE} from '../common/Checkbox'
+import WarningModal from '../modals/WarningModal'
 
 const SegmentComponent = ({
   segment,
@@ -58,7 +59,6 @@ const SegmentComponent = ({
   files,
   speech2textEnabledFn,
   multiMatchLangs,
-  setBulkSelection,
   setLastSelectedSegment,
 }) => {
   const {userInfo} = useContext(ApplicationWrapperContext)
@@ -89,8 +89,8 @@ const SegmentComponent = ({
     segment.status &&
     (segment.status.toLowerCase() === 'draft' ||
       segment.status.toLowerCase() === 'new') &&
-    !DraftMatecatUtils.checkXliffTagsInText(segment.translation) &&
-    DraftMatecatUtils.removeTagsFromText(segment.segment) !== ''
+    !SegmentStringUtils.checkXliffTagsInText(segment.translation) &&
+    SegmentStringUtils.removeTagsFromText(segment.segment) !== ''
   const dataAttrTagged =
     tagProjectionEnabled && !segment.tagged ? 'nottagged' : 'tagged'
 
@@ -135,12 +135,16 @@ const SegmentComponent = ({
 
   const alertNotTranslatedYet = useCallback((sid) => {
     setTimeout(() =>
-      ModalsActions.showModalComponent(ConfirmMessageModal, {
-        cancelText: 'Close',
-        successCallback: () => SegmentActions.gotoNextTranslatedSegment(sid),
-        successText: 'Open next translated segment',
-        text: 'This segment is not translated yet.<br /> Only translated segments can be revised.',
-      }),
+      ModalsActions.showModalComponent(
+        ConfirmMessageModal,
+        {
+          cancelText: 'Close',
+          successCallback: () => SegmentActions.gotoNextTranslatedSegment(sid),
+          successText: 'Open next translated segment',
+          text: 'This segment is not translated yet.<br /> Only translated segments can be revised.',
+        },
+        'Segment not translated yet',
+      ),
     )
   }, [])
 
@@ -153,7 +157,11 @@ const SegmentComponent = ({
       },
     }
     setTimeout(() =>
-      ModalsActions.showModalComponent(ConfirmMessageModal, props, 'Warning'),
+      ModalsActions.showModalComponent(
+        WarningModal,
+        props,
+        'No segments to revise',
+      ),
     )
   }, [])
 
@@ -619,14 +627,9 @@ const SegmentComponent = ({
     SegmentActions.setSegmentLocked(segment, fid, !segment.unlocked)
   }
 
-  const handleChangeBulk = (event) => {
-    event.stopPropagation()
-    if (event.shiftKey) {
-      setBulkSelection(segment.sid, fid)
-    } else {
-      SegmentActions.toggleSegmentOnBulk(segment.sid, fid)
-      setLastSelectedSegment(segment.sid, fid)
-    }
+  const handleChangeBulk = () => {
+    SegmentActions.toggleSegmentOnBulk(segment.sid, fid)
+    setLastSelectedSegment(segment.sid, fid)
   }
 
   const onClickEvent = () => {
@@ -723,10 +726,14 @@ const SegmentComponent = ({
           ) : null}
 
           <div className="txt segment-add-inBulk">
-            <input
-              type="checkbox"
-              checked={segment.inBulk}
-              onClick={handleChangeBulk}
+            <Checkbox
+              value={
+                segment.inBulk
+                  ? CHECKBOX_STATE.CHECKED
+                  : CHECKBOX_STATE.UNCHECKED
+              }
+              size={CHECKBOX_SIZE.SMALL}
+              onChange={handleChangeBulk}
             />
           </div>
 
@@ -804,11 +811,11 @@ const SegmentComponent = ({
           segment.opened &&
           (config.isReview || (!config.isReview && segmentHasIssues)) ? (
             <div className="review-balloon-container">
-              {!segment.versions ? null : (
-                <ReviewExtendedPanel
+              {Array.isArray(segment.versions) && (
+                <ReviewIssuesPanel
                   segment={segment}
                   isReview={config.isReview}
-                  selectionObj={selectedTextObj}
+                  selection={selectedTextObj}
                 />
               )}
             </div>

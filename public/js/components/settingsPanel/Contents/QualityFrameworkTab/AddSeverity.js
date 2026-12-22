@@ -91,6 +91,7 @@ export const AddSeverity = ({numbersOfColumns}) => {
     >
       <Popover
         title="Add severity"
+        contentClassName="quality-framework-add-popover"
         toggleButtonProps={{
           type: BUTTON_TYPE.PRIMARY,
           mode: BUTTON_MODE.BASIC,
@@ -136,6 +137,7 @@ export const AddSeverity = ({numbersOfColumns}) => {
         >
           <input
             className={`quality-framework-input input${error ? ' quality-framework-input-error' : ''}`}
+            type="text"
             placeholder="Name"
             value={name}
             onChange={(e) => {

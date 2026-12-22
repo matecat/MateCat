@@ -7,7 +7,7 @@ import ModalsActions from '../../../actions/ModalsActions'
 import ProjectsStore from '../../../stores/ProjectsStore'
 import ManageConstants from '../../../constants/ManageConstants'
 import {BulkChangePassword} from './BulkChangePassword'
-import ConfirmMessageModal from '../../modals/ConfirmMessageModal'
+import {MODAL_KEY} from '../../../constants/ModalKeys'
 import BulkMoveToTeam from './BulkMoveToTeam'
 import CatToolActions from '../../../actions/CatToolActions'
 import ManageActions from '../../../actions/ManageActions'
@@ -160,7 +160,9 @@ export const ProjectsBulkActions = ({
 
       let jobsInvolved = []
 
-      if (!shiftKeyRef.current.isPressed) {
+      // A shift-click with no previous click has no range start: treat it as
+      // a plain click
+      if (!shiftKeyRef.current.isPressed || !shiftKeyRef.current.startJob) {
         jobsInvolved = [currentJob]
       } else {
         const startIndexJob = allJobs.findIndex(
@@ -225,9 +227,9 @@ export const ProjectsBulkActions = ({
         [],
       )
 
-      if (shiftKeyRef.current.isPressed) {
+      if (shiftKeyRef.current.isPressed && shiftKeyRef.current.startJob) {
         const lastJobIdProject =
-          currentProjectJobs[currentProject.jobs.length - 1].id
+          currentProjectJobs[currentProjectJobs.length - 1].id
 
         onCheckedJob(
           shiftKeyRef.current.startJob.id > lastJobIdProject
@@ -289,20 +291,11 @@ export const ProjectsBulkActions = ({
 
   const clearAll = () => setJobsBulk([])
 
+  // Change password, move to team and assign to member share the same layout
   const openModal = (props) =>
-    ModalsActions.showModalComponent(props.component, props, props.title)
-
-  const openConfirmModal = (props) =>
-    ModalsActions.showModalComponent(
-      ConfirmMessageModal,
-      {
-        text: props.text,
-        successText: 'Continue',
-        cancelText: 'Cancel',
-        successCallback: props.successCallback,
-      },
-      'Confirmation required',
-    )
+    ModalsActions.showModalComponent(props.component, props, props.title, {
+      width: '560px',
+    })
 
   const onClickAction = ({id, label}) => {
     const modalComponent =
@@ -321,31 +314,71 @@ export const ProjectsBulkActions = ({
       case JOBS_ACTIONS.UNARCHIVE.id:
       case JOBS_ACTIONS.RESUME.id:
       case JOBS_ACTIONS.CANCEL.id:
-      case JOBS_ACTIONS.DELETE_PERMANENTLY.id:
       case JOBS_ACTIONS.GENERATE_REVISE_2.id:
         if (jobsBulk.length >= 10) {
-          const text =
-            id === JOBS_ACTIONS.ARCHIVE.id
-              ? `You are about to archive ${jobsBulk.length} jobs. Are you sure you want to proceed?`
-              : id === JOBS_ACTIONS.UNARCHIVE.id
-                ? `You are about to unarchive ${jobsBulk.length} jobs. Are you sure you want to proceed?`
-                : id === JOBS_ACTIONS.RESUME.id
-                  ? `You are about to resume ${jobsBulk.length} jobs. Are you sure you want to proceed?`
-                  : id === JOBS_ACTIONS.CANCEL.id
-                    ? `You are about to cancel ${jobsBulk.length} jobs. Are you sure you want to proceed?`
-                    : id === JOBS_ACTIONS.DELETE_PERMANENTLY.id
-                      ? `You are about to delete ${jobsBulk.length} jobs permanently, this action cannot be undone. Are you sure you want to proceed?`
-                      : `You are about to generate the revise 2 link for ${jobsBulk.length} jobs. Are you sure you want to proceed?`
+          const count = jobsBulk.length
+          const {title, text, successText, cancelText} = {
+            [JOBS_ACTIONS.ARCHIVE.id]: {
+              title: `Archive ${count} jobs?`,
+              text: `These ${count} jobs will be moved to the archive. You can unarchive them at any time.`,
+              successText: 'Archive',
+            },
+            [JOBS_ACTIONS.UNARCHIVE.id]: {
+              title: `Unarchive ${count} jobs?`,
+              text: `These ${count} jobs will be moved back to the active jobs.`,
+              successText: 'Unarchive',
+            },
+            [JOBS_ACTIONS.RESUME.id]: {
+              title: `Resume ${count} jobs?`,
+              text: `These ${count} jobs will be active again.`,
+              successText: 'Resume',
+            },
+            [JOBS_ACTIONS.CANCEL.id]: {
+              title: `Cancel ${count} jobs?`,
+              text: `These ${count} jobs will be moved to the cancelled jobs. You can resume them at any time.`,
+              successText: 'Cancel jobs',
+              // "Cancel" next to "Cancel jobs" would read as the same action
+              cancelText: 'Go back',
+            },
+            [JOBS_ACTIONS.GENERATE_REVISE_2.id]: {
+              title: `Generate revise 2 links for ${count} jobs?`,
+              text: `A second revision link will be created for each of these ${count} jobs.`,
+              successText: 'Generate',
+            },
+          }[id]
 
-          openConfirmModal({
-            action: id,
-            text,
-            successCallback: () => submit({id}),
-          })
+          ModalsActions.showModalComponent(
+            MODAL_KEY.WARNING,
+            {
+              text,
+              successText,
+              cancelText: cancelText ?? 'Cancel',
+              closeOnSuccess: true,
+              successCallback: () => submit({id}),
+            },
+            title,
+          )
         } else {
           submit({id})
         }
         break
+      // Deleting can't be undone: always ask, whatever the number of jobs
+      case JOBS_ACTIONS.DELETE_PERMANENTLY.id: {
+        const isSingleJob = jobsBulk.length === 1
+        ModalsActions.showModalComponent(
+          MODAL_KEY.DELETE,
+          {
+            text: isSingleJob
+              ? "This job will be deleted permanently. You won't be able to recover it."
+              : `These ${jobsBulk.length} jobs will be deleted permanently. You won't be able to recover them.`,
+            successCallback: () => submit({id}),
+          },
+          isSingleJob
+            ? 'Delete job permanently?'
+            : `Delete ${jobsBulk.length} jobs permanently?`,
+        )
+        break
+      }
       case JOBS_ACTIONS.CHANGE_PASSWORD.id:
       case JOBS_ACTIONS.ASSIGN_TO_TEAM.id:
       case JOBS_ACTIONS.ASSIGN_TO_MEMBER.id:
@@ -398,36 +431,56 @@ export const ProjectsBulkActions = ({
           text: `The selected jobs have been successfully ${id === JOBS_ACTIONS.ARCHIVE.id ? 'archived' : id === JOBS_ACTIONS.UNARCHIVE.id ? 'unarchived' : id === JOBS_ACTIONS.CANCEL.id ? 'canceled' : id === JOBS_ACTIONS.RESUME.id ? 'resumed' : 'deleted permanently'}.`,
           type: 'warning',
           position: 'bl',
-          allowHtml: true,
           timer: 10000,
         })
         break
-      case JOBS_ACTIONS.GENERATE_REVISE_2.id:
-        jobs.forEach((job) => {
-          const {id: idProject, password: passwordProject} = projects.find(
-            (project) => project.jobs.some((jobItem) => jobItem.id === job.id),
+      case JOBS_ACTIONS.GENERATE_REVISE_2.id: {
+        const requests = jobs
+          .filter(
+            (job) => !(job.revise_passwords && job.revise_passwords.length > 1),
           )
-          const wasAlreadyGenerated2Pass =
-            job.revise_passwords && job.revise_passwords.length > 1
-
-          if (!wasAlreadyGenerated2Pass)
-            ManageActions.getSecondPassReview(
+          .map((job) => {
+            const {id: idProject, password: passwordProject} = projects.find(
+              (project) =>
+                project.jobs.some((jobItem) => jobItem.id === job.id),
+            )
+            return ManageActions.getSecondPassReview(
               idProject,
               passwordProject,
               job.id,
               job.password,
+              {notify: false},
             )
-        })
+          })
 
-        CatToolActions.addNotification({
-          title: 'Revise 2 links generated',
-          text: 'The Revise 2 links for the selected jobs have been generated successfully.',
-          type: 'warning',
-          position: 'bl',
-          allowHtml: true,
-          timer: 10000,
+        // getSecondPassReview resolves without a password when the request fails
+        Promise.all(requests).then((reviewPasswords) => {
+          const failed = reviewPasswords.filter((password) => !password).length
+
+          if (failed > 0) {
+            CatToolActions.addNotification({
+              title: 'Generate revise 2',
+              text:
+                requests.length === 1
+                  ? 'The Revise 2 link could not be generated. Please try again.'
+                  : `The Revise 2 link could not be generated for ${failed} of ${requests.length} jobs. Please try again.`,
+              type: 'error',
+              position: 'bl',
+              timer: 10000,
+            })
+            return
+          }
+
+          CatToolActions.addNotification({
+            title: 'Revise 2 links generated',
+            text: 'The Revise 2 links for the selected jobs have been generated successfully.',
+            type: 'warning',
+            position: 'bl',
+            timer: 10000,
+          })
         })
         break
+      }
       case JOBS_ACTIONS.CHANGE_PASSWORD.id: {
         // The password sent is the current one of the resource being changed: the server rotates
         // the password that was presented, so a revision step needs its own current password and a
@@ -485,7 +538,6 @@ export const ProjectsBulkActions = ({
                 : 'The Translate passwords for the selected jobs have been changed successfully',
               type: 'warning',
               position: 'bl',
-              allowHtml: true,
               timer: 10000,
             }
             CatToolActions.addNotification(notification)

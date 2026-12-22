@@ -32,8 +32,6 @@ use Utils\Engines\Lara\HeaderField;
 use Utils\Engines\Lara\Headers;
 use Utils\Engines\Lara\HttpClientInterface;
 use Utils\Engines\Lara\LaraClient;
-use Utils\Engines\MMT;
-use Utils\Engines\MMT\MMTServiceApiException;
 use Utils\Engines\Results\MyMemory\GetMemoryResponse;
 use Model\Projects\MetadataDao;
 use Model\Projects\ProjectsMetadataMarshaller;
@@ -57,7 +55,6 @@ class LaraEngineTest extends AbstractTest
         $struct->extra_parameters = [
             'Lara-AccessKeyId' => 'id',
             'Lara-AccessKeySecret' => 'secret',
-            'MMT-License' => 'license',
         ];
         $this->engine = new TestLara($struct, obtainTestDatabase());
     }
@@ -335,12 +332,6 @@ class LaraEngineTest extends AbstractTest
                 new TextBlock('advanced translation', true),
             ]));
         $this->engine->setMockClient($client);
-        $fallback = $this->createMock(MMT::class);
-        $fallback->expects(self::once())
-            ->method('getQualityEstimation')
-            ->with('en-US', 'it-IT', 'source segment', 'advanced translation', '2')
-            ->willReturn(0.88);
-        $this->engine->setMmtFallback($fallback);
         $response = $this->engine->get([
             'segment' => 'source segment',
             'source' => 'en-US',
@@ -355,6 +346,7 @@ class LaraEngineTest extends AbstractTest
         ]);
         self::assertSame(200, $response->responseStatus);
         self::assertSame('advanced translation', $response->matches[0]->raw_translation);
+        self::assertNull($response->matches[0]->score);
         self::assertSame('ext_my_k1', $httpClient->capturedHeaders[Headers::LARA_MEMORIES_IDS] ?? null);
     }
     /**
@@ -426,23 +418,18 @@ class LaraEngineTest extends AbstractTest
      * @throws Exception
      */
     #[Test]
-    public function getErrorFromLaraReturnsFallbackErrorResponse(): void
+    public function getErrorFromLaraFallsBackToGoogleTranslate(): void
     {
         $httpClient = new TestHttpClient();
         $client = $this->createStub(LaraClient::class);
         $client->method('getHttpClient')->willReturn($httpClient);
         $client->method('translate')->willThrowException(new LaraException('failure', 500));
         $this->engine->setMockClient($client);
-        $fallback = $this->createMock(MMT::class);
-        $fallbackResponse = new GetMemoryResponse([
+        $this->engine->googleFallbackResponse = new GetMemoryResponse([
             'responseStatus' => 500,
             'responseDetails' => 'fallback failed',
             'matches' => [],
         ]);
-        $fallback->expects(self::once())
-            ->method('get')
-            ->willReturn($fallbackResponse);
-        $this->engine->setMmtFallback($fallback);
         $response = $this->engine->get([
             'segment' => 'source segment',
             'source' => 'en-US',
@@ -453,6 +440,10 @@ class LaraEngineTest extends AbstractTest
             'context_list_after' => [],
         ]);
         self::assertSame(500, $response->responseStatus);
+        self::assertCount(1, $this->engine->googleFallbackConfigs);
+        self::assertSame('source segment', $this->engine->googleFallbackConfigs[0]['segment']);
+        self::assertSame('en-US', $this->engine->googleFallbackConfigs[0]['source']);
+        self::assertSame('it-IT', $this->engine->googleFallbackConfigs[0]['target']);
     }
     /**
      * @throws LaraException
@@ -466,9 +457,6 @@ class LaraEngineTest extends AbstractTest
         $client->method('getHttpClient')->willReturn($httpClient);
         $client->method('translate')->willThrowException(new LaraException("\xB1\x31", 429));
         $this->engine->setMockClient($client);
-        $fallback = $this->createMock(MMT::class);
-        $fallback->expects(self::never())->method('get');
-        $this->engine->setMmtFallback($fallback);
         $response = $this->engine->get([
             'segment' => 'source segment',
             'source' => 'en-US',
@@ -481,29 +469,7 @@ class LaraEngineTest extends AbstractTest
         self::assertInstanceOf(GetMemoryResponse::class, $response);
         self::assertSame(200, $response->responseStatus);
         self::assertSame([], $response->matches);
-    }
-    #[Test]
-    public function getQualityEstimationSuccessReturnsFloat(): void
-    {
-        $fallback = $this->createMock(MMT::class);
-        $fallback->expects(self::once())
-            ->method('getQualityEstimation')
-            ->with('en-US', 'it-IT', 'source', 'translation', '2')
-            ->willReturn(0.91);
-        $this->engine->setMmtFallback($fallback);
-        $result = $this->engine->getQualityEstimation('en-US', 'it-IT', 'source', 'translation');
-        self::assertSame(0.91, $result);
-    }
-    #[Test]
-    public function getQualityEstimationErrorReturnsNull(): void
-    {
-        $fallback = $this->createMock(MMT::class);
-        $fallback->expects(self::once())
-            ->method('getQualityEstimation')
-            ->willThrowException(new MMTServiceApiException('Error', 500, 'failed'));
-        $this->engine->setMmtFallback($fallback);
-        $result = $this->engine->getQualityEstimation('en-US', 'it-IT', 'source', 'translation');
-        self::assertNull($result);
+        self::assertSame([], $this->engine->googleFallbackConfigs);
     }
     /**
      * @throws LaraException
@@ -548,53 +514,6 @@ class LaraEngineTest extends AbstractTest
      * @throws Exception
      */
     #[Test]
-    public function getWithProvidedTranslationAndScoreUsesQualityEstimationPath(): void
-    {
-        $fallback = $this->createMock(MMT::class);
-        $fallback->expects(self::once())
-            ->method('getQualityEstimation')
-            ->with('en-US', 'it-IT', 'source segment', 'browser translation', '2')
-            ->willReturn(0.77);
-        $this->engine->setMmtFallback($fallback);
-        $response = $this->engine->get([
-            'segment' => 'source segment',
-            'translation' => 'browser translation',
-            'reasoning' => false,
-            'source' => 'en-US',
-            'target' => 'it-IT',
-            'include_score' => true,
-            'mt_qe_engine_id' => '2',
-        ]);
-        self::assertSame(0.77, $response->matches[0]->score);
-    }
-    /**
-     * @throws LaraException
-     * @throws Exception
-     */
-    #[Test]
-    public function getWithProvidedTranslationAndScoreUsesDefaultQeEngineIdWhenMissing(): void
-    {
-        $fallback = $this->createMock(MMT::class);
-        $fallback->expects(self::once())
-            ->method('getQualityEstimation')
-            ->with('en-US', 'it-IT', 'source segment', 'browser translation', '2')
-            ->willReturn(0.66);
-        $this->engine->setMmtFallback($fallback);
-        $response = $this->engine->get([
-            'segment' => 'source segment',
-            'translation' => 'browser translation',
-            'reasoning' => false,
-            'source' => 'en-US',
-            'target' => 'it-IT',
-            'include_score' => true,
-        ]);
-        self::assertSame(0.66, $response->matches[0]->score);
-    }
-    /**
-     * @throws LaraException
-     * @throws Exception
-     */
-    #[Test]
     public function getWithInvalidCredentialsExceptionCodeReThrowsDomainMessage(): void
     {
         $httpClient = new TestHttpClient();
@@ -602,16 +521,20 @@ class LaraEngineTest extends AbstractTest
         $client->method('getHttpClient')->willReturn($httpClient);
         $client->method('translate')->willThrowException(new LaraException('auth failed', 401));
         $this->engine->setMockClient($client);
-        $this->expectException(LaraException::class);
-        $this->expectExceptionMessage('Lara credentials not valid');
-        $this->engine->get([
-            'segment' => 'source segment',
-            'source' => 'en-US',
-            'target' => 'it-IT',
-            'keys' => ['k1'],
-            'context_list_before' => [],
-            'context_list_after' => [],
-        ]);
+        try {
+            $this->engine->get([
+                'segment' => 'source segment',
+                'source' => 'en-US',
+                'target' => 'it-IT',
+                'keys' => ['k1'],
+                'context_list_before' => [],
+                'context_list_after' => [],
+            ]);
+            self::fail('A 401 from Lara must be re-thrown');
+        } catch (LaraException $exception) {
+            self::assertStringContainsString('Lara credentials not valid', $exception->getMessage());
+        }
+        self::assertSame([], $this->engine->googleFallbackConfigs);
     }
     #[Test]
     public function reMapKeyListPrefixesKeysWithExtMy(): void
@@ -772,6 +695,30 @@ class LaraEngineTest extends AbstractTest
         self::assertNotContains('fr', $languages);
     }
     /**
+     * A Lara engine saved with the retired ModernMT license, before the migration strips it, still
+     * builds its client: the license is ignored instead of reaching for the removed MMT engine.
+     *
+     * @throws Exception
+     */
+    #[Test]
+    public function aLegacyModernMtLicenseIsIgnoredWhenTheClientIsBuilt(): void
+    {
+        $struct = EngineStruct::getStruct();
+        $struct->class_load = Lara::class;
+        $struct->name = 'Lara';
+        $struct->type = EngineConstants::MT;
+        $struct->extra_parameters = [
+            'Lara-AccessKeyId' => 'id',
+            'Lara-AccessKeySecret' => 'secret',
+            'MMT-License' => 'legacy-license',
+        ];
+
+        $engine = new Lara($struct, obtainTestDatabase());
+
+        self::assertInstanceOf(LaraClient::class, $engine->getLaraClient());
+    }
+
+    /**
      * @throws Exception
      */
     #[Test]
@@ -782,6 +729,15 @@ class LaraEngineTest extends AbstractTest
         $client->method('getHttpClient')->willReturn($httpClient);
         $this->engine->setMockClient($client);
         self::assertSame($httpClient, $this->engine->getInternalClient());
+    }
+
+    #[Test]
+    public function getLaraClientReturnsTheClientTheEngineTranslatesWith(): void
+    {
+        $client = $this->createStub(LaraClient::class);
+        $this->engine->setMockClient($client);
+
+        self::assertSame($client, $this->engine->getLaraClient());
     }
     /**
      * @throws Exception
@@ -810,7 +766,7 @@ class LaraEngineTest extends AbstractTest
      * @throws Exception
      */
     #[Test]
-    public function updateSuccessDelegatesToLaraAndPrivateMmt(): void
+    public function updateSuccessDelegatesToLara(): void
     {
         $httpClient = new TestHttpClient();
         $memories = $this->getMockBuilder(Memories::class)
@@ -837,9 +793,6 @@ class LaraEngineTest extends AbstractTest
         $client->method('getHttpClient')->willReturn($httpClient);
         $client->memories = $memories;
         $this->engine->setMockClient($client);
-        $privateMmt = $this->createMock(MMT::class);
-        $privateMmt->expects(self::once())->method('update')->willReturn(true);
-        $this->engine->setMmtPrivateLicense($privateMmt);
         $result = $this->engine->update([
             'keys' => ['k1'],
             'source' => 'en-US',
@@ -853,67 +806,6 @@ class LaraEngineTest extends AbstractTest
         ]);
         self::assertTrue($result);
         self::assertSame('ext_my_k1', $httpClient->capturedHeaders[Headers::LARA_MEMORIES_IDS] ?? null);
-    }
-    /**
-     * @throws Exception
-     */
-    #[Test]
-    public function updateSuccessWithoutPrivateMmtReturnsTrue(): void
-    {
-        $httpClient = new TestHttpClient();
-        $memories = $this->getMockBuilder(Memories::class)
-            ->disableOriginalConstructor()
-            ->onlyMethods(['addTranslation'])
-            ->getMock();
-        $memories->expects(self::once())->method('addTranslation');
-        $client = $this->createStub(LaraClient::class);
-        $client->method('getHttpClient')->willReturn($httpClient);
-        $client->memories = $memories;
-        $this->engine->setMockClient($client);
-        $result = $this->engine->update([
-            'keys' => ['k1'],
-            'source' => 'en-US',
-            'target' => 'it-IT',
-            'segment' => 'source segment',
-            'translation' => 'translated segment',
-            'tuid' => 'tuid-1',
-            'context_before' => 'before',
-            'context_after' => 'after',
-            'translation_origin' => 'matecat',
-        ]);
-        self::assertTrue($result);
-    }
-    /**
-     * @throws Exception
-     */
-    #[Test]
-    public function updateReturnsFalseWhenPrivateMmtReturnsFalse(): void
-    {
-        $httpClient = new TestHttpClient();
-        $memories = $this->getMockBuilder(Memories::class)
-            ->disableOriginalConstructor()
-            ->onlyMethods(['addTranslation'])
-            ->getMock();
-        $memories->expects(self::once())->method('addTranslation');
-        $client = $this->createStub(LaraClient::class);
-        $client->method('getHttpClient')->willReturn($httpClient);
-        $client->memories = $memories;
-        $this->engine->setMockClient($client);
-        $privateMmt = $this->createMock(MMT::class);
-        $privateMmt->expects(self::once())->method('update')->willReturn(false);
-        $this->engine->setMmtPrivateLicense($privateMmt);
-        $result = $this->engine->update([
-            'keys' => ['k1'],
-            'source' => 'en-US',
-            'target' => 'it-IT',
-            'segment' => 'source segment',
-            'translation' => 'translated segment',
-            'tuid' => 'tuid-1',
-            'context_before' => 'before',
-            'context_after' => 'after',
-            'translation_origin' => 'matecat',
-        ]);
-        self::assertFalse($result);
     }
     /**
      * @throws Exception
@@ -1074,50 +966,6 @@ class LaraEngineTest extends AbstractTest
      * @throws Exception
      */
     #[Test]
-    public function deleteMemoryWithPrivateMmtDeletesBothSides(): void
-    {
-        $deleted = new Memory('id-del', '2026-01-01', '2026-01-01', '2026-01-01', 'name', 'owner', 1, 'ext', 'sec');
-        $memories = $this->getMockBuilder(Memories::class)
-            ->disableOriginalConstructor()
-            ->onlyMethods(['delete'])
-            ->getMock();
-        $memories->expects(self::once())->method('delete')->willReturn($deleted);
-        $client = $this->createStub(LaraClient::class);
-        $client->memories = $memories;
-        $this->engine->setMockClient($client);
-        $privateMmt = $this->createMock(MMT::class);
-        $privateMmt->expects(self::once())->method('getMemoryIfMine')->willReturn(['id' => 1]);
-        $privateMmt->expects(self::once())->method('deleteMemory');
-        $this->engine->setMmtPrivateLicense($privateMmt);
-        $this->engine->deleteMemory(['id' => 'mem-1', 'externalId' => 'ext_my_abc']);
-    }
-    /**
-     * @throws LaraException
-     * @throws Exception
-     */
-    #[Test]
-    public function deleteMemoryWithPrivateMmtSkipsDeleteWhenMemoryIsMissingInMmt(): void
-    {
-        $deleted = new Memory('id-del', '2026-01-01', '2026-01-01', '2026-01-01', 'name', 'owner', 1, 'ext', 'sec');
-        $memories = $this->getMockBuilder(Memories::class)
-            ->disableOriginalConstructor()
-            ->onlyMethods(['delete'])
-            ->getMock();
-        $memories->expects(self::once())->method('delete')->willReturn($deleted);
-        $client = $this->createStub(LaraClient::class);
-        $client->memories = $memories;
-        $this->engine->setMockClient($client);
-        $privateMmt = $this->createMock(MMT::class);
-        $privateMmt->expects(self::once())->method('getMemoryIfMine')->willReturn([]);
-        $privateMmt->expects(self::never())->method('deleteMemory');
-        $this->engine->setMmtPrivateLicense($privateMmt);
-        $this->engine->deleteMemory(['id' => 'mem-1', 'externalId' => 'ext_my_abc']);
-    }
-    /**
-     * @throws LaraException
-     * @throws Exception
-     */
-    #[Test]
     public function getMemoryIfMineAliasesMemoryExists(): void
     {
         $memory = new Memory('id1', '2026-01-01', '2026-01-01', '2026-01-01', 'name', 'owner', 1, 'ext1', 'sec');
@@ -1139,7 +987,7 @@ class LaraEngineTest extends AbstractTest
      * @throws Exception
      */
     #[Test]
-    public function importMemoryImportsToLaraAndPrivateMmt(): void
+    public function importMemoryImportsToLara(): void
     {
         $memory = new Memory('id1', '2026-01-01', '2026-01-01', '2026-01-01', 'name', 'owner', 1, 'ext1', 'sec');
         $memories = $this->getMockBuilder(Memories::class)
@@ -1157,9 +1005,6 @@ class LaraEngineTest extends AbstractTest
         $client = $this->createStub(LaraClient::class);
         $client->memories = $memories;
         $this->engine->setMockClient($client);
-        $privateMmt = $this->createMock(MMT::class);
-        $privateMmt->expects(self::once())->method('importMemory');
-        $this->engine->setMmtPrivateLicense($privateMmt);
         $tmp = tempnam(sys_get_temp_dir(), 'lara_');
         self::assertIsString($tmp);
         file_put_contents($tmp, "<tmx>test</tmx>\n");
@@ -1260,16 +1105,18 @@ class TestLara extends Lara
     {
         $this->mockClient = $mockClient;
     }
-    public function setMmtFallback(MMT $fallback): void
+
+    /** @var list<array<string, mixed>> */
+    public array $googleFallbackConfigs = [];
+    public ?GetMemoryResponse $googleFallbackResponse = null;
+
+    protected function GoogleTranslateFallback(array $_config): GetMemoryResponse
     {
-        $prop = new ReflectionProperty(Lara::class, 'mmt_GET_Fallback');
-        $prop->setValue($this, $fallback);
+        $this->googleFallbackConfigs[] = $_config;
+
+        return $this->googleFallbackResponse ?? new GetMemoryResponse(null);
     }
-    public function setMmtPrivateLicense(MMT $private): void
-    {
-        $prop = new ReflectionProperty(Lara::class, 'mmt_SET_PrivateLicense');
-        $prop->setValue($this, $private);
-    }
+
     protected function _getClient(): LaraClient
     {
         return $this->mockClient;

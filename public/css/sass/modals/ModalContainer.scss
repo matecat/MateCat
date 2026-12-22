@@ -1,5 +1,15 @@
 @use '../tokens/colors';
 @use '../commons/variables';
+@use '../commons/mixins';
+
+@include mixins.keyframes(fadeIn) {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
 
 /********Modal window ****/
 .matecat-modal,
@@ -14,6 +24,8 @@
   overflow: auto;
   background-color: colors.$black;
   background-color: rgba(0, 0, 0, 0.4);
+  @include mixins.animation-name(fadeIn);
+  @include mixins.animation-duration(0.25s);
 }
 
 .matecat-modal p,
@@ -21,45 +33,91 @@
   line-height: 25px;
 }
 
+/* Modal Header */
 .matecat-modal .matecat-modal-header,
 .matecat-modal-overlay .matecat-modal-header {
-  text-align: left;
-  min-height: 50px;
-  border-radius: 16px 16px 0 0;
-  overflow: visible;
-  max-height: inherit;
-  font-size: 23px;
-  background: colors.$blue900;
-  padding: 7px 10px 7px 24px;
-  background-size: 35px;
-  color: colors.$white;
-  margin: 0 !important;
-  display: grid;
-  grid-template-columns: 40px 1fr 40px;
   position: relative;
-  grid-column-gap: 8px;
-  align-items: center;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 !important;
+  padding: 32px 64px 16px 32px;
+  border-radius: 16px 16px 0 0;
+  background: colors.$white;
+  color: colors.$modalTitle;
+  text-align: left;
 }
 
 .matecat-modal .matecat-modal-header h2,
 .matecat-modal-overlay .matecat-modal-header h2 {
   margin: 0 !important;
-  line-height: 30px;
-  font-size: 24px;
   width: auto !important;
   float: none !important;
-  font-family: Calibri, Arial, Helvetica, sans-serif;
-  font-weight: normal;
+  font-family: variables.$font-family;
+  font-size: 20px;
+  font-weight: variables.$font-weight-bold;
+  line-height: 28px;
+  letter-spacing: -0.2px;
+  color: colors.$modalTitle;
+  word-break: break-word;
 }
 
-.matecat-modal .modal-logo,
-.matecat-modal-overlay .modal-logo {
-  background-size: inherit;
-  background: url(/public/img/logo_matecat_small_white.svg) no-repeat;
-  background-position-y: center;
-  background-size: contain;
-  width: 35px;
-  height: 35px;
+.matecat-modal .matecat-modal-header .matecat-modal-title,
+.matecat-modal-overlay .matecat-modal-header .matecat-modal-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+// Text at the top of the body that reads as the header's supporting text:
+// 8px below the title
+.matecat-modal .matecat-modal-header:has(+ .matecat-modal-body .alert_modal),
+.matecat-modal
+  .matecat-modal-header:has(+ .matecat-modal-body .matecat-modal-supporting) {
+  padding-bottom: 8px;
+}
+
+// Decorative icon next to the title
+.matecat-modal-icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+
+.matecat-modal-icon-critical {
+  background-color: rgba(colors.$red400, 0.06);
+  color: colors.$red400;
+}
+
+.matecat-modal-icon-warning {
+  background-color: rgba(colors.$orange400, 0.11);
+  color: colors.$warning;
+}
+
+.matecat-modal .matecat-modal-header .matecat-modal-supporting,
+.matecat-modal-overlay .matecat-modal-header .matecat-modal-supporting {
+  margin: 0;
+  font-size: variables.$font-size-small;
+  line-height: 20px;
+  color: colors.$modalSupportingText;
+}
+
+.matecat-modal .matecat-modal-close,
+.matecat-modal-overlay .matecat-modal-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  --btnAltTextColor: #{colors.$grey400};
+
+  &:not(:disabled):hover,
+  &:not(:disabled):focus-visible {
+    --btnAltTextColor: #{colors.$grey600};
+  }
 }
 
 /* Modal Body */
@@ -67,12 +125,17 @@
 .matecat-modal-overlay .matecat-modal-body {
   min-height: 50px;
   height: 100%;
-  /*color: #000;*/
-  background-color: colors.$grey50;
+  background-color: colors.$white;
   border-radius: 0 0 16px 16px;
   margin: 0 auto;
   overflow: hidden;
   text-align: left;
+}
+
+// Without the shared header the body is the top of the modal too
+.matecat-modal .matecat-modal-body:first-child,
+.matecat-modal-overlay .matecat-modal-body:first-child {
+  border-radius: 16px;
 }
 
 .matecat-modal .matecat-modal-body h1,
@@ -99,14 +162,14 @@
   transform: translate(-50%, -50%);
   width: 60%;
   border-radius: 16px;
-  -webkit-animation-name: animatetop;
-  -webkit-animation-duration: 0.4s;
-  animation-name: animatetop;
-  animation-duration: 0.4s;
   text-align: center;
   max-width: 640px;
   min-width: 400px;
   z-index: 2;
+  background-color: colors.$white;
+  box-shadow:
+    0 8px 16px -8px rgba(13, 13, 28, 0.07),
+    0 32px 64px -12px rgba(5, 5, 15, 0.1);
 }
 
 .matecat-modal .matecat-modal-content .half-form-left,
@@ -141,38 +204,18 @@
   background-color: unset;
 }
 
-.matecat-modal-overlay .modal-logo {
-  width: 34px;
-}
-
 .matecat-modal-overlay .matecat-modal-content {
   width: 340px;
   min-width: unset;
-  box-shadow:
-    0 0 0 colors.$grey200,
-    0 0 2px rgba(0, 0, 0, 0.12),
-    0 2px 4px rgba(0, 0, 0, 0.24) !important;
 }
 
 .matecat-modal-overlay .matecat-modal-header {
-  text-align: left;
-  min-height: 32px;
-  border-radius: 16px 16px 0 0;
-  overflow: visible;
-  max-height: inherit;
-  background: colors.$blue900;
-  padding: 6px 10px 3px 24px;
-  background-size: 31px;
-  color: colors.$white;
-  margin: 0 !important;
-  display: grid;
-  grid-template-columns: 35px 1fr 40px;
-  position: relative;
-  grid-column-gap: 8px;
+  padding: 24px 56px 12px 24px;
 }
 
 .matecat-modal-overlay .matecat-modal-header h2 {
-  font-size: 21px;
+  font-size: 18px;
+  line-height: 24px;
 }
 
 .matecat-modal-overlay .matecat-modal-body .matecat-modal-textarea {
@@ -229,5 +272,39 @@
 }
 
 .matecat-modal-content .matecat-modal-middle {
-  padding: 0 25px;
+  padding: 0 32px;
+}
+
+// Footer with a "don't show again" checkbox on the left and the actions on the
+// right (copy source, unedited fuzzy match)
+.message-modal .modal-grid .modal-grid__footer-split {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.modal-grid__footer-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.modal-grid__footer-checkbox + label {
+  font-size: variables.$font-size-base;
+  font-weight: variables.$font-weight-medium;
+  line-height: 24px;
+  color: colors.$modalTitle;
+  white-space: nowrap;
+}
+
+// Names an icon-only control for screen readers without showing a tooltip
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }

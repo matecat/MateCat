@@ -13,7 +13,6 @@ import {changeJobPassword} from '../../../api/changeJobPassword'
 import {BulkChangePassword} from './BulkChangePassword'
 import BulkMoveToTeam from './BulkMoveToTeam'
 import {BulkAssignToMember} from './BulkAssignToMember'
-import ConfirmMessageModal from '../../modals/ConfirmMessageModal'
 
 jest.mock('../../../actions/ModalsActions', () => ({
   showModalComponent: jest.fn(),
@@ -120,6 +119,75 @@ describe('ProjectsBulkActions selection', () => {
     fireEvent.click(screen.getByText('check-job-3'))
     fireEvent.keyUp(document, {key: 'Shift'})
     expect(screen.getByTestId('jobs-bulk')).toHaveTextContent('1,2,3')
+  })
+
+  test('shift-clicking a job with no previous click selects just that job', () => {
+    renderComponent()
+    const errors = []
+    const onError = (event) => {
+      event.preventDefault()
+      errors.push(event.error)
+    }
+    window.addEventListener('error', onError)
+
+    fireEvent.keyDown(document, {key: 'Shift'})
+    fireEvent.click(screen.getByText('check-job-2'))
+    fireEvent.keyUp(document, {key: 'Shift'})
+    window.removeEventListener('error', onError)
+
+    expect(errors).toEqual([])
+    expect(screen.getByTestId('jobs-bulk')).toHaveTextContent(/^2$/)
+  })
+
+  test('shift-clicking a project with no previous click selects just its jobs', () => {
+    renderComponent()
+    const errors = []
+    const onError = (event) => {
+      event.preventDefault()
+      errors.push(event.error)
+    }
+    window.addEventListener('error', onError)
+
+    fireEvent.keyDown(document, {key: 'Shift'})
+    fireEvent.click(screen.getByText('check-project-100'))
+    fireEvent.keyUp(document, {key: 'Shift'})
+    window.removeEventListener('error', onError)
+
+    expect(errors).toEqual([])
+    expect(screen.getByTestId('jobs-bulk')).toHaveTextContent(/^1,2$/)
+  })
+
+  test('shift-clicking a project after a later job selects up to its last job', () => {
+    renderComponent()
+    fireEvent.click(screen.getByText('check-job-3'))
+    fireEvent.keyDown(document, {key: 'Shift'})
+    fireEvent.click(screen.getByText('check-project-100'))
+    fireEvent.keyUp(document, {key: 'Shift'})
+
+    expect(screen.getByTestId('jobs-bulk')).toHaveTextContent('3,2')
+  })
+
+  test('shift-clicking a project with a split job selects up to its last job', () => {
+    // A split job repeats its id once per chunk
+    const splitProject = {
+      ...project1,
+      jobs: [job1, {...job1, password: 'pass1-chunk2'}, job2],
+    }
+    const errors = []
+    const onError = (event) => {
+      event.preventDefault()
+      errors.push(event.error)
+    }
+    window.addEventListener('error', onError)
+    renderComponent({projects: [splitProject, project2]})
+    fireEvent.click(screen.getByText('check-job-3'))
+    fireEvent.keyDown(document, {key: 'Shift'})
+    fireEvent.click(screen.getByText('check-project-100'))
+    fireEvent.keyUp(document, {key: 'Shift'})
+    window.removeEventListener('error', onError)
+
+    expect(errors).toEqual([])
+    expect(screen.getByTestId('jobs-bulk')).toHaveTextContent('3,2')
   })
 
   test('checking a project selects every job belonging to it', () => {
@@ -296,6 +364,36 @@ describe('ProjectsBulkActions submit flows', () => {
     expect(screen.getByTestId('jobs-bulk')).toHaveTextContent('')
   })
 
+  test('archiving 12 jobs asks in a warning modal titled with the count', () => {
+    const manyJobs = Array.from({length: 12}, (_, i) => ({
+      id: i + 1,
+      password: `pass${i + 1}`,
+      status: 'active',
+    }))
+    render(
+      <ProjectsBulkActions
+        projects={[{id: 200, id_team: 1, jobs: manyJobs}]}
+        teams={teams}
+        isSelectedTeamPersonal={false}
+      >
+        <TestConsumer />
+      </ProjectsBulkActions>,
+    )
+    fireEvent.click(screen.getByLabelText('Select all visible jobs'))
+    fireEvent.click(screen.getByLabelText('Archive'))
+
+    expect(ModalsActions.showModalComponent).toHaveBeenCalledWith(
+      'Warning',
+      expect.objectContaining({
+        text: 'These 12 jobs will be moved to the archive. You can unarchive them at any time.',
+        successText: 'Archive',
+        cancelText: 'Cancel',
+      }),
+      'Archive 12 jobs?',
+    )
+    expect(ManageActions.changeJobStatus).not.toHaveBeenCalled()
+  })
+
   test('cancelling 10 or more jobs opens a confirm modal, and confirming submits it', () => {
     const manyJobs = Array.from({length: 10}, (_, i) => ({
       id: i + 1,
@@ -316,14 +414,15 @@ describe('ProjectsBulkActions submit flows', () => {
     fireEvent.click(screen.getByLabelText('Cancel'))
 
     expect(ModalsActions.showModalComponent).toHaveBeenCalledWith(
-      ConfirmMessageModal,
+      'Warning',
       expect.objectContaining({
-        text: 'You are about to cancel 10 jobs. Are you sure you want to proceed?',
-        successText: 'Continue',
-        cancelText: 'Cancel',
+        text: 'These 10 jobs will be moved to the cancelled jobs. You can resume them at any time.',
+        successText: 'Cancel jobs',
+        cancelText: 'Go back',
+        closeOnSuccess: true,
         successCallback: expect.any(Function),
       }),
-      'Confirmation required',
+      'Cancel 10 jobs?',
     )
     expect(ManageActions.changeJobStatus).not.toHaveBeenCalled()
 
@@ -333,7 +432,8 @@ describe('ProjectsBulkActions submit flows', () => {
     expect(ManageActions.changeJobStatus).toHaveBeenCalledTimes(10)
   })
 
-  test('generating revise 2 skips jobs that already have two revise passwords', () => {
+  test('generating revise 2 skips jobs that already have two revise passwords', async () => {
+    ManageActions.getSecondPassReview.mockResolvedValueOnce('review2-pass')
     const alreadyGenerated = {
       id: 4,
       password: 'p4',
@@ -358,8 +458,59 @@ describe('ProjectsBulkActions submit flows', () => {
       undefined,
       1,
       'pass1',
+      {notify: false},
     )
-    expect(CatToolActions.addNotification).toHaveBeenCalledWith(
+    await waitFor(() =>
+      expect(CatToolActions.addNotification).toHaveBeenCalledWith(
+        expect.objectContaining({title: 'Revise 2 links generated'}),
+      ),
+    )
+  })
+
+  test('generating revise 2 reports failed jobs in one error notification instead of the success one', async () => {
+    ManageActions.getSecondPassReview
+      .mockResolvedValueOnce('review2-pass')
+      .mockResolvedValueOnce(undefined)
+    renderComponent({projects: [project1]})
+    fireEvent.click(screen.getByLabelText('Select all visible jobs'))
+    fireEvent.click(screen.getByLabelText('Generate revise 2'))
+
+    await waitFor(() =>
+      expect(CatToolActions.addNotification).toHaveBeenCalledTimes(1),
+    )
+    expect(ManageActions.getSecondPassReview).toHaveBeenCalledTimes(2)
+    expect(CatToolActions.addNotification).toHaveBeenCalledWith({
+      title: 'Generate revise 2',
+      text: 'The Revise 2 link could not be generated for 1 of 2 jobs. Please try again.',
+      type: 'error',
+      position: 'bl',
+      timer: 10000,
+    })
+  })
+
+  test('generating revise 2 for a single job that fails shows the single-job error text', async () => {
+    ManageActions.getSecondPassReview.mockResolvedValueOnce(undefined)
+    render(
+      <ProjectsBulkActions
+        projects={[{id: 300, id_team: 1, jobs: [job1]}]}
+        teams={teams}
+        isSelectedTeamPersonal={false}
+      >
+        <TestConsumer />
+      </ProjectsBulkActions>,
+    )
+    fireEvent.click(screen.getByLabelText('Select all visible jobs'))
+    fireEvent.click(screen.getByLabelText('Generate revise 2'))
+
+    await waitFor(() =>
+      expect(CatToolActions.addNotification).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: 'error',
+          text: 'The Revise 2 link could not be generated. Please try again.',
+        }),
+      ),
+    )
+    expect(CatToolActions.addNotification).not.toHaveBeenCalledWith(
       expect.objectContaining({title: 'Revise 2 links generated'}),
     )
   })
@@ -378,6 +529,7 @@ describe('ProjectsBulkActions submit flows', () => {
       BulkChangePassword,
       expect.objectContaining({title: 'Change password', teams}),
       'Change password',
+      {width: '560px'},
     )
 
     const {successCallback} = ModalsActions.showModalComponent.mock.calls[0][1]
@@ -407,6 +559,7 @@ describe('ProjectsBulkActions submit flows', () => {
       BulkMoveToTeam,
       expect.objectContaining({title: 'Move to team'}),
       'Move to team',
+      {width: '560px'},
     )
 
     const {successCallback} = ModalsActions.showModalComponent.mock.calls[0][1]
@@ -428,6 +581,7 @@ describe('ProjectsBulkActions submit flows', () => {
       BulkAssignToMember,
       expect.objectContaining({title: 'Assign to member'}),
       'Assign to member',
+      {width: '560px'},
     )
 
     const {successCallback} = ModalsActions.showModalComponent.mock.calls[0][1]
@@ -437,6 +591,53 @@ describe('ProjectsBulkActions submit flows', () => {
       42,
       expect.any(Array),
       teams,
+    )
+  })
+})
+
+describe('ProjectsBulkActions delete permanently', () => {
+  const showCancelledJobs = () => {
+    renderComponent()
+    const callback = getListenerCallback(
+      ProjectsStore,
+      ManageConstants.FILTER_PROJECTS,
+    )
+    act(() => callback(1, 'user', 'cancelled'))
+  }
+
+  test('asks to confirm the deletion of a single job before deleting it', () => {
+    showCancelledJobs()
+    fireEvent.click(screen.getByText('check-job-1'))
+    fireEvent.click(screen.getByLabelText('Delete permanently'))
+
+    expect(ModalsActions.showModalComponent).toHaveBeenCalledWith(
+      'Delete',
+      expect.objectContaining({
+        text: "This job will be deleted permanently. You won't be able to recover it.",
+        successCallback: expect.any(Function),
+      }),
+      'Delete job permanently?',
+    )
+    expect(ManageActions.changeJobStatus).not.toHaveBeenCalled()
+
+    const {successCallback} = ModalsActions.showModalComponent.mock.calls[0][1]
+    successCallback()
+
+    expect(ManageActions.changeJobStatus).toHaveBeenCalledTimes(1)
+  })
+
+  test('names the number of jobs when more than one is selected', () => {
+    showCancelledJobs()
+    fireEvent.click(screen.getByText('check-job-1'))
+    fireEvent.click(screen.getByText('check-job-2'))
+    fireEvent.click(screen.getByLabelText('Delete permanently'))
+
+    expect(ModalsActions.showModalComponent).toHaveBeenCalledWith(
+      'Delete',
+      expect.objectContaining({
+        text: "These 2 jobs will be deleted permanently. You won't be able to recover them.",
+      }),
+      'Delete 2 jobs permanently?',
     )
   })
 })

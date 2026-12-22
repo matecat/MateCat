@@ -8,7 +8,7 @@
 
 global $klein;
 
-$klein->with('/api/v2/projects/[:id_project]/[:password]', function () {
+$klein->with('/api/v2/projects/[i:id_project]/[:password]', function () {
     route('', 'GET', ['Controller\API\V2\ProjectsController', 'get']); //this do not show some info like teams and translators
     route('/urls', 'GET', ['Controller\API\V2\UrlsController', 'urls']);
     route('/jobs/[:id_job]/merge', 'POST', ['Controller\API\V2\SplitJobController', 'merge']);
@@ -92,8 +92,7 @@ $klein->with('/api/v2/teams', function () {
     route('/[i:id_team]/members/[i:uid_member]', 'DELETE', ['\Controller\API\V2\TeamMembersController', 'delete']);
 
     route('/[i:id_team]/projects/[i:id_project]', 'PUT', ['Controller\API\V2\TeamsProjectsController', 'update']);
-    route('/[i:id_team]/projects/[i:id_project]', 'GET', ['Controller\API\V2\TeamsProjectsController', 'get']);
-    route('/[i:id_team]/projects/[:project_name]', 'GET', ['Controller\API\V2\TeamsProjectsController', 'getByName']);
+    route('/[i:id_team]/projects/[:project]', 'GET', ['Controller\API\V2\TeamsProjectsController', 'getByIdOrName']);
 });
 
 $klein->with('/api/v2/languages', function () {
@@ -110,9 +109,9 @@ $klein->with('/api/v2/payable_rate', function () {
     route('/validate', 'POST', ['\Controller\API\V3\PayableRateController', 'validate']);
     route('', 'GET', ['\Controller\API\V3\PayableRateController', 'index']);
     route('', 'POST', ['\Controller\API\V3\PayableRateController', 'create']);
-    route('/[:id]', 'GET', ['\Controller\API\V3\PayableRateController', 'view']);
-    route('/[:id]', 'DELETE', ['\Controller\API\V3\PayableRateController', 'delete']);
-    route('/[:id]', 'PUT', ['\Controller\API\V3\PayableRateController', 'edit']);
+    route('/[i:id]', 'GET', ['\Controller\API\V3\PayableRateController', 'view']);
+    route('/[i:id]', 'DELETE', ['\Controller\API\V3\PayableRateController', 'delete']);
+    route('/[i:id]', 'PUT', ['\Controller\API\V3\PayableRateController', 'edit']);
 });
 
 // change password
@@ -120,6 +119,7 @@ route('/api/v2/change-password', 'POST', ['Controller\API\V2\ChangePasswordContr
 
 // Download files
 route('/api/v2/original/[:id_job]/[:password]', 'GET', ['Controller\API\V2\DownloadOriginalController', 'index']);
+// Aliases of /api/v3/jobs/[:id_job]/[:password]/{translation,xliff,tmx}: do not remove, external integrations
 route('/api/v2/translation/[:id_job]/[:password]', 'GET', ['Controller\API\V2\DownloadController', 'index']);
 route('/api/v2/xliff/[:id_job]/[:password]/[:filename]', 'GET', ['Controller\API\V2\DownloadController', 'forceXliff']);
 route('/api/v2/tmx/[:id_job]/[:password]', 'GET', ['Controller\API\V2\DownloadJobTMXController', 'index']);

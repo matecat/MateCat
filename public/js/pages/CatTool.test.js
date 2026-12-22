@@ -2,6 +2,7 @@ import React from 'react'
 import {act, fireEvent, render, screen} from '@testing-library/react'
 import {ApplicationWrapperContext} from '../components/common/ApplicationWrapper/ApplicationWrapperContext'
 import CatToolStore from '../stores/CatToolStore'
+import {JobMetadataProxy} from '../stores/JobMetadataProxy'
 import SegmentStore from '../stores/SegmentStore'
 import CatToolConstants from '../constants/CatToolConstants'
 import SegmentConstants from '../constants/SegmentConstants'
@@ -209,7 +210,7 @@ jest.mock('../utils/shortcuts', () => ({
   },
 }))
 
-jest.mock('../components/segments/utils/DraftMatecatUtils/tagModel', () => ({
+jest.mock('../utils/segmentText/tagModel', () => ({
   initTagSignature: jest.fn(),
 }))
 
@@ -222,12 +223,12 @@ jest.mock('../components/header/cattol/Header', () => ({
 jest.mock('../components/segments/SegmentsContainer', () => () => (
   <div data-testid="segments-container" />
 ))
-jest.mock('../components/settingsPanel', () => ({
-  SETTINGS_PANEL_TABS: {editorSettings: 'editorSettings'},
+jest.mock('../components/settingsPanel/SettingsPanel', () => ({
   SettingsPanel: () => <div data-testid="settings-panel" />,
 }))
 jest.mock('../components/settingsPanel/SettingsPanelConstants', () => ({
   DEFAULT_ENGINE_MEMORY: {id: 0, name: 'No engine'},
+  SETTINGS_PANEL_TABS: {editorSettings: 'editorSettings'},
 }))
 jest.mock('../components/footer/CattoolFooter', () => ({
   CattoolFooter: () => <div data-testid="cattool-footer" />,
@@ -397,7 +398,8 @@ describe('CatTool', () => {
           value: 'editorSettings',
         })
       })
-      expect(screen.getByTestId('settings-panel')).toBeInTheDocument()
+      // The panel is lazy-loaded, so it appears once its chunk resolves.
+      expect(await screen.findByTestId('settings-panel')).toBeInTheDocument()
     })
   })
 
@@ -440,21 +442,26 @@ describe('CatTool', () => {
   })
 
   describe('jobMetadata mandatory_issues mapping', () => {
-    const makeJobMetadata = (mandatory_issues) => ({
-      job: {
-        tm_prioritization: false,
-        character_counter_count_tags: false,
-        character_counter_mode: null,
-        subfiltering_handlers: [],
-        mandatory_issues,
-      },
-      project: {
-        mandatory_issues,
-        mt_quality_value_in_editor: false,
-        mt_extra: {},
-        icu_enabled: 0,
-      },
-    })
+    // CatTool.js stores whatever GET_JOB_METADATA emits as-is, which in
+    // production is CatToolStore.getJobMetadata() — a JobMetadataProxy
+    // instance. Building the fixture through the real class (rather than a
+    // hand-flattened object) exercises the actual job/project merge rules.
+    const makeJobMetadata = (mandatory_issues) =>
+      new JobMetadataProxy({
+        job: {
+          tm_prioritization: false,
+          character_counter_count_tags: false,
+          character_counter_mode: null,
+          subfiltering_handlers: [],
+          mandatory_issues,
+        },
+        project: {
+          mandatory_issues,
+          mt_quality_value_in_editor: false,
+          mt_extra: {},
+          icu_enabled: 0,
+        },
+      }).proxy
 
     const emitJobMetadata = (metadata) =>
       CatToolStore.emit(CatToolConstants.GET_JOB_METADATA, {
@@ -577,6 +584,29 @@ describe('CatTool', () => {
       expect(updaterCall).toBeTruthy()
       const result = updaterCall[0]({})
       expect(result.getPublicMatches).toBe(true)
+    })
+
+    test('marks the job owner keys as locked for someone who is not the job owner', async () => {
+      getTmKeysJob.mockResolvedValueOnce({
+        tm_keys: [
+          {key: 'owner1', owner: true, r: 1, w: 0, name: 'Owner TM'},
+          {key: 'mine1', owner: false, r: 1, w: 1, name: 'My TM'},
+        ],
+      })
+      getTmKeysUser.mockResolvedValueOnce({
+        tm_keys: [{key: 'owner1', owner: true, r: 0, w: 0, name: 'Owner TM'}],
+      })
+      renderCatTool()
+      await flush()
+      const updaterCall = mockModifyingCurrentTemplate.mock.calls.find((c) => {
+        const r = c[0]?.({})
+        return r && 'getPublicMatches' in r
+      })
+      const {tm} = updaterCall[0]({})
+      expect(tm.map(({key, isJobOwnerKey}) => [key, isJobOwnerKey])).toEqual([
+        ['owner1', true],
+        ['mine1', false],
+      ])
     })
 
     test('fetches MT engines and applies active engine when owner', async () => {
@@ -845,6 +875,56 @@ describe('CatTool', () => {
       })
       openSpy.mockRestore()
       jest.useRealTimers()
+    })
+  })
+
+  describe('context preview auto-open', () => {
+    const toggleHotkey = () => useHotkeys.mock.calls[1][1]()
+    const isCollapsed = () => screen.queryByTitle('Close preview') === null
+
+    const openSegment = async (sid, contextFields) => {
+      SegmentStore.getCurrentSegment.mockReturnValue({sid})
+      SegmentStore.getSegmentById.mockReturnValueOnce({toJS: () => ({sid})})
+      extractSegmentContextFields.mockReturnValueOnce(contextFields)
+      await act(async () => {
+        SegmentStore.emit(SegmentConstants.RENDER_SEGMENTS)
+      })
+    }
+
+    afterEach(() => {
+      SegmentStore.getCurrentSegment.mockReturnValue(null)
+    })
+
+    test('opens the panel on the first segment that has a preview', async () => {
+      renderCatTool()
+      expect(isCollapsed()).toBe(true)
+      await openSegment(8, {context_url: 'http://x'})
+      expect(isCollapsed()).toBe(false)
+    })
+
+    test('waits for a segment with a preview before opening', async () => {
+      renderCatTool()
+      await openSegment(5, {})
+      expect(isCollapsed()).toBe(true)
+      await openSegment(6, {screenshot: 'http://x/shot.png'})
+      expect(isCollapsed()).toBe(false)
+    })
+
+    test('stays closed on later segments once the user closes it', async () => {
+      renderCatTool()
+      await openSegment(8, {context_url: 'http://x'})
+      act(() => toggleHotkey())
+      expect(isCollapsed()).toBe(true)
+      await openSegment(9, {context_url: 'http://y'})
+      expect(isCollapsed()).toBe(true)
+    })
+
+    test('does not open once the user has toggled the panel by hand', async () => {
+      renderCatTool()
+      act(() => toggleHotkey())
+      act(() => toggleHotkey())
+      await openSegment(8, {context_url: 'http://x'})
+      expect(isCollapsed()).toBe(true)
     })
   })
 

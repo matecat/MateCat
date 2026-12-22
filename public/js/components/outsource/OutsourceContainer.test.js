@@ -98,6 +98,34 @@ describe('OutsourceContainer', () => {
     expect(screen.getByText('outsource-vendor')).toBeInTheDocument()
   })
 
+  test('runs the enter transition on the panel when it opens after mount', () => {
+    const {rerender} = render(
+      <OutsourceContainer
+        {...baseProps}
+        showTranslatorBox={false}
+        openOutsource={false}
+      />,
+    )
+    expect(screen.queryByText('outsource-vendor')).not.toBeInTheDocument()
+
+    rerender(
+      <OutsourceContainer
+        {...baseProps}
+        showTranslatorBox={false}
+        openOutsource={true}
+      />,
+    )
+
+    // A child that enters after mount is the only case where the transition
+    // has to find its DOM node; the enter classes prove it reached the panel.
+    // The panel is a plain div with no role, so it is reached from its content.
+    const vendorBox = screen.getByText('outsource-vendor')
+    // eslint-disable-next-line testing-library/no-node-access
+    const panel = vendorBox.closest('.outsource-container')
+    expect(panel).toHaveClass('transitionOutsource-enter')
+    expect(panel).toHaveClass('transitionOutsource-enter-active')
+  })
+
   test('calls onClickOutside when a mousedown happens outside the container', () => {
     jest.useFakeTimers()
     const onClickOutside = jest.fn()
@@ -129,6 +157,39 @@ describe('OutsourceContainer', () => {
     expect(onClickOutside).not.toHaveBeenCalled()
 
     document.body.removeChild(ignoredEl)
+  })
+
+  test('calls onClickOutside when no date picker portal exists yet', () => {
+    jest.useFakeTimers()
+    const onClickOutside = jest.fn()
+    render(
+      <OutsourceContainer {...baseProps} onClickOutside={onClickOutside} />,
+    )
+    jest.advanceTimersByTime(500)
+    jest.useRealTimers()
+
+    expect(() => fireEvent.mouseDown(document.body)).not.toThrow()
+    expect(onClickOutside).toHaveBeenCalled()
+  })
+
+  test('does not call onClickOutside for clicks inside the date picker portal', () => {
+    jest.useFakeTimers()
+    const onClickOutside = jest.fn()
+    render(
+      <OutsourceContainer {...baseProps} onClickOutside={onClickOutside} />,
+    )
+    jest.advanceTimersByTime(500)
+    jest.useRealTimers()
+
+    const portal = document.createElement('div')
+    portal.id = 'datepicker-portal'
+    portal.innerHTML = '<button>day 20</button>'
+    document.body.appendChild(portal)
+
+    fireEvent.mouseDown(screen.getByRole('button', {name: 'day 20'}))
+    expect(onClickOutside).not.toHaveBeenCalled()
+
+    document.body.removeChild(portal)
   })
 
   test('calls onClickOutside when the Escape key is pressed', () => {

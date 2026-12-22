@@ -10,6 +10,7 @@ namespace Model\QualityReport;
 
 use DivisionByZeroError;
 use Exception;
+use Matecat\ICU\MessagePatternValidator;
 use Matecat\SubFiltering\MateCatFilter;
 use Model\Comments\BaseCommentStruct;
 use Model\Comments\CommentDao;
@@ -18,9 +19,11 @@ use Model\DataAccess\ShapelessConcreteStruct;
 use Model\FeaturesBase\FeatureSet;
 use Model\Jobs\JobStruct;
 use Model\Jobs\MetadataDao;
+use Model\Projects\MetadataDao as ProjectMetadataDao;
 use Model\Projects\ProjectDao;
 use Model\LQA\CategoryDao;
 use Model\LQA\CategoryStruct;
+use PDOException;
 use Model\LQA\ChunkReviewDao;
 use Model\LQA\ChunkReviewStruct;
 use Model\LQA\EntryCommentDao;
@@ -33,6 +36,7 @@ use RuntimeException;
 use TypeError;
 use Utils\Constants\SourcePages;
 use Utils\Constants\TranslationStatus;
+use Utils\LQA\ICUSourceSegmentDetector;
 use Utils\Tools\CatUtils;
 
 class QualityReportSegmentModel
@@ -50,6 +54,7 @@ class QualityReportSegmentModel
     private QualityReportDao $qualityReportDao;
     private EntryCommentDao $entryCommentDao;
     private CommentDao $commentDao;
+    private CategoryDao $categoryDao;
 
     public function __construct(
         JobStruct $chunk,
@@ -58,7 +63,8 @@ class QualityReportSegmentModel
         ?SegmentDao $segmentDao = null,
         ?QualityReportDao $qualityReportDao = null,
         ?EntryCommentDao $entryCommentDao = null,
-        ?CommentDao $commentDao = null
+        ?CommentDao $commentDao = null,
+        ?CategoryDao $categoryDao = null
     ) {
         $this->chunk = $chunk;
         $this->database = $database;
@@ -67,6 +73,7 @@ class QualityReportSegmentModel
         $this->qualityReportDao = $qualityReportDao ?? new QualityReportDao($database);
         $this->entryCommentDao = $entryCommentDao ?? new EntryCommentDao($database);
         $this->commentDao = $commentDao ?? new CommentDao($database);
+        $this->categoryDao = $categoryDao ?? new CategoryDao($database);
     }
 
     /**
@@ -80,19 +87,13 @@ class QualityReportSegmentModel
      */
     public function getSegmentsIdForQR($step, int $ref_segment, $where = "after", $options = [])
     {
-        if (isset($options['filter']['issue_category']) && $options['filter']['issue_category'] != 'all') {
+        if (self::selectsSpecificCategories($options['filter']['issue_category'] ?? null)) {
             $idQaModel = $this->chunk->getProject(new ProjectDao($this->database))->id_qa_model;
             if ($idQaModel !== null) {
-                $subCategories = (new CategoryDao($this->database))->findByIdModelAndIdParent(
-                    $idQaModel,
+                $options['filter']['issue_category'] = $this->expandCategoriesToSubcategories(
+                    (int)$idQaModel,
                     $options['filter']['issue_category']
                 );
-
-                if (!empty($subCategories) > 0) {
-                    $options['filter']['issue_category'] = array_map(function (CategoryStruct $subcat) {
-                        return $subcat->id;
-                    }, $subCategories);
-                }
             }
         }
 
@@ -123,13 +124,86 @@ class QualityReportSegmentModel
     }
 
     /**
+     * Whether the category filter names specific categories, as opposed to none or "Any".
+     *
+     * @param mixed $issueCategory
+     *
+     * @return bool
+     */
+    private static function selectsSpecificCategories(mixed $issueCategory): bool
+    {
+        $values = (array)$issueCategory;
+
+        return $values !== []
+            && $values !== ['']
+            && !in_array(SegmentDao::ISSUE_CATEGORY_ALL, $values, true);
+    }
+
+    /**
+     * Replace each selected category with its subcategories, or keep it when it has none.
+     *
+     * The filter takes one id or a list of them. Issues are filed against leaf categories, so a
+     * parent alone would match nothing. If no valid id is left, the value is returned untouched,
+     * so the query still filters and matches nothing instead of losing the filter.
+     *
+     * @param int $idQaModel
+     * @param mixed $issueCategory
+     *
+     * @return mixed list<int> when at least one id is valid, the input otherwise
+     * @throws PDOException
+     */
+    private function expandCategoriesToSubcategories(int $idQaModel, mixed $issueCategory): mixed
+    {
+        $ids = self::positiveCategoryIds($issueCategory);
+        if (empty($ids)) {
+            return $issueCategory;
+        }
+
+        $expanded = [];
+        foreach ($ids as $id) {
+            $subCategoryIds = array_map(
+                fn(CategoryStruct $subCategory): int => (int)$subCategory->id,
+                $this->categoryDao->findByIdModelAndIdParent($idQaModel, $id)
+            );
+            array_push($expanded, ...($subCategoryIds ?: [$id]));
+        }
+
+        return array_values(array_unique($expanded));
+    }
+
+    /**
+     * The distinct positive integer ids in a category filter; anything else is dropped.
+     *
+     * @param mixed $issueCategory one id or a list of them, as ints or digit strings
+     *
+     * @return list<int>
+     */
+    private static function positiveCategoryIds(mixed $issueCategory): array
+    {
+        $ids = [];
+        foreach ((array)$issueCategory as $id) {
+            if (is_int($id) || (is_string($id) && ctype_digit($id))) {
+                $ids[] = (int)$id;
+            }
+        }
+
+        return array_values(array_unique(array_filter($ids, fn(int $id): bool => $id > 0)));
+    }
+
+    /**
      * @throws Exception
      * @throws DivisionByZeroError
      * @throws TypeError
      */
-    protected function _commonSegmentAssignments(QualityReportSegmentStruct $seg, MateCatFilter $Filter, FeatureSet $featureSet, JobStruct $chunk, bool $isForUI = false): void
-    {
-        $seg->warnings = $seg->getLocalWarning($featureSet, $chunk, $Filter);
+    protected function _commonSegmentAssignments(
+        QualityReportSegmentStruct $seg,
+        MateCatFilter $Filter,
+        FeatureSet $featureSet,
+        JobStruct $chunk,
+        bool $isForUI = false,
+        bool $sourceContainsIcu = false
+    ): void {
+        $seg->warnings = $seg->getLocalWarning($featureSet, $chunk, $Filter, $sourceContainsIcu);
         $seg->pee = $seg->getPEE();
         $seg->ice_modified = $seg->isICEModified();
         $seg->secs_per_word = round($seg->getSecsPerWord());
@@ -204,7 +278,8 @@ class QualityReportSegmentModel
 
         $featureSet = new FeatureSet($this->database);
 
-        $featureSet->loadForProject($this->chunk->getProject(new ProjectDao($this->database)));
+        $project = $this->chunk->getProject(new ProjectDao($this->database));
+        $featureSet->loadForProject($project);
         $issue_comments = [];
 
          $issues = $this->qualityReportDao->getIssuesBySegments($segmentIds, $chunkId);
@@ -224,9 +299,18 @@ class QualityReportSegmentModel
 
         $segments = [];
 
+        $subfilteringHandlers = (new MetadataDao($this->database))->getSubfilteringCustomHandlers($chunkId, $chunkPassword);
+        $icuEnabled = (new ProjectMetadataDao($this->database))->isIcuEnabled((int)$project->id);
+
         foreach ($data as $index => $seg) {
             $dataRefMap = (new SegmentOriginalDataDao($this->database))->getSegmentDataRefMap($seg->sid);
-            $metadataDao = new MetadataDao($this->database);
+
+            // The source decides, as in the editor: with ICU enabled and an ICU source, only the
+            // ICU-compliant handlers may run, or single_curly_brackets locks the ICU arguments.
+            $sourceContainsIcu = $icuEnabled && ICUSourceSegmentDetector::sourceContainsIcu(
+                new MessagePatternValidator($this->chunk->source, $seg->segment),
+                $icuEnabled
+            );
 
             /** @var MateCatFilter $Filter */
             $Filter = MateCatFilter::getInstance(
@@ -234,12 +318,13 @@ class QualityReportSegmentModel
                 $this->chunk->source,
                 $this->chunk->target,
                 $dataRefMap,
-                $metadataDao->getSubfilteringCustomHandlers($chunkId, $chunkPassword)
+                $subfilteringHandlers,
+                $sourceContainsIcu
             );
 
             $seg->dataRefMap = $dataRefMap;
 
-            $this->_commonSegmentAssignments($seg, $Filter, $featureSet, $this->chunk, $isForUI);
+            $this->_commonSegmentAssignments($seg, $Filter, $featureSet, $this->chunk, $isForUI, $sourceContainsIcu);
             $this->_assignIssues($seg, $issues, $issue_comments);
             $this->_assignComments($seg, $comments);
             $this->_populateLastTranslationAndRevision($seg, $Filter, $all_events,  $isForUI);
@@ -281,24 +366,36 @@ class QualityReportSegmentModel
             return $event->id_segment == $seg->sid;
         });
 
+        // A version keeps its number through every confirmation that does not change the text, so
+        // one (version, step) pair can hold several events — a second R2 approve, for one. Its
+        // issues belong to that version once, so they go on the last of those events only.
+        $lastEventOfVersionAndStep = [];
+        foreach ($eventsForThisSegment as $index => $event) {
+            $lastEventOfVersionAndStep[$event->version_number . '-' . $event->source_page] = $index;
+        }
+
         /** @var HistoryElementStruct $event */
-        foreach ($eventsForThisSegment as $event) {
+        foreach ($eventsForThisSegment as $index => $event) {
             $translation = ($isForUI) ? $Filter->fromLayer0ToLayer2($event->translation) : $event->translation;
+            $ownsTheIssues = $lastEventOfVersionAndStep[$event->version_number . '-' . $event->source_page] === $index;
 
             $elements[] = [
                 'status' => $event->status,
-                'date' => $event->creation_date ?? $event->create_date,
+                // The event's own time. creation_date is set only on the version-0 row, which has no
+                // event; a versions row's creation_date is when its text was replaced, not saved.
+                'date' => $event->create_date ?? $event->creation_date,
                 'revision_number' => ReviewUtils::sourcePageToRevisionNumber($event->source_page),
                 'source_page' => $event->source_page,
                 'version_number' => $event->version_number,
                 'translation' => $translation,
-                'issues' => array_filter($issues, function ($issue) use ($event) {
+                'issues' => !$ownsTheIssues ? [] : array_values(array_filter($issues, function ($issue) use ($event) {
                     return
                         $issue->deleted_at === null &&
                         $event->id_segment == $issue->segment_id &&
-                        $event->version_number == $issue->translation_version
+                        $event->version_number == $issue->translation_version &&
+                        $event->source_page == $issue->source_page
                     ;
-                })
+                }))
             ];
         }
 

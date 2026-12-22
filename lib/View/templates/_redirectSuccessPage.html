@@ -2,7 +2,7 @@
 <html lang="en">
 	<head>
 		<title>Redirecting to your order</title>
-		<div metal:use-macro="${php: Utils\Registry\AppConfig::$TRACKING_CODES_VIEW_PATH}/CSP-HeaderMeta.html/CSP_NONCE"/>
+		<div metal:use-macro="templates/CSP-HeaderMeta.html/CSP_NONCE"/>
 		<script tal:attributes="nonce x_nonce_unique_id">
 				// One serialised document rather than a value per line: PHPTAL does not escape inside a
 				// script block, so anything interpolated here lands in JavaScript syntax verbatim.
@@ -16,6 +16,7 @@
               document.getElementById('sessionData').value = config.data;
               document.getElementById('tokenAuth').value = config.tokenAuth;
               document.getElementById('data_key').value = config.data_key;
+              document.getElementById('confirm_tokens').value = config.confirm_tokens;
 
               document.getElementById('redirectForm').submit();
             });
@@ -27,6 +28,7 @@
              <input type="hidden" id="tokenAuth" name="tokenAuth" value="" />
              <input type="hidden" id="sessionData" name="data" value="" />
              <input type="hidden" id="data_key" name="data_key" value="" />
+             <input type="hidden" id="confirm_tokens" name="confirm_tokens" value="" />
 		</form>
 	</body>
 </html>

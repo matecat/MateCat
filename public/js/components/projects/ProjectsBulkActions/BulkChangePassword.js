@@ -25,39 +25,51 @@ export const BulkChangePassword = ({jobs, successCallback}) => {
   const onSelect = (option) => setTypeSelected(option)
 
   return (
-    <div className="content-bulk-modal">
-      <Select
-        name="teams"
-        label="Change password"
-        placeholder="Select"
-        isPortalDropdown={true}
-        options={options}
-        activeOption={typeSelected}
-        checkSpaceToReverse={false}
-        onSelect={onSelect}
-        maxHeightDroplist={300}
-      />
-      <div className="content-bulk-modal-control">
-        <Button
-          mode={BUTTON_MODE.OUTLINE}
-          size={BUTTON_SIZE.MEDIUM}
-          onClick={() => ModalsActions.onCloseModal()}
-        >
-          Cancel
-        </Button>
-        <Button
-          type={BUTTON_TYPE.PRIMARY}
-          size={BUTTON_SIZE.MEDIUM}
-          disabled={typeof typeSelected === 'undefined'}
-          onClick={() =>
-            successCallback({
-              revision_number:
-                typeSelected?.id !== '0' ? parseInt(typeSelected?.id) : null,
-            })
-          }
-        >
-          Continue
-        </Button>
+    <div className="message-modal bulk-select-modal">
+      <div className="matecat-modal-middle">
+        <div className="modal-grid">
+          <div className="modal-grid__body">
+            <p className="matecat-modal-supporting">
+              Generate a new password for the selected jobs. Links shared with
+              the old password will stop working.
+            </p>
+            <Select
+              name="teams"
+              label="Change password for"
+              placeholder="Select"
+              isPortalDropdown={true}
+              options={options}
+              activeOption={typeSelected}
+              checkSpaceToReverse={false}
+              onSelect={onSelect}
+            />
+          </div>
+          <div className="modal-grid__footer">
+            <Button
+              type={BUTTON_TYPE.DEFAULT}
+              mode={BUTTON_MODE.GHOST}
+              size={BUTTON_SIZE.STANDARD}
+              onClick={() => ModalsActions.onCloseModal()}
+            >
+              Cancel
+            </Button>
+            <Button
+              type={BUTTON_TYPE.PRIMARY}
+              size={BUTTON_SIZE.STANDARD}
+              disabled={typeof typeSelected === 'undefined'}
+              onClick={() =>
+                successCallback({
+                  revision_number:
+                    typeSelected?.id !== '0'
+                      ? parseInt(typeSelected?.id)
+                      : null,
+                })
+              }
+            >
+              Continue
+            </Button>
+          </div>
+        </div>
       </div>
     </div>
   )

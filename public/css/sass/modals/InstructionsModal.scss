@@ -1,39 +1,52 @@
 @use '../tokens/colors';
 @use '../commons/variables';
 .instructions-modal {
-  min-height: 230px;
-  max-width: 900px;
-  // The shared .matecat-modal-middle pads only the sides
-  padding-bottom: 25px;
-  .title {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 0 32px 32px;
+  text-align: left;
+
+  // Supporting text of the header: ModalContainer tightens the header above it
+  .matecat-modal-supporting {
+    margin: 0;
+    font-size: variables.$font-size-small;
+    line-height: 20px;
+    color: colors.$modalSupportingText;
+  }
+
+  // Long project instructions scroll inside the section, so the modal header stays in view
+  .project-instructions .instructions-text {
+    max-height: 40vh;
+    overflow-y: auto;
+  }
+
+  .instructions-section {
     display: flex;
-    gap: 8px
-  }
-  h4 {
-    margin: 20px 0;
-  }
-  .instructions-container {
-    background-color: colors.$white;
-    padding: 20px;
-    margin-top: 20px;
-    max-height: 400px;
-    overflow: auto;
-    p {
-      line-height: 26px;
-      word-break: break-all;
-    }
-    blockquote {
-      border-left: 5px solid colors.$grey200;
-      margin: 1.5em 10px;
-      padding: 0.5em 10px;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+
+    > h4 {
+      margin: 0;
+      font-size: variables.$font-size-base;
+      font-weight: variables.$font-weight-medium;
+      line-height: 24px;
+      color: colors.$modalTitle;
     }
   }
 
   // Instructions arrive as markdown rendered to paragraphs and lists; the global reset strips
   // their spacing and bullets, which runs every line together
   .instructions-text {
-    line-height: 26px;
+    font-size: variables.$font-size-base;
+    line-height: 24px;
+    color: colors.$modalSupportingText;
     overflow-wrap: anywhere;
+
     p,
     ul,
     ol {
@@ -52,43 +65,176 @@
     ol {
       list-style: decimal;
     }
-  }
-
-  .description {
-    margin: 10px 20px 0 20px;
-  }
-}
-
-.instructions-accordion {
-  // Default: no rounding — middle items in a stacked group are flat
-  --accordion-title-br: 0;
-  --accordion-title-expanded-br: 0;
-  --accordion-content-br: 0;
-
-  &:not(:first-child) {
-    --accordion-title-border-top: solid 1px #{colors.$grey300};
-  }
-
-  &:first-child {
-    --accordion-title-br: #{variables.$border-radius-default} #{variables.$border-radius-default} 0 0;
-    --accordion-title-expanded-br: #{variables.$border-radius-default} #{variables.$border-radius-default} 0 0;
-  }
-
-  &:last-child {
-    --accordion-content-br: 0 0 #{variables.$border-radius-default} #{variables.$border-radius-default};
-
-    &:not(:has([data-expanded])) {
-      --accordion-title-br: 0 0 #{variables.$border-radius-default} #{variables.$border-radius-default};
+    blockquote {
+      margin: 12px 0;
+      padding: 4px 12px;
+      border-left: 4px solid colors.$grey200;
     }
   }
 
-  // Single accordion (only child): full rounding when collapsed
-  &:first-child:nth-last-child(1):not(:has([data-expanded])) {
-    --accordion-title-br: #{variables.$border-radius-default};
-    --accordion-content-br: 0;
+  // References under the instructions of a file
+  .transition > p {
+    margin: 12px 0 0;
+    font-size: variables.$font-size-base;
+    line-height: 24px;
+    color: colors.$modalSupportingText;
+    overflow-wrap: anywhere;
+
+    &:first-child {
+      margin-top: 0;
+    }
+  }
+}
+
+// One row per file, divided by a line, as in the design
+.instructions-accordion {
+  --accordion-title-bg: transparent;
+  --accordion-title-br: 0;
+  --accordion-title-expanded-br: 0;
+  --accordion-content-bg: transparent;
+  --accordion-content-br: 0;
+  --accordion-title-font-size: #{variables.$font-size-base};
+  --accordion-title-font-weight: #{variables.$font-weight-medium};
+
+  min-width: 0;
+  max-width: 100%;
+  border-bottom: 1px solid colors.$grey200;
+
+  // Title bar and content panel of the Accordion (a CSS module)
+  > :first-child {
+    gap: 8px;
+    min-width: 0;
+    padding: 24px 0;
+    line-height: 24px;
+    color: colors.$modalTitle;
+
+    > svg {
+      flex-shrink: 0;
+      width: 16px;
+      height: 16px;
+      color: colors.$grey600;
+    }
   }
 
-  [data-expanded] > :first-child {
-    color: #{colors.$black};
+  > :last-child {
+    min-width: 0;
+    padding: 0;
+
+    > div {
+      padding: 0 0 24px;
+    }
+  }
+
+  // The title bar keeps its bottom padding small while the text is open
+  > [data-expanded] {
+    padding-bottom: 16px;
+  }
+
+  .title {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+
+    > svg {
+      flex-shrink: 0;
+    }
+  }
+
+  .title-name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.file-instructions-accordion {
+  min-width: 0;
+  max-height: min(60dvh, 640px);
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+// File notes: the notes of one file, opened from its segment
+.instructions-modal-file {
+  padding: 0 32px 32px;
+  text-align: left;
+
+  .file-notes {
+    display: flex;
+    flex-direction: column;
+    // Header's supporting text, 24px above the notes as in the design
+    gap: 24px;
+  }
+
+  .matecat-modal-supporting {
+    margin: 0;
+    font-size: variables.$font-size-small;
+    line-height: 20px;
+    color: colors.$modalSupportingText;
+  }
+
+  .file-notes-box {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-height: 60vh;
+    padding: 16px;
+    overflow-y: auto;
+    border-radius: 12px;
+    background-color: colors.$grey50;
+  }
+
+  .file-notes-entry {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .file-notes-label {
+    font-size: variables.$font-size-small;
+    line-height: 20px;
+    color: colors.$modalSupportingText;
+  }
+
+  .instructions-text,
+  .file-notes-value {
+    font-size: variables.$font-size-base;
+    line-height: 24px;
+    color: colors.$modalTitle;
+    overflow-wrap: anywhere;
+  }
+
+  // Instructions arrive as markdown rendered to paragraphs and lists; the
+  // global reset strips their spacing and bullets
+  .instructions-text {
+    p,
+    ul,
+    ol {
+      margin: 0 0 12px;
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+    }
+
+    ul,
+    ol {
+      padding-left: 24px;
+    }
+
+    ul {
+      list-style: disc;
+    }
+
+    ol {
+      list-style: decimal;
+    }
+
+    blockquote {
+      margin: 12px 0;
+      padding: 4px 12px;
+      border-left: 4px solid colors.$grey200;
+    }
   }
 }

@@ -7,7 +7,7 @@ import React, {
   useState,
 } from 'react'
 import {ProjectsBulkActionsContext} from './ProjectsBulkActions/ProjectsBulkActionsContext'
-import {Checkbox, CHECKBOX_STATE} from '../common/Checkbox'
+import {Checkbox, CHECKBOX_SIZE, CHECKBOX_STATE} from '../common/Checkbox'
 import {Controller, useForm} from 'react-hook-form'
 import ManageActions from '../../actions/ManageActions'
 import {Input} from '../common/Input/Input'
@@ -36,7 +36,7 @@ import Trash from '../../../img/icons/Trash'
 import FlipBackward from '../../../img/icons/FlipBackward'
 import DotsHorizontal from '../../../img/icons/DotsHorizontal'
 import ModalsActions from '../../actions/ModalsActions'
-import ConfirmMessageModal from '../modals/ConfirmMessageModal'
+import {MODAL_KEY} from '../../constants/ModalKeys'
 import IconDown from '../../../img/icons/IconDown'
 import ManageConstants from '../../constants/ManageConstants'
 import UserStore from '../../stores/UserStore'
@@ -44,6 +44,8 @@ import ProjectsStore from '../../stores/ProjectsStore'
 import {ChunksJobContainer} from './ChunksJobContainer'
 import {fromJS} from 'immutable'
 import {AnimatedCollapse} from '../common/AnimatedCollapse'
+import Tooltip from '../common/Tooltip'
+import {Badge, BADGE_MODE, BADGE_TYPE} from '../common/Badge/Badge'
 
 // shared row budget for the project-level "View more" toggle (see where it's used below)
 const SHOW_MORE_LIMIT = 5
@@ -70,6 +72,22 @@ export const ProjectContainer = ({
   const [idTeamSelected, setIdTeamSelected] = useState(idTeamProject)
 
   const projectRef = useRef()
+  const languagePairsRef = useRef()
+  // A split job repeats its id once per chunk, and every job is one source and target
+  // pair, so the pairs are the project's distinct job ids. A project has one source
+  // language, so the tooltip names it once and lists the targets.
+  const languagePairJobs = [
+    ...new Map(
+      project
+        .get('jobs')
+        .toJS()
+        .map((job) => [job.id, job]),
+    ).values(),
+  ]
+  const languagePairCount = languagePairJobs.length
+  const languagePairsTooltip = languagePairCount
+    ? `${languagePairJobs[0].source} → ${languagePairJobs.map((job) => job.target).join(', ')}`
+    : ''
   const projectTeam = useRef()
   projectTeam.current = teams.find(
     (team) => team.get('id') === project.get('id_team'),
@@ -211,6 +229,18 @@ export const ProjectContainer = ({
           >
             <IconEdit size={16} />
           </Button>
+          <Tooltip content={languagePairsTooltip}>
+            <span
+              ref={languagePairsRef}
+              className="project-language-pairs"
+              data-testid="project-language-pairs"
+            >
+              <Badge type={BADGE_TYPE.GREY} mode={BADGE_MODE.OUTLINE}>
+                {languagePairCount} language{' '}
+                {languagePairCount === 1 ? 'pair' : 'pairs'}
+              </Badge>
+            </span>
+          </Tooltip>
         </>
       )}
     </div>
@@ -441,19 +471,15 @@ export const ProjectContainer = ({
 
   const deleteProject = () => {
     const props = {
-      text:
-        'You are about to delete this project permanently. This action cannot be undone.' +
-        ' Are you sure you want to proceed?',
-      successText: 'Yes, delete it',
+      text: "This project and all its jobs will be deleted permanently. You won't be able to recover them.",
       successCallback: () => {
         ManageActions.updateStatusProject(project, 'delete')
       },
-      cancelCallback: () => {},
     }
     ModalsActions.showModalComponent(
-      ConfirmMessageModal,
+      MODAL_KEY.DELETE,
       props,
-      'Confirmation required',
+      'Delete project permanently?',
     )
   }
 
@@ -635,6 +661,7 @@ export const ProjectContainer = ({
       <div className="project-container-header">
         <div className="project-container-header-sx">
           <Checkbox
+            size={CHECKBOX_SIZE.SMALL}
             className="project-checkbox"
             onChange={() => onCheckedProject(project.get('id'))}
             value={

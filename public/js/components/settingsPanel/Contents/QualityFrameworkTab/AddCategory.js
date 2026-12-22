@@ -98,6 +98,7 @@ export const AddCategory = () => {
     >
       <Popover
         title="Add category"
+        contentClassName="quality-framework-add-popover"
         toggleButtonProps={{
           type: BUTTON_TYPE.PRIMARY,
           mode: BUTTON_MODE.BASIC,
@@ -139,6 +140,7 @@ export const AddCategory = () => {
           onKeyUp={confirmWithKeyboard}
         >
           <input
+            type="text"
             className={`quality-framework-input input${error ? ' quality-framework-input-error' : ''}`}
             placeholder="Name"
             value={name}
@@ -159,6 +161,7 @@ export const AddCategory = () => {
             </Button>
           ) : (
             <input
+              type="text"
               className="quality-framework-input input"
               placeholder="Description"
               value={description}

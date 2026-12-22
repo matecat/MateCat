@@ -10,16 +10,15 @@
   content: attr(aria-label);
   position: absolute;
   z-index: 4;
-  border-radius: 4px;
-  padding: 4px 8px;
+  border-radius: variables.$border-radius-default;
+  padding: 5px 10px;
   background-color: colors.$white;
   box-shadow: 0 0 16px rgba(colors.$black, 0.25);
   color: colors.$grey700;
   pointer-events: none;
   white-space: pre;
-  font-size: variables.$font-size-xsmall;
+  font-size: variables.$font-size-small;
   font-weight: normal;
-  line-height: 1;
 }
 [aria-label]::before {
   content: '';
@@ -65,7 +64,7 @@
 }
 [aria-label][data-tooltip-position='bottom']::before {
   bottom: -6px;
-  border-bottom: 6px solid colors.$grey100;
+  border-bottom: 6px solid colors.$white;
 }
 
 [aria-label][data-tooltip-position='left']::before,
@@ -82,7 +81,7 @@
 }
 [aria-label][data-tooltip-position='left']::before {
   left: -6px;
-  border-left: 6px solid colors.$grey100;
+  border-left: 6px solid colors.$white;
 }
 [aria-label][data-tooltip-position='right']::after {
   top: 50%;
@@ -91,5 +90,30 @@
 }
 [aria-label][data-tooltip-position='right']::before {
   right: -6px;
-  border-right: 6px solid colors.$grey100;
+  border-right: 6px solid colors.$white;
+}
+
+// Above or below the element but aligned with one of its sides instead of centred, for an element near an edge of what
+// clips it: `start` begins at its left side and extends to the right, `end` ends at its right side and extends to the
+// left. On an element narrower than 16px the tooltip runs 8px past its centre instead, so that the arrow, still
+// centred on the element, stays clear of the rounded corner.
+[aria-label][data-tooltip-align='start']:not([data-tooltip-position])::after,
+[aria-label][data-tooltip-align='start'][data-tooltip-position='top']::after {
+  left: min(0px, calc(50% - 8px));
+  transform: translate(0, -100%);
+}
+[aria-label][data-tooltip-align='start'][data-tooltip-position='bottom']::after {
+  left: min(0px, calc(50% - 8px));
+  transform: translate(0, 100%);
+}
+[aria-label][data-tooltip-align='end']:not([data-tooltip-position])::after,
+[aria-label][data-tooltip-align='end'][data-tooltip-position='top']::after {
+  left: auto;
+  right: min(0px, calc(50% - 8px));
+  transform: translate(0, -100%);
+}
+[aria-label][data-tooltip-align='end'][data-tooltip-position='bottom']::after {
+  left: auto;
+  right: min(0px, calc(50% - 8px));
+  transform: translate(0, 100%);
 }
