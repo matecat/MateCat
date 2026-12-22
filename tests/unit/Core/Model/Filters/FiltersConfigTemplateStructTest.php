@@ -207,7 +207,6 @@ class FiltersConfigTemplateStructTest extends AbstractTest
         // the only place that can strip it
         $payload = json_encode([
             'name'     => 'padded',
-            'uid'      => 1,
             'xml'      => ['translate_elements' => [' div ', '  ']],
             'ms_word'  => ['exclude_styles' => [' Heading 1 ']],
             'ms_excel' => ['exclude_columns' => [' A ']],
@@ -219,7 +218,7 @@ class FiltersConfigTemplateStructTest extends AbstractTest
         $validatorObject = new JSONValidatorObject($payload);
         (new JSONValidator('filters_extraction_parameters.json', true))->validate($validatorObject);
 
-        $struct = (new FiltersConfigTemplateStruct())->hydrateFromJSON($payload);
+        $struct = (new FiltersConfigTemplateStruct())->hydrateFromJSON($payload, 1);
         $serialized = $struct->jsonSerialize();
 
         $this->assertSame(['div'], $serialized['xml']->jsonSerialize()['translate_elements']);
@@ -252,14 +251,13 @@ class FiltersConfigTemplateStructTest extends AbstractTest
         $struct = new FiltersConfigTemplateStruct();
         $input = json_encode([
             'name' => 'my-template',
-            'uid'  => 42,
             'id'   => 10,
             'created_at' => '2026-01-01',
             'modified_at' => '2026-01-02',
             'deleted_at' => '2026-01-03',
         ]);
 
-        $result = $struct->hydrateFromJSON($input);
+        $result = $struct->hydrateFromJSON($input, 42);
 
         $this->assertSame($struct, $result);
         $this->assertSame('my-template', $struct->name);
@@ -271,10 +269,24 @@ class FiltersConfigTemplateStructTest extends AbstractTest
     }
 
     #[Test]
-    public function hydrateFromJSON_uses_uid_param_fallback(): void
+    public function hydrateFromJSON_takes_the_owner_from_the_argument(): void
     {
         $struct = new FiltersConfigTemplateStruct();
         $input = json_encode(['name' => 'test']);
+
+        $struct->hydrateFromJSON($input, 99);
+        $this->assertSame(99, $struct->uid);
+    }
+
+    /**
+     * Asana 1219924446372808: a `uid` in the body used to win over the authenticated user, so a
+     * POST created the template on another profile and a PUT moved it there.
+     */
+    #[Test]
+    public function hydrateFromJSON_never_reads_the_payload_uid(): void
+    {
+        $struct = new FiltersConfigTemplateStruct();
+        $input = json_encode(['name' => 'test', 'uid' => 56]);
 
         $struct->hydrateFromJSON($input, 99);
         $this->assertSame(99, $struct->uid);
@@ -284,9 +296,9 @@ class FiltersConfigTemplateStructTest extends AbstractTest
     public function hydrateFromJSON_sets_default_dtos(): void
     {
         $struct = new FiltersConfigTemplateStruct();
-        $input = json_encode(['name' => 'test', 'uid' => 1]);
+        $input = json_encode(['name' => 'test']);
 
-        $struct->hydrateFromJSON($input);
+        $struct->hydrateFromJSON($input, 1);
 
         $this->assertInstanceOf(Json::class, $struct->getJson());
         $this->assertInstanceOf(Xml::class, $struct->getXml());
@@ -305,17 +317,17 @@ class FiltersConfigTemplateStructTest extends AbstractTest
 
         $this->expectException(DomainException::class);
         $this->expectExceptionMessage('Invalid data provided');
-        $struct->hydrateFromJSON('{"uid": 1}');
+        $struct->hydrateFromJSON('{}', 1);
     }
 
     #[Test]
-    public function hydrateFromJSON_throws_when_uid_missing(): void
+    public function hydrateFromJSON_throws_when_the_owner_is_missing_even_with_a_payload_uid(): void
     {
         $struct = new FiltersConfigTemplateStruct();
 
         $this->expectException(DomainException::class);
         $this->expectExceptionMessage('Invalid user id');
-        $struct->hydrateFromJSON('{"name": "test"}');
+        $struct->hydrateFromJSON('{"name": "test", "uid": 56}', 0);
     }
 
     #[Test]
@@ -324,8 +336,7 @@ class FiltersConfigTemplateStructTest extends AbstractTest
         $struct = new FiltersConfigTemplateStruct();
         $struct->hydrateFromJSON(json_encode([
             'name' => 'test',
-            'uid'  => 1,
-        ]));
+        ]), 1);
 
         $result = $struct->jsonSerialize();
 
@@ -448,12 +459,11 @@ class FiltersConfigTemplateStructTest extends AbstractTest
         $struct = new FiltersConfigTemplateStruct();
         $struct->hydrateFromJSON(json_encode([
             'name' => 'test',
-            'uid'  => 1,
             'json' => [
                 'extract_arrays'     => true,
                 'inner_content_type' => 'text/html',
             ],
-        ]));
+        ]), 1);
 
         $json = $struct->getJson();
         $this->assertInstanceOf(Json::class, $json);
@@ -466,10 +476,9 @@ class FiltersConfigTemplateStructTest extends AbstractTest
         $struct = new FiltersConfigTemplateStruct();
         $struct->hydrateFromJSON(json_encode([
             'name' => 'test',
-            'uid'  => 1,
             'json' => ['inner_content_type' => 'text/html'],
             'yaml' => ['inner_content_type' => 'text/markdown'],
-        ]));
+        ]), 1);
 
         $serialized = json_decode(json_encode($struct->jsonSerialize()), true);
 
@@ -528,7 +537,6 @@ class FiltersConfigTemplateStructTest extends AbstractTest
     {
         $payload = json_encode([
             'name' => 'test',
-            'uid'  => 1,
             'yaml' => ['force_double_quoting' => true],
         ], JSON_THROW_ON_ERROR);
 
@@ -536,7 +544,7 @@ class FiltersConfigTemplateStructTest extends AbstractTest
         $validatorObject = new JSONValidatorObject($payload);
         (new JSONValidator('filters_extraction_parameters.json', true))->validate($validatorObject);
 
-        $struct = (new FiltersConfigTemplateStruct())->hydrateFromJSON($payload);
+        $struct = (new FiltersConfigTemplateStruct())->hydrateFromJSON($payload, 1);
         $this->assertTrue($struct->jsonSerialize()['yaml']->jsonSerialize()['force_double_quoting']);
     }
 
@@ -546,9 +554,8 @@ class FiltersConfigTemplateStructTest extends AbstractTest
         $struct = new FiltersConfigTemplateStruct();
         $struct->hydrateFromJSON(json_encode([
             'name' => 'test',
-            'uid'  => 1,
             'yaml' => ['force_double_quoting' => true],
-        ]));
+        ]), 1);
 
         $serialized = json_decode(json_encode($struct->jsonSerialize()), true);
 
@@ -582,7 +589,6 @@ class FiltersConfigTemplateStructTest extends AbstractTest
     {
         $payload = json_encode([
             'name'     => 'test',
-            'uid'      => 1,
             'markdown' => [
                 'extract_frontmatter'        => true,
                 'translate_frontmatter_keys' => ['title', 'description'],
@@ -592,7 +598,7 @@ class FiltersConfigTemplateStructTest extends AbstractTest
         $validatorObject = new JSONValidatorObject($payload);
         (new JSONValidator('filters_extraction_parameters.json', true))->validate($validatorObject);
 
-        $struct = (new FiltersConfigTemplateStruct())->hydrateFromJSON($payload);
+        $struct = (new FiltersConfigTemplateStruct())->hydrateFromJSON($payload, 1);
         $serialized = json_decode(json_encode($struct->jsonSerialize()), true);
 
         $this->assertSame(
@@ -604,7 +610,7 @@ class FiltersConfigTemplateStructTest extends AbstractTest
     #[Test]
     public function hydrateFromJSON_defaults_markdown_to_extraction_off(): void
     {
-        $struct = (new FiltersConfigTemplateStruct())->hydrateFromJSON(json_encode(['name' => 'test', 'uid' => 1]));
+        $struct = (new FiltersConfigTemplateStruct())->hydrateFromJSON(json_encode(['name' => 'test']), 1);
         $serialized = json_decode(json_encode($struct->jsonSerialize()), true);
 
         $this->assertSame(
@@ -638,7 +644,7 @@ class FiltersConfigTemplateStructTest extends AbstractTest
     public function schema_rejects_invalid_markdown(array $markdown): void
     {
         // same envelope as schema_accepts_markdown_and_the_struct_serializes_it, so only the markdown block can fail
-        $payload = json_encode(['name' => 'test', 'uid' => 1, 'markdown' => $markdown], JSON_THROW_ON_ERROR);
+        $payload = json_encode(['name' => 'test', 'markdown' => $markdown], JSON_THROW_ON_ERROR);
 
         $this->expectException(JSONValidatorException::class);
         (new JSONValidator('filters_extraction_parameters.json', true))->validate(new JSONValidatorObject($payload));
@@ -666,13 +672,12 @@ class FiltersConfigTemplateStructTest extends AbstractTest
     {
         $payload = json_encode([
             'name'     => 'test',
-            'uid'      => 1,
             'ms_excel' => ['extract_hidden_cells' => true, 'inner_content_type' => $value],
         ], JSON_THROW_ON_ERROR);
 
         (new JSONValidator('filters_extraction_parameters.json', true))->validate(new JSONValidatorObject($payload));
 
-        $struct = (new FiltersConfigTemplateStruct())->hydrateFromJSON($payload);
+        $struct = (new FiltersConfigTemplateStruct())->hydrateFromJSON($payload, 1);
         $serialized = json_decode(json_encode($struct->jsonSerialize(), JSON_THROW_ON_ERROR), true);
 
         $this->assertArrayHasKey('inner_content_type', $serialized['ms_excel']);
@@ -697,7 +702,7 @@ class FiltersConfigTemplateStructTest extends AbstractTest
     #[DataProvider('invalidMsExcelInnerContentTypeProvider')]
     public function schema_rejects_invalid_ms_excel_inner_content_type(mixed $value): void
     {
-        $payload = json_encode(['name' => 'test', 'uid' => 1, 'ms_excel' => ['inner_content_type' => $value]], JSON_THROW_ON_ERROR);
+        $payload = json_encode(['name' => 'test', 'ms_excel' => ['inner_content_type' => $value]], JSON_THROW_ON_ERROR);
 
         $this->expectException(JSONValidatorException::class);
         (new JSONValidator('filters_extraction_parameters.json', true))->validate(new JSONValidatorObject($payload));

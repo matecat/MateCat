@@ -14,8 +14,7 @@ class MTQEWorkflowTemplateStructTest extends AbstractTest
         $struct = new MTQEWorkflowTemplateStruct();
         $result = $struct->hydrateFromJSON(json_encode([
             'name' => 'Test Workflow',
-            'uid' => 42,
-        ]));
+        ]), 42);
 
         $this->assertSame('Test Workflow', $result->name);
         $this->assertSame(42, $result->uid);
@@ -27,13 +26,12 @@ class MTQEWorkflowTemplateStructTest extends AbstractTest
         $struct = new MTQEWorkflowTemplateStruct();
         $result = $struct->hydrateFromJSON(json_encode([
             'name' => 'Full Workflow',
-            'uid' => 10,
             'id' => 88,
             'created_at' => '2025-01-01 00:00:00',
             'deleted_at' => '2025-06-01 00:00:00',
             'modified_at' => '2025-03-01 00:00:00',
             'params' => ['params' => ['analysis_ignore_100' => true]],
-        ]));
+        ]), 10);
 
         $this->assertSame(88, $result->id);
         $this->assertSame('2025-01-01 00:00:00', $result->created_at);
@@ -42,7 +40,7 @@ class MTQEWorkflowTemplateStructTest extends AbstractTest
         $this->assertInstanceOf(MTQEWorkflowParams::class, $result->params);
     }
 
-    public function testHydrateFromJSONWithUidFallback(): void
+    public function testHydrateFromJSONTakesTheOwnerFromTheArgument(): void
     {
         $struct = new MTQEWorkflowTemplateStruct();
         $result = $struct->hydrateFromJSON(json_encode(['name' => 'X']), 77);
@@ -50,16 +48,25 @@ class MTQEWorkflowTemplateStructTest extends AbstractTest
         $this->assertSame(77, $result->uid);
     }
 
+    public function testHydrateFromJSONNeverReadsThePayloadUid(): void
+    {
+        $struct = new MTQEWorkflowTemplateStruct();
+        $result = $struct->hydrateFromJSON(json_encode(['name' => 'X', 'uid' => 56]), 77);
+
+        $this->assertSame(77, $result->uid);
+    }
+
     public function testHydrateFromJSONThrowsOnMissingName(): void
     {
         $this->expectException(DomainException::class);
-        (new MTQEWorkflowTemplateStruct())->hydrateFromJSON(json_encode(['uid' => 1]));
+        (new MTQEWorkflowTemplateStruct())->hydrateFromJSON(json_encode([]), 1);
     }
 
-    public function testHydrateFromJSONThrowsOnMissingUid(): void
+    public function testHydrateFromJSONThrowsOnMissingOwnerEvenWithAPayloadUid(): void
     {
         $this->expectException(DomainException::class);
-        (new MTQEWorkflowTemplateStruct())->hydrateFromJSON(json_encode(['name' => 'X']));
+        $this->expectExceptionMessage('Invalid user id provided');
+        (new MTQEWorkflowTemplateStruct())->hydrateFromJSON(json_encode(['name' => 'X', 'uid' => 56]), 0);
     }
 
     public function testHydrateParamsFromJsonString(): void
@@ -92,9 +99,8 @@ class MTQEWorkflowTemplateStructTest extends AbstractTest
         $struct = new MTQEWorkflowTemplateStruct();
         $struct->hydrateFromJSON(json_encode([
             'name' => 'R',
-            'uid' => 1,
             'params' => json_encode(['params' => ['lock_best_quality_mt' => true]]),
-        ]));
+        ]), 1);
 
         $this->assertInstanceOf(MTQEWorkflowParams::class, $struct->params);
     }

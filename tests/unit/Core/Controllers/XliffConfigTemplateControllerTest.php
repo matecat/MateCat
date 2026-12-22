@@ -37,13 +37,6 @@ class TestableXliffConfigTemplateController extends XliffConfigTemplateControlle
     }
 }
 
-class ValidatingXliffConfigTemplateController extends XliffConfigTemplateController
-{
-    public function __construct()
-    {
-    }
-}
-
 #[AllowMockObjectsWithoutExpectations]
 class XliffConfigTemplateControllerTest extends AbstractTest
 {
@@ -404,9 +397,10 @@ class XliffConfigTemplateControllerTest extends AbstractTest
      */
     private function useValidatingController(): void
     {
-        $this->controller = new ValidatingXliffConfigTemplateController();
+        // the real controller, without its constructor: validators and schema checks stay on
+        $parentRef        = new ReflectionClass(XliffConfigTemplateController::class);
+        $this->controller = $parentRef->newInstanceWithoutConstructor();
 
-        $parentRef = new ReflectionClass(XliffConfigTemplateController::class);
         $parentRef->getProperty('request')->setValue($this->controller, $this->requestStub);
         $parentRef->getProperty('response')->setValue($this->controller, $this->responseMock);
         $parentRef->getProperty('xliffConfigTemplateDao')->setValue($this->controller, $this->daoMock);

@@ -35,7 +35,7 @@ class MTQEPayableRateStruct extends AbstractDaoSilentStruct implements JsonSeria
 
     /**
      * @param string $json
-     * @param null $uid
+     * @param int $uid the authenticated user, always the owner
      *
      * @return $this
      * @throws DomainException
@@ -43,7 +43,7 @@ class MTQEPayableRateStruct extends AbstractDaoSilentStruct implements JsonSeria
      * @throws InvalidArgumentException when the name is empty, holds a character the connection
      *                                  cannot carry, or will not fit the column
      */
-    public function hydrateFromJSON(string $json, $uid = null): MTQEPayableRateStruct
+    public function hydrateFromJSON(string $json, int $uid): MTQEPayableRateStruct
     {
         $decoded_json = json_decode($json, true);
 
@@ -51,11 +51,12 @@ class MTQEPayableRateStruct extends AbstractDaoSilentStruct implements JsonSeria
             throw new DomainException("Cannot instantiate a new MTQEPayableRateStruct. Invalid data provided.", 400);
         }
 
-        if (empty($uid) && empty($decoded_json['uid'])) {
+        // the owner is always the authenticated user: a `uid` in the payload is never read
+        if (empty($uid)) {
             throw new DomainException("Cannot instantiate a new MTQEPayableRateStruct. Invalid user id provided.", 400);
         }
 
-        $this->uid = $decoded_json['uid'] ?? $uid;
+        $this->uid = $uid;
         // Normalised like every other template name. The column here is a latin1 varchar(255),
         // so a name in a non-Latin-1 script still cannot be stored — that is a separate schema
         // problem, not a reason to leave a control character or a decomposed form in the value.

@@ -13,6 +13,7 @@ use Klein\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Model\ConnectedServices\GDrive\Session;
 use Model\FeaturesBase\FeatureSet;
+use Model\Filters\FiltersConfigTemplateStruct;
 use Model\Users\UserStruct;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\Test;
@@ -204,6 +205,25 @@ class ReConvertFalseGDriveSession extends Session
     public function reConvert(string $newSourceLang, ?string $newSegmentationRule = null, ?\Model\Filters\FiltersConfigTemplateStruct $filtersExtractionParameters = null): bool
     {
         return false;
+    }
+}
+
+/**
+ * Session double that records the filters template reConvert() receives.
+ */
+class CapturingReConvertGDriveSession extends Session
+{
+    public ?FiltersConfigTemplateStruct $receivedFilters = null;
+
+    public function __construct()
+    {
+    }
+
+    public function reConvert(string $newSourceLang, ?string $newSegmentationRule = null, ?FiltersConfigTemplateStruct $filtersExtractionParameters = null): bool
+    {
+        $this->receivedFilters = $filtersExtractionParameters;
+
+        return true;
     }
 }
 
@@ -695,7 +715,7 @@ class GDriveControllerTest extends AbstractTest
         $this->sessionStore->set('upload_token', $_COOKIE['upload_token']);
         $this->injectSession($sessionData);
 
-        $template = json_encode(['name' => 'CtrlTpl', 'uid' => self::BASE + 6]);
+        $template = json_encode(['name' => 'CtrlTpl']);
 
         $this->setRequestParams([
             'isAsync'                                => 'true',
@@ -716,6 +736,120 @@ class GDriveControllerTest extends AbstractTest
 
         $this->assertIsArray($captured);
         $this->assertArrayHasKey('success', $captured);
+
+        // the inline template carries no uid: the logged user owns it
+        $filters = $this->getProp('filters_extraction_parameters');
+        $this->assertInstanceOf(FiltersConfigTemplateStruct::class, $filters);
+        $this->assertSame(self::BASE + 6, $filters->uid);
+    }
+
+    #[Test]
+    public function open_refuses_an_inline_filters_template_with_a_uid(): void
+    {
+        $guid = '11111111-2222-3333-4444-666666666667';
+        $this->injectSession([
+            'uid'                => self::BASE + 6,
+            'upload_token'       => $guid,
+            Session::SESSION_KEY => [Session::FILE_LIST => []],
+        ]);
+        $_COOKIE['upload_token'] = $guid;
+        $this->sessionStore->set('upload_token', $guid);
+
+        $this->setRequestParams([
+            'isAsync'                                => 'true',
+            'state'                                  => json_encode(['exportIds' => ['file-9']]),
+            'filters_extraction_parameters_template' => json_encode(['name' => 'CtrlTpl', 'uid' => 56]),
+        ]);
+        $this->responseMock->method('json');
+
+        $this->controller->open();
+
+        // the schema refuses the uid, as on convert-file and new-project: nothing is hydrated
+        $this->assertNull($this->getProp('filters_extraction_parameters'));
+        $error = $this->getProp('error');
+        $this->assertIsArray($error);
+        $this->assertStringContainsString('uid', (string)json_encode($error['msg']));
+    }
+
+    #[Test]
+    public function open_with_inline_filters_template_throws_when_the_user_has_no_uid(): void
+    {
+        $this->setProp('user', new UserStruct());
+        $this->setRequestParams([
+            'isAsync'                                => 'true',
+            'state'                                  => json_encode(['exportIds' => ['file-9']]),
+            'filters_extraction_parameters_template' => json_encode(['name' => 'CtrlTpl']),
+        ]);
+
+        $this->expectException(\TypeError::class);
+        $this->expectExceptionMessage('User uid is required');
+
+        $this->controller->open();
+    }
+
+    #[Test]
+    public function changeConversionParameters_inline_filters_template_throws_when_the_user_has_no_uid(): void
+    {
+        $this->setProp('user', new UserStruct());
+        $this->setProp('gdriveUserSession', new CapturingReConvertGDriveSession());
+        $this->setRequestParams([
+            'source'                                 => 'it-IT',
+            'filters_extraction_parameters_template' => json_encode(['name' => 'CtrlTpl']),
+        ]);
+
+        $this->expectException(\TypeError::class);
+        $this->expectExceptionMessage('User uid is required');
+
+        $this->controller->changeConversionParameters();
+    }
+
+    #[Test]
+    public function changeConversionParameters_refuses_an_inline_filters_template_with_a_uid(): void
+    {
+        $session = new CapturingReConvertGDriveSession();
+        $this->setProp('gdriveUserSession', $session);
+        $this->setRequestParams([
+            'source'                                 => 'it-IT',
+            'filters_extraction_parameters_template' => json_encode(['name' => 'CtrlTpl', 'uid' => 56]),
+        ]);
+        $this->responseMock->expects($this->never())->method('json');
+
+        $this->controller->changeConversionParameters();
+
+        $this->assertNull($session->receivedFilters);
+        $error = $this->getProp('error');
+        $this->assertIsArray($error);
+        $this->assertStringContainsString('uid', (string)json_encode($error['msg']));
+    }
+
+    #[Test]
+    public function changeConversionParameters_inline_filters_template_is_owned_by_the_logged_user(): void
+    {
+        $this->sessionStore->set(Constants::SESSION_ACTUAL_SOURCE_LANG, 'en-US');
+        $session = new CapturingReConvertGDriveSession();
+        $this->setProp('gdriveUserSession', $session);
+
+        $this->setRequestParams([
+            'source'                                 => 'it-IT',
+            'segmentation_rule'                      => 'standard',
+            'filters_extraction_parameters_template' => json_encode(['name' => 'CtrlTpl']),
+        ]);
+
+        $captured = null;
+        $this->responseMock->expects($this->once())
+            ->method('json')
+            ->with($this->callback(function (array $data) use (&$captured): bool {
+                $captured = $data;
+
+                return true;
+            }));
+
+        $this->controller->changeConversionParameters();
+
+        $this->assertSame(['success' => true], $captured);
+        $this->assertInstanceOf(FiltersConfigTemplateStruct::class, $session->receivedFilters);
+        $this->assertSame('CtrlTpl', $session->receivedFilters->name);
+        $this->assertSame(self::BASE + 6, $session->receivedFilters->uid);
     }
 
     #[Test]

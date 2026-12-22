@@ -40,7 +40,7 @@ import useDeviceCompatibility from '../hooks/useDeviceCompatibility'
 import useProjectTemplates, {SCHEMA_KEYS} from '../hooks/useProjectTemplates'
 import {TemplateSelect} from '../components/settingsPanel/ProjectTemplate/TemplateSelect'
 import {AlertDeleteResourceProjectTemplates} from '../components/modals/AlertDeleteResourceProjectTemplates'
-import {handleCreationStatus, omitTemplateOwner} from '../utils/newProjectUtils'
+import {handleCreationStatus} from '../utils/newProjectUtils'
 import {getPretranslateParams} from '../utils/editorStatusLock'
 import {ApplicationWrapperContext} from '../components/common/ApplicationWrapper/ApplicationWrapperContext'
 import {mountPage} from './mountPage'
@@ -419,6 +419,7 @@ const NewProject = () => {
             isSelected,
             isTemporary,
             id,
+            uid,
             created_at,
             modified_at,
             createdAt,
@@ -445,11 +446,9 @@ const NewProject = () => {
       ),
     )
     const xliffParametersTemplate = JSON.stringify(
-      omitTemplateOwner(
-        getTemplateUnsavedById(
-          XliffConfigTemplateId,
-          fileImportXliffSettingsTemplates.templates,
-        ),
+      getTemplateUnsavedById(
+        XliffConfigTemplateId,
+        fileImportXliffSettingsTemplates.templates,
       ),
     )
 

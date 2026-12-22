@@ -526,10 +526,10 @@ class ProjectTemplateDao extends AbstractDao
     {
         $id = $projectTemplateStruct->id ?? throw new Exception("ProjectTemplateStruct::id must not be null when updating");
 
+        // the owner never changes: `uid` only scopes the row, so an update can never move a template
         $sql = "UPDATE " . self::TABLE . " SET 
             `name` = :name, 
             `is_default` = :is_default, 
-            `uid` = :uid, 
             `id_team` = :id_team, 
             `subfiltering_handlers` = :subfiltering_handlers, 
             `segmentation_rule` = :segmentation_rule, 
@@ -558,7 +558,7 @@ class ProjectTemplateDao extends AbstractDao
             `pretranslate_100_lock` = :pretranslate_100_lock,
             `pretranslate_101_status` = :pretranslate_101_status,
             `pretranslate_100_status` = :pretranslate_100_status
-         WHERE id = :id;";
+         WHERE id = :id AND uid = :uid;";
 
         $conn = $this->database->getConnection();
         $stmt = $conn->prepare($sql);

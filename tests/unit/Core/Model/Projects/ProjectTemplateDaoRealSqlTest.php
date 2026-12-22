@@ -184,6 +184,26 @@ class ProjectTemplateDaoRealSqlTest extends AbstractTest
         $this->dao->update($struct);
     }
 
+    /**
+     * Asana 1219924446372808: the UPDATE used to SET the struct's uid. The owner now only scopes the row, so an
+     * update carrying another uid touches nothing. Read with raw SQL, for the same cache reason as the remove test.
+     */
+    public function testUpdateNeverMovesTheTemplateToAnotherOwner(): void
+    {
+        $struct = $this->dao->save($this->newStruct('owned'));
+        $this->trackTemplate($struct->id);
+
+        $struct->uid  = $this->uid + 999999;
+        $struct->name = 'stolen';
+        $this->dao->update($struct);
+
+        $stmt = $this->realSqlDb()->getConnection()->prepare("SELECT uid, name FROM project_templates WHERE id = :id");
+        $stmt->execute(['id' => $struct->id]);
+        $row = $stmt->fetch(\PDO::FETCH_ASSOC);
+        self::assertSame($this->uid, (int)$row['uid']);
+        self::assertSame('owned', $row['name']);
+    }
+
     public function testUpdateDefaultMarksOthersNotDefault(): void
     {
         $first = $this->dao->save($this->newStruct('a', true));

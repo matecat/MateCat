@@ -365,12 +365,13 @@ class XliffConfigTemplateDao extends AbstractDao
             `name` = :name,
             `rules` = :rules,
             `modified_at` = :now 
-         WHERE id = :id;";
+         WHERE id = :id AND uid = :uid;";
 
         $conn = $this->database->getConnection();
         $stmt = $conn->prepare($sql);
         $stmt->execute([
             "id" => $templateStruct->id,
+            "uid" => $templateStruct->uid,
             "name" => $templateStruct->name,
             "rules" => $templateStruct->rules,
             'now' => (new DateTime())->format('Y-m-d H:i:s'),

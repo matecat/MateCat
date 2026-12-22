@@ -202,8 +202,7 @@ class ConvertFileController extends KleinController
             $validator->validate($validatorObject);
 
             $filtersTemplate = new FiltersConfigTemplateStruct();
-            $filtersTemplate->hydrateFromJSON($json);
-            $filtersTemplate->uid = $this->user->uid;
+            $filtersTemplate->hydrateFromJSON($json, $this->getUser()->uid ?? throw new TypeError('User not authenticated'));
 
             return $filtersTemplate;
         } elseif (empty($filters_extraction_parameters_template_id)) {

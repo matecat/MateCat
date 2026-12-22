@@ -294,4 +294,25 @@ class FiltersConfigTemplateDaoTest extends AbstractTest
         $this->assertNull($fetched->getMarkdown());
         $this->assertNull($fetched->jsonSerialize()['markdown']);
     }
+
+    /**
+     * Asana 1219924446372808: the UPDATE used to SET the struct's uid, so a template could be moved onto another
+     * profile. The owner now only scopes the row: an update carrying another uid touches nothing.
+     */
+    #[Test]
+    public function updateNeverMovesTheTemplateToAnotherOwner(): void
+    {
+        $struct = $this->create('Owned');
+        $originalName = $struct->name;
+        $struct->uid  = $this->uid + 1;
+        $struct->name = 'Stolen';
+
+        $this->dao->update($struct);
+
+        $row = obtainTestDatabase()->getConnection()
+            ->query("SELECT uid, name FROM filters_config_templates WHERE id = {$struct->id}")
+            ->fetch(\PDO::FETCH_ASSOC);
+        $this->assertSame($this->uid, (int)$row['uid']);
+        $this->assertSame($originalName, $row['name']);
+    }
 }

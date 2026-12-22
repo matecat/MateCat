@@ -17,11 +17,16 @@ use Model\ConnectedServices\GDrive\Session;
 use Model\ConnectedServices\Oauth\Google\GoogleProvider;
 use Model\Filters\FiltersConfigTemplateDao;
 use Model\Filters\FiltersConfigTemplateStruct;
+use ReflectionException;
 use TypeError;
 use Utils\Constants\Constants;
 use Utils\Constants\ConversionHandlerStatus;
 use Utils\Registry\AppConfig;
 use Utils\Tools\Utils;
+use Utils\Validator\JSONSchema\Errors\JSONValidatorException;
+use Utils\Validator\JSONSchema\Errors\JsonValidatorGenericException;
+use Utils\Validator\JSONSchema\JSONValidator;
+use Utils\Validator\JSONSchema\JSONValidatorObject;
 
 class GDriveController extends AbstractStatefulKleinController
 {
@@ -61,10 +66,7 @@ class GDriveController extends AbstractStatefulKleinController
             $target_lang = $this->getValidTargetLanguages();
 
             if (!empty($filtersTemplateString)) {
-                $filtersTemplate = new FiltersConfigTemplateStruct();
-                $filtersTemplate->hydrateFromJSON(html_entity_decode($filtersTemplateString));
-
-                $this->filters_extraction_parameters = $filtersTemplate;
+                $this->filters_extraction_parameters = $this->hydrateInlineFiltersTemplate($filtersTemplateString);
             } elseif (!empty($filtersTemplateId)) {
                 $uid = $this->getUser()->uid ?? throw new TypeError('User uid is required');
                 $filtersTemplate = (new FiltersConfigTemplateDao($this->getDatabase()))->getByIdAndUser($filtersTemplateId, $uid);
@@ -378,8 +380,7 @@ class GDriveController extends AbstractStatefulKleinController
             $newSourceLang = $languageHandler->validateLanguage($newSourceLang ?: null);
 
             if (!empty($newFiltersExtractionTemplate)) {
-                $filtersExtractionParameters = new FiltersConfigTemplateStruct();
-                $filtersExtractionParameters->hydrateFromJSON(html_entity_decode($newFiltersExtractionTemplate));
+                $filtersExtractionParameters = $this->hydrateInlineFiltersTemplate($newFiltersExtractionTemplate);
             } elseif (!empty($newFiltersExtractionTemplateId)) {
                 $uid = $this->getUser()->uid ?? throw new TypeError('User uid is required');
                 $filtersExtractionParameters = (new FiltersConfigTemplateDao($this->getDatabase()))->getByIdAndUser($newFiltersExtractionTemplateId, $uid);
@@ -454,4 +455,24 @@ class GDriveController extends AbstractStatefulKleinController
         $this->initSessionService();
     }
 
+    /**
+     * An unsaved filters template sent inline: validated like on the other inline paths, and always
+     * owned by the logged user, never by a `uid` in the payload (which the schema refuses).
+     *
+     * @throws JSONValidatorException
+     * @throws JsonValidatorGenericException
+     * @throws ReflectionException
+     * @throws TypeError
+     * @throws Exception
+     */
+    private function hydrateInlineFiltersTemplate(string $template): FiltersConfigTemplateStruct
+    {
+        $json = html_entity_decode($template);
+        (new JSONValidator('filters_extraction_parameters.json', true))->validate(new JSONValidatorObject($json));
+
+        return (new FiltersConfigTemplateStruct())->hydrateFromJSON(
+            $json,
+            $this->getUser()->uid ?? throw new TypeError('User uid is required')
+        );
+    }
 }

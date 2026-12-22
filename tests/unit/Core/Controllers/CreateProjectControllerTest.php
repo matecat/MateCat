@@ -993,6 +993,26 @@ class CreateProjectControllerTest extends AbstractTest
         $this->invokePrivate('validateXliffParameters', [json_encode($xliff), null]);
     }
 
+    /**
+     * No authenticated uid, no owner: the inline template is refused before it is hydrated.
+     *
+     * @throws Throwable
+     */
+    #[Test]
+    public function validateXliffParameters_throws_when_the_user_has_no_uid(): void
+    {
+        $xliff = json_decode(
+            file_get_contents(self::projectRoot() . '/tests/resources/files/json/files/xliff_params.json'),
+            true
+        );
+        $this->user->uid = null;
+
+        $this->expectException(\TypeError::class);
+        $this->expectExceptionMessage('User not authenticated');
+
+        $this->invokePrivate('validateXliffParameters', [json_encode($xliff), null]);
+    }
+
     // ─── setMetadataFromPostInput ───
 
     /**

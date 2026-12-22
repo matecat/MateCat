@@ -285,6 +285,43 @@ class FiltersConfigTemplateControllerTest extends AbstractTest
         $this->controller->create();
     }
 
+    /**
+     * Asana 1219924446372808: a `uid` in the body used to win over the authenticated user and
+     * create the template on that user's profile.
+     */
+    #[Test]
+    public function create_refuses_a_uid_in_the_body(): void
+    {
+        $this->setRequest([], '{"uid":56,"name":"My filters template"}', 'application/json');
+        $dao = $this->createMock(FiltersConfigTemplateDao::class);
+        $dao->expects(self::never())->method('createFromJSON');
+        $this->controller->stubDao = $dao;
+
+        $response = $this->responseMock();
+        $response->expects(self::once())->method('code')->with(400);
+        $response->expects(self::once())
+            ->method('json')
+            ->with(self::callback(static fn(array $data): bool => str_contains(json_encode($data) ?: '', 'uid')));
+
+        $this->controller->create();
+    }
+
+    #[Test]
+    public function create_hands_the_logged_user_to_the_dao_as_owner(): void
+    {
+        $this->setUser(99);
+        $this->setRequest([], self::VALID_JSON, 'application/json');
+        $struct = new FiltersConfigTemplateStruct();
+        $dao    = $this->createMock(FiltersConfigTemplateDao::class);
+        $dao->expects(self::once())->method('createFromJSON')->with(self::VALID_JSON, 99)->willReturn($struct);
+        $this->controller->stubDao = $dao;
+
+        $response = $this->responseMock();
+        $response->expects(self::once())->method('json')->with($struct);
+
+        $this->controller->create();
+    }
+
     #[Test]
     public function create_returns_400_on_duplicate_name_pdo_exception(): void
     {
@@ -377,6 +414,28 @@ class FiltersConfigTemplateControllerTest extends AbstractTest
         $response->expects(self::once())
             ->method('json')
             ->with(self::callback(static fn(array $data): bool => isset($data['error'])));
+
+        $this->controller->update();
+    }
+
+    /**
+     * Worse than create: the DAO's UPDATE writes `uid`, so a body `uid` moved the caller's own
+     * template onto another user's profile.
+     */
+    #[Test]
+    public function update_refuses_a_uid_in_the_body(): void
+    {
+        $this->setRequest(['id' => '42'], '{"uid":56,"name":"My filters template"}', 'application/json');
+        $dao = $this->createMock(FiltersConfigTemplateDao::class);
+        $dao->method('getByIdAndUser')->willReturn(new FiltersConfigTemplateStruct());
+        $dao->expects(self::never())->method('editFromJSON');
+        $this->controller->stubDao = $dao;
+
+        $response = $this->responseMock();
+        $response->expects(self::once())->method('code')->with(400);
+        $response->expects(self::once())
+            ->method('json')
+            ->with(self::callback(static fn(array $data): bool => str_contains(json_encode($data) ?: '', 'uid')));
 
         $this->controller->update();
     }

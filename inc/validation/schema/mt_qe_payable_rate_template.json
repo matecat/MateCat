@@ -14,10 +14,6 @@
       "type": "string",
       "minLength": 1
     },
-    "uid": {
-      "type": "integer",
-      "minimum": 1
-    },
     "version": {
         "type": "integer",
         "minimum": 1

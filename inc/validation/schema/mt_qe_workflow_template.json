@@ -14,10 +14,6 @@
       "type": "string",
       "minLength": 1
     },
-    "uid": {
-      "type": "integer",
-      "minimum": 1
-    },
     "created_at": {
       "type": [
         "string",

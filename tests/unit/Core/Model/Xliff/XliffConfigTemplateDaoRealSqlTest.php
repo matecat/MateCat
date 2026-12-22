@@ -192,4 +192,23 @@ class XliffConfigTemplateDaoRealSqlTest extends AbstractTest
         $reloaded = $this->dao->getById($saved->id, 0);
         $this->assertInstanceOf(XliffConfigTemplateStruct::class, $reloaded);
     }
+
+    /**
+     * Asana 1219924446372808: the owner scopes the UPDATE, so an update carrying another uid touches nothing.
+     */
+    public function testUpdateNeverTouchesATemplateOfAnotherOwner(): void
+    {
+        $created = $this->createTemplate('Owned');
+        $originalName  = $created->name;
+        $created->uid  = $this->uid + 1;
+        $created->name = 'Stolen';
+
+        $this->dao->update($created);
+
+        $row = $this->realSqlDb()->getConnection()
+            ->query("SELECT uid, name FROM xliff_config_templates WHERE id = {$created->id}")
+            ->fetch(\PDO::FETCH_ASSOC);
+        $this->assertSame($this->uid, (int)$row['uid']);
+        $this->assertSame($originalName, $row['name']);
+    }
 }
