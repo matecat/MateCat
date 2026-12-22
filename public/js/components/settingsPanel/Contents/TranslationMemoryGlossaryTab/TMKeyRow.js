@@ -227,6 +227,9 @@ export const TMKeyRow = ({row, onExpandRow}) => {
           .then(() => {
             setName(row.name)
             valueName.current = row.name
+            // the new name is saved only in the user's keyring, not in the job
+            if (config.is_cattool && isSetByOtherUser)
+              CatToolActions.onTMKeysChangeStatus()
           })
           .catch(({errors}) => {
             const errMessage =
@@ -250,7 +253,7 @@ export const TMKeyRow = ({row, onExpandRow}) => {
             setName(valueName.current)
           })
 
-        if (config.is_cattool) {
+        if (config.is_cattool && !isSetByOtherUser) {
           updateJobKeys({
             getPublicMatches,
             publicTmPenalty,

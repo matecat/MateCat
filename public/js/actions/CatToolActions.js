@@ -155,8 +155,11 @@ let CatToolActions = {
     if (CatToolStore.isClientConnected()) {
       if (!jobKeys || forceUpdate) {
         getTmKeysJob().then(({tm_keys: tmKeys}) => {
-          // filter not private keys
-          const filteredKeys = tmKeys.filter(({is_private}) => !is_private)
+          // leave out masked keys and keys the job uses only in the other phase
+          const filteredKeys = tmKeys.filter(
+            ({is_private, added_in_other_phase}) =>
+              !is_private && !added_in_other_phase,
+          )
           getDomainsList({
             keys: filteredKeys.map(({key}) => key),
           })

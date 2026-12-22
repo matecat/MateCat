@@ -84,6 +84,13 @@ class TmKeyManagementController extends AbstractStatefulKleinController
         $userKeys = new UserKeysModel($this->getUser(), $this->getDatabase(), $userRole);
         $keys = $userKeys->getKeys($chunk->tm_keys);
 
+        // The user can rename a key someone else set only in their own keyring: the editor shows that name
+        foreach ($keys['job_keys'] as $key) {
+            if ($key->set_by_other_user && !empty($key->keyring_name)) {
+                $key->name = $key->keyring_name;
+            }
+        }
+
         $this->response->json([
             'tm_keys' => $this->sortKeysInTheRightOrder($keys['job_keys'], $job_keyList)
         ]);

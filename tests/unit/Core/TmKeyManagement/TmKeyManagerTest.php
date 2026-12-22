@@ -433,4 +433,29 @@ class TmKeyManagerTest extends AbstractTest
         $this->assertTrue($merged[0]->r_rev);
         $this->assertFalse($merged[0]->w_rev);
     }
+
+    /**
+     * The editor does not show, nor send back, a key the user added in the other phase: saving the keys of this
+     * phase leaves it linked, with its grants.
+     *
+     * @throws Exception
+     * @throws MockObjectException
+     */
+    #[Test]
+    public function mergeJsonKeysKeepsAKeyTheUserAddedInTheOtherPhaseWhenItIsNotSentBack(): void
+    {
+        $merged = TmKeyManager::mergeJsonKeys(
+            '[]',
+            self::LINKED_JOB_KEY_JSON,
+            $this->createStub(IDatabase::class),
+            Filter::ROLE_REVISOR,
+            9_937_010
+        );
+
+        $this->assertCount(1, $merged);
+        $this->assertSame(9_937_010, $merged[0]->uid_transl);
+        $this->assertTrue($merged[0]->r_transl);
+        $this->assertFalse($merged[0]->w_transl);
+        $this->assertNull($merged[0]->uid_rev);
+    }
 }

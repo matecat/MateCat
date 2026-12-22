@@ -483,11 +483,7 @@ class TmKeyManager
                 // A key another translator or revisor linked in this role: only they set how this role uses it.
                 // Their grants decide whether their own saves write to it, so a second user of the same role who
                 // knows the key must not turn its Update on for them.
-                $roleUid = match ($userRole) {
-                    Filter::ROLE_TRANSLATOR => $_job_Key->uid_transl,
-                    Filter::ROLE_REVISOR => $_job_Key->uid_rev,
-                    default => null,
-                };
+                $roleUid = $_job_Key->uidOfRole($userRole);
                 if (!$_job_Key->owner && $roleUid !== null && $roleUid !== $uid) {
                     unset($reverse_lookup_client_json['pos'][$_index_position]);
                     unset($reverse_lookup_client_json['elements'][$_index_position]);

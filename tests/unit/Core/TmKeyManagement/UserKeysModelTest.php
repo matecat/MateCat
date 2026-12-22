@@ -194,6 +194,66 @@ class UserKeysModelTest extends AbstractTest
         $this->assertTrue($key->edit);
         $this->assertNull($key->r);
         $this->assertNull($key->w);
+        $this->assertTrue($key->added_in_other_phase);
+    }
+
+    /**
+     * The editor leaves out a key the user added in the other phase, where alone the job uses it.
+     *
+     * @throws Exception
+     * @throws TypeError
+     */
+    #[Test]
+    public function onlyAKeyTheUserAddedInTheOtherPhaseIsMarkedAsSuch(): void
+    {
+        $this->addToKeyring(self::ME, self::ADDED_KEY);
+
+        $asTranslator = $this->addedKey(uidTransl: self::ME, rTransl: true);
+        $asRevisor = $this->addedKey(uidRev: self::ME, rRev: true);
+        $inBoth = $this->addedKey(uidTransl: self::ME, rTransl: true, uidRev: self::ME, rRev: true);
+        $byOther = $this->addedKey(uidTransl: self::OTHER, rTransl: true);
+        $owned = ['uid_transl' => self::ME] + $this->ownerKey(true, true);
+
+        $flags = fn(string $role): array => array_map(
+            fn(array $jobKey): bool => $this->onlyJobKey($role, [$jobKey])->added_in_other_phase,
+            [$asTranslator, $asRevisor, $inBoth, $byOther, $owned]
+        );
+
+        $this->assertSame([false, true, false, false, false], $flags(Filter::ROLE_TRANSLATOR));
+        $this->assertSame([true, false, false, false, false], $flags(Filter::ROLE_REVISOR));
+        $this->assertSame([false, false, false, false, false], $flags(Filter::OWNER));
+    }
+
+    /**
+     * @throws Exception
+     * @throws TypeError
+     */
+    #[Test]
+    public function aKeyAddedInTheOtherPhaseIsMarkedEvenWhenItLeftTheKeyring(): void
+    {
+        $key = $this->onlyJobKey(Filter::ROLE_REVISOR, [$this->addedKey(uidTransl: self::ME, rTransl: true)]);
+
+        $this->assertTrue($key->added_in_other_phase);
+        $this->assertTrue($key->jsonSerialize()['added_in_other_phase']);
+    }
+
+    /**
+     * getKeys() also feeds the public API: the name stays the job's, and the keyring one comes beside it.
+     *
+     * @throws Exception
+     * @throws TypeError
+     */
+    #[Test]
+    public function aJobKeyKeepsTheJobNameAndCarriesTheKeyringOne(): void
+    {
+        $this->addToKeyring(self::ME, self::OWNER_KEY, 'Prova');
+
+        $keys = $this->keysFor(Filter::ROLE_TRANSLATOR, [$this->ownerKey(true, true), $this->addedKey(uidRev: self::OTHER, rRev: true)]);
+
+        $this->assertSame('Owner key', $keys['job_keys'][0]->name);
+        $this->assertSame('Prova', $keys['job_keys'][0]->keyring_name);
+        $this->assertArrayNotHasKey('keyring_name', $keys['job_keys'][0]->jsonSerialize());
+        $this->assertNull($keys['job_keys'][1]->keyring_name);
     }
 
     /**
@@ -266,13 +326,31 @@ class UserKeysModelTest extends AbstractTest
     }
 
     /**
+     * The job does not know who shares a key: the flag comes from the keyring.
+     *
+     * @throws Exception
+     * @throws TypeError
+     */
+    #[Test]
+    public function aJobKeyIsSharedWhenAnotherUserHoldsItToo(): void
+    {
+        $this->addToKeyring(self::ME, self::OWNER_KEY);
+        $this->addToKeyring(self::ME, self::ADDED_KEY);
+        $this->addToKeyring(self::OTHER, self::ADDED_KEY);
+
+        $keys = $this->keysFor(Filter::OWNER, [$this->ownerKey(true, true), $this->addedKey(uidTransl: self::OTHER, rTransl: true)]);
+
+        $this->assertSame([false, true], array_map(fn(ClientTmKeyStruct $key) => $key->isShared(), $keys['job_keys']));
+    }
+
+    /**
      * @throws Exception
      */
-    private function addToKeyring(int $uid, string $key): void
+    private function addToKeyring(int $uid, string $key, string $name = 'Keyring key'): void
     {
         (new MemoryKeyDao(obtainTestDatabase()))->create(new MemoryKeyStruct([
             'uid' => $uid,
-            'tm_key' => new TmKeyStruct(['key' => $key, 'name' => 'Keyring key']),
+            'tm_key' => new TmKeyStruct(['key' => $key, 'name' => $name]),
         ]));
     }
 

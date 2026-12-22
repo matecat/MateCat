@@ -29,15 +29,22 @@ export const orderTmKeys = (tmKeys, keysOrdered) => {
 
 // The editor's key rows: the job keys first, then the user's keyring keys the job does not use.
 // A job key is marked as set by another user when the server says only someone else can change how the job uses
-// it: an owner key for everyone but the job owner, and a key another user added for the job owner
-export const mergeJobAndUserTmKeys = ({jobKeys = [], userKeys = []}) =>
-  [
-    ...jobKeys.map(({set_by_other_user, ...key}) => ({
-      ...key,
-      isSetByOtherUser: Boolean(set_by_other_user),
+// it: an owner key for everyone but the job owner, and a key another user added for the job owner.
+// A key the user added in the other phase (translate or revise) is left out, its keyring copy too: the job uses it
+// only in that phase, so activating it here would have no effect
+export const mergeJobAndUserTmKeys = ({jobKeys = [], userKeys = []}) => {
+  const hiddenKeys = jobKeys
+    .filter(({added_in_other_phase}) => added_in_other_phase)
+    .map(({key}) => key)
+
+  return [
+    ...jobKeys.map((key) => ({
+      ...omit(key, ['set_by_other_user', 'added_in_other_phase']),
+      isSetByOtherUser: Boolean(key.set_by_other_user),
     })),
     ...userKeys,
   ]
+    .filter(({key}) => !hiddenKeys.includes(key))
     .reduce(
       (acc, cur) =>
         !acc.some(({key}) => key === cur.key) ? [...acc, cur] : acc,
@@ -50,6 +57,7 @@ export const mergeJobAndUserTmKeys = ({jobKeys = [], userKeys = []}) =>
       // a masked key is never reordered, even when it is an owner key
       isLocked: !key.owner || !isOwnerOfKey(key.key),
     }))
+}
 
 export const getTmDataStructureToSendServer = ({tmKeys = [], keysOrdered}) => {
   const mine = tmKeys

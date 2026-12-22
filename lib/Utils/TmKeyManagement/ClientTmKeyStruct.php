@@ -28,6 +28,17 @@ class ClientTmKeyStruct extends TmKeyStruct
     public bool $set_by_other_user = false;
 
     /**
+     * Whether the current user added the key in the other phase (translate or revise). The job uses it only there,
+     * so the editor does not show it in this phase.
+     */
+    public bool $added_in_other_phase = false;
+
+    /**
+     * The name the current user gave the key in their keyring, when they hold it. Not sent to the client.
+     */
+    public ?string $keyring_name = null;
+
+    /**
      * This function obfuscates the key before to send it to the client.<br />
      * A key is obfuscated by replacing all the characters except the last 4 ones with "*" characters.<br /><br />
      *
@@ -70,6 +81,7 @@ class ClientTmKeyStruct extends TmKeyStruct
 
         if ($this->complete_format) {
             $json['set_by_other_user'] = $this->set_by_other_user;
+            $json['added_in_other_phase'] = $this->added_in_other_phase;
         }
 
         return $json;

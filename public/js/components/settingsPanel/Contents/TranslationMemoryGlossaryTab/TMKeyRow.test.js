@@ -449,6 +449,47 @@ test('editing the name in cattool mode also triggers updateJobKeys', async () =>
   global.config = {...config, is_cattool: false}
 })
 
+test.each([
+  ['refreshes the job keys once the name is saved', true],
+  ['does not refresh the job keys when the name is not saved', false],
+])(
+  'renaming a key set by another user never updates the job, and %s',
+  async (_, isSaved) => {
+    const user = userEvent.setup()
+    global.config = {...config, is_cattool: true}
+    updateJobKeys.mockClear()
+    CatToolActions.onTMKeysChangeStatus.mockClear()
+    let settle
+    updateTmKey.mockReturnValue(
+      new Promise((resolve, reject) => {
+        settle = isSaved ? () => resolve({}) : () => reject({errors: []})
+      }),
+    )
+    const row = {...baseRow(), isSetByOtherUser: true}
+
+    render(<Wrapper row={row} />)
+
+    const nameInput = screen.getByTestId(`tmkey-row-name-${row.id}`)
+    await user.clear(nameInput)
+    await user.type(nameInput, 'Prova')
+    await act(async () => nameInput.blur())
+
+    expect(updateTmKey).toHaveBeenCalledWith(
+      expect.objectContaining({key: row.key, description: 'Prova'}),
+    )
+    expect(CatToolActions.onTMKeysChangeStatus).not.toHaveBeenCalled()
+
+    await act(async () => settle())
+
+    expect(CatToolActions.onTMKeysChangeStatus).toHaveBeenCalledTimes(
+      isSaved ? 1 : 0,
+    )
+    expect(updateJobKeys).not.toHaveBeenCalled()
+
+    global.config = {...config, is_cattool: false}
+  },
+)
+
 test('onConfirmDeleteTmKey in cattool mode notifies the status change instead of updating templates', async () => {
   const user = userEvent.setup()
   global.config = {...config, is_cattool: true}

@@ -84,6 +84,7 @@ class UserKeysModel
             $jobKey = new ClientTmKeyStruct($jobKey);
             $jobKey->complete_format = true;
             $jobKey->set_by_other_user = $jobKey->isSetByOtherThan($this->userRole);
+            $jobKey->added_in_other_phase = $uid !== null && $jobKey->isAddedInOtherPhase($uid, $this->userRole);
 
             if ($uid !== null && count($reverse_lookup_user_personal_keys['pos'])) {
                 /*
@@ -120,8 +121,11 @@ class UserKeysModel
                         //do Nothing
                     }
 
+                    $keyringKey = $reverse_lookup_user_personal_keys['elements'][$_index_position]->tm_key;
+
                     //copy the is_shared value from the key inside the Keyring into the key coming from job
-                    $jobKey->setShared($reverse_lookup_user_personal_keys['elements'][$_index_position]->tm_key?->isShared() ?? false);
+                    $jobKey->setShared($keyringKey?->isShared() ?? false);
+                    $jobKey->keyring_name = $keyringKey?->name;
 
                     unset($this->_user_keys['totals'][$_index_position]);
                 } else {

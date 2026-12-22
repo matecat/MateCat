@@ -215,6 +215,20 @@ describe('mergeJobAndUserTmKeys', () => {
     ])
   })
 
+  test('leaves out a key the user added in the other phase, its keyring copy too', () => {
+    const rows = mergeJobAndUserTmKeys({
+      jobKeys: [
+        {...ownerJobKey, added_in_other_phase: false},
+        {...translatorJobKey, added_in_other_phase: true},
+      ],
+      userKeys: [{...translatorJobKey, owner: true, r: 0, w: 0}, keyringOnly],
+    })
+
+    expect(rows.map(({key}) => key)).toEqual(['ownerkey', 'keyringonly'])
+    // the server field never reaches the rows
+    expect(rows[0]).not.toHaveProperty('added_in_other_phase')
+  })
+
   test('does not lock a job key the server sends without the flag', () => {
     const rows = mergeJobAndUserTmKeys({jobKeys: [translatorJobKey]})
 

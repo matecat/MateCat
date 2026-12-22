@@ -190,6 +190,29 @@ class TmKeyStruct extends stdClass implements JsonSerializable
     }
 
     /**
+     * The user who added the key to the job in this role. The job owner is not recorded by uid.
+     */
+    public function uidOfRole(string $userRole): ?int
+    {
+        return match ($userRole) {
+            Filter::ROLE_TRANSLATOR => $this->uid_transl,
+            Filter::ROLE_REVISOR => $this->uid_rev,
+            default => null,
+        };
+    }
+
+    /**
+     * Whether this user added the key as translator and is now revising, or the other way round.
+     */
+    public function isAddedInOtherPhase(int $uid, string $userRole): bool
+    {
+        return !$this->owner
+            && $userRole !== Filter::OWNER
+            && $this->isAddedBy($uid)
+            && $this->uidOfRole($userRole) !== $uid;
+    }
+
+    /**
      * Whether someone other than a user in this role sets how the job uses the key: the job owner sets an owner
      * key, the translator or revisor who added it sets any other key.
      */
