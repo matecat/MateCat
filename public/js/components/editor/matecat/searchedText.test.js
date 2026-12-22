@@ -1,8 +1,8 @@
 import {createSegmentState} from '../core/createSegmentEditor'
 import {serialize} from '../core/docModel'
 import {searchedText} from './searchedText'
-import {translationUpdate} from '../../segments/targetEditorBridge'
-import {setTagSignatureMiddleware} from '../../segments/utils/DraftMatecatUtils/tagModel'
+import {translationUpdate} from '../../../utils/segmentText/segmentStoreData'
+import {setTagSignatureMiddleware} from '../../../utils/segmentText/tagModel'
 import corpus from '../core/__fixtures__/roundTripCorpus.json'
 
 let showWhitespace = false

@@ -20,11 +20,8 @@ import SegmentStore from '../../../stores/SegmentStore'
 import SegmentConstants from '../../../constants/SegmentConstants'
 import EditAreaConstants from '../../../constants/EditAreaConstants'
 import ContextPreviewChannel from '../../../utils/contextPreviewChannel'
-import {
-  targetEditorBridge,
-  translationUpdate,
-} from '../../segments/targetEditorBridge'
-import {setTagSignatureMiddleware} from '../../segments/utils/DraftMatecatUtils/tagModel'
+import {translationUpdate} from '../../../utils/segmentText/segmentStoreData'
+import {setTagSignatureMiddleware} from '../../../utils/segmentText/tagModel'
 
 setTagSignatureMiddleware('space', () => false)
 
@@ -52,7 +49,6 @@ jest.mock('../../../stores/SegmentStore', () => {
 jest.mock('../../../actions/SegmentActions', () => ({
   __esModule: true,
   default: {
-    focusTags: jest.fn(),
     getSegmentsQa: jest.fn(),
     highlightTags: jest.fn(),
     startSegmentQACheck: jest.fn(),
@@ -114,7 +110,7 @@ const makeSegment = (overrides = {}) => ({
 
 const renderTarget = (
   segment = makeSegment(),
-  {value = segment.translation, context = {}, bridge = targetEditorBridge} = {},
+  {value = segment.translation, context = {}} = {},
 ) => {
   const ref = createRef()
   const props = {
@@ -128,7 +124,6 @@ const renderTarget = (
         segment={seg}
         value={value}
         translation={seg.translation}
-        bridge={bridge}
         {...props}
       />
     </SegmentContext.Provider>
@@ -200,7 +195,6 @@ describe('TargetEditor rendering', () => {
           segment={segment}
           value={segment.translation}
           translation={segment.translation}
-          bridge={targetEditorBridge}
           updateCounter={jest.fn()}
           toggleFormatMenu={jest.fn()}
         />
@@ -755,7 +749,7 @@ describe('TargetEditor store events', () => {
 })
 
 describe('TargetEditor tags', () => {
-  test('clicking a target tag highlights it and its twin in the source, by the Draft id and placeholder', async () => {
+  test('clicking a target tag highlights it and its twin in the source, by the tag id and placeholder', async () => {
     const {container} = renderTarget()
     fireEvent.mouseDown(chipEls(container)[0], {button: 0})
     await flush()
@@ -1002,7 +996,6 @@ describe('TargetEditor show whitespace option', () => {
             segment={segment}
             value={segment.translation}
             translation={segment.translation}
-            bridge={targetEditorBridge}
             updateCounter={jest.fn()}
             toggleFormatMenu={jest.fn()}
           />
@@ -1030,7 +1023,6 @@ describe('TargetEditor show whitespace option', () => {
           segment={segment}
           value={segment.translation}
           translation={segment.translation}
-          bridge={targetEditorBridge}
           updateCounter={jest.fn()}
           toggleFormatMenu={jest.fn()}
         />
@@ -1041,7 +1033,7 @@ describe('TargetEditor show whitespace option', () => {
   })
 })
 
-describe('TargetEditor layers (Editarea checkDecorators)', () => {
+describe('TargetEditor layers', () => {
   const TARGET = 'Una casa economica##$_0A$##una casa tow'
   const blacklisted = {
     term_id: 1,
@@ -1049,7 +1041,7 @@ describe('TargetEditor layers (Editarea checkDecorators)', () => {
     source: {term: 'cheap'},
     target: {term: 'economica'},
   }
-  // What the store holds for the target (Editarea's prepareTextForLexiqa of the decoded segment)
+  // What the store holds for the target (prepareTextForLexiqa of the decoded segment)
   window.config = {...window.config, lfPlaceholder: '##$_0A$##'}
   const lexiqaText = translationUpdate(
     TARGET,
