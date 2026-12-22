@@ -305,7 +305,7 @@ test.describe('show whitespace', () => {
       }
       return sum
     }, png.toString('base64'))
-    // a dot of about 0.2em across, in blue: at 16px some 8 full pixels of ink (the old dot had about 3)
-    expect(ink).toBeGreaterThanOrEqual(((fontSize * 0.2) ** 2 * Math.PI) / 4)
+    // a dot of about 0.175em across, in blue and not bold: at 16px some 6 full pixels of ink (the old dot had about 3)
+    expect(ink).toBeGreaterThanOrEqual(((fontSize * 0.175) ** 2 * Math.PI) / 4)
   })
 })

@@ -9,6 +9,9 @@ import {
 } from '@codemirror/state'
 import {Decoration, EditorView, WidgetType} from '@codemirror/view'
 import {addTags, locateTags, serializeWithOffsets, tagRanges} from './docModel'
+import {renderMark} from './display'
+import {CARRIAGE_RETURN} from '../../../utils/segmentText/specialChars'
+import {placeMarkTooltipOnHover} from '../../../utils/segmentText/markTooltip'
 
 /** Receives chip events: `(name, payload)`. */
 const tagEventSink = Facet.define({combine: (values) => values[0]})
@@ -101,6 +104,12 @@ class TagWidget extends WidgetType {
       const label = el.appendChild(document.createElement('span'))
       label.className = 'tag-text'
       label.textContent = token.label
+    }
+    // The carriage return chip shows its mark (the boxed CR) in place of its label (Tag.scss), with the tooltip of
+    // the marks: the editor ignores the events of a chip, so the chip places it.
+    if (token.name === 'carriageReturn') {
+      el.append(renderMark(CARRIAGE_RETURN))
+      el.addEventListener('mouseover', placeMarkTooltipOnHover)
     }
     el.addEventListener('mousedown', (event) => {
       if (event.button !== 0) return

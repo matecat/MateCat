@@ -185,12 +185,6 @@
         font-size: 12px;
       }
     }
-
-    &.tag-cr {
-      &:after {
-        font-size: 12px;
-      }
-    }
     &.tag-tab {
       font-size: 12px;
     }
@@ -354,17 +348,20 @@
     }
   }
 
+  // The carriage return: its mark (SpecialCharMarks.scss), the boxed CR, at the size of the text, in place of a chip.
   &.tag-cr {
-    &:before {
-      border: none;
-    }
+    margin: 0 2px;
+    padding: 0;
+    border: none;
+    font-size: inherit;
+    background: transparent;
+    opacity: 1;
+    &:before,
     &:after {
-      content: '\21B5';
-      top: -7px;
-      padding: 0 4px;
-      font-size: variables.$font-size-xsmall;
-      color: colors.$blue500;
-      border: none;
+      content: none;
+    }
+    .tag-text {
+      display: none;
     }
   }
 

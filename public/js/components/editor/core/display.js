@@ -29,24 +29,31 @@ const part = (className, label) => {
   return el
 }
 
-const renderSpecial = (showWhitespace) => (code, description, placeholder) => {
+/**
+ * The element of `mark` (utils/segmentText/specialChars.js) for the character `ch`, with `className` before the
+ * classes of the mark.
+ */
+export const renderMark = (mark, ch, className = '') => {
   const el = document.createElement('span')
+  el.className = className ? `${className} ${mark.className}` : mark.className
+  if (mark.title) el.setAttribute('aria-label', mark.title)
+  if (mark.label) el.append(part('special-char-mark-label', mark.label))
+  if (mark.shape) el.append(part(`special-char-mark-${mark.shape}`))
+  // a mark that keeps its width holds the character, after its drawing (Firefox does not wrap the line after a space
+  // that an absolutely positioned element follows); any other mark replaces it
+  if (mark.keepsWidth) el.append(ch)
+  return el
+}
+
+const renderSpecial = (showWhitespace) => (code, description, placeholder) => {
   const ch = String.fromCodePoint(code)
   const mark = specialCharMark(ch, {showWhitespace})
-  if (mark) {
-    el.className = `cm-specialChar ${mark.className}`
-    if (mark.title) el.setAttribute('aria-label', mark.title)
-    if (mark.label) el.append(part('special-char-mark-label', mark.label))
-    if (mark.shape) el.append(part(`special-char-mark-${mark.shape}`))
-    // a mark that keeps its width holds the character, after its drawing (Firefox does not wrap the line after a space
-    // that an absolutely positioned element follows); any other mark replaces it
-    if (mark.keepsWidth) el.append(ch)
-  } else {
-    // bidi and control characters: CodeMirror's own mark
-    el.className = 'cm-specialChar'
-    el.textContent = placeholder
-    el.setAttribute('aria-label', description)
-  }
+  if (mark) return renderMark(mark, ch, 'cm-specialChar')
+  // the other bidi and control characters: CodeMirror's own mark
+  const el = document.createElement('span')
+  el.className = 'cm-specialChar'
+  el.textContent = placeholder
+  el.setAttribute('aria-label', description)
   return el
 }
 
@@ -139,6 +146,8 @@ const lineBreaks = StateField.define({
 // The tab is CodeMirror's own widget (it sizes it to the next tab stop): only its arrow is drawn here, with the label
 // and the color of the shared tab mark.
 const displayTheme = EditorView.baseTheme({
+  // the character a mark holds (a space, a hyphen, a bidi mark) keeps the color of the text, not CodeMirror's red
+  '.cm-specialChar.special-char-mark': {color: 'inherit'},
   '.cm-tab': {position: 'relative'},
   '.cm-tab::before': {
     content: JSON.stringify(TAB.label),
