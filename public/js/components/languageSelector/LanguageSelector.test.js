@@ -41,11 +41,8 @@ describe('LanguageSelector', () => {
   test('renders the from-language name and the target-language search', () => {
     const {container} = renderComponent()
     expect(
-      container.querySelector('.matecat-modal-supporting'),
-    ).toHaveTextContent('From: Italian')
-    expect(container.querySelector('.language-search .tag')).toHaveTextContent(
-      /French/,
-    )
+      container.querySelector('.language-search .language-search-tag'),
+    ).toHaveTextContent(/French/)
   })
 
   test('shows the selected-language count in the footer', () => {

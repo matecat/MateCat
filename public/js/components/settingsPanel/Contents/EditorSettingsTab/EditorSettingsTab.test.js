@@ -9,9 +9,12 @@ import {ApplicationWrapperContext} from '../../../common/ApplicationWrapper/Appl
 import LXQ from '../../../../utils/lxq.main'
 import {getLexiqaSupportedLocales} from '../../../../api/getLexiqaSupportedLocales/getLexiqaSupportedLocales'
 
-jest.mock('../../../../api/getLexiqaSupportedLocales/getLexiqaSupportedLocales', () => ({
-  getLexiqaSupportedLocales: jest.fn(),
-}))
+jest.mock(
+  '../../../../api/getLexiqaSupportedLocales/getLexiqaSupportedLocales',
+  () => ({
+    getLexiqaSupportedLocales: jest.fn(),
+  }),
+)
 
 // lexiQA no longer reads config.lexiqa_languages — it fetches its supported
 // locales from the lexiQA server at runtime, so the test mocks that API call.

@@ -1,6 +1,7 @@
 import React from 'react'
 import {render, screen, act, fireEvent} from '@testing-library/react'
 import {SegmentFooterTabLaraStyles} from './SegmentFooterTabLaraStyles'
+import {setTagSignatureMiddleware} from '../../utils/segmentText/tagModel'
 import SegmentStore from '../../stores/SegmentStore'
 import SegmentConstants from '../../constants/SegmentConstants'
 import {SegmentContext} from './SegmentContext'
@@ -31,14 +32,7 @@ jest.mock('../../utils/segmentUtils', () => ({
   })),
 }))
 
-jest.mock('./utils/DraftMatecatUtils', () => ({
-  __esModule: true,
-  default: {
-    transformTagsToHtml: jest.fn((text) => text),
-  },
-}))
-
-jest.mock('./utils/DraftMatecatUtils/tagUtils', () => ({
+jest.mock('../../utils/segmentText/tagUtils', () => ({
   __esModule: true,
   decodePlaceholdersToPlainText: jest.fn((t) => t),
   encodePlaceholdersToTags: jest.fn((t) => t),
@@ -132,6 +126,9 @@ const stylesPayload = {
   ],
 }
 
+// Spaces as plain text, as with the show-whitespace switch off
+setTagSignatureMiddleware('space', () => false)
+
 const laraValues = [
   {
     translation: [
@@ -187,6 +184,8 @@ describe('SegmentFooterTabLaraStyles', () => {
     expect(screen.getByText('Formal')).toBeInTheDocument()
     expect(screen.getByText('Casual')).toBeInTheDocument()
     expect(screen.getByText('(Original)')).toBeInTheDocument()
+    expect(screen.getByText('Formal translation')).toBeInTheDocument()
+    expect(screen.getByText('Casual translation')).toBeInTheDocument()
   })
 
   test('renders error message when lara translate rejects', async () => {
@@ -293,7 +292,7 @@ describe('SegmentFooterTabLaraStyles', () => {
     const {getSegmentContext} = require('../../utils/segmentUtils')
     const {
       decodePlaceholdersToPlainText,
-    } = require('./utils/DraftMatecatUtils/tagUtils')
+    } = require('../../utils/segmentText/tagUtils')
     const {laraAuthJob} = require('../../api/laraAuth')
     const {laraTranslate} = require('../../api/laraTranslate')
 

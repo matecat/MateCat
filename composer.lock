@@ -2129,16 +2129,16 @@
         },
         {
             "name": "matecat/xml-dom-parser",
-            "version": "v2.0.0",
+            "version": "v2.1.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/matecat/xml-dom-parser.git",
-                "reference": "0ddc8a4987619ee8a05e035d0c9c08278ced2c3f"
+                "reference": "3011e3d5e72e494a0a677c56d258253fbf7e0619"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/matecat/xml-dom-parser/zipball/0ddc8a4987619ee8a05e035d0c9c08278ced2c3f",
-                "reference": "0ddc8a4987619ee8a05e035d0c9c08278ced2c3f",
+                "url": "https://api.github.com/repos/matecat/xml-dom-parser/zipball/3011e3d5e72e494a0a677c56d258253fbf7e0619",
+                "reference": "3011e3d5e72e494a0a677c56d258253fbf7e0619",
                 "shasum": ""
             },
             "require": {
@@ -2182,9 +2182,9 @@
             ],
             "support": {
                 "issues": "https://github.com/matecat/xml-dom-parser/issues",
-                "source": "https://github.com/matecat/xml-dom-parser/tree/v2.0.0"
+                "source": "https://github.com/matecat/xml-dom-parser/tree/v2.1.0"
             },
-            "time": "2026-02-16T15:01:27+00:00"
+            "time": "2026-12-21T14:32:19+00:00"
         },
         {
             "name": "monolog/monolog",

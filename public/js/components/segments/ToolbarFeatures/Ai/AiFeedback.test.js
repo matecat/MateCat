@@ -17,7 +17,6 @@ beforeAll(() => {
   global.config = {
     ...global.config,
     id_job: '42',
-    isReview: false,
   }
 })
 
@@ -35,13 +34,6 @@ const renderComponent = (segment, props = {}) =>
   )
 
 describe('AiFeedback', () => {
-  test('renders nothing when config.isReview is true', () => {
-    global.config.isReview = true
-    const {container} = renderComponent({status: 'DRAFT', modified: false})
-    expect(container).toBeEmptyDOMElement()
-    global.config.isReview = false
-  })
-
   test('is disabled for an unmodified NEW segment', () => {
     renderComponent({status: 'NEW', modified: false})
     expect(screen.getByRole('button')).toBeDisabled()

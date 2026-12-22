@@ -56,7 +56,7 @@ import {
 } from './segmentDispatchActions'
 import CatToolActions from './CatToolActions'
 import OfflineUtils from '../utils/offlineUtils'
-import DraftMatecatUtils from '../components/segments/utils/DraftMatecatUtils'
+import SegmentStringUtils from '../utils/segmentText/segmentStringUtils'
 import SegmentUtils from '../utils/segmentUtils'
 import {getTranslationMismatches as getTranslationMismatchesApi} from '../api/getTranslationMismatches'
 import TextUtils from '../utils/textUtils'
@@ -209,11 +209,16 @@ const SegmentActions = {
     })
   },
   removeSearchResultToSegments,
+  // The open editor replaces synchronously and sets `refused` on the returned
+  // outcome when it cannot replace the hit (inside a tag label)
   replaceCurrentSearch: function (text) {
+    const outcome = {refused: false}
     AppDispatcher.dispatch({
       actionType: EditAreaConstants.REPLACE_SEARCH_RESULTS,
       text: text,
+      outcome,
     })
+    return outcome
   },
 
   /********** Segment **********/
@@ -769,7 +774,6 @@ const SegmentActions = {
     sid,
     translation,
     decodedTranslation,
-    tagMap,
     missingTagsInTarget,
     lxqDecodedTranslation,
   ) {
@@ -778,7 +782,6 @@ const SegmentActions = {
       id: sid,
       translation: translation,
       decodedTranslation,
-      tagMap,
       missingTagsInTarget,
       lxqDecodedTranslation,
     })
@@ -966,8 +969,8 @@ const SegmentActions = {
     // refresh segment glossary already included: the terms changed, so a
     // result still pending for the old ones does not cover it
     if (shouldRefresh) {
-      const source = DraftMatecatUtils.removePlaceholdersForGlossary(
-        DraftMatecatUtils.removeTagsFromText(text),
+      const source = SegmentStringUtils.removePlaceholdersForGlossary(
+        SegmentStringUtils.removeTagsFromText(text),
       )
       if (source && source !== ' ') {
         requestGlossary(sid, source)
@@ -1014,8 +1017,8 @@ const SegmentActions = {
         !isGlossaryPending(request.sid) &&
         (typeof segment.glossary === 'undefined' || sid === request.sid)
       ) {
-        const source = DraftMatecatUtils.removePlaceholdersForGlossary(
-          DraftMatecatUtils.removeTagsFromText(request.text),
+        const source = SegmentStringUtils.removePlaceholdersForGlossary(
+          SegmentStringUtils.removeTagsFromText(request.text),
         )
 
         if (source && source !== ' ') {
@@ -1693,13 +1696,6 @@ const SegmentActions = {
   setNextUntranslatedSegmentFromServer(sid) {
     SegmentStore.nextUntranslatedFromServer = sid
   },
-  copyFragmentToClipboard: function (fragment, plainText) {
-    AppDispatcher.dispatch({
-      actionType: EditAreaConstants.COPY_FRAGMENT_TO_CLIPBOARD,
-      fragment,
-      plainText,
-    })
-  },
   editAreaChanged: function (sid, isTarget) {
     AppDispatcher.dispatch({
       actionType: EditAreaConstants.EDIT_AREA_CHANGED,
@@ -1707,13 +1703,12 @@ const SegmentActions = {
       isTarget,
     })
   },
-  highlightTags: function (tagId, tagPlaceholder, entityKey, isTarget) {
+  highlightTags: function (tagId, tagPlaceholder, chipKey) {
     AppDispatcher.dispatch({
       actionType: SegmentConstants.HIGHLIGHT_TAGS,
       tagId,
       tagPlaceholder,
-      entityKey,
-      isTarget,
+      chipKey,
     })
   },
   hideAiAssistant: () => {
@@ -1783,12 +1778,6 @@ const SegmentActions = {
       actionType: SegmentConstants.OPEN_GLOSSARY_FORM_PREFILL,
       sid,
       ...filledFields,
-    })
-  },
-  focusTags: function (tagsSelected) {
-    AppDispatcher.dispatch({
-      actionType: SegmentConstants.FOCUS_TAGS,
-      tagsSelected,
     })
   },
   setCurrentSegment: function (id_segment) {

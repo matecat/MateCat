@@ -46,7 +46,7 @@ jest.mock('../common/DropdownMenu/DropdownMenu', () => ({
   DROPDOWN_SEPARATOR: 'separator',
 }))
 
-jest.mock('./utils/DraftMatecatUtils/compressibleTagUtils', () => ({
+jest.mock('../../utils/segmentText/compressibleTagUtils', () => ({
   hasCompressibleTags: () => mockHasCompressiblePhTags,
 }))
 
@@ -361,6 +361,13 @@ describe('SegmentTargetToolbar', () => {
           (item) => typeof item.onClick !== 'function',
         ),
       ).toBe(true)
+    })
+
+    test('renders no AI dropdown in review mode, where the Lara features are hidden', () => {
+      window.config = {active_engine: {engine_type: 'Lara'}, isReview: true}
+      renderToolbar()
+
+      expect(capturedHoverMenuItems).toBeNull()
     })
   })
 })

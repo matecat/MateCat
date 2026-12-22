@@ -1,4 +1,4 @@
-import {isUndefined, clone, find, findIndex} from 'lodash'
+import {isUndefined, clone, findIndex} from 'lodash'
 
 import {
   addSearchResultToSegments,
@@ -11,7 +11,10 @@ import {searchTermIntoSegments} from '../../../../api/searchTermIntoSegments'
 import {replaceAllIntoSegments} from '../../../../api/replaceAllIntoSegments'
 import AlertModal from '../../../modals/AlertModal'
 import ModalsActions from '../../../../actions/ModalsActions'
-import {tagSignatures} from '../../../segments/utils/DraftMatecatUtils/tagModel'
+import {tagSignatures} from '../../../../utils/segmentText/tagModel'
+import {decodeHtmlEntities} from '../../../../utils/segmentText/tagUtils'
+import {scanPairedTags} from '../../../../utils/segmentText/tagScan'
+import {OPAQUE_TAG} from '../../../segmentView/segmentModel'
 import {
   REVISE_STEP_NUMBER,
   SEGMENTS_STATUS,
@@ -216,6 +219,75 @@ let SearchUtils = {
       reg = new RegExp('\\b(' + textToMatch + ')\\b', 'g' + ignoreFlag)
     }
     return reg
+  },
+
+  /**
+   * The text of each tag of the segment string `raw` in the open segment's decodedTranslation, which createSearchObject
+   * numbers the hits in: the editor writes it there as Draft's plain text, where a tag is its chip label and a carriage
+   * return a line break (none before a line feed). By offset in `raw`; a tag with no entry stays its markup.
+   */
+  getSearchedTagTexts: function (raw) {
+    return new Map(
+      scanPairedTags(raw).map(({offset, length, name, placeholder}) => [
+        offset,
+        name !== 'carriageReturn'
+          ? placeholder
+          : raw.startsWith(
+                tagSignatures.lineFeed.encodedPlaceholder,
+                offset + length,
+              )
+            ? ''
+            : '\n',
+      ]),
+    )
+  },
+
+  /**
+   * Which pieces of a segment string that same decodedTranslation shows as the space placeholder: none unless
+   * whitespace is shown. `pieces` is the segment string cut in pieces, a character of text or a tag each. A space is
+   * told from one inside a tag in the whole segment, its entities decoded, as the store reads it: in
+   * `a b##$_0D$##&gt; a b` the `>` of the text, past the line break, closes a tag the first space is taken to be in.
+   * @returns {Set<number>} the indexes of those pieces
+   */
+  getSearchedSpaces: function (pieces) {
+    if (!tagSignatures.space) return new Set()
+    const pieceAt = []
+    const segment = pieces
+      .map((piece, i) => {
+        const text = decodeHtmlEntities(piece)
+        for (let k = 0; k < text.length; k++) pieceAt.push(i)
+        return text
+      })
+      .join('')
+    return new Set(
+      [...segment.matchAll(new RegExp(tagSignatures.space.regex))].map(
+        (match) => pieceAt[match.index],
+      ),
+    )
+  },
+
+  /**
+   * The text of each character of `text`, translation text between two tags, in that same decodedTranslation: an nbsp
+   * or a tab is its chip placeholder, a space at an offset in `spaces` the space placeholder (getSearchedSpaces), a
+   * zero-width space nothing.
+   */
+  getSearchedChars: function (text, spaces) {
+    const shown = new Map(
+      Object.values(tagSignatures)
+        .filter(({unicodeChar}) => unicodeChar)
+        .map(({unicodeChar, placeholder}) => [unicodeChar, placeholder]),
+    )
+    return text
+      .split('')
+      .map((char, i) =>
+        shown.has(char)
+          ? shown.get(char)
+          : spaces.has(i)
+            ? tagSignatures.space.placeholder
+            : char === '\u200B'
+              ? ''
+              : char,
+      )
   },
 
   getMatchesInText: function (text, textToMatch, ignoreCase, isExactMatch) {
@@ -434,56 +506,18 @@ let SearchUtils = {
     this.featuredSearchResult = value
   },
 
-  prepareTextToReplace: (text) => {
-    const getIndex = (regExp, source) => {
-      const matchedIndex = []
-      let result
-      while ((result = regExp.exec(source))) {
-        const {index} = result
-        matchedIndex.push(index)
-      }
-      return matchedIndex
-    }
-
-    const LTPLACEHOLDER = '##LESSTHAN##'
-    const GTPLACEHOLDER = '##GREATERTHAN##'
-
-    const cleaned = text
-      .replace(/</g, LTPLACEHOLDER)
-      .replace(/>/g, GTPLACEHOLDER)
-    const LTP_REGEX = new RegExp(LTPLACEHOLDER, 'g')
-    const GTP_REGEX = new RegExp(GTPLACEHOLDER, 'g')
-
-    const indexes = [
-      ...getIndex(LTP_REGEX, cleaned).map((value, index) => ({
-        start: value,
-        index,
-      })),
-      ...getIndex(GTP_REGEX, cleaned).map((value, index) => ({
-        end: value,
-        index,
-      })),
-    ].flatMap((item, index, arr) =>
-      item.end ? {start: arr[item.index].start, end: item.end} : [],
-    )
-
-    return {
-      text: cleaned,
-      tagsIntervals: indexes,
-    }
-  },
-
-  restoreTextAfterReplace(text) {
-    // text = text.replace(/(\$&)/g, function ( match, text ) {
-    //     return tagsArray.shift();
-    // });
-    //text = text.replace(/>/g, '&gt;').replace(/</g, '&lt;')
-    text = text.replace(/##GREATERTHAN##/g, '>').replace(/##LESSTHAN##/g, '<')
-    return text
-  },
-
-  markText: function (textToMark, isSource, sid) {
-    if (this.occurrencesList.indexOf(sid) === -1) return textToMark
+  /**
+   * The search hits of a segment, as SegmentView marks: `text` is the
+   * segment's markable text (segmentModel.markableText), every tag one
+   * `OPAQUE_TAG`, and `labels` the text of each `OPAQUE_TAG` in the text
+   * the cattool searches, in order (segmentModel.searchedTagText). The
+   * cattool numbers the hits of a segment in that text (createSearchObject),
+   * so the hits are searched with each tag as its text: a hit inside a tag
+   * takes its number and comes back as a mark over the tag, with `tag: true`.
+   * The hit that is the current occurrence gets currSearchItem.
+   */
+  getSearchMarks: function (text, isSource, sid, labels = []) {
+    if (this.occurrencesList.indexOf(sid) === -1) return []
     let reg
     const isCurrent = this.occurrencesList[this.featuredSearchResult] === sid
     const occurrences = this.searchResultsDictionary[sid].occurrences
@@ -500,12 +534,7 @@ let SearchUtils = {
       (!isUndefined(params.target) && !isSource)
     ) {
       let txt = params.source ? params.source : params.target
-      txt = txt
-        .replace(/&/g, '&amp;')
-        .replace(/</gi, '&lt;')
-        .replace(/>/gi, '&gt;')
       let regTxt = TextUtils.escapeRegExp(txt)
-      // regTxt = regTxt.replace(/\(/gi, "\\(").replace(/\)/gi, "\\)");
 
       reg = new RegExp('(' + regTxt + ')', 'g' + ignoreCase)
 
@@ -515,40 +544,45 @@ let SearchUtils = {
 
       // Finding double spaces
       if (txt === '  ') {
-        reg = new RegExp(/(&nbsp; )/, 'gi')
+        reg = new RegExp(/(\u00A0 )/, 'gi')
+      }
+    }
+    if (!reg) return []
+
+    // The text with each tag as its label, and per character the offset in
+    // `text` it comes from and whether it is part of a label. A tag with no
+    // label stays `OPAQUE_TAG`, which no term matches.
+    let searched = ''
+    const offsets = []
+    const inLabel = []
+    let tag = 0
+    for (let i = 0; i < text.length; i++) {
+      const label = text[i] === OPAQUE_TAG ? labels[tag++] : undefined
+      const part = label || text[i]
+      searched += part
+      for (let k = 0; k < part.length; k++) {
+        offsets.push(i)
+        inLabel.push(!!label)
       }
     }
 
-    let {text, tagsIntervals} = this.prepareTextToReplace(textToMark)
-
-    let matchIndex = 0
-    text = text.replace(reg, (match, text, index) => {
-      let intervalSpan = find(
-        tagsIntervals,
-        (item) => index > item.start && index < item.end,
-      )
-      if (!intervalSpan) {
-        let className =
-          isCurrent &&
-          occurrences[matchIndex] &&
-          occurrences[matchIndex].searchProgressiveIndex ===
-            this.featuredSearchResult
-            ? searchMarker + ' currSearchItem'
-            : searchMarker
-        matchIndex++
-        return (
-          '##LESSTHAN##mark class="' +
-          className +
-          '"##GREATERTHAN##' +
-          match +
-          '##LESSTHAN##/mark##GREATERTHAN##'
-        )
-      } else {
-        return match
-      }
-    })
-    text = this.restoreTextAfterReplace(text)
-    return text
+    const marks = []
+    for (const match of searched.matchAll(reg)) {
+      if (!match[0]) continue
+      const from = match.index
+      const to = from + match[0].length
+      const className =
+        isCurrent &&
+        occurrences[marks.length] &&
+        occurrences[marks.length].searchProgressiveIndex ===
+          this.featuredSearchResult
+          ? searchMarker + ' currSearchItem'
+          : searchMarker
+      const mark = {start: offsets[from], end: offsets[to - 1] + 1, className}
+      if (inLabel.slice(from, to).some(Boolean)) mark.tag = true
+      marks.push(mark)
+    }
+    return marks
   },
   resetSearch: function () {
     this.searchResults = []

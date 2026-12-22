@@ -44,23 +44,21 @@ export const LaraStyles = ({sid, segment, isIconsBundled}) => {
     !contributions || (segment.status !== 'NEW' && segment.status !== 'DRAFT')
 
   return (
-    !config.isReview && (
-      <Button
-        className={isIconsBundled ? 'segment-target-toolbar-icon-bundled' : ''}
-        size={isIconsBundled ? BUTTON_SIZE.SMALL : BUTTON_SIZE.ICON_SMALL}
-        mode={isIconsBundled ? BUTTON_MODE.GHOST : BUTTON_MODE.OUTLINE}
-        title={
-          isDisabled
-            ? 'Lara styles - Available for unconfirmed segments only'
-            : 'Lara styles - Click to see translations in different styles'
-        }
-        onClick={openTab}
-        disabled={isDisabled}
-      >
-        <Palette size={isIconsBundled ? 18 : 16} />
-        {isIconsBundled && 'Lara styles'}
-      </Button>
-    )
+    <Button
+      className={isIconsBundled ? 'segment-target-toolbar-icon-bundled' : ''}
+      size={isIconsBundled ? BUTTON_SIZE.SMALL : BUTTON_SIZE.ICON_SMALL}
+      mode={isIconsBundled ? BUTTON_MODE.GHOST : BUTTON_MODE.OUTLINE}
+      title={
+        isDisabled
+          ? 'Lara styles - Available for unconfirmed segments only'
+          : 'Lara styles - Click to see translations in different styles'
+      }
+      onClick={openTab}
+      disabled={isDisabled}
+    >
+      <Palette size={isIconsBundled ? 18 : 16} />
+      {isIconsBundled && 'Lara styles'}
+    </Button>
   )
 }
 
