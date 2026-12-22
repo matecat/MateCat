@@ -107,10 +107,13 @@
   color: colors.$modalSupportingText;
 }
 
+// The 40px close button is centered on the title row: 32px header padding,
+// plus half the row (28px title line, 40px when an icon sits beside it), minus
+// half the button
 .matecat-modal .matecat-modal-close,
 .matecat-modal-overlay .matecat-modal-close {
   position: absolute;
-  top: 16px;
+  top: calc(32px + 28px / 2 - 20px);
   right: 16px;
   --btnAltTextColor: #{colors.$grey400};
 
@@ -118,6 +121,12 @@
   &:not(:disabled):focus-visible {
     --btnAltTextColor: #{colors.$grey600};
   }
+}
+
+.matecat-modal
+  .matecat-modal-header:has(.matecat-modal-title, .success-modal-title)
+  .matecat-modal-close {
+  top: 32px;
 }
 
 /* Modal Body */
@@ -216,6 +225,11 @@
 .matecat-modal-overlay .matecat-modal-header h2 {
   font-size: 18px;
   line-height: 24px;
+}
+
+// 24px header padding plus half the 24px title line, minus half the button
+.matecat-modal-overlay .matecat-modal-close {
+  top: calc(24px + 24px / 2 - 20px);
 }
 
 .matecat-modal-overlay .matecat-modal-body .matecat-modal-textarea {
