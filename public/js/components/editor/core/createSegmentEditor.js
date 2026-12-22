@@ -187,8 +187,8 @@ export const createSegmentEditor = ({
     transformSelection: (fn) =>
       dispatchSpec(transformSelectionSpec(view.state, fn), 'input'),
     /**
-     * Replaces the `index`-th match of `regex` in the text between tags, or in `searched(state)` (replaceOccurrenceSpec).
-     * False when there is none.
+     * Replaces the `index`-th match of `regex` in the text between tags, or in `searched(state)`. False when there is
+     * none or it is in a tag (replaceOccurrenceSpec).
      */
     replaceOccurrence: (regex, index, text, searched) =>
       dispatchSpec(
