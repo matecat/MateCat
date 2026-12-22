@@ -7,7 +7,7 @@ import {getMatecatApiDomain} from '../../utils/getMatecatApiDomain'
  * @param {Array} options.keys
  * @param {string} options.idSegment
  * @param {string} [options.idJob=config.id_job]
- * @param {string} [options.password=config.password]
+ * @param {string} [options.password=config.currentPassword]
  * @param {string} [options.idClient=config.id_client]
  * @param {string} [options.sourceLanguage=config.source_code]
  * @param {string} [options.targetLanguage=config.target_code]
@@ -17,7 +17,7 @@ export const getDomainsList = async ({
   keys,
   idSegment = '',
   idJob = config.id_job,
-  password = config.password,
+  password = config.currentPassword,
   idClient = config.id_client,
   sourceLanguage = config.source_code,
   targetLanguage = config.target_code,

@@ -43,6 +43,7 @@ jest.mock('../../../actions/SegmentActions', () => ({
   getGlossaryForSegment: jest.fn(),
   setGlossaryForSegmentBySearch: jest.fn(),
   searchGlossary: jest.fn(),
+  addGlossaryItem: jest.fn(),
 }))
 
 jest.mock('../../../actions/CatToolActions', () => ({
@@ -85,6 +86,7 @@ beforeAll(() => {
   global.config = Object.assign(global.config ?? {}, {
     id_job: 1,
     password: 'pwd',
+    currentPassword: 'reviewpwd',
     source_code: 'en-US',
     target_code: 'it-IT',
     isSourceRTL: false,
@@ -182,6 +184,26 @@ describe('SegmentFooterTabGlossary', () => {
     expect(
       document.querySelector('input[name="glossary-term-original"]'),
     ).toBeInTheDocument()
+  })
+
+  test('writes to the glossary with the password of the current page', () => {
+    renderComponent({segment: {...segment, glossary_search_results: []}})
+
+    act(() => {
+      SegmentStore.__emit(SegmentConstants.OPEN_GLOSSARY_FORM_PREFILL, {
+        sid: segment.sid,
+        originalTerm: 'gatto',
+        translatedTerm: 'cat',
+      })
+      CatToolStore.__emit(CatToolConstants.UPDATE_TM_KEYS, [
+        {id: 'key-1', key: 'key-1', name: 'Key'},
+      ])
+    })
+    fireEvent.click(screen.getByRole('button', {name: /^Add$/}))
+
+    expect(SegmentActions.addGlossaryItem).toHaveBeenCalledWith(
+      expect.objectContaining({id_job: 1, password: 'reviewpwd'}),
+    )
   })
 
   test('prefills and opens the form on OPEN_GLOSSARY_FORM_PREFILL', () => {

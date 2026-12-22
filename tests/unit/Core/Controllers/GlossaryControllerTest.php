@@ -19,6 +19,7 @@ use Model\TmKeyManagement\MemoryKeyDao;
 use Model\TmKeyManagement\MemoryKeyStruct;
 use Model\Users\UserStruct;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\ExpectationFailedException;
 use PHPUnit\Framework\MockObject\MockObject;
 use ReflectionClass;
@@ -31,6 +32,7 @@ use Utils\Logger\MatecatLogger;
 use Utils\Registry\AppConfig;
 use Utils\TaskRunner\Commons\Context;
 use Utils\TmKeyManagement\ClientTmKeyStruct;
+use Utils\TmKeyManagement\Filter;
 use Utils\TmKeyManagement\TmKeyStruct;
 use Utils\Validator\JSONSchema\JSONValidatorObject;
 
@@ -175,6 +177,7 @@ class GlossaryControllerTest extends AbstractTest
     public function check_filters_owner_keys_and_enqueues_read(): void
     {
         $this->controller->payload = [
+            'userRole' => Filter::ROLE_TRANSLATOR,
             'tmKeys' => [
                 ['key' => 'owned', 'r' => 1, 'owner' => true, 'uid_transl' => null, 'r_transl' => null, 'uid_rev' => null, 'r_rev' => null],
             ],
@@ -194,6 +197,7 @@ class GlossaryControllerTest extends AbstractTest
     public function check_includes_translator_added_keys_when_logged_in(): void
     {
         $this->controller->payload = [
+            'userRole' => Filter::ROLE_TRANSLATOR,
             'tmKeys' => [
                 ['key' => 'mine', 'r' => 0, 'owner' => false, 'uid_transl' => 1, 'r_transl' => true, 'uid_rev' => null, 'r_rev' => null],
             ],
@@ -287,7 +291,7 @@ class GlossaryControllerTest extends AbstractTest
     #[Test]
     public function get_enqueues_read(): void
     {
-        $this->controller->payload = ['tmKeys' => []];
+        $this->controller->payload = ['userRole' => Filter::ROLE_TRANSLATOR, 'tmKeys' => []];
 
         $response = $this->responseMock();
         $response->expects(self::once())->method('json')->with(['success' => true]);
@@ -313,7 +317,7 @@ class GlossaryControllerTest extends AbstractTest
     #[Test]
     public function search_enqueues_read(): void
     {
-        $this->controller->payload = ['tmKeys' => []];
+        $this->controller->payload = ['userRole' => Filter::ROLE_TRANSLATOR, 'tmKeys' => []];
 
         $response = $this->responseMock();
         $response->expects(self::once())->method('json')->with(['success' => true]);
@@ -463,6 +467,80 @@ class GlossaryControllerTest extends AbstractTest
         $this->expectException(AuthorizationError::class);
 
         $controller->set();
+    }
+
+    /**
+     * Someone who translates and revises the same job added a key in each phase: each phase reads its own key only,
+     * besides the owner's. MyMemory gets the job password whatever the phase.
+     *
+     * @throws Exception
+     */
+    #[Test]
+    #[TestWith(['get', false, ['owned', 'translate']])]
+    #[TestWith(['get', true, ['owned', 'revise']])]
+    #[TestWith(['search', false, ['owned', 'translate']])]
+    #[TestWith(['search', true, ['owned', 'revise']])]
+    #[TestWith(['check', false, ['owned', 'translate']])]
+    #[TestWith(['check', true, ['owned', 'revise']])]
+    public function a_read_uses_only_the_keys_of_the_current_phase(string $action, bool $isRevision, array $expected): void
+    {
+        $none = ['glos' => true, 'owner' => false, 'r' => null, 'w' => null, 'uid_transl' => null, 'r_transl' => null, 'w_transl' => null, 'uid_rev' => null, 'r_rev' => null, 'w_rev' => null];
+        $job = new JobStruct();
+        $job->password = 'jobpassword';
+        $job->owner = 'owner@example.org';
+        $job->tm_keys = (string)json_encode([
+            ['key' => 'unreadable', 'owner' => true, 'r' => false, 'w' => true] + $none,
+            ['key' => 'owned', 'owner' => true, 'r' => true, 'w' => false] + $none,
+            ['key' => 'translate', 'uid_transl' => 7, 'r_transl' => true, 'w_transl' => true] + $none,
+            ['key' => 'revise', 'uid_rev' => 7, 'r_rev' => true, 'w_rev' => true] + $none,
+            ['key' => 'other', 'uid_transl' => 8, 'r_transl' => true, 'uid_rev' => 9, 'r_rev' => true] + $none,
+        ]);
+
+        $controller = $this->loggedInPayloadController('{"id_job":1,"password":"sent"}', $job, 'someone-else@example.org', $isRevision);
+        $controller->$action();
+
+        $payload = $controller->lastParams['payload'];
+        self::assertSame($expected, array_column($payload['tmKeys'], 'key'));
+        self::assertTrue(array_is_list($payload['tmKeys']));
+        self::assertSame('jobpassword', $payload['password']);
+    }
+
+    /**
+     * @throws Exception
+     */
+    #[Test]
+    #[TestWith([false, false])]
+    #[TestWith([true, true])]
+    public function set_writes_to_a_key_the_user_added_in_revise_only_from_revise(bool $isRevision, bool $allowed): void
+    {
+        $key = 'd0d0d0d0d0d0d0d0d0d5';
+        obtainTestDatabase()->begin();
+        (new MemoryKeyDao(obtainTestDatabase()))->create(new MemoryKeyStruct([
+            'uid' => 7,
+            'tm_key' => new TmKeyStruct(['key' => $key, 'name' => 'Revise key']),
+        ]));
+
+        $job = new JobStruct();
+        $job->tm_keys = (string)json_encode([[
+            'key' => $key, 'name' => 'Revise key', 'tm' => true, 'glos' => true, 'owner' => false, 'r' => null, 'w' => null,
+            'uid_transl' => null, 'r_transl' => null, 'w_transl' => null, 'uid_rev' => 7, 'r_rev' => true, 'w_rev' => true,
+        ]]);
+        $job->owner = 'owner@example.org';
+
+        $controller = $this->loggedInPayloadController(
+            '{"id_job":1,"password":"p","term":{"source_language":"en-US","target_language":"it-IT","metadata":{"keys":[{"key":"' . $key . '"}]}}}',
+            $job,
+            'someone-else@example.org',
+            $isRevision
+        );
+
+        if (!$allowed) {
+            $this->expectException(AuthorizationError::class);
+        }
+
+        $controller->set();
+
+        self::assertSame(GlossaryController::GLOSSARY_WRITE, $controller->lastQueue);
     }
 
     #[Test]

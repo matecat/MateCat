@@ -55,7 +55,7 @@ class GlossaryController extends KleinController
     public function check(): void
     {
         $json = $this->createThePayloadForWorker('check.json');
-        $json['tmKeys'] = $this->keysBelongingToJobOwner($json['tmKeys']);
+        $json['tmKeys'] = $this->readableKeys($json['tmKeys'], $json['userRole']);
 
         // Don't use the keys sent by the FE
         $tmKeys = $json['tmKeys'];
@@ -143,7 +143,7 @@ class GlossaryController extends KleinController
     public function get(): void
     {
         $json = $this->createThePayloadForWorker('get.json');
-        $json['tmKeys'] = $this->keysBelongingToJobOwner($json['tmKeys']);
+        $json['tmKeys'] = $this->readableKeys($json['tmKeys'], $json['userRole']);
 
         $params = [
             'action' => 'get',
@@ -201,7 +201,7 @@ class GlossaryController extends KleinController
     public function search(): void
     {
         $json = $this->createThePayloadForWorker('search.json');
-        $json['tmKeys'] = $this->keysBelongingToJobOwner($json['tmKeys']);
+        $json['tmKeys'] = $this->readableKeys($json['tmKeys'], $json['userRole']);
 
         $params = [
             'action' => 'search',
@@ -321,21 +321,23 @@ class GlossaryController extends KleinController
         $json['jobData'] = $job->toArray();
         $json['tmKeys'] = json_decode($job->tm_keys, true);
         $json['userKeys'] = [];
+        $json['userRole'] = Filter::ROLE_TRANSLATOR;
 
         // Add user keys
         if ($this->isLoggedIn()) {
             if ($this->user->email == $job->owner) {
-                $userRole = Filter::OWNER;
+                $json['userRole'] = Filter::OWNER;
             } elseif ($this->isRevisionFromIdJobAndPassword($json['id_job'], $json['password'])) {
-                $userRole = Filter::ROLE_REVISOR;
-            } else {
-                $userRole = Filter::ROLE_TRANSLATOR;
+                $json['userRole'] = Filter::ROLE_REVISOR;
             }
 
-            $userKeys = new UserKeysModel($this->user, $this->getDatabase(), $userRole);
+            $userKeys = new UserKeysModel($this->user, $this->getDatabase(), $json['userRole']);
 
             $json['userKeys'] = $userKeys->getKeys($job->tm_keys)['job_keys'];
         }
+
+        // The password sent only tells the phase: MyMemory always gets the one of the job
+        $json['password'] = $job->password;
 
         return $json;
     }
@@ -358,34 +360,22 @@ class GlossaryController extends KleinController
     }
 
     /**
+     * The job keys whose terms the user reads in the current phase, as for the TM matches: the job owner's keys, and
+     * the keys this user added in this phase.
+     *
      * @param array<int, array<string, mixed>> $tmKeys
      *
-     * @return array<int, array<string, mixed>>
+     * @return list<array<string, mixed>>
+     * @throws Exception
      */
-    private function keysBelongingToJobOwner(array $tmKeys): array
+    private function readableKeys(array $tmKeys, string $userRole): array
     {
-        $return = [];
+        $filter = (new Filter($this->isLoggedIn() ? $this->user->uid : null))->setGrants('r');
 
-        foreach ($tmKeys as $tmKey) {
-            // allowing only user terms with read permission
-            if (isset($tmKey['r']) and $tmKey['r'] == 1) {
-                // allowing only terms belonging to the owner of the job
-                if (isset($tmKey['owner']) and $tmKey['owner']) {
-                    $return[] = $tmKey;
-                }
-            }
-
-            // additional terms are also visible for the other users (NOT the owner of the job) who added them
-            if (
-                $this->isLoggedIn() and
-                ($this->user->uid == $tmKey['uid_transl'] and $tmKey['r_transl']) or
-                ($this->user->uid == $tmKey['uid_rev'] and $tmKey['r_rev'])
-            ) {
-                $return[] = $tmKey;
-            }
-        }
-
-        return $return;
+        return array_values(array_filter(
+            $tmKeys,
+            $userRole === Filter::ROLE_REVISOR ? $filter->byRevisor(...) : $filter->byTranslator(...)
+        ));
     }
 
     /**
