@@ -88,7 +88,7 @@ describe('LanguageSelectorSearch', () => {
 
   test('Enter, Tab and arrow keys in the search input reach the modal untouched', () => {
     renderComponent()
-    const input = screen.getByPlaceholderText('Search...')
+    const input = screen.getByPlaceholderText('Search languages…')
     const seen = []
     const documentKeyDown = (event) =>
       seen.push([event.key, event.defaultPrevented])
@@ -108,7 +108,7 @@ describe('LanguageSelectorSearch', () => {
 
   test('backspace with text in the input edits the text instead of highlighting a tag', () => {
     const {container, props} = renderComponent({querySearch: 'ita'})
-    const input = screen.getByPlaceholderText('Search...')
+    const input = screen.getByPlaceholderText('Search languages…')
 
     const notCancelled = fireEvent.keyDown(input, {key: 'Backspace'})
 
@@ -121,7 +121,7 @@ describe('LanguageSelectorSearch', () => {
 
   test('the search input is focused on mount and when the tag area is clicked', () => {
     renderComponent()
-    const input = screen.getByPlaceholderText('Search...')
+    const input = screen.getByPlaceholderText('Search languages…')
     expect(input).toHaveFocus()
 
     input.blur()
