@@ -63,6 +63,9 @@
           "nullable": true,
           "maximum": 100,
           "minimum": 0
+        },
+        "set_by_other_user": {
+          "type": "boolean"
         }
       },
       "required": [

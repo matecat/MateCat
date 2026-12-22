@@ -108,6 +108,21 @@ describe('TranslationMemoryGlossaryTabUtils', () => {
       })
     })
 
+    test('marks the keys set by another user, and only those', () => {
+      const row = {key: 'a', name: 'A', r: true, w: true, isActive: true}
+      const {mine} = JSON.parse(
+        getTmDataStructureToSendServer({
+          tmKeys: [
+            {...row, isSetByOtherUser: true},
+            {...row, key: 'b', isSetByOtherUser: false},
+          ],
+        }),
+      )
+
+      expect(mine[0].set_by_other_user).toBe(true)
+      expect(mine[1]).not.toHaveProperty('set_by_other_user')
+    })
+
     test('defaults tmKeys to an empty array when not provided', () => {
       const result = JSON.parse(
         getTmDataStructureToSendServer({keysOrdered: []}),

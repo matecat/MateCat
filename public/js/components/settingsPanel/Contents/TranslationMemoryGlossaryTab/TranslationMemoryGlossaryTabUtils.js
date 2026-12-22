@@ -62,7 +62,7 @@ export const mergeJobAndUserTmKeys = ({jobKeys = [], userKeys = []}) => {
 export const getTmDataStructureToSendServer = ({tmKeys = [], keysOrdered}) => {
   const mine = tmKeys
     .filter(({key, isActive}) => isOwnerOfKey(key) && isActive)
-    .map(({tm, glos, key, name, r, w, penalty}) => ({
+    .map(({tm, glos, key, name, r, w, penalty, isSetByOtherUser}) => ({
       tm,
       glos,
       key,
@@ -70,6 +70,8 @@ export const getTmDataStructureToSendServer = ({tmKeys = [], keysOrdered}) => {
       r,
       w,
       penalty,
+      // the server does not add such a key back when whoever set it has removed it meanwhile
+      ...(isSetByOtherUser && {set_by_other_user: true}),
     }))
 
   return JSON.stringify({

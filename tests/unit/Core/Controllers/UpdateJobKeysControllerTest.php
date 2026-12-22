@@ -745,6 +745,69 @@ class UpdateJobKeysControllerTest extends AbstractTest
     }
 
     /**
+     * The page still lists a key someone else added and has since removed: saving must not add it back as a new key
+     * of the current user. The other keys sent are saved.
+     *
+     * @throws \Throwable
+     */
+    #[Test]
+    public function update_does_not_add_back_a_key_someone_else_removed(): void
+    {
+        $this->seedJobWithOwnedKey();
+        $this->seedChunk();
+        $this->controller->tmService->expects($this->never())->method('checkCorrectKey');
+        $this->sendKeys([
+            ['set_by_other_user' => true] + $this->clientKey(self::NEW_KEY),
+            $this->clientKey(self::OWNED_KEY, 'Renamed'),
+        ]);
+        $this->expectOkResponse();
+
+        $this->controller->update();
+
+        $stored = json_decode($this->storedJobTmKeys(), true);
+        $this->assertSame([self::OWNED_KEY], array_column($stored, 'key'));
+        $this->assertSame('Renamed', $stored[0]['name']);
+        $this->assertSame(0, (int) $this->seedConnection()->query("SELECT COUNT(*) FROM memory_keys WHERE key_value = '" . self::NEW_KEY . "'")->fetchColumn());
+    }
+
+    /**
+     * A key someone else set that is still in the job keeps its place in the order sent, and stays theirs.
+     *
+     * @throws \Throwable
+     */
+    #[Test]
+    public function update_keeps_a_key_someone_else_set_that_is_still_in_the_job(): void
+    {
+        $added = [
+            'tm' => true, 'glos' => true, 'owner' => false,
+            'uid_transl' => 9_937_401, 'uid_rev' => null,
+            'name' => 'Added', 'key' => self::NEW_KEY,
+            'r' => null, 'w' => null, 'r_transl' => true, 'w_transl' => false,
+            'r_rev' => null, 'w_rev' => null,
+        ];
+        $owned = ['owner' => true, 'uid_transl' => null, 'key' => self::OWNED_KEY, 'r' => true, 'w' => true] + $added;
+        $this->seedConnection()->exec(
+            'UPDATE jobs SET tm_keys = ' . $this->seedConnection()->quote((string) json_encode([$owned, $added]))
+            . ' WHERE id = ' . $this->jobId(self::BASE)
+        );
+        $this->seedChunk();
+        $this->sendKeys([
+            ['set_by_other_user' => true] + $this->clientKey(self::NEW_KEY),
+            $this->clientKey(self::OWNED_KEY, 'Owned'),
+        ]);
+        $this->expectOkResponse();
+
+        $this->controller->update();
+
+        $stored = json_decode($this->storedJobTmKeys(), true);
+        $this->assertSame([self::NEW_KEY, self::OWNED_KEY], array_column($stored, 'key'));
+        $this->assertFalse($stored[0]['owner']);
+        $this->assertSame(9_937_401, $stored[0]['uid_transl']);
+        $this->assertTrue($stored[0]['r_transl']);
+        $this->assertFalse($stored[0]['w_transl']);
+    }
+
+    /**
      * @throws \Throwable
      */
     #[Test]

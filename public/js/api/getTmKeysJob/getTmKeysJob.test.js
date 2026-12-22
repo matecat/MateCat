@@ -1,33 +1,22 @@
+import {http, HttpResponse} from 'msw'
+import {mswServer} from '../../../mocks/mswServer'
 import {getTmKeysJob} from './getTmKeysJob'
 
-jest.mock('../../utils/getMatecatApiDomain', () => ({
-  getMatecatApiDomain: () => 'https://dev.matecat.com/',
-}))
+global.config = {
+  basepath: 'http://localhost/',
+  enableMultiDomainApi: false,
+  id_job: 12,
+  password: 'translatepw',
+  currentPassword: 'reviewpw',
+}
 
-describe('getTmKeysJob', () => {
-  const previousConfig = global.config
+test('sends the password of the current page, so in revise the server answers for a revisor', async () => {
+  // only the review password is handled: any other request fails the test
+  mswServer.use(
+    http.get(config.basepath + 'api/app/tm-keys/12/reviewpw', () =>
+      HttpResponse.json({tm_keys: [{key: 'k1'}]}),
+    ),
+  )
 
-  beforeEach(() => {
-    global.config = {
-      id_job: 12,
-      password: 'translatepw',
-      currentPassword: 'reviewpw',
-    }
-    global.fetch = jest.fn(() =>
-      Promise.resolve({ok: true, json: () => Promise.resolve({tm_keys: []})}),
-    )
-  })
-
-  afterEach(() => {
-    global.config = previousConfig
-  })
-
-  test('sends the password of the current page, so in revise the server answers for a revisor', async () => {
-    await expect(getTmKeysJob()).resolves.toEqual({tm_keys: []})
-
-    expect(global.fetch).toHaveBeenCalledWith(
-      'https://dev.matecat.com/api/app/tm-keys/12/reviewpw',
-      {credentials: 'include'},
-    )
-  })
+  await expect(getTmKeysJob()).resolves.toEqual({tm_keys: [{key: 'k1'}]})
 })
