@@ -526,10 +526,15 @@ class ProjectTemplateDao extends AbstractDao
     {
         $id = $projectTemplateStruct->id ?? throw new Exception("ProjectTemplateStruct::id must not be null when updating");
 
+        // read before any write: a failure here leaves both default flags as they were. The UPDATE is scoped by
+        // owner, so when the uid is not this template's owner it matches no row, and resetting that user's
+        // default would clear a template this call never touched
+        $resetOtherDefaults = $projectTemplateStruct->is_default === true && $this->isOwnedBy($id, $projectTemplateStruct->uid);
+
+        // the owner never changes: `uid` only scopes the row, so an update can never move a template
         $sql = "UPDATE " . self::TABLE . " SET 
             `name` = :name, 
             `is_default` = :is_default, 
-            `uid` = :uid, 
             `id_team` = :id_team, 
             `subfiltering_handlers` = :subfiltering_handlers, 
             `segmentation_rule` = :segmentation_rule, 
@@ -558,7 +563,7 @@ class ProjectTemplateDao extends AbstractDao
             `pretranslate_100_lock` = :pretranslate_100_lock,
             `pretranslate_101_status` = :pretranslate_101_status,
             `pretranslate_100_status` = :pretranslate_100_status
-         WHERE id = :id;";
+         WHERE id = :id AND uid = :uid;";
 
         $conn = $this->database->getConnection();
         $stmt = $conn->prepare($sql);
@@ -601,11 +606,26 @@ class ProjectTemplateDao extends AbstractDao
         $this->destroyQueryByIdAndUserCache($conn, $id, $projectTemplateStruct->uid);
         $this->destroyQueryPaginated($projectTemplateStruct->uid);
 
-        if ($projectTemplateStruct->is_default === true) {
+        if ($resetOtherDefaults) {
             $this->markAsNotDefault($projectTemplateStruct->uid, $id);
         }
 
         return $projectTemplateStruct;
+    }
+
+    /**
+     * Read uncached on purpose: it guards a write.
+     *
+     * @throws PDOException
+     */
+    private function isOwnedBy(int $id, int $uid): bool
+    {
+        $stmt = $this->database->getConnection()->prepare(
+            "SELECT 1 FROM " . self::TABLE . " WHERE id = :id AND uid = :uid"
+        );
+        $stmt->execute(['id' => $id, 'uid' => $uid]);
+
+        return $stmt->fetchColumn() !== false;
     }
 
     /**

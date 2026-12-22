@@ -6,6 +6,7 @@ use Aws\S3\Exception\S3Exception;
 use Controller\Abstracts\AbstractStatefulKleinController;
 use Controller\Abstracts\Authentication\CookieManager;
 use Controller\Exceptions\RenderTerminatedException;
+use DomainException;
 use Exception;
 use Google_Service_Exception;
 use InvalidArgumentException;
@@ -17,11 +18,16 @@ use Model\ConnectedServices\GDrive\Session;
 use Model\ConnectedServices\Oauth\Google\GoogleProvider;
 use Model\Filters\FiltersConfigTemplateDao;
 use Model\Filters\FiltersConfigTemplateStruct;
+use ReflectionException;
 use TypeError;
 use Utils\Constants\Constants;
 use Utils\Constants\ConversionHandlerStatus;
 use Utils\Registry\AppConfig;
 use Utils\Tools\Utils;
+use Utils\Validator\JSONSchema\Errors\JSONValidatorException;
+use Utils\Validator\JSONSchema\Errors\JsonValidatorGenericException;
+use Utils\Validator\JSONSchema\JSONValidator;
+use Utils\Validator\JSONSchema\JSONValidatorObject;
 
 class GDriveController extends AbstractStatefulKleinController
 {
@@ -33,6 +39,22 @@ class GDriveController extends AbstractStatefulKleinController
     private ?FiltersConfigTemplateStruct $filters_extraction_parameters = null;
     private bool $isAsyncReq = true;
     private bool $isImportingSuccessful = true;
+    /** true once this request has issued the upload token the file-list cookie points at */
+    private bool $uploadTokenIssued = false;
+
+    /**
+     * Exceptions whose message is written for the client: everything else is internal (database, cache, HTTP
+     * transport) and is logged instead. A plain Exception is matched by exact class: its subclasses are not ours.
+     */
+    private const array CLIENT_FACING_EXCEPTIONS = [
+        InvalidArgumentException::class,
+        DomainException::class,
+        InvalidLanguageException::class,
+        JSONValidatorException::class,
+        JsonValidatorGenericException::class,
+        Google_Service_Exception::class,
+        S3Exception::class,
+    ];
 
     /**
      * @var Session
@@ -61,12 +83,9 @@ class GDriveController extends AbstractStatefulKleinController
             $target_lang = $this->getValidTargetLanguages();
 
             if (!empty($filtersTemplateString)) {
-                $filtersTemplate = new FiltersConfigTemplateStruct();
-                $filtersTemplate->hydrateFromJSON(html_entity_decode($filtersTemplateString));
-
-                $this->filters_extraction_parameters = $filtersTemplate;
+                $this->filters_extraction_parameters = $this->hydrateInlineFiltersTemplate($filtersTemplateString);
             } elseif (!empty($filtersTemplateId)) {
-                $uid = $this->getUser()->uid ?? throw new TypeError('User uid is required');
+                $uid = $this->requireTemplateOwner();
                 $filtersTemplate = (new FiltersConfigTemplateDao($this->getDatabase()))->getByIdAndUser($filtersTemplateId, $uid);
 
                 if (empty($filtersTemplate)) {
@@ -93,6 +112,7 @@ class GDriveController extends AbstractStatefulKleinController
                 $this->sessionStore()->set(Constants::COOKIE_UPLOAD_TOKEN, $guid);
                 $_COOKIE[Constants::COOKIE_UPLOAD_TOKEN] = $guid;
                 $this->gdriveUserSession->clearFileListFromSession();
+                $this->uploadTokenIssued = true;
             }
 
             $guid = $_COOKIE[Constants::COOKIE_UPLOAD_TOKEN];
@@ -113,7 +133,6 @@ class GDriveController extends AbstractStatefulKleinController
             $this->doImport($listOfIds);
             $this->sessionStore()->set(Constants::SESSION_ACTUAL_SOURCE_LANG, $this->source_lang);
 
-            $this->finalize();
         } catch (Exception $e) {
             $this->isImportingSuccessful = false;
             $this->error = [
@@ -121,9 +140,10 @@ class GDriveController extends AbstractStatefulKleinController
                 'class' => get_class($e),
                 'msg' => $this->getExceptionMessage($e)
             ];
-
-            return;
         }
+
+        // once, outside the try: a refused request is answered like a failed import, never with an empty body
+        $this->finalize();
     }
 
     /**
@@ -196,12 +216,20 @@ class GDriveController extends AbstractStatefulKleinController
     }
 
     /**
+     * The message a client may read: an internal failure is logged and replaced, never forwarded.
+     *
      * @param Exception $e
      *
      * @return string
      */
     private function getExceptionMessage(Exception $e): string
     {
+        if (!$this->isClientFacing($e)) {
+            $this->logger->error('GDrive request failed', ['exception' => $e]);
+
+            return 'An internal error occurred, please try again';
+        }
+
         $rawMessage = $e->getMessage();
 
         // parse Google APIs errors
@@ -279,12 +307,12 @@ class GDriveController extends AbstractStatefulKleinController
             'Strict'
         );
 
-        // set a cookie to allow the frontend to call list endpoint
-        $cookieManager->set(
-            self::GDRIVE_LIST_COOKIE_NAME,
-            $this->sessionStore()->get(Constants::COOKIE_UPLOAD_TOKEN),
-            time() + 86400
-        );
+        // set a cookie to allow the frontend to call list endpoint. Only for the token this request issued: a request
+        // refused before that has no list to show, and pointing at an older token would skip its cleanup
+        $uploadToken = $this->sessionStore()->get(Constants::COOKIE_UPLOAD_TOKEN);
+        if ($this->uploadTokenIssued && is_string($uploadToken)) {
+            $cookieManager->set(self::GDRIVE_LIST_COOKIE_NAME, $uploadToken, time() + 86400);
+        }
 
         if (AppConfig::$ENV === 'testing') {
             throw new RenderTerminatedException();
@@ -327,6 +355,33 @@ class GDriveController extends AbstractStatefulKleinController
         }
 
         return $message;
+    }
+
+    /**
+     * The GDrive routes have no login check. A filters template, saved or inline, belongs to the logged user, so an
+     * anonymous request asking for one is refused with a DomainException: open() and changeConversionParameters()
+     * answer it, where a TypeError would escape their catch.
+     *
+     * @throws DomainException
+     */
+    private function requireTemplateOwner(): int
+    {
+        return $this->getUser()->uid ?? throw new DomainException('Cannot instantiate a new FiltersConfigStruct. Invalid user id provided.', 400);
+    }
+
+        private function isClientFacing(Exception $e): bool
+    {
+        if (get_class($e) === Exception::class) {
+            return true;
+        }
+
+        foreach (self::CLIENT_FACING_EXCEPTIONS as $class) {
+            if ($e instanceof $class) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -378,10 +433,9 @@ class GDriveController extends AbstractStatefulKleinController
             $newSourceLang = $languageHandler->validateLanguage($newSourceLang ?: null);
 
             if (!empty($newFiltersExtractionTemplate)) {
-                $filtersExtractionParameters = new FiltersConfigTemplateStruct();
-                $filtersExtractionParameters->hydrateFromJSON(html_entity_decode($newFiltersExtractionTemplate));
+                $filtersExtractionParameters = $this->hydrateInlineFiltersTemplate($newFiltersExtractionTemplate);
             } elseif (!empty($newFiltersExtractionTemplateId)) {
-                $uid = $this->getUser()->uid ?? throw new TypeError('User uid is required');
+                $uid = $this->requireTemplateOwner();
                 $filtersExtractionParameters = (new FiltersConfigTemplateDao($this->getDatabase()))->getByIdAndUser($newFiltersExtractionTemplateId, $uid);
 
                 if ($filtersExtractionParameters === null) {
@@ -397,6 +451,16 @@ class GDriveController extends AbstractStatefulKleinController
                 'class' => get_class($e),
                 'msg' => $this->getExceptionMessage($e)
             ];
+
+            // every exception above comes from the request parameters, or is a database error the message hides:
+            // refuse it, never answer with an empty body
+            $this->response->code(400);
+            $this->response->json([
+                'success' => false,
+                'error_msg' => $this->error['msg'],
+                'error_class' => $this->error['class'],
+                'error_code' => $this->error['code'],
+            ]);
 
             return;
         }
@@ -454,4 +518,24 @@ class GDriveController extends AbstractStatefulKleinController
         $this->initSessionService();
     }
 
+    /**
+     * An unsaved filters template sent inline: validated like on the other inline paths, and always
+     * owned by the logged user, never by a `uid` in the payload (which the schema refuses).
+     *
+     * @throws DomainException when there is no logged user to own the template
+     * @throws JSONValidatorException
+     * @throws JsonValidatorGenericException
+     * @throws ReflectionException
+     * @throws TypeError
+     * @throws Exception
+     */
+    private function hydrateInlineFiltersTemplate(string $template): FiltersConfigTemplateStruct
+    {
+        $json = html_entity_decode($template);
+        (new JSONValidator('filters_extraction_parameters.json', true))->validate(new JSONValidatorObject($json));
+
+        $uid = $this->requireTemplateOwner();
+
+        return (new FiltersConfigTemplateStruct())->hydrateFromJSON($json, $uid);
+    }
 }

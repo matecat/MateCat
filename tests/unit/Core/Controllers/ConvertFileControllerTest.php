@@ -20,6 +20,7 @@ use ReflectionClass;
 use ReflectionException;
 use RuntimeException;
 use Utils\Logger\MatecatLogger;
+use Utils\Validator\JSONSchema\Errors\JSONValidatorException;
 
 class TestableConvertFileController extends ConvertFileController
 {
@@ -354,7 +355,7 @@ class ConvertFileControllerTest extends AbstractTest
     public function validateFiltersTemplateId_hydrates_struct_from_json(): void
     {
         $uid     = $this->userId(self::BASE);
-        $encoded = json_encode(['name' => 'InlineTpl', 'uid' => $uid]);
+        $encoded = json_encode(['name' => 'InlineTpl']);
         $this->assertIsString($encoded);
         $json = htmlspecialchars($encoded, ENT_QUOTES);
 
@@ -362,7 +363,35 @@ class ConvertFileControllerTest extends AbstractTest
 
         $this->assertInstanceOf(FiltersConfigTemplateStruct::class, $result);
         $this->assertSame('InlineTpl', $result->name);
+        // the owner is the logged user: the inline template carries no uid
         $this->assertSame($uid, $result->uid);
+    }
+
+    #[Test]
+    public function validateFiltersTemplateId_throws_when_the_user_has_no_uid(): void
+    {
+        $user      = new UserStruct();
+        $user->uid = null;
+        $this->setProp('user', $user);
+        $json = htmlspecialchars((string)json_encode(['name' => 'InlineTpl']), ENT_QUOTES);
+
+        $this->expectException(\TypeError::class);
+        $this->expectExceptionMessage('User not authenticated');
+
+        $this->invokePrivate('validateFiltersExtractionParametersTemplateId', [$json, null]);
+    }
+
+    #[Test]
+    public function validateFiltersTemplateId_refuses_an_inline_template_with_a_uid(): void
+    {
+        $encoded = json_encode(['name' => 'InlineTpl', 'uid' => 56]);
+        $this->assertIsString($encoded);
+        $json = htmlspecialchars($encoded, ENT_QUOTES);
+
+        $this->expectException(JSONValidatorException::class);
+        $this->expectExceptionMessage('Additional properties not allowed: uid');
+
+        $this->invokePrivate('validateFiltersExtractionParametersTemplateId', [$json, null]);
     }
 
     // ─── handle(): failure path (invalid upload token) ───

@@ -2,13 +2,6 @@
   "type": "object",
   "additionalProperties": false,
   "properties": {
-    "uid": {
-      "type": [
-        "integer",
-        "null"
-      ],
-      "nullable": true
-    },
     "name": {
         "type": "string",
         "minLength": 1,

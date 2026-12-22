@@ -86,7 +86,7 @@ class ProjectTemplateStruct extends AbstractDaoSilentStruct implements IDaoStruc
 
     /**
      * @phpstan-param HydrationInput $decodedObject
-     * @param int $uid
+     * @param int $uid the authenticated user, always the owner
      * @param int|null $id
      *
      * @return $this
@@ -96,7 +96,8 @@ class ProjectTemplateStruct extends AbstractDaoSilentStruct implements IDaoStruc
     public function hydrateFromJSON(object $decodedObject, int $uid, ?int $id = null): ProjectTemplateStruct
     {
         $this->id = $decodedObject->id ?? $id;
-        $this->uid = $decodedObject->uid ?? $uid;
+        // the owner is always the authenticated user: a `uid` in the payload is never read
+        $this->uid = $uid;
         // Here rather than in the controller, so create and update are covered by one call: both
         // hydrate through this method. The schema bounds the length, but only the composed form
         // lets UNIQUE(uid, name) see a clash between two spellings of the same name.

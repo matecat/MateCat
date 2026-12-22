@@ -5,6 +5,7 @@ namespace Matecat\Core\Validator;
 use Exception;
 use JsonException;
 use Matecat\TestHelpers\AbstractTest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use RuntimeException;
 use Swaggest\JsonSchema\InvalidValue;
@@ -635,6 +636,60 @@ class JSONValidatorTest extends AbstractTest
         $this->expectException(JSONValidatorException::class);
 
         (new JSONValidator('xliff_parameters_rules_wrapper.json', true))->validate(new JSONValidatorObject($json));
+    }
+
+    /**
+     * Every template a user writes, with the smallest body its schema accepts.
+     *
+     * @return array<string, array{string, array<string, mixed>}>
+     */
+    public static function templateSchemaProvider(): array
+    {
+        $mtQeBreakdowns = [
+            'ice'                 => 0,
+            'tm_100'              => 10,
+            'tm_100_public'       => 10,
+            'repetitions'         => 10,
+            'ice_mt'              => 0,
+            'top_quality_mt'      => 20,
+            'higher_quality_mt'   => 30,
+            'standard_quality_mt' => 40,
+        ];
+
+        return [
+            'xliff config template'   => ['xliff_parameters_rules_wrapper.json', ['name' => 'T', 'rules' => (object)[]]],
+            'filters config template' => ['filters_extraction_parameters.json', ['name' => 'T']],
+            'payable rate'            => ['payable_rate.json', [
+                'payable_rate_template_name' => 'T',
+                'breakdowns'                 => ['default' => [
+                    'NO_MATCH' => 100, '50%-74%' => 60, '75%-84%' => 60, '85%-94%' => 40, '95%-99%' => 30, '100%' => 10,
+                    '100%_PUBLIC' => 10, 'REPETITIONS' => 10, 'INTERNAL' => 10, 'MT' => 10, 'ICE' => 0, 'ICE_MT' => 0,
+                ]],
+            ]],
+            'MT-QE workflow template' => ['mt_qe_workflow_template.json', ['name' => 'T', 'params' => (object)[]]],
+            'MT-QE payable rate'      => ['mt_qe_payable_rate_template.json', ['name' => 'T', 'breakdowns' => $mtQeBreakdowns]],
+        ];
+    }
+
+    /**
+     * Asana 1219924446372808: the owner of a template is always the authenticated user, so no
+     * template schema accepts a `uid` — the body is refused rather than read.
+     *
+     * @param array<string, mixed> $validBody
+     *
+     * @throws Exception
+     */
+    #[Test]
+    #[DataProvider('templateSchemaProvider')]
+    public function testTemplateSchemaRefusesAUid(string $schema, array $validBody): void
+    {
+        $validator = new JSONValidator($schema, true);
+        $this->assertNotNull($validator->validate(new JSONValidatorObject((string)json_encode($validBody))));
+
+        $this->expectException(JSONValidatorException::class);
+        $this->expectExceptionMessage('Additional properties not allowed: uid');
+
+        $validator->validate(new JSONValidatorObject((string)json_encode(['uid' => 56] + $validBody)));
     }
 
 }
