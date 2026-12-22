@@ -51,7 +51,7 @@
         "ext-simplexml": "*",
         "ext-intl": "*",
         "ext-redis": "*",
-        "matecat/jagua": "^4.0.2"
+        "matecat/jagua": "^4.0.3"
     },
     "config": {
         "use-include-path": true,

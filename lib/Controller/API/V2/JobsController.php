@@ -21,6 +21,7 @@ use Model\Projects\ProjectStruct;
 use Model\Translations\SegmentTranslationDao;
 use ReflectionException;
 use Throwable;
+use TypeError;
 use Utils\Constants\JobStatus;
 use Utils\Tools\Utils;
 use View\API\V2\Json\Chunk;
@@ -38,19 +39,9 @@ class JobsController extends JaguaController
     protected SegmentTranslationDao $segmentTranslationDao;
 
     /**
-     * @throws NotFoundException
-     */
-    protected function return404IfTheJobWasDeleted(): void
-    {
-        if ($this->chunk->isDeleted()) {
-            throw new NotFoundException('No job found.');
-        }
-    }
-
-    /**
      * @throws Exception
      * @throws NotFoundException
-     * @throws \TypeError
+     * @throws TypeError
      */
     public function show(): void
     {

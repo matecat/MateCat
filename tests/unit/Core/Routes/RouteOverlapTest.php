@@ -2,10 +2,12 @@
 
 namespace Matecat\Core\Routes;
 
+use Controller\Abstracts\JaguaController;
 use Matecat\Jagua\Router;
 use Matecat\Jagua\Routes\Route;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use ReflectionMethod;
 
 /**
  * Every request must match at most one route: then the route registration order decides nothing,
@@ -59,6 +61,35 @@ class RouteOverlapTest extends TestCase
             array_values($overlaps),
             "Requests matched by two routes (the first registered wins):\n" . implode("\n", $overlaps)
         );
+    }
+
+    /**
+     * Every route must name a controller and one of its public methods. The lazy callback factory
+     * (RouterCallbacks::buildControllerOrRunMiddleware()) refuses any other class, and a missing method fails only when a
+     * request hits the route, as a 500.
+     *
+     * Example: route('/_status', 'POST', [GlossaryController::class, 'status']) fails here, because
+     * GlossaryController has no status() method.
+     */
+    #[Test]
+    public function every_route_names_a_public_method_of_a_controller(): void
+    {
+        $routes = $this->loadRoutes();
+
+        $broken = [];
+        foreach ($routes as $route) {
+            // The test route() helper names each route "Class::method #n"
+            $this->assertNotNull($route->getName(), 'a route was registered without the route() helper');
+            [$class, $method] = explode('::', explode(' #', $route->getName())[0]);
+            $target = "{$route->method} {$route->namespace}{$route->originalPath} -> $class::$method";
+            if (!is_subclass_of($class, JaguaController::class)) {
+                $broken[] = "$target: not a " . JaguaController::class;
+            } elseif (!method_exists($class, $method) || !(new ReflectionMethod($class, $method))->isPublic()) {
+                $broken[] = "$target: no public method $method()";
+            }
+        }
+
+        $this->assertSame([], $broken, "Routes that answer 500 when a request hits them:\n" . implode("\n", $broken));
     }
 
     /**

@@ -274,8 +274,6 @@ class IssueCheckControllerTest extends AbstractTest
     }
 
     // ─── segments() return404IfTheJobWasDeleted path ───
-    // A deleted job calls $this->response->status()->setCode(404) then exit(); the exit()
-    // terminates the worker, so the deleted-job branch is not unit-testable in-process.
-    // Covered by assertion: a non-deleted job (status_owner=active) bypasses that branch,
-    // exercised by the happy-path tests above.
+    // A deleted job throws NotFoundException from ChunkNotFoundHandlerTrait; JobsControllerTest
+    // covers both branches of the trait. The happy-path tests above run with an active job.
 }

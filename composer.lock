@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "ee39fad931861992a0b3a7978637b7e0",
+    "content-hash": "d9a656a58d8a592723b8121644189ec3",
     "packages": [
         {
             "name": "aws/aws-crt-php",
@@ -1818,16 +1818,16 @@
         },
         {
             "name": "matecat/jagua",
-            "version": "v4.0.2",
+            "version": "v4.0.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/matecat/jagua.git",
-                "reference": "51de00bf191cffa87965003987d3caaa89a40957"
+                "reference": "07bbbf1ddd6afc14a59ac4284936bfa14ce7e13c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/matecat/jagua/zipball/51de00bf191cffa87965003987d3caaa89a40957",
-                "reference": "51de00bf191cffa87965003987d3caaa89a40957",
+                "url": "https://api.github.com/repos/matecat/jagua/zipball/07bbbf1ddd6afc14a59ac4284936bfa14ce7e13c",
+                "reference": "07bbbf1ddd6afc14a59ac4284936bfa14ce7e13c",
                 "shasum": ""
             },
             "require": {
@@ -1875,9 +1875,9 @@
             ],
             "support": {
                 "issues": "https://github.com/matecat/jagua/issues",
-                "source": "https://github.com/matecat/jagua/tree/v4.0.2"
+                "source": "https://github.com/matecat/jagua/tree/v4.0.3"
             },
-            "time": "2026-12-22T19:01:06+00:00"
+            "time": "2026-12-22T20:32:15+00:00"
         },
         {
             "name": "matecat/simple-s3",

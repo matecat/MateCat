@@ -192,6 +192,8 @@ class DownloadControllerTest extends AbstractTest
         [AppConfig::$GOOGLE_OAUTH_CLIENT_APP_NAME, AppConfig::$GOOGLE_OAUTH_CLIENT_ID, AppConfig::$GOOGLE_OAUTH_CLIENT_SECRET] = $this->googleConfig;
         $this->deleteTree($this->fixtureDir);
         $this->cleanTestData();
+        // DownloadController::index() calls set_time_limit(180), which would bound the rest of the suite
+        set_time_limit(0);
         parent::tearDown();
     }
 
@@ -760,11 +762,9 @@ class DownloadControllerTest extends AbstractTest
 
         // The token cookie is set before the response is sent, and the body is the JSON of the links.
         $this->assertNull($this->reflector->getProperty('downloadToken')->getValue($this->controller));
-        $this->assertTrue($response->isSent());
         $this->assertSame('application/json', $response->headers()->get('Content-Type'));
-        $this->assertSame($response->body(), $output);
 
-        $decoded = json_decode((string)$output, true);
+        $decoded = json_decode($response->body(), true);
         $this->assertIsArray($decoded);
         $this->assertCount(2, $decoded['urls']);
         $this->assertSame(9029020, $decoded['urls'][0]['localId']);
@@ -1589,11 +1589,11 @@ class DownloadControllerTest extends AbstractTest
 
         $response = new Response();
         $this->setProp('response', $response);
-        $output = $this->runDownload([]);
+        $this->runDownload([]);
 
         $this->assertSame(['remote_translation' => 'converted-' . $this->fileId(self::BASE)], $uploaded);
-        $this->assertSame('{"urls":[{"localId":9029020,"alternateLink":"https:\/\/drive.example\/translation"}]}', $output);
-        $this->assertTrue($response->isSent());
+        $this->assertSame('{"urls":[{"localId":9029020,"alternateLink":"https:\/\/drive.example\/translation"}]}', $response->body());
+        $this->assertSame('application/json', $response->headers()->get('Content-Type'));
         $this->assertNull($this->stream()->body);
     }
 
@@ -1632,10 +1632,10 @@ class DownloadControllerTest extends AbstractTest
 
         $response = new Response();
         $this->setProp('response', $response);
-        $output = $this->runDownload(['original' => '1']);
+        $this->runDownload(['original' => '1']);
 
-        $this->assertSame('{"urls":[{"localId":9029021,"alternateLink":"https:\/\/drive.example\/original"}]}', $output);
-        $this->assertTrue($response->isSent());
+        $this->assertSame('{"urls":[{"localId":9029021,"alternateLink":"https:\/\/drive.example\/original"}]}', $response->body());
+        $this->assertSame('application/json', $response->headers()->get('Content-Type'));
     }
 
     /**

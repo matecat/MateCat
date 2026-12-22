@@ -10,6 +10,7 @@ use Controller\Traits\ChunkNotFoundHandlerTrait;
 use InvalidArgumentException;
 use Matecat\Jagua\Exceptions\LockedResponseException;
 use Matecat\Jagua\Exceptions\ResponseAlreadySentException;
+use Model\Exceptions\NotFoundException;
 use Model\LQA\ChunkReviewStruct;
 use Model\ReviseFeedback\FeedbackDAO;
 use Model\ReviseFeedback\FeedbackStruct;
@@ -30,6 +31,7 @@ class RevisionFeedbackController extends JaguaController
      * @throws LockedResponseException
      * @throws ResponseAlreadySentException
      * @throws InvalidArgumentException
+     * @throws NotFoundException
      */
     public function feedback(): void
     {

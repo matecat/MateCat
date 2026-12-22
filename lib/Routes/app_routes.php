@@ -100,7 +100,6 @@ $router->with('/api/app/glossary', function () {
     route('/_keys', 'POST', ['\Controller\API\App\GlossaryController', 'keys']);
     route('/_search', 'POST', ['\Controller\API\App\GlossaryController', 'search']);
     route('/_set', 'POST', ['\Controller\API\App\GlossaryController', 'set']);
-    route('/_status', 'POST', ['\Controller\API\App\GlossaryController', 'status']);
     route('/_update', 'POST', ['\Controller\API\App\GlossaryController', 'update']);
 });
 
@@ -159,11 +158,6 @@ $router->with('/api/app/qa_model_template', function () {
 // PROJECT TEMPLATE
 $router->with('/api/app/project-template', function () {
     route('/default', 'GET', ['\Controller\API\V3\ProjectTemplateController', 'default']);
-});
-
-// FILTERS CONFIG
-$router->with('/api/app/filters-config-template', function () {
-    route('/default', 'GET', ['\Controller\API\V3\FiltersConfigTemplateController', 'default']);
 });
 
 

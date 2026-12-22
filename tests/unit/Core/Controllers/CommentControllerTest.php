@@ -25,6 +25,7 @@ use Stomp\StatefulStomp;
 use Stomp\Transport\Message;
 use Utils\ActiveMQ\AMQHandler;
 use Utils\Constants\SourcePages;
+use Utils\Logger\MatecatLogger;
 use Utils\Registry\AppConfig;
 
 class TestableCommentController extends CommentController
@@ -64,6 +65,7 @@ class CommentControllerTest extends AbstractTest
     private TestableCommentController $controller;
     private Request $requestStub;
     private Response $responseMock;
+    private MatecatLogger $loggerMock;
 
     /** @var list<int> */
     private array $createdCommentIds = [];
@@ -84,6 +86,8 @@ class CommentControllerTest extends AbstractTest
         $this->reflector->getProperty('request')->setValue($this->controller, $this->requestStub);
         $this->reflector->getProperty('response')->setValue($this->controller, $this->responseMock);
         $this->reflector->getProperty('database')->setValue($this->controller, obtainTestDatabase());
+        $this->loggerMock = $this->createMock(MatecatLogger::class);
+        $this->reflector->getProperty('logger')->setValue($this->controller, $this->loggerMock);
 
         $user = new UserStruct();
         $user->uid = 1886472134;
@@ -610,7 +614,7 @@ class CommentControllerTest extends AbstractTest
     }
 
     #[Test]
-    public function sendEmail_with_invalid_project_returns_404_and_stops(): void
+    public function sendEmail_with_invalid_project_logs_and_leaves_the_response_alone(): void
     {
         $comment = new CommentStruct();
         $comment->id_segment = 1;
@@ -625,14 +629,18 @@ class CommentControllerTest extends AbstractTest
         $job->job_first_segment = 1;
         $job->job_last_segment = 4;
 
-        $this->responseMock->expects($this->once())->method('code')->with(404)->willReturnSelf();
-        $this->responseMock->expects($this->once())->method('json')->with($this->arrayHasKey('code'))->willReturnSelf();
+        $this->responseMock->expects($this->never())->method('code');
+        $this->responseMock->expects($this->never())->method('json');
+        $this->loggerMock->expects($this->once())->method('warning')->with(
+            'Comment e-mail not sent: no job url',
+            ['id_job' => 1886428338, 'id_segment' => 1, 'revision_number' => 0]
+        );
 
         $this->invokePrivate('sendEmail', [$comment, $job, [], []]);
     }
 
     #[Test]
-    public function sendEmail_with_missing_revision_url_returns_404_and_stops(): void
+    public function sendEmail_with_missing_revision_url_logs_and_leaves_the_response_alone(): void
     {
         $comment = new CommentStruct();
         $comment->id_segment = 1;
@@ -642,8 +650,12 @@ class CommentControllerTest extends AbstractTest
         $job = (new JobDao(obtainTestDatabase()))->getByIdAndPassword(1886428338, 'a90acf203402', 60);
         $this->assertInstanceOf(JobStruct::class, $job);
 
-        $this->responseMock->expects($this->once())->method('code')->with(404)->willReturnSelf();
-        $this->responseMock->expects($this->once())->method('json')->with($this->arrayHasKey('code'))->willReturnSelf();
+        $this->responseMock->expects($this->never())->method('code');
+        $this->responseMock->expects($this->never())->method('json');
+        $this->loggerMock->expects($this->once())->method('warning')->with(
+            'Comment e-mail not sent: no job url',
+            ['id_job' => 1886428338, 'id_segment' => 1, 'revision_number' => 99]
+        );
 
         $this->invokePrivate('sendEmail', [$comment, $job, [], []]);
     }
@@ -660,9 +672,9 @@ class CommentControllerTest extends AbstractTest
         $this->assertInstanceOf(JobStruct::class, $job);
 
         $this->responseMock->expects($this->never())->method('code');
+        $this->loggerMock->expects($this->never())->method('warning');
 
         $this->invokePrivate('sendEmail', [$comment, $job, [], []]);
-        $this->assertTrue(true);
     }
 
     #[Test]

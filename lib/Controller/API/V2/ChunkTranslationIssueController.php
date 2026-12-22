@@ -13,6 +13,7 @@ use Controller\API\Commons\Validators\ChunkPasswordValidator;
 use Controller\API\Commons\Validators\LoginValidator;
 use Controller\Traits\ChunkNotFoundHandlerTrait;
 use InvalidArgumentException;
+use Model\Exceptions\NotFoundException;
 use Model\LQA\EntryCommentDao;
 use Model\LQA\EntryDao;
 use RuntimeException;
@@ -25,6 +26,7 @@ class ChunkTranslationIssueController extends JaguaController
     /**
      * @throws RuntimeException
      * @throws InvalidArgumentException
+     * @throws NotFoundException
      */
     public function index(): void
     {

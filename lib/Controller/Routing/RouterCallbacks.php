@@ -1,0 +1,244 @@
+<?php
+
+namespace Controller\Routing;
+
+use Controller\Abstracts\JaguaController;
+use Controller\API\Commons\Exceptions\AuthenticationError;
+use Controller\API\Commons\Exceptions\AuthorizationError;
+use Controller\API\Commons\Exceptions\ConflictError;
+use Controller\API\Commons\Exceptions\NotFoundException;
+use Controller\API\Commons\Exceptions\UnprocessableException;
+use Controller\API\Commons\Exceptions\ValidationError;
+use Controller\Cors\CorsHandler;
+use DomainException;
+use InvalidArgumentException;
+use Matecat\Jagua\Exceptions\InvalidCallableException;
+use Matecat\Jagua\Exceptions\LockedResponseException;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
+use Matecat\Jagua\Router;
+use Matecat\Locales\InvalidLanguageException;
+use Model\Exceptions\AuthorizationError as ModelAuthorizationError;
+use Model\Exceptions\NotFoundException as ModelNotFoundException;
+use Model\Exceptions\ValidationError as ModelValidationError;
+use PDOException;
+use Swaggest\JsonSchema\Exception as JsonSchemaException;
+use Swaggest\JsonSchema\InvalidValue;
+use Throwable;
+use UnexpectedValueException;
+use Utils\Logger\LoggerFactory;
+use Utils\Registry\AppConfig;
+use Utils\Validator\JSONSchema\Errors\JSONValidatorException;
+use Utils\Validator\JSONSchema\Errors\JsonValidatorGenericException;
+use View\API\Commons\Error;
+
+/**
+ * Every callback that router.php hands to Jagua, as public static methods.
+ *
+ * Jagua can store a route in its route cache only when the callback names a class and a method, such as
+ * [RouterCallbacks::class, 'applyCors']: a closure cannot be written to the cache file. So router.php
+ * registers no closure, and the routes stay plain [Controller::class, 'method'] pairs.
+ *
+ * Example: route('/api/v2/ping', 'GET', [PingController::class, 'ping']) registers that pair as it is.
+ * When a request hits the route, Jagua calls {@see buildControllerOrRunMiddleware()}, which builds the
+ * PingController and runs its ping() action.
+ */
+final class RouterCallbacks
+{
+    /**
+     * Whether the controller that runs the request renders a page (true) or answers JSON (false).
+     *
+     * {@see buildControllerOrRunMiddleware()} sets it from the controller it builds; the error handlers read
+     * it to choose between the HTML error page and a JSON error. It stays false when no controller ran,
+     * such as a 404.
+     */
+    private static bool $isView = false;
+
+    public static function isView(): bool
+    {
+        return self::$isView;
+    }
+
+    /**
+     * The lazy callback factory: Jagua calls it when a route with a [class, method] callback runs.
+     *
+     * A controller is built with the request, the response, the service provider and the app, then runs
+     * the action through JaguaController::respond(), which validates the request first. Any other class
+     * must name a public static method, which gets the callback args as they are and runs with no
+     * controller and no validation. That branch exists for the middleware: router.php registers
+     * [RouterCallbacks::class, 'applyCors'] (CORS headers on every response) and
+     * [RouterCallbacks::class, 'answerPreflight'] (the 204 answer to an OPTIONS preflight) on the "*" path.
+     * Once a factory is set, Jagua sends every [class, method] callback here, middleware included, so
+     * without that branch the middleware would never run.
+     *
+     * @param string       $class  The class of the route callback, e.g. "Controller\API\V2\PingController"
+     * @param string       $method The method of the route callback, e.g. "ping"
+     * @param array<mixed> $args   The callback args: $request, $response, $service, $app, $router
+     *
+     * @return mixed What a static method returns; null for a controller
+     * @throws InvalidCallableException When a class that is not a controller has no such public static method
+     * @throws Throwable What the controller or the method throws
+     */
+    public static function buildControllerOrRunMiddleware(string $class, string $method, array $args): mixed
+    {
+        if (is_subclass_of($class, JaguaController::class)) {
+            // The fifth arg, the router, is one more than the constructor takes: PHP drops it
+            // args: [$request, $response, $service, $app, $router]
+            $controller = new $class(...$args);
+            // The error handlers read it to answer an HTML page or a JSON error
+            self::$isView = $controller->isView();
+            $controller->respond($method);
+
+            return null;
+        }
+
+        // Not a controller: the middleware of router.php, such as applyCors() for the CORS headers and
+        // answerPreflight() for the OPTIONS preflight. Jagua sends them here because they are
+        // [class, method] arrays, and a factory, once set, receives every array callback. They are
+        // plain public static methods with no validation, so call them with the callback args as they are.
+        // An instance method, or a class that forgot to extend JaguaController, has no such static
+        // method and is refused here, before it can run without validation.
+        $callback = [$class, $method];
+        if (!is_callable($callback)) {
+            throw new InvalidCallableException("lazy callback $class::$method (not a public static method)");
+        }
+
+        return $callback(...$args);
+    }
+
+    /**
+     * Middleware for every request, registered on the "*" path: it sets the CORS headers.
+     *
+     * A normal GET or POST response needs them too, or the browser does not let the shard page read it.
+     * CORS serves the AJAX domain sharding: the page comes from AppConfig::$HTTPHOST and its XHR calls go to
+     * the shard hosts ({i}.ajax.<host>), another origin. The handler allows only that one origin, never a
+     * wildcard or a sibling subdomain (CWE-942), and reads it from the config so it fits any install domain.
+     */
+    public static function applyCors(Request $request, Response $response): void
+    {
+        (new CorsHandler(
+            AppConfig::$HTTPHOST,
+            AppConfig::$ENABLE_MULTI_DOMAIN_API
+        ))->apply($request, $response);
+    }
+
+    /**
+     * Middleware for OPTIONS requests, registered on the "*" path: it answers the CORS preflight with 204.
+     *
+     * No controller declares OPTIONS. Jagua sends no 405 to an OPTIONS request whose path a route matches: it
+     * sets the Allow header and leaves the response to this middleware. Together with {@see applyCors()} a
+     * preflight gets the 204 and the Access-Control-Allow-* headers. A preflight for a path that no route
+     * matches still gets the 404 of {@see onHttpError()}.
+     *
+     * @throws LockedResponseException When the response is already locked; not thrown, nothing locks it before
+     */
+    public static function answerPreflight(Request $request, Response $response): void
+    {
+        $response->code(204);
+    }
+
+    /**
+     * The HTTP error handler: it answers a 404, when no route matched the request.
+     *
+     * A page gets the HTML 404: the handler throws, Jagua hands what it throws to {@see onError()}, and that
+     * rethrows it to the Bootstrap exception handler, which renders the page. An API path gets a JSON 404.
+     * No controller ran, so the path decides: anything outside /api/ is a page.
+     *
+     * Example: GET /missing-page renders the 404 page; GET /api/v2/missing answers {"errors": [...]} with 404.
+     *
+     * @throws NotFoundException For a page, so that the Bootstrap exception handler renders the 404 page
+     * @throws InvalidArgumentException From Response::json(); not thrown, no JSON-P prefix is given
+     * @throws LockedResponseException When the response is already locked; not thrown, no route ran before
+     */
+    public static function onHttpError(int $code, Router $router): void
+    {
+        if ($code !== 404) {
+            return;
+        }
+
+        if (self::$isView || !JaguaController::isApiPath($router->request()->pathname())) {
+            self::$isView = true;
+            throw new NotFoundException('Not found.');
+        }
+
+        $router->response()->code(404);
+        $router->response()->json((new Error(new NotFoundException('Not found.')))->render());
+    }
+
+    /**
+     * The error handler: it turns an exception into a JSON error with its HTTP code.
+     *
+     * For a page it rethrows the exception, so that the Bootstrap exception handler renders the error page.
+     * For an API request it answers and returns true: Jagua counts the exception as handled only then.
+     * With any other value the exception would leave dispatch() after the JSON was sent, and the Bootstrap
+     * exception handler would answer a second time.
+     *
+     * Example: a ValidationError answers 400, an AuthenticationError 401, a PDOException 503 with no body.
+     *
+     * @return true The exception is handled
+     * @throws Throwable The exception itself, for a page
+     */
+    public static function onError(Router $router, string $err_msg, string $err_type, Throwable $exception): bool
+    {
+        if (self::$isView) {
+            throw $exception;
+        }
+
+        $router->response()->noCache();
+        $logger = LoggerFactory::getLogger('exception_handler', 'fatal_errors.txt');
+
+        switch (get_class($exception)) {
+            case JsonSchemaException::class:
+            case JSONValidatorException::class:
+            case JsonValidatorGenericException::class:
+            case ValidationError::class:
+            case InvalidLanguageException::class:
+            case InvalidValue::class:
+            case InvalidArgumentException::class:
+            case DomainException::class:
+            case UnexpectedValueException::class:
+            case ModelValidationError::class:
+                $router->response()->code(400);
+                $router->response()->json((new Error($exception))->render());
+                break;
+            case AuthenticationError::class: // authentication requested
+                $router->response()->code(401);
+                $router->response()->json((new Error($exception))->render());
+                break;
+            case AuthorizationError::class: // invalid permissions to access the resource
+            case ModelAuthorizationError::class:
+                $router->response()->code(403);
+                $router->response()->json((new Error($exception))->render());
+                break;
+            case NotFoundException::class:
+            case ModelNotFoundException::class:
+                $logger->debug('Record Not found error for URI: ' . $_SERVER['REQUEST_URI']);
+                $logger->debug((new Error($exception))->render(true));
+                $router->response()->code(404);
+                $router->response()->json((new Error($exception))->render());
+                break;
+            case ConflictError::class:
+                $logger->debug('Conflict error for URI: ' . $_SERVER['REQUEST_URI']);
+                $logger->debug((new Error($exception))->render(true));
+                $router->response()->code(409);
+                $router->response()->json((new Error($exception))->render());
+                break;
+            case UnprocessableException::class:
+                $router->response()->code(422);
+                $router->response()->json((new Error($exception))->render());
+                break;
+            case PDOException::class:
+                $router->response()->code(503);
+                $logger->debug((new Error($exception))->render(true));
+                break;
+            default:
+                $httpCode = $exception->getCode() >= 400 && $exception->getCode() <= 511 ? $exception->getCode() : 500;
+                $router->response()->code($httpCode);
+                $logger->debug((new Error($exception))->render(true));
+                $router->response()->json(new Error($exception));
+                break;
+        }
+
+        return true;
+    }
+}

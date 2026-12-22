@@ -1,0 +1,427 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Matecat\Core\Controllers\Routing;
+
+use Bootstrap;
+use Controller\Abstracts\JaguaController;
+use Controller\API\Commons\Exceptions\AuthenticationError;
+use Controller\API\Commons\Exceptions\AuthorizationError;
+use Controller\API\Commons\Exceptions\ConflictError;
+use Controller\API\Commons\Exceptions\NotFoundException;
+use Controller\API\Commons\Exceptions\UnprocessableException;
+use Controller\API\Commons\Exceptions\ValidationError;
+use Controller\Routing\RouterCallbacks;
+use DomainException;
+use Exception;
+use InvalidArgumentException;
+use Matecat\Jagua\App;
+use Matecat\Jagua\Exceptions\InvalidCallableException;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
+use Matecat\Jagua\Router;
+use Matecat\Jagua\Routes\RouteCacheState;
+use Matecat\TestHelpers\AbstractTest;
+use Model\Exceptions\AuthorizationError as ModelAuthorizationError;
+use Model\Exceptions\NotFoundException as ModelNotFoundException;
+use Model\Exceptions\ValidationError as ModelValidationError;
+use PDOException;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
+use ReflectionProperty;
+use RuntimeException;
+use Throwable;
+use UnexpectedValueException;
+use Utils\Registry\AppConfig;
+
+/**
+ * Tests for {@see RouterCallbacks}: each case wires a real Jagua router as router.php does and runs one
+ * request through Router::handle(), which returns the response without sending it.
+ */
+class RouterCallbacksTest extends AbstractTest
+{
+    private string $httpHost;
+    private bool $multiDomain;
+    private mixed $requestUri;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->httpHost    = AppConfig::$HTTPHOST;
+        $this->multiDomain = AppConfig::$ENABLE_MULTI_DOMAIN_API;
+        $this->requestUri  = $_SERVER['REQUEST_URI'] ?? null;
+        $_SERVER['REQUEST_URI'] = '/api/v2/router-callbacks-test';
+        $this->setIsView(false);
+        RouterCallbacksTestThrower::$exception     = null;
+        RouterCallbacksTestThrower::$onErrorResult = null;
+    }
+
+    protected function tearDown(): void
+    {
+        AppConfig::$HTTPHOST                = $this->httpHost;
+        AppConfig::$ENABLE_MULTI_DOMAIN_API = $this->multiDomain;
+        if ($this->requestUri === null) {
+            unset($_SERVER['REQUEST_URI']);
+        } else {
+            $_SERVER['REQUEST_URI'] = $this->requestUri;
+        }
+        $this->setIsView(false);
+        parent::tearDown();
+    }
+
+    // ── buildControllerOrRunMiddleware() ─────────────────────────────────────────────────────────
+
+    #[Test]
+    public function a_controller_route_builds_the_controller_and_runs_its_action(): void
+    {
+        $router = $this->router();
+        $router->respond('GET', '/api/v2/ping', [RouterCallbacksTestApiController::class, 'ping']);
+
+        $response = $router->handle($this->request('GET', '/api/v2/ping'));
+
+        $this->assertSame(200, $response->code());
+        $this->assertSame(['pong' => '/api/v2/ping'], json_decode($response->body(), true));
+        $this->assertFalse(RouterCallbacks::isView(), 'an API controller is not a view');
+    }
+
+    #[Test]
+    public function a_view_controller_route_marks_the_request_as_a_view(): void
+    {
+        $router = $this->router();
+        $router->respond('GET', '/page', [RouterCallbacksTestViewController::class, 'show']);
+
+        $response = $router->handle($this->request('GET', '/page'));
+
+        $this->assertSame('page', $response->body());
+        $this->assertTrue(RouterCallbacks::isView());
+    }
+
+    #[Test]
+    public function a_static_method_route_gets_the_callback_args_and_returns_its_value(): void
+    {
+        $request = $this->request('GET', '/static');
+
+        $result = RouterCallbacks::buildControllerOrRunMiddleware(RouterCallbacksTestStatic::class, 'echoPath', [$request, new Response()]);
+
+        $this->assertSame('/static', $result);
+        $this->assertFalse(RouterCallbacks::isView(), 'a static method sets no view state');
+    }
+
+    #[Test]
+    public function a_static_method_route_runs_through_the_router(): void
+    {
+        $router = $this->router();
+        $router->respond('GET', '/static', [RouterCallbacksTestStatic::class, 'answer']);
+
+        $response = $router->handle($this->request('GET', '/static'));
+
+        $this->assertSame('static /static', $response->body());
+    }
+
+    #[Test]
+    public function a_class_that_is_not_a_controller_must_name_a_public_static_method(): void
+    {
+        $this->expectException(InvalidCallableException::class);
+        $this->expectExceptionMessage(RouterCallbacksTestStatic::class . '::instanceMethod (not a public static method)');
+
+        RouterCallbacks::buildControllerOrRunMiddleware(RouterCallbacksTestStatic::class, 'instanceMethod', []);
+    }
+
+    #[Test]
+    public function every_callback_is_cacheable_so_the_route_cache_skips_the_route_file(): void
+    {
+        $file = sys_get_temp_dir() . '/matecat-router-callbacks-' . bin2hex(random_bytes(6)) . '.php';
+        try {
+            // First request: no cache file yet, the routes are registered and the first match() writes it.
+            $first = $this->router();
+            $this->assertFalse($first->useRouteCache($file));
+            $this->registerRoutes($first);
+            $this->assertSame(200, $first->handle($this->request('GET', '/api/v2/ping'))->code());
+            $this->assertFileExists($file);
+
+            // Second request: every route is cacheable, so the route file is skipped (Warm, no replay).
+            $second = $this->router();
+            $this->assertTrue($second->useRouteCache($file), 'a closure route or a setup call forces a replay');
+            $this->assertSame(RouteCacheState::Warm, $second->routeCacheState());
+            $response = $second->handle($this->request('GET', '/api/v2/ping'));
+            $this->assertSame(['pong' => '/api/v2/ping'], json_decode($response->body(), true));
+        } finally {
+            Router::clearRouteCache($file);
+        }
+    }
+
+    // ── applyCors() and answerPreflight() ──────────────────────────────────
+
+    #[Test]
+    public function the_cors_middleware_allows_the_app_origin_on_every_response(): void
+    {
+        AppConfig::$HTTPHOST                = 'https://www.matecat.com';
+        AppConfig::$ENABLE_MULTI_DOMAIN_API = true;
+        $router                             = $this->router();
+        $this->registerRoutes($router);
+
+        $response = $router->handle($this->request('GET', '/api/v2/ping', ['HTTP_ORIGIN' => 'https://www.matecat.com']));
+
+        $this->assertSame(200, $response->code());
+        $this->assertSame('https://www.matecat.com', $response->headers()->get('Access-Control-Allow-Origin'));
+    }
+
+    #[Test]
+    public function an_options_preflight_on_a_known_path_answers_204(): void
+    {
+        $router = $this->router();
+        $this->registerRoutes($router);
+
+        $response = $router->handle($this->request('OPTIONS', '/api/v2/ping'));
+
+        $this->assertSame(204, $response->code());
+        $this->assertSame('', $response->body());
+    }
+
+    // ── onHttpError() ──────────────────────────────────────────────────────
+
+    #[Test]
+    public function an_unknown_api_path_answers_a_json_404(): void
+    {
+        $router = $this->router();
+        $this->registerRoutes($router);
+
+        $response = $router->handle($this->request('GET', '/api/v2/missing'));
+
+        $this->assertSame(404, $response->code());
+        $body = json_decode($response->body(), true);
+        $this->assertSame('Not found.', $body['errors'][0]['message']);
+        $this->assertFalse(RouterCallbacks::isView());
+    }
+
+    #[Test]
+    public function an_unknown_page_throws_to_the_bootstrap_exception_handler(): void
+    {
+        $router = $this->router();
+        $this->registerRoutes($router);
+
+        try {
+            $router->handle($this->request('GET', '/missing-page'));
+            $this->fail('the page 404 must leave handle()');
+        } catch (NotFoundException $e) {
+            $this->assertSame('Not found.', $e->getMessage());
+        }
+        $this->assertTrue(RouterCallbacks::isView(), 'onError() must see the request as a view and rethrow');
+    }
+
+    #[Test]
+    public function a_404_after_a_view_controller_ran_throws_even_on_an_api_path(): void
+    {
+        $this->setIsView(true);
+
+        $this->expectException(NotFoundException::class);
+        RouterCallbacks::onHttpError(404, $this->router());
+    }
+
+    #[Test]
+    public function an_http_error_other_than_404_is_left_to_jagua(): void
+    {
+        $router = $this->router();
+        $this->registerRoutes($router);
+
+        $response = $router->handle($this->request('POST', '/api/v2/ping'));
+
+        $this->assertSame(405, $response->code());
+        $this->assertSame('', $response->body());
+        $this->assertSame('GET', $response->headers()->get('Allow'));
+    }
+
+    // ── onError() ──────────────────────────────────────────────────────────
+
+    /**
+     * @return array<string, array{Throwable, int}>
+     */
+    public static function apiErrors(): array
+    {
+        return [
+            'json schema'           => [new \Swaggest\JsonSchema\Exception('bad schema'), 400],
+            'validation'            => [new ValidationError('bad input'), 400],
+            'invalid argument'      => [new InvalidArgumentException('bad argument'), 400],
+            'domain'                => [new DomainException('bad domain'), 400],
+            'unexpected value'      => [new UnexpectedValueException('bad value'), 400],
+            'model validation'      => [new ModelValidationError('bad model'), 400],
+            'authentication'        => [new AuthenticationError('log in'), 401],
+            'authorization'         => [new AuthorizationError('forbidden'), 403],
+            'model authorization'   => [new ModelAuthorizationError('forbidden model'), 403],
+            'not found'             => [new NotFoundException('no record'), 404],
+            'model not found'       => [new ModelNotFoundException('no model'), 404],
+            'conflict'              => [new ConflictError('conflict'), 409],
+            'unprocessable'         => [new UnprocessableException('unprocessable'), 422],
+            'other, code in range'  => [new RuntimeException('teapot', 418), 418],
+            'other, code too low'   => [new RuntimeException('low', 399), 500],
+            'other, code too high'  => [new RuntimeException('high', 512), 500],
+            'other, no code'        => [new Exception('plain'), 500],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('apiErrors')]
+    public function an_api_error_answers_json_with_its_http_code_and_counts_as_handled(Throwable $exception, int $code): void
+    {
+        RouterCallbacksTestThrower::$exception = $exception;
+        $router                                = $this->router();
+        $router->respond('GET', '/api/v2/fail', [RouterCallbacksTestThrower::class, 'fail']);
+
+        // handle() returns: had onError() not returned true, the exception would leave it.
+        $response = $router->handle($this->request('GET', '/api/v2/fail'));
+
+        $this->assertSame($code, $response->code());
+        $this->assertStringContainsString('no-cache', (string)$response->headers()->get('Cache-Control'));
+        $body = json_decode($response->body(), true);
+        $this->assertSame($exception->getMessage(), $body['errors'][0]['message']);
+    }
+
+    #[Test]
+    public function a_pdo_error_answers_503_with_no_body(): void
+    {
+        RouterCallbacksTestThrower::$exception = new PDOException('connection lost');
+        $router                                = $this->router();
+        $router->respond('GET', '/api/v2/fail', [RouterCallbacksTestThrower::class, 'fail']);
+
+        $response = $router->handle($this->request('GET', '/api/v2/fail'));
+
+        $this->assertSame(503, $response->code());
+        $this->assertSame('', $response->body());
+    }
+
+    #[Test]
+    public function an_error_in_a_view_is_rethrown_to_the_bootstrap_exception_handler(): void
+    {
+        $this->setIsView(true);
+        $exception = new RuntimeException('page failed');
+
+        try {
+            RouterCallbacks::onError($this->router(), 'page failed', RuntimeException::class, $exception);
+            $this->fail('a view error must be rethrown');
+        } catch (RuntimeException $e) {
+            $this->assertSame($exception, $e);
+        }
+    }
+
+    #[Test]
+    public function on_error_returns_true_for_an_api_error(): void
+    {
+        $router = $this->router();
+        $router->respond('GET', '/api/v2/on-error', [RouterCallbacksTestThrower::class, 'callOnError']);
+
+        $router->handle($this->request('GET', '/api/v2/on-error'));
+
+        $this->assertTrue(RouterCallbacksTestThrower::$onErrorResult);
+    }
+
+    // ── helpers ────────────────────────────────────────────────────────────
+
+    /**
+     * A router with the app service and the setup calls of router.php.
+     */
+    private function router(): Router
+    {
+        $app = new App();
+        $app->register('getDatabase', [Bootstrap::class, 'getDatabase']);
+        $router = new Router(app: $app);
+        $router->setLazyCallbackFactory([RouterCallbacks::class, 'buildControllerOrRunMiddleware']);
+        $router->onHttpError([RouterCallbacks::class, 'onHttpError']);
+        $router->onError([RouterCallbacks::class, 'onError']);
+
+        return $router;
+    }
+
+    /**
+     * The middleware of router.php plus one API route.
+     */
+    private function registerRoutes(Router $router): void
+    {
+        $router->respond(null, '*', [RouterCallbacks::class, 'applyCors']);
+        $router->respond('OPTIONS', '*', [RouterCallbacks::class, 'answerPreflight']);
+        $router->respond('GET', '/api/v2/ping', [RouterCallbacksTestApiController::class, 'ping']);
+    }
+
+    /**
+     * @param array<string, string> $server
+     */
+    private function request(string $method, string $uri, array $server = []): Request
+    {
+        return new Request([], [], [], ['REQUEST_METHOD' => $method, 'REQUEST_URI' => $uri] + $server);
+    }
+
+    private function setIsView(bool $isView): void
+    {
+        (new ReflectionProperty(RouterCallbacks::class, 'isView'))->setValue(null, $isView);
+    }
+}
+
+/**
+ * An API controller: its action answers JSON with the request path.
+ */
+class RouterCallbacksTestApiController extends JaguaController
+{
+    public function ping(): void
+    {
+        $this->response->json(['pong' => $this->request->pathname()]);
+    }
+}
+
+/**
+ * A page controller: isView() is true.
+ */
+class RouterCallbacksTestViewController extends JaguaController
+{
+    protected bool $isView = true;
+
+    public function show(): void
+    {
+        $this->response->body('page');
+    }
+}
+
+/**
+ * A class that is not a controller, with the static methods a route can name.
+ */
+class RouterCallbacksTestStatic
+{
+    public static function echoPath(Request $request, Response $response): string
+    {
+        return $request->pathname();
+    }
+
+    public static function answer(Request $request, Response $response): void
+    {
+        $response->body('static ' . $request->pathname());
+    }
+
+    public function instanceMethod(): void
+    {
+    }
+}
+
+/**
+ * A route callback that throws the exception the test sets.
+ */
+class RouterCallbacksTestThrower
+{
+    public static ?Throwable $exception = null;
+
+    public static mixed $onErrorResult = null;
+
+    /**
+     * Calls onError() from inside a route, while the response is still open, and keeps what it returns.
+     */
+    public static function callOnError(Request $request, Response $response, mixed $service, mixed $app, Router $router): void
+    {
+        self::$onErrorResult = RouterCallbacks::onError($router, 'bad', ValidationError::class, new ValidationError('bad'));
+    }
+
+    /**
+     * @throws Throwable
+     */
+    public static function fail(): void
+    {
+        throw self::$exception ?? new RuntimeException('no exception set');
+    }
+}

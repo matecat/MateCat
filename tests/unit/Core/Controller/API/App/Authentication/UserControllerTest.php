@@ -197,11 +197,9 @@ class UserControllerTest extends AbstractTest
         $this->assertTrue($this->controller->isLoggedIn());
 
         ob_start();
-        try {
-            $this->controller->show();
-        } catch (\Matecat\Jagua\Exceptions\ResponseAlreadySentException) {
-        }
-        $output = ob_get_clean();
+        $this->controller->show();
+        ob_end_clean();
+        $output = $this->controller->getResponse()->body();
 
         $this->assertSame(401, $this->controller->getResponse()->code());
         $this->assertSame('Invalid login.', json_decode($output, true)['error']);
@@ -224,11 +222,9 @@ class UserControllerTest extends AbstractTest
         ]));
 
         ob_start();
-        try {
-            $this->controller->show();
-        } catch (\Matecat\Jagua\Exceptions\ResponseAlreadySentException) {
-        }
-        $output = ob_get_clean();
+        $this->controller->show();
+        ob_end_clean();
+        $output = $this->controller->getResponse()->body();
 
         $this->assertSame($payload, json_decode($output, true));
 
@@ -250,11 +246,9 @@ class UserControllerTest extends AbstractTest
         $controller->initWith(new Request(), new Response(), $this->user, null, obtainTestDatabase());
 
         ob_start();
-        try {
-            $controller->show();
-        } catch (\Matecat\Jagua\Exceptions\ResponseAlreadySentException) {
-        }
-        $decoded = json_decode(ob_get_clean(), true);
+        $controller->show();
+        ob_end_clean();
+        $decoded = json_decode($controller->getResponse()->body(), true);
 
         // The payload shape the frontend consumes, asserted as a shape rather than as a 200: a
         // response that dropped 'teams' would still be a 200.
@@ -292,11 +286,9 @@ class UserControllerTest extends AbstractTest
 
         try {
             ob_start();
-            try {
-                $controller->show();
-            } catch (\Matecat\Jagua\Exceptions\ResponseAlreadySentException) {
-            }
-            $decoded = json_decode(ob_get_clean(), true);
+            $controller->show();
+            ob_end_clean();
+            $decoded = json_decode($controller->getResponse()->body(), true);
         } finally {
             AppConfig::$SKIP_SQL_CACHE = $previous;
         }
@@ -313,11 +305,9 @@ class UserControllerTest extends AbstractTest
     {
 
         ob_start();
-        try {
-            $this->controller->show();
-        } catch (\Matecat\Jagua\Exceptions\ResponseAlreadySentException) {
-        }
-        $output = ob_get_clean();
+        $this->controller->show();
+        ob_end_clean();
+        $output = $this->controller->getResponse()->body();
 
         $decoded = json_decode($output, true);
         $this->assertSame('Invalid login.', $decoded['error']);

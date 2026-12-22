@@ -17,8 +17,6 @@ use Model\Conversion\Filters;
 use Model\Conversion\MimeTypes\MimeTypes;
 use RuntimeException;
 
-set_time_limit(180);
-
 class XliffToTargetConverterController extends JaguaController
 {
 
@@ -30,6 +28,8 @@ class XliffToTargetConverterController extends JaguaController
      */
     public function convert(): void
     {
+        // A large xliff takes long to convert. Set here, not at file scope, so loading the class changes no limit
+        set_time_limit(180);
         $file_path = $this->prepareUploadedXliff();
 
         $content = @file_get_contents($file_path);

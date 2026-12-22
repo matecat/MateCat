@@ -2,16 +2,12 @@
 
 namespace Controller\Traits;
 
-use Controller\Exceptions\RenderTerminatedException;
 use Exception;
-use InvalidArgumentException;
-use Matecat\Jagua\Exceptions\LockedResponseException;
-use Matecat\Jagua\Exceptions\ResponseAlreadySentException;
+use Model\Exceptions\NotFoundException;
 use Model\Jobs\JobDao;
 use Model\Jobs\JobStruct;
 use Model\LQA\ChunkReviewDao;
 use ReflectionException;
-use Utils\Registry\AppConfig;
 
 trait ChunkNotFoundHandlerTrait
 {
@@ -44,33 +40,20 @@ trait ChunkNotFoundHandlerTrait
     }
 
     /**
-     * Return 404 if chunk was deleted
+     * Refuses the request when the chunk was deleted: the error handler answers 404 with the usual error JSON.
      *
-     * @throws RenderTerminatedException
-     * @throws LockedResponseException
-     * @throws ResponseAlreadySentException
-     * @throws InvalidArgumentException
+     * It throws instead of answering and exiting, so the code after it never runs and the response is sent once,
+     * by the router.
+     *
+     * Example: GET /api/v3/jobs/42/abc/files on a deleted job answers 404
+     * {"errors":[{"code":0,"message":"No job found."}],"data":[]}.
+     *
+     * @throws NotFoundException When the chunk was deleted
      */
     protected function return404IfTheJobWasDeleted(): void
     {
         if ($this->chunk->isDeleted()) {
-            $this->response->status()->setCode(404);
-            $this->response->json([
-                'errors' => [
-                    'code' => 0,
-                    'message' => 'No job found.'
-                ]
-            ]);
-
-            // Production terminates the request after the 404 has been sent.
-            // Under tests a throwable is raised instead so the PHPUnit worker
-            // survives and the branch is assertable (matches BaseJaguaViewController
-            // and DownloadQRController). RenderTerminatedException is unchecked.
-            if (AppConfig::$ENV === 'testing') {
-                throw new RenderTerminatedException();
-            }
-
-            exit();
+            throw new NotFoundException('No job found.');
         }
     }
 }
