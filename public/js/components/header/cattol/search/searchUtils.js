@@ -12,6 +12,8 @@ import {replaceAllIntoSegments} from '../../../../api/replaceAllIntoSegments'
 import AlertModal from '../../../modals/AlertModal'
 import ModalsActions from '../../../../actions/ModalsActions'
 import {tagSignatures} from '../../../segments/utils/DraftMatecatUtils/tagModel'
+import {decodeHtmlEntities} from '../../../segments/utils/DraftMatecatUtils/tagUtils'
+import matchTag from '../../../segments/utils/DraftMatecatUtils/matchTag'
 import {
   REVISE_STEP_NUMBER,
   SEGMENTS_STATUS,
@@ -216,6 +218,75 @@ let SearchUtils = {
       reg = new RegExp('\\b(' + textToMatch + ')\\b', 'g' + ignoreFlag)
     }
     return reg
+  },
+
+  /**
+   * The text of each tag of the segment string `raw` in the open segment's decodedTranslation, which createSearchObject
+   * numbers the hits in: the editor writes it there as Draft's plain text, where a tag is its chip label and a carriage
+   * return a line break (none before a line feed). By offset in `raw`; a tag with no entry stays its markup.
+   */
+  getSearchedTagTexts: function (raw) {
+    return new Map(
+      matchTag(raw).map(({offset, length, data}) => [
+        offset,
+        data.name !== 'carriageReturn'
+          ? data.placeholder
+          : raw.startsWith(
+                tagSignatures.lineFeed.encodedPlaceholder,
+                offset + length,
+              )
+            ? ''
+            : '\n',
+      ]),
+    )
+  },
+
+  /**
+   * Which pieces of a segment string that same decodedTranslation shows as the space placeholder: none unless
+   * whitespace is shown. `pieces` is the segment string cut in pieces, a character of text or a tag each. A space is
+   * told from one inside a tag in the whole segment, its entities decoded, as the store reads it: in
+   * `a b##$_0D$##&gt; a b` the `>` of the text, past the line break, closes a tag the first space is taken to be in.
+   * @returns {Set<number>} the indexes of those pieces
+   */
+  getSearchedSpaces: function (pieces) {
+    if (!tagSignatures.space) return new Set()
+    const pieceAt = []
+    const segment = pieces
+      .map((piece, i) => {
+        const text = decodeHtmlEntities(piece)
+        for (let k = 0; k < text.length; k++) pieceAt.push(i)
+        return text
+      })
+      .join('')
+    return new Set(
+      [...segment.matchAll(new RegExp(tagSignatures.space.regex))].map(
+        (match) => pieceAt[match.index],
+      ),
+    )
+  },
+
+  /**
+   * The text of each character of `text`, translation text between two tags, in that same decodedTranslation: an nbsp
+   * or a tab is its chip placeholder, a space at an offset in `spaces` the space placeholder (getSearchedSpaces), a
+   * zero-width space nothing.
+   */
+  getSearchedChars: function (text, spaces) {
+    const shown = new Map(
+      Object.values(tagSignatures)
+        .filter(({unicodeChar}) => unicodeChar)
+        .map(({unicodeChar, placeholder}) => [unicodeChar, placeholder]),
+    )
+    return text
+      .split('')
+      .map((char, i) =>
+        shown.has(char)
+          ? shown.get(char)
+          : spaces.has(i)
+            ? tagSignatures.space.placeholder
+            : char === '\u200B'
+              ? ''
+              : char,
+      )
   },
 
   getMatchesInText: function (text, textToMatch, ignoreCase, isExactMatch) {
