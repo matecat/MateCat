@@ -85,7 +85,7 @@ class GDriveController extends AbstractStatefulKleinController
             if (!empty($filtersTemplateString)) {
                 $this->filters_extraction_parameters = $this->hydrateInlineFiltersTemplate($filtersTemplateString);
             } elseif (!empty($filtersTemplateId)) {
-                $uid = $this->getUser()->uid ?? throw new TypeError('User uid is required');
+                $uid = $this->requireTemplateOwner();
                 $filtersTemplate = (new FiltersConfigTemplateDao($this->getDatabase()))->getByIdAndUser($filtersTemplateId, $uid);
 
                 if (empty($filtersTemplate)) {
@@ -357,7 +357,19 @@ class GDriveController extends AbstractStatefulKleinController
         return $message;
     }
 
-    private function isClientFacing(Exception $e): bool
+    /**
+     * The GDrive routes have no login check. A filters template, saved or inline, belongs to the logged user, so an
+     * anonymous request asking for one is refused with a DomainException: open() and changeConversionParameters()
+     * answer it, where a TypeError would escape their catch.
+     *
+     * @throws DomainException
+     */
+    private function requireTemplateOwner(): int
+    {
+        return $this->getUser()->uid ?? throw new DomainException('Cannot instantiate a new FiltersConfigStruct. Invalid user id provided.', 400);
+    }
+
+        private function isClientFacing(Exception $e): bool
     {
         if (get_class($e) === Exception::class) {
             return true;
@@ -423,7 +435,7 @@ class GDriveController extends AbstractStatefulKleinController
             if (!empty($newFiltersExtractionTemplate)) {
                 $filtersExtractionParameters = $this->hydrateInlineFiltersTemplate($newFiltersExtractionTemplate);
             } elseif (!empty($newFiltersExtractionTemplateId)) {
-                $uid = $this->getUser()->uid ?? throw new TypeError('User uid is required');
+                $uid = $this->requireTemplateOwner();
                 $filtersExtractionParameters = (new FiltersConfigTemplateDao($this->getDatabase()))->getByIdAndUser($newFiltersExtractionTemplateId, $uid);
 
                 if ($filtersExtractionParameters === null) {
@@ -522,8 +534,7 @@ class GDriveController extends AbstractStatefulKleinController
         $json = html_entity_decode($template);
         (new JSONValidator('filters_extraction_parameters.json', true))->validate(new JSONValidatorObject($json));
 
-        // a DomainException, not a TypeError: open() and changeConversionParameters() answer it as a refused request
-        $uid = $this->getUser()->uid ?? throw new DomainException('Cannot instantiate a new FiltersConfigStruct. Invalid user id provided.', 400);
+        $uid = $this->requireTemplateOwner();
 
         return (new FiltersConfigTemplateStruct())->hydrateFromJSON($json, $uid);
     }
