@@ -6,6 +6,7 @@ use Aws\S3\Exception\S3Exception;
 use Controller\Abstracts\AbstractStatefulKleinController;
 use Controller\Abstracts\Authentication\CookieManager;
 use Controller\Exceptions\RenderTerminatedException;
+use DomainException;
 use Exception;
 use Google_Service_Exception;
 use InvalidArgumentException;
@@ -17,6 +18,7 @@ use Model\ConnectedServices\GDrive\Session;
 use Model\ConnectedServices\Oauth\Google\GoogleProvider;
 use Model\Filters\FiltersConfigTemplateDao;
 use Model\Filters\FiltersConfigTemplateStruct;
+use PDOException;
 use ReflectionException;
 use TypeError;
 use Utils\Constants\Constants;
@@ -281,12 +283,12 @@ class GDriveController extends AbstractStatefulKleinController
             'Strict'
         );
 
-        // set a cookie to allow the frontend to call list endpoint
-        $cookieManager->set(
-            self::GDRIVE_LIST_COOKIE_NAME,
-            $this->sessionStore()->get(Constants::COOKIE_UPLOAD_TOKEN),
-            time() + 86400
-        );
+        // set a cookie to allow the frontend to call list endpoint; a request refused before the
+        // upload token was created has no list to show, only the outcome above
+        $uploadToken = $this->sessionStore()->get(Constants::COOKIE_UPLOAD_TOKEN);
+        if (is_string($uploadToken)) {
+            $cookieManager->set(self::GDRIVE_LIST_COOKIE_NAME, $uploadToken, time() + 86400);
+        }
 
         if (AppConfig::$ENV === 'testing') {
             throw new RenderTerminatedException();
@@ -399,7 +401,13 @@ class GDriveController extends AbstractStatefulKleinController
                 'msg' => $this->getExceptionMessage($e)
             ];
 
-            // every exception above comes from the request parameters: refuse it, never answer with an empty body
+            // a database failure is not the client's to read: log it, answer with a generic message
+            if ($e instanceof PDOException) {
+                $this->logger->error('GDrive changeConversionParameters failed', ['exception' => $e]);
+                $this->error['msg'] = 'An internal error occurred, please try again';
+            }
+
+            // every other exception above comes from the request parameters: refuse it, never answer with an empty body
             $this->response->code(400);
             $this->response->json([
                 'success' => false,
@@ -468,6 +476,7 @@ class GDriveController extends AbstractStatefulKleinController
      * An unsaved filters template sent inline: validated like on the other inline paths, and always
      * owned by the logged user, never by a `uid` in the payload (which the schema refuses).
      *
+     * @throws DomainException when there is no logged user to own the template
      * @throws JSONValidatorException
      * @throws JsonValidatorGenericException
      * @throws ReflectionException
@@ -479,9 +488,9 @@ class GDriveController extends AbstractStatefulKleinController
         $json = html_entity_decode($template);
         (new JSONValidator('filters_extraction_parameters.json', true))->validate(new JSONValidatorObject($json));
 
-        return (new FiltersConfigTemplateStruct())->hydrateFromJSON(
-            $json,
-            $this->getUser()->uid ?? throw new TypeError('User uid is required')
-        );
+        // a DomainException, not a TypeError: open() and changeConversionParameters() answer it as a refused request
+        $uid = $this->getUser()->uid ?? throw new DomainException('Cannot instantiate a new FiltersConfigStruct. Invalid user id provided.', 400);
+
+        return (new FiltersConfigTemplateStruct())->hydrateFromJSON($json, $uid);
     }
 }

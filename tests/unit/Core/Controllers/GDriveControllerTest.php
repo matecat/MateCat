@@ -779,35 +779,94 @@ class GDriveControllerTest extends AbstractTest
     }
 
     #[Test]
-    public function open_with_inline_filters_template_throws_when_the_user_has_no_uid(): void
+    public function open_with_inline_filters_template_refuses_a_request_with_no_user(): void
     {
+        // the GDrive routes have no login check: an anonymous request is answered, not crashed
         $this->setProp('user', new UserStruct());
         $this->setRequestParams([
             'isAsync'                                => 'true',
             'state'                                  => json_encode(['exportIds' => ['file-9']]),
             'filters_extraction_parameters_template' => json_encode(['name' => 'CtrlTpl']),
         ]);
-
-        $this->expectException(\TypeError::class);
-        $this->expectExceptionMessage('User uid is required');
+        $this->responseMock->expects($this->once())
+            ->method('json')
+            ->with($this->callback(static fn(array $data): bool => $data['success'] === false
+                && $data['error_class'] === \DomainException::class
+                && $data['error_code'] === 400
+                && str_contains((string)$data['error_msg'], 'Invalid user id provided')));
 
         $this->controller->open();
+
+        $this->assertNull($this->getProp('filters_extraction_parameters'));
     }
 
     #[Test]
-    public function changeConversionParameters_inline_filters_template_throws_when_the_user_has_no_uid(): void
+    public function changeConversionParameters_inline_filters_template_refuses_a_request_with_no_user(): void
     {
+        $session = new CapturingReConvertGDriveSession();
         $this->setProp('user', new UserStruct());
-        $this->setProp('gdriveUserSession', new CapturingReConvertGDriveSession());
+        $this->setProp('gdriveUserSession', $session);
         $this->setRequestParams([
             'source'                                 => 'it-IT',
             'filters_extraction_parameters_template' => json_encode(['name' => 'CtrlTpl']),
         ]);
-
-        $this->expectException(\TypeError::class);
-        $this->expectExceptionMessage('User uid is required');
+        $this->responseMock->expects($this->once())->method('code')->with(400);
+        $this->responseMock->expects($this->once())
+            ->method('json')
+            ->with($this->callback(static fn(array $data): bool => $data['success'] === false
+                && str_contains((string)$data['error_msg'], 'Invalid user id provided')));
 
         $this->controller->changeConversionParameters();
+
+        $this->assertNull($session->receivedFilters);
+    }
+
+    #[Test]
+    public function changeConversionParameters_hides_a_database_error_from_the_client(): void
+    {
+        $db = $this->createStub(\Model\DataAccess\IDatabase::class);
+        $db->method('getConnection')->willThrowException(new \PDOException('SQLSTATE[HY000] secret-db-host'));
+        $this->setProp('database', $db);
+        $logger = $this->createMock(MatecatLogger::class);
+        $logger->expects($this->once())->method('error');
+        $this->setProp('logger', $logger);
+        $this->setProp('gdriveUserSession', new CapturingReConvertGDriveSession());
+        $this->setRequestParams([
+            'source'                                    => 'it-IT',
+            'filters_extraction_parameters_template_id' => '42',
+        ]);
+        $this->responseMock->expects($this->once())->method('code')->with(400);
+        $this->responseMock->expects($this->once())
+            ->method('json')
+            ->with($this->callback(static fn(array $data): bool => $data['success'] === false
+                && $data['error_msg'] === 'An internal error occurred, please try again'
+                && !str_contains((string)json_encode($data), 'secret-db-host')));
+
+        $this->controller->changeConversionParameters();
+    }
+
+    #[Test]
+    public function open_non_async_refused_before_the_upload_token_writes_only_the_outcome(): void
+    {
+        // refused at the state check, before the non-async branch creates an upload token:
+        // the redirect still reports the failure, and writes no file-list cookie with no token
+        $this->setRequestParams([
+            'isAsync' => 'false',
+            'state'   => json_encode(['somethingElse' => 1]),
+        ]);
+
+        try {
+            $this->controller->open();
+            $this->fail('the non-async import must end with the redirect');
+        } catch (RenderTerminatedException) {
+        }
+
+        $writes = $this->controller->cookieWrites;
+        $this->assertCount(1, $writes);
+        $this->assertSame(GDriveController::GDRIVE_OUTCOME_COOKIE_NAME, $writes[0]['name']);
+        $outcome = json_decode($writes[0]['value'], true);
+        $this->assertIsArray($outcome);
+        $this->assertFalse($outcome['success']);
     }
 
     #[Test]
@@ -968,6 +1027,7 @@ class GDriveControllerTest extends AbstractTest
         // Seed a valid-looking UUID so the non-async branch has a cookie to copy
         $_COOKIE['upload_token'] = '00000000-0000-0000-0000-000000000000';
 
+        $before = time();
         try {
             $this->controller->open();
             $this->fail('the non-async import must end with the redirect');
@@ -990,6 +1050,9 @@ class GDriveControllerTest extends AbstractTest
 
         $this->assertSame(GDriveController::GDRIVE_LIST_COOKIE_NAME, $writes[1]['name']);
         $this->assertNotEmpty($writes[1]['value']);
+        // the file-list cookie lives one day
+        $this->assertGreaterThanOrEqual($before + 86400, $writes[1]['options']['expires']);
+        $this->assertLessThanOrEqual(time() + 86400, $writes[1]['options']['expires']);
     }
 
     // ─── open: doImport catch block (line 191) ───
