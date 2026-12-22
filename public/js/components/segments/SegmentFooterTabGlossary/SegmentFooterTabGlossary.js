@@ -157,7 +157,7 @@ export const SegmentFooterTabGlossary = ({
         id_segment: segment.sid,
         id_client: clientId,
         id_job: config.id_job,
-        password: config.password,
+        password: config.currentPassword,
         term: {
           term_id,
           source_language: config.source_code,

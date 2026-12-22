@@ -589,7 +589,14 @@ describe('CatTool', () => {
     test('marks the job owner keys as locked for someone who is not the job owner', async () => {
       getTmKeysJob.mockResolvedValueOnce({
         tm_keys: [
-          {key: 'owner1', owner: true, r: 1, w: 0, name: 'Owner TM'},
+          {
+            key: 'owner1',
+            owner: true,
+            r: 1,
+            w: 0,
+            name: 'Owner TM',
+            set_by_other_user: true,
+          },
           {key: 'mine1', owner: false, r: 1, w: 1, name: 'My TM'},
         ],
       })
@@ -603,7 +610,9 @@ describe('CatTool', () => {
         return r && 'getPublicMatches' in r
       })
       const {tm} = updaterCall[0]({})
-      expect(tm.map(({key, isJobOwnerKey}) => [key, isJobOwnerKey])).toEqual([
+      expect(
+        tm.map(({key, isSetByOtherUser}) => [key, isSetByOtherUser]),
+      ).toEqual([
         ['owner1', true],
         ['mine1', false],
       ])

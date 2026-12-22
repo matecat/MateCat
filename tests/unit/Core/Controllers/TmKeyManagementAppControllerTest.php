@@ -17,6 +17,7 @@ use Model\TmKeyManagement\MemoryKeyStruct;
 use Model\Users\UserStruct;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\MockObject\MockObject;
 use ReflectionClass;
 use ReflectionException;
@@ -312,7 +313,7 @@ class TmKeyManagementAppControllerTest extends AbstractTest
     {
         $keyValue = 'anonvisiblekey9004000ab';
         $this->seedConnection()->exec(
-            "UPDATE jobs SET tm_keys = '[{\"key\":\"$keyValue\",\"name\":\"AnonKey\"}]' WHERE id = " . $this->jobId(self::BASE)
+            "UPDATE jobs SET tm_keys = '[{\"key\":\"$keyValue\",\"name\":\"AnonKey\",\"owner\":true,\"r\":false,\"w\":true}]' WHERE id = " . $this->jobId(self::BASE)
         );
 
         $this->setProp('userIsLogged', false);
@@ -328,11 +329,12 @@ class TmKeyManagementAppControllerTest extends AbstractTest
                 $this->assertArrayHasKey('tm_keys', $data);
                 $this->assertCount(1, $data['tm_keys']);
                 $hidden = $data['tm_keys'][0];
-                // hideKey(-1) masks the key; owner/r/w flags forced by the anon branch
+                // masked like for a logged-in user without the key: the grants the job really uses, and locked
                 $this->assertNotSame($keyValue, $hidden->key);
-                $this->assertTrue($hidden->r);
+                $this->assertFalse($hidden->r);
                 $this->assertTrue($hidden->w);
-                $this->assertFalse($hidden->owner);
+                $this->assertTrue($hidden->owner);
+                $this->assertTrue($hidden->set_by_other_user);
                 return true;
             }));
 
@@ -425,6 +427,71 @@ class TmKeyManagementAppControllerTest extends AbstractTest
             $this->seedConnection()->exec(
                 "UPDATE jobs SET tm_keys = '[]' WHERE id = " . $this->jobId(self::BASE)
             );
+        }
+    }
+
+    /**
+     * A key someone else set shows the name it has in the user's keyring, the only one they can change.
+     * A key the user set themselves keeps the job name, and so does one with no name in the keyring.
+     *
+     * @throws \Throwable
+     */
+    #[Test]
+    #[TestWith([false, true, 'Prova', 'Prova'])]
+    #[TestWith([false, true, '', 'Job name'])]
+    #[TestWith([false, false, 'Prova', 'Job name'])]
+    #[TestWith([true, false, 'Prova', 'Prova'])]
+    #[TestWith([true, true, 'Prova', 'Job name'])]
+    public function getByJob_shows_the_keyring_name_of_a_key_someone_else_set(
+        bool $isJobOwner,
+        bool $isOwnerKey,
+        string $keyringName,
+        string $expectedName
+    ): void {
+        $uid = self::BASE + 14;
+        $keyValue = 'ctrlnamedkey' . self::BASE;
+        $connection = $this->seedConnection();
+
+        $connection->exec(
+            'INSERT INTO memory_keys (uid, key_value, key_name, key_tm, key_glos, creation_date) '
+            . "VALUES ($uid, " . $connection->quote($keyValue) . ', ' . $connection->quote($keyringName) . ', 1, 1, NOW())'
+        );
+
+        try {
+            $jobTmKeys = (string) json_encode([[
+                'tm' => true, 'glos' => true, 'owner' => $isOwnerKey,
+                'uid_transl' => $isOwnerKey ? null : $uid, 'uid_rev' => null,
+                'name' => 'Job name', 'key' => $keyValue,
+                'r' => true, 'w' => true, 'r_transl' => true, 'w_transl' => true,
+                'r_rev' => null, 'w_rev' => null,
+            ]]);
+            $connection->exec(
+                'UPDATE jobs SET tm_keys = ' . $connection->quote($jobTmKeys) . ' WHERE id = ' . $this->jobId(self::BASE)
+            );
+
+            $user = new UserStruct();
+            $user->uid = $uid;
+            $user->email = $isJobOwner ? $this->ownerEmail(self::BASE) : 'someone_else_9004000@example.org';
+            $this->setProp('user', $user);
+
+            $this->setRequestParams([
+                'id_job' => (string) $this->jobId(self::BASE),
+                'password' => 'jobpw',
+            ]);
+
+            $this->responseMock->expects($this->once())
+                ->method('json')
+                ->with($this->callback(function (array $data) use ($keyValue, $expectedName): bool {
+                    $this->assertSame($keyValue, $data['tm_keys'][0]->key);
+                    $this->assertSame($expectedName, $data['tm_keys'][0]->name);
+
+                    return true;
+                }));
+
+            $this->controller->getByJob();
+        } finally {
+            $connection->exec('DELETE FROM memory_keys WHERE uid = ' . $uid);
+            $connection->exec("UPDATE jobs SET tm_keys = '[]' WHERE id = " . $this->jobId(self::BASE));
         }
     }
 

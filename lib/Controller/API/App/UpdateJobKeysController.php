@@ -131,6 +131,8 @@ class UpdateJobKeysController extends KleinController
         $tm_keys = json_decode($request['tm_keys'], true);
         $clientKeys = $jobData->getClientKeys($this->user, $userRole, $this->getDatabase());
 
+        $tm_keys['mine'] = $this->withoutKeysOthersRemoved($tm_keys['mine'] ?? [], $jobData['tm_keys']);
+
         /*
          * sanitize owner role key type
          */
@@ -215,6 +217,25 @@ class UpdateJobKeysController extends KleinController
             'tm_keys' => $tm_keys, // this will be filtered inside the TmKeyManagement class
             'only_private' => !$get_public_matches,
         ];
+    }
+
+    /**
+     * Leaves out the keys the page got from someone else (`set_by_other_user`) that are no longer in the job: whoever
+     * added them removed them after the page was loaded. The merge would take them for new keys of the current user.
+     *
+     * @param list<array<string, mixed>> $clientKeys
+     *
+     * @return list<array<string, mixed>>
+     * @throws JsonException
+     */
+    private function withoutKeysOthersRemoved(array $clientKeys, string $jsonJobKeys): array
+    {
+        $jobKeys = array_column(json_decode($jsonJobKeys, true, 512, JSON_THROW_ON_ERROR), 'key');
+
+        return array_values(array_filter(
+            $clientKeys,
+            fn(array $clientKey): bool => empty($clientKey['set_by_other_user']) || in_array($clientKey['key'], $jobKeys, true)
+        ));
     }
 
     /**

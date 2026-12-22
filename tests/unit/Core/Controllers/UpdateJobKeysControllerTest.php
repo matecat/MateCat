@@ -21,6 +21,7 @@ use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\MockObject\MockObject;
 use ReflectionClass;
 use ReflectionException;
+use Throwable;
 use Utils\Constants\SourcePages;
 use Utils\Logger\MatecatLogger;
 use Utils\TMS\TMSService;
@@ -71,7 +72,7 @@ class UpdateJobKeysControllerTest extends AbstractTest
     private string $owner;
 
     /**
-     * @throws \Throwable
+     * @throws Throwable
      */
     protected function setUp(): void
     {
@@ -181,7 +182,7 @@ class UpdateJobKeysControllerTest extends AbstractTest
     // ─── registerValidators ───
 
     /**
-     * @throws \Throwable
+     * @throws Throwable
      */
     #[Test]
     public function registerValidators_appends_login_validator_without_error(): void
@@ -209,7 +210,7 @@ class UpdateJobKeysControllerTest extends AbstractTest
     // ─── validateTheRequest happy path ───
 
     /**
-     * @throws \Throwable
+     * @throws Throwable
      */
     #[Test]
     public function validateTheRequest_returns_expected_shape_for_valid_job(): void
@@ -234,7 +235,7 @@ class UpdateJobKeysControllerTest extends AbstractTest
     }
 
     /**
-     * @throws \Throwable
+     * @throws Throwable
      */
     #[Test]
     public function validateTheRequest_sets_only_private_false_when_public_matches_true(): void
@@ -253,7 +254,7 @@ class UpdateJobKeysControllerTest extends AbstractTest
     }
 
     /**
-     * @throws \Throwable
+     * @throws Throwable
      */
     #[Test]
     public function validateTheRequest_parses_public_tm_penalty_integer(): void
@@ -273,7 +274,7 @@ class UpdateJobKeysControllerTest extends AbstractTest
     // ─── validateTheRequest failure paths ───
 
     /**
-     * @throws \Throwable
+     * @throws Throwable
      */
     #[Test]
     public function validateTheRequest_throws_when_penalty_out_of_range(): void
@@ -292,7 +293,7 @@ class UpdateJobKeysControllerTest extends AbstractTest
     }
 
     /**
-     * @throws \Throwable
+     * @throws Throwable
      */
     #[Test]
     public function validateTheRequest_throws_domain_exception_for_invalid_tm_keys(): void
@@ -311,7 +312,7 @@ class UpdateJobKeysControllerTest extends AbstractTest
     // ─── jobOwnerIsMe ───
 
     /**
-     * @throws \Throwable
+     * @throws Throwable
      */
     #[Test]
     public function jobOwnerIsMe_returns_true_when_owner_matches_logged_user(): void
@@ -324,7 +325,7 @@ class UpdateJobKeysControllerTest extends AbstractTest
     }
 
     /**
-     * @throws \Throwable
+     * @throws Throwable
      */
     #[Test]
     public function jobOwnerIsMe_returns_false_when_owner_differs(): void
@@ -337,7 +338,7 @@ class UpdateJobKeysControllerTest extends AbstractTest
     }
 
     /**
-     * @throws \Throwable
+     * @throws Throwable
      */
     #[Test]
     public function jobOwnerIsMe_returns_false_when_not_logged_in(): void
@@ -352,7 +353,7 @@ class UpdateJobKeysControllerTest extends AbstractTest
     // ─── validateTMKeysArray ───
 
     /**
-     * @throws \Throwable
+     * @throws Throwable
      */
     #[Test]
     public function validateTMKeysArray_passes_for_valid_payload(): void
@@ -364,7 +365,7 @@ class UpdateJobKeysControllerTest extends AbstractTest
     }
 
     /**
-     * @throws \Throwable
+     * @throws Throwable
      */
     #[Test]
     public function validateTMKeysArray_throws_for_invalid_payload(): void
@@ -377,7 +378,7 @@ class UpdateJobKeysControllerTest extends AbstractTest
     // ─── update() happy path ───
 
     /**
-     * @throws \Throwable
+     * @throws Throwable
      */
     #[Test]
     public function update_returns_ok_payload_for_owner_with_empty_keys(): void
@@ -399,7 +400,7 @@ class UpdateJobKeysControllerTest extends AbstractTest
     }
 
     /**
-     * @throws \Throwable
+     * @throws Throwable
      */
     #[Test]
     public function update_sets_public_tm_penalty_metadata_when_provided(): void
@@ -421,7 +422,7 @@ class UpdateJobKeysControllerTest extends AbstractTest
     }
 
     /**
-     * @throws \Throwable
+     * @throws Throwable
      */
     #[Test]
     public function update_returns_ok_for_non_owner_translator_role(): void
@@ -457,7 +458,7 @@ class UpdateJobKeysControllerTest extends AbstractTest
      * Filter::ROLE_REVISOR branch (line 52) that the plain-translator test
      * above does not reach.
      *
-     * @throws \Throwable
+     * @throws Throwable
      */
     #[Test]
     public function update_returns_ok_for_revisor_role(): void
@@ -501,7 +502,7 @@ class UpdateJobKeysControllerTest extends AbstractTest
      * reusing self::BASE's uid would read back another test's already-cached
      * (keyless) result instead of the row seeded below.
      *
-     * @throws \Throwable
+     * @throws Throwable
      */
     #[Test]
     public function update_tags_mine_key_ownership_and_completes_merged_keys(): void
@@ -580,7 +581,7 @@ class UpdateJobKeysControllerTest extends AbstractTest
      *
      * Uses its own uid (BASE+14) for the same Redis keyring-cache reason as the test above.
      *
-     * @throws \Throwable
+     * @throws Throwable
      */
     #[Test]
     public function update_leaves_an_owner_key_unchanged_for_a_translator_who_has_it_in_their_keyring(): void
@@ -700,7 +701,7 @@ class UpdateJobKeysControllerTest extends AbstractTest
     }
 
     /**
-     * @throws \Throwable
+     * @throws Throwable
      */
     #[Test]
     #[TestWith([false])]
@@ -726,7 +727,7 @@ class UpdateJobKeysControllerTest extends AbstractTest
     }
 
     /**
-     * @throws \Throwable
+     * @throws Throwable
      */
     #[Test]
     public function update_adds_a_new_key_that_mymemory_accepts(): void
@@ -745,7 +746,70 @@ class UpdateJobKeysControllerTest extends AbstractTest
     }
 
     /**
-     * @throws \Throwable
+     * The page still lists a key someone else added and has since removed: saving must not add it back as a new key
+     * of the current user. The other keys sent are saved.
+     *
+     * @throws Throwable
+     */
+    #[Test]
+    public function update_does_not_add_back_a_key_someone_else_removed(): void
+    {
+        $this->seedJobWithOwnedKey();
+        $this->seedChunk();
+        $this->controller->tmService->expects($this->never())->method('checkCorrectKey');
+        $this->sendKeys([
+            ['set_by_other_user' => true] + $this->clientKey(self::NEW_KEY),
+            $this->clientKey(self::OWNED_KEY, 'Renamed'),
+        ]);
+        $this->expectOkResponse();
+
+        $this->controller->update();
+
+        $stored = json_decode($this->storedJobTmKeys(), true);
+        $this->assertSame([self::OWNED_KEY], array_column($stored, 'key'));
+        $this->assertSame('Renamed', $stored[0]['name']);
+        $this->assertSame(0, (int) $this->seedConnection()->query("SELECT COUNT(*) FROM memory_keys WHERE key_value = '" . self::NEW_KEY . "'")->fetchColumn());
+    }
+
+    /**
+     * A key someone else set that is still in the job keeps its place in the order sent, and stays theirs.
+     *
+     * @throws Throwable
+     */
+    #[Test]
+    public function update_keeps_a_key_someone_else_set_that_is_still_in_the_job(): void
+    {
+        $added = [
+            'tm' => true, 'glos' => true, 'owner' => false,
+            'uid_transl' => 9_937_401, 'uid_rev' => null,
+            'name' => 'Added', 'key' => self::NEW_KEY,
+            'r' => null, 'w' => null, 'r_transl' => true, 'w_transl' => false,
+            'r_rev' => null, 'w_rev' => null,
+        ];
+        $owned = ['owner' => true, 'uid_transl' => null, 'key' => self::OWNED_KEY, 'r' => true, 'w' => true] + $added;
+        $this->seedConnection()->exec(
+            'UPDATE jobs SET tm_keys = ' . $this->seedConnection()->quote((string) json_encode([$owned, $added]))
+            . ' WHERE id = ' . $this->jobId(self::BASE)
+        );
+        $this->seedChunk();
+        $this->sendKeys([
+            ['set_by_other_user' => true] + $this->clientKey(self::NEW_KEY),
+            $this->clientKey(self::OWNED_KEY, 'Owned'),
+        ]);
+        $this->expectOkResponse();
+
+        $this->controller->update();
+
+        $stored = json_decode($this->storedJobTmKeys(), true);
+        $this->assertSame([self::NEW_KEY, self::OWNED_KEY], array_column($stored, 'key'));
+        $this->assertFalse($stored[0]['owner']);
+        $this->assertSame(9_937_401, $stored[0]['uid_transl']);
+        $this->assertTrue($stored[0]['r_transl']);
+        $this->assertFalse($stored[0]['w_transl']);
+    }
+
+    /**
+     * @throws Throwable
      */
     #[Test]
     public function update_does_not_check_a_key_already_in_the_job(): void
@@ -760,7 +824,7 @@ class UpdateJobKeysControllerTest extends AbstractTest
     }
 
     /**
-     * @throws \Throwable
+     * @throws Throwable
      */
     #[Test]
     public function update_does_not_send_a_masked_key_to_mymemory(): void
@@ -776,7 +840,7 @@ class UpdateJobKeysControllerTest extends AbstractTest
     }
 
     /**
-     * @throws \Throwable
+     * @throws Throwable
      */
     #[Test]
     public function update_checks_a_new_key_added_by_a_translator(): void
@@ -808,7 +872,7 @@ class UpdateJobKeysControllerTest extends AbstractTest
     }
 
     /**
-     * @throws \Throwable
+     * @throws Throwable
      */
     #[Test]
     public function update_keeps_the_job_unchanged_when_mymemory_fails(): void
@@ -832,7 +896,7 @@ class UpdateJobKeysControllerTest extends AbstractTest
     }
 
     /**
-     * @throws \Throwable
+     * @throws Throwable
      */
     #[Test]
     public function update_checks_every_new_key_once(): void

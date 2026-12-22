@@ -55,7 +55,7 @@ class GlossaryController extends KleinController
     public function check(): void
     {
         $json = $this->createThePayloadForWorker('check.json');
-        $json['tmKeys'] = $this->keysBelongingToJobOwner($json['tmKeys']);
+        $json['tmKeys'] = $this->readableKeys($json['tmKeys'], $json['phaseRole']);
 
         // Don't use the keys sent by the FE
         $tmKeys = $json['tmKeys'];
@@ -143,7 +143,7 @@ class GlossaryController extends KleinController
     public function get(): void
     {
         $json = $this->createThePayloadForWorker('get.json');
-        $json['tmKeys'] = $this->keysBelongingToJobOwner($json['tmKeys']);
+        $json['tmKeys'] = $this->readableKeys($json['tmKeys'], $json['phaseRole']);
 
         $params = [
             'action' => 'get',
@@ -201,7 +201,7 @@ class GlossaryController extends KleinController
     public function search(): void
     {
         $json = $this->createThePayloadForWorker('search.json');
-        $json['tmKeys'] = $this->keysBelongingToJobOwner($json['tmKeys']);
+        $json['tmKeys'] = $this->readableKeys($json['tmKeys'], $json['phaseRole']);
 
         $params = [
             'action' => 'search',
@@ -321,21 +321,22 @@ class GlossaryController extends KleinController
         $json['jobData'] = $job->toArray();
         $json['tmKeys'] = json_decode($job->tm_keys, true);
         $json['userKeys'] = [];
+        $json['phaseRole'] = Filter::ROLE_TRANSLATOR;
 
         // Add user keys
         if ($this->isLoggedIn()) {
-            if ($this->user->email == $job->status_owner) {
-                $userRole = Filter::OWNER;
-            } elseif ($this->isRevisionFromIdJobAndPassword($json['id_job'], $json['password'])) {
-                $userRole = Filter::ROLE_REVISOR;
-            } else {
-                $userRole = Filter::ROLE_TRANSLATOR;
+            if ($this->isRevisionFromIdJobAndPassword($json['id_job'], $json['password'])) {
+                $json['phaseRole'] = Filter::ROLE_REVISOR;
             }
 
+            $userRole = $this->user->email == $job->owner ? Filter::OWNER : $json['phaseRole'];
             $userKeys = new UserKeysModel($this->user, $this->getDatabase(), $userRole);
 
             $json['userKeys'] = $userKeys->getKeys($job->tm_keys)['job_keys'];
         }
+
+        // The password sent only tells the phase: MyMemory always gets the one of the job
+        $json['password'] = $job->password;
 
         return $json;
     }
@@ -358,34 +359,22 @@ class GlossaryController extends KleinController
     }
 
     /**
+     * The job keys whose terms the user reads in the current phase, as for the TM matches: the job owner's keys, and
+     * the keys this user added in this phase, also when they are the job owner.
+     *
      * @param array<int, array<string, mixed>> $tmKeys
      *
-     * @return array<int, array<string, mixed>>
+     * @return list<array<string, mixed>>
+     * @throws Exception
      */
-    private function keysBelongingToJobOwner(array $tmKeys): array
+    private function readableKeys(array $tmKeys, string $phaseRole): array
     {
-        $return = [];
+        $filter = (new Filter($this->isLoggedIn() ? $this->user->uid : null))->setGrants('r');
 
-        foreach ($tmKeys as $tmKey) {
-            // allowing only user terms with read permission
-            if (isset($tmKey['r']) and $tmKey['r'] == 1) {
-                // allowing only terms belonging to the owner of the job
-                if (isset($tmKey['owner']) and $tmKey['owner']) {
-                    $return[] = $tmKey;
-                }
-            }
-
-            // additional terms are also visible for the other users (NOT the owner of the job) who added them
-            if (
-                $this->isLoggedIn() and
-                ($this->user->uid == $tmKey['uid_transl'] and $tmKey['r_transl']) or
-                ($this->user->uid == $tmKey['uid_rev'] and $tmKey['r_rev'])
-            ) {
-                $return[] = $tmKey;
-            }
-        }
-
-        return $return;
+        return array_values(array_filter(
+            $tmKeys,
+            $phaseRole === Filter::ROLE_REVISOR ? $filter->byRevisor(...) : $filter->byTranslator(...)
+        ));
     }
 
     /**

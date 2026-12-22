@@ -460,6 +460,7 @@ describe('CatToolActions.retrieveJobKeys', () => {
       tm_keys: [
         {key: 'k1', is_private: false},
         {key: 'k2', is_private: true},
+        {key: 'k3', is_private: false, added_in_other_phase: true},
       ],
     })
     getDomainsList.mockResolvedValueOnce({})
@@ -471,7 +472,10 @@ describe('CatToolActions.retrieveJobKeys', () => {
     expect(getDomainsList).toHaveBeenCalledWith({keys: ['k1']})
     expect(checkJobKeysHaveGlossary).toHaveBeenCalled()
     expect(AppDispatcher.dispatch).toHaveBeenCalledWith(
-      expect.objectContaining({actionType: 'UPDATE_TM_KEYS'}),
+      expect.objectContaining({
+        actionType: 'UPDATE_TM_KEYS',
+        keys: [{key: 'k1', is_private: false, id: 'k1'}],
+      }),
     )
   })
 

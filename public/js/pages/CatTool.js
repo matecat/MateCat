@@ -253,7 +253,6 @@ function CatTool() {
         const updatedTmKeys = mergeJobAndUserTmKeys({
           jobKeys: jobKeys.tm_keys,
           userKeys: userKeys.tm_keys,
-          ownerIsMe: config.ownerIsMe,
         })
         setTmKeys(updatedTmKeys)
         modifyingCurrentTemplate((prevTemplate) => {

@@ -214,6 +214,12 @@ class TmKeyManagerTest extends AbstractTest
     . '"r":true,"w":false,"uid_transl":null,"uid_rev":null,"r_transl":null,"w_transl":null,"r_rev":null,"w_rev":null,"penalty":10}]';
 
     /**
+     * A key a translator added to the job, with their own grants.
+     */
+    private const string TRANSLATOR_JOB_KEY_JSON = '[{"key":"0123456789abcdef0123","name":"Translator key","owner":false,"tm":true,"glos":true,'
+    . '"r":null,"w":null,"uid_transl":9937005,"uid_rev":null,"r_transl":true,"w_transl":false,"r_rev":null,"w_rev":null,"penalty":10}]';
+
+    /**
      * The same key sent back by a client that turned on Update, changed the penalty, the name and the type flags.
      */
     private const string EDITED_CLIENT_KEY_JSON = '[{"key":"0123456789abcdef0123","name":"Renamed","tm":false,"glos":false,'
@@ -294,6 +300,61 @@ class TmKeyManagerTest extends AbstractTest
     }
 
     /**
+     * The mirror case: a key a translator added, sent back by the job owner who holds it.
+     * The job uses it with the translator's grants, so the owner's edit leaves it as it is.
+     *
+     * @throws Exception
+     * @throws MockObjectException
+     */
+    #[Test]
+    public function mergeJsonKeysLeavesAKeyAnotherUserAddedUnchangedForTheOwner(): void
+    {
+        $merged = TmKeyManager::mergeJsonKeys(
+            self::EDITED_CLIENT_KEY_JSON,
+            self::TRANSLATOR_JOB_KEY_JSON,
+            $this->createStub(IDatabase::class),
+            Filter::OWNER,
+            9_937_004
+        );
+
+        $this->assertCount(1, $merged);
+        $key = $merged[0];
+        $this->assertFalse($key->owner);
+        $this->assertNull($key->r);
+        $this->assertNull($key->w);
+        $this->assertSame(9_937_005, $key->uid_transl);
+        $this->assertTrue($key->r_transl);
+        $this->assertFalse($key->w_transl);
+        $this->assertSame(10, $key->penalty);
+        $this->assertSame('Translator key', $key->name);
+        $this->assertTrue($key->tm);
+        $this->assertTrue($key->glos);
+    }
+
+    /**
+     * Skipping a key another user added does not stop the owner's edits to the keys after it.
+     *
+     * @throws Exception
+     * @throws MockObjectException
+     */
+    #[Test]
+    public function mergeJsonKeysStillAppliesTheOwnersEditsAfterAKeyAnotherUserAdded(): void
+    {
+        $ownerKey = '{"key":"fedcba9876543210fedc","name":"Second key","owner":true,"tm":true,"glos":true,'
+            . '"r":true,"w":false,"uid_transl":null,"uid_rev":null,"r_transl":null,"w_transl":null,"r_rev":null,"w_rev":null,"penalty":0}';
+        $jobJson = substr(self::TRANSLATOR_JOB_KEY_JSON, 0, -1) . ',' . $ownerKey . ']';
+        $clientJson = substr(self::EDITED_CLIENT_KEY_JSON, 0, -1)
+            . ',{"key":"fedcba9876543210fedc","name":"Second key","tm":true,"glos":true,"r":true,"w":true,"penalty":0}]';
+
+        $merged = TmKeyManager::mergeJsonKeys($clientJson, $jobJson, $this->createStub(IDatabase::class), Filter::OWNER, 9_937_004);
+
+        $this->assertCount(2, $merged);
+        $this->assertSame('Translator key', $merged[0]->name);
+        $this->assertSame('fedcba9876543210fedc', $merged[1]->key);
+        $this->assertTrue($merged[1]->w);
+    }
+
+    /**
      * A key translator 9_937_010 linked, lookup only, as stored in the job.
      */
     private const string LINKED_JOB_KEY_JSON = '[{"key":"0123456789abcdef0123","name":"Linked key","owner":false,"tm":true,"glos":true,'
@@ -371,5 +432,30 @@ class TmKeyManagerTest extends AbstractTest
 
         $this->assertTrue($merged[0]->r_rev);
         $this->assertFalse($merged[0]->w_rev);
+    }
+
+    /**
+     * The editor does not show, nor send back, a key the user added in the other phase: saving the keys of this
+     * phase leaves it linked, with its grants.
+     *
+     * @throws Exception
+     * @throws MockObjectException
+     */
+    #[Test]
+    public function mergeJsonKeysKeepsAKeyTheUserAddedInTheOtherPhaseWhenItIsNotSentBack(): void
+    {
+        $merged = TmKeyManager::mergeJsonKeys(
+            '[]',
+            self::LINKED_JOB_KEY_JSON,
+            $this->createStub(IDatabase::class),
+            Filter::ROLE_REVISOR,
+            9_937_010
+        );
+
+        $this->assertCount(1, $merged);
+        $this->assertSame(9_937_010, $merged[0]->uid_transl);
+        $this->assertTrue($merged[0]->r_transl);
+        $this->assertFalse($merged[0]->w_transl);
+        $this->assertNull($merged[0]->uid_rev);
     }
 }
