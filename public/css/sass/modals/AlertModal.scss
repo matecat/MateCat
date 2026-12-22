@@ -3,6 +3,8 @@
     // The generic modal body rule centres the box with `margin: 0 auto`, which
     // shrinks it to the text inside the flex column and centres short messages
     margin: 0;
+    // and clips it: the first glyph sits on the box edge and loses its side
+    overflow: visible;
 
     p {
       line-height: 25px;

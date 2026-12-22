@@ -13,7 +13,7 @@ import {CategoriesSeveritiesTable} from './CategoriesSeveritiesTable'
 import {SCHEMA_KEYS} from '../../../../hooks/useProjectTemplates'
 import CatToolActions from '../../../../actions/CatToolActions'
 import ModalsActions from '../../../../actions/ModalsActions'
-import {ConfirmDeleteResourceProjectTemplates} from '../../../modals/ConfirmDeleteResourceProjectTemplates'
+import {ConfirmIdenticalSettingsProjectTemplates} from '../../../modals/ConfirmIdenticalSettingsProjectTemplates'
 
 export const QF_SCHEMA_KEYS = {
   id: 'id',
@@ -99,17 +99,15 @@ export const QualityFrameworkTab = () => {
   const getModalTryingSaveIdenticalSettingsTemplate = (templatesInvolved) =>
     new Promise((resolve, reject) => {
       ModalsActions.showModalComponent(
-        ConfirmDeleteResourceProjectTemplates,
+        ConfirmIdenticalSettingsProjectTemplates,
         {
           projectTemplatesInvolved: templatesInvolved,
           successCallback: () => resolve(),
           cancelCallback: () => reject(),
           content:
-            'The quality framework you are trying to save has identical settings to the following quality framework:',
-          footerContent:
-            'Please confirm that you want to save a quality framework with the same settings as an existing quality framework',
+            "The quality framework you're saving has the same settings as:",
         },
-        'Quality framework',
+        'Identical quality framework found',
       )
     })
 

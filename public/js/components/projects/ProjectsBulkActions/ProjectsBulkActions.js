@@ -7,7 +7,7 @@ import ModalsActions from '../../../actions/ModalsActions'
 import ProjectsStore from '../../../stores/ProjectsStore'
 import ManageConstants from '../../../constants/ManageConstants'
 import {BulkChangePassword} from './BulkChangePassword'
-import ConfirmMessageModal from '../../modals/ConfirmMessageModal'
+import {MODAL_KEY} from '../../../constants/ModalKeys'
 import BulkMoveToTeam from './BulkMoveToTeam'
 import CatToolActions from '../../../actions/CatToolActions'
 import ManageActions from '../../../actions/ManageActions'
@@ -291,20 +291,11 @@ export const ProjectsBulkActions = ({
 
   const clearAll = () => setJobsBulk([])
 
+  // Change password, move to team and assign to member share the same layout
   const openModal = (props) =>
-    ModalsActions.showModalComponent(props.component, props, props.title)
-
-  const openConfirmModal = (props) =>
-    ModalsActions.showModalComponent(
-      ConfirmMessageModal,
-      {
-        text: props.text,
-        successText: 'Continue',
-        cancelText: 'Cancel',
-        successCallback: props.successCallback,
-      },
-      'Confirmation required',
-    )
+    ModalsActions.showModalComponent(props.component, props, props.title, {
+      width: '560px',
+    })
 
   const onClickAction = ({id, label}) => {
     const modalComponent =
@@ -323,31 +314,71 @@ export const ProjectsBulkActions = ({
       case JOBS_ACTIONS.UNARCHIVE.id:
       case JOBS_ACTIONS.RESUME.id:
       case JOBS_ACTIONS.CANCEL.id:
-      case JOBS_ACTIONS.DELETE_PERMANENTLY.id:
       case JOBS_ACTIONS.GENERATE_REVISE_2.id:
         if (jobsBulk.length >= 10) {
-          const text =
-            id === JOBS_ACTIONS.ARCHIVE.id
-              ? `You are about to archive ${jobsBulk.length} jobs. Are you sure you want to proceed?`
-              : id === JOBS_ACTIONS.UNARCHIVE.id
-                ? `You are about to unarchive ${jobsBulk.length} jobs. Are you sure you want to proceed?`
-                : id === JOBS_ACTIONS.RESUME.id
-                  ? `You are about to resume ${jobsBulk.length} jobs. Are you sure you want to proceed?`
-                  : id === JOBS_ACTIONS.CANCEL.id
-                    ? `You are about to cancel ${jobsBulk.length} jobs. Are you sure you want to proceed?`
-                    : id === JOBS_ACTIONS.DELETE_PERMANENTLY.id
-                      ? `You are about to delete ${jobsBulk.length} jobs permanently, this action cannot be undone. Are you sure you want to proceed?`
-                      : `You are about to generate the revise 2 link for ${jobsBulk.length} jobs. Are you sure you want to proceed?`
+          const count = jobsBulk.length
+          const {title, text, successText, cancelText} = {
+            [JOBS_ACTIONS.ARCHIVE.id]: {
+              title: `Archive ${count} jobs?`,
+              text: `These ${count} jobs will be moved to the archive. You can unarchive them at any time.`,
+              successText: 'Archive',
+            },
+            [JOBS_ACTIONS.UNARCHIVE.id]: {
+              title: `Unarchive ${count} jobs?`,
+              text: `These ${count} jobs will be moved back to the active jobs.`,
+              successText: 'Unarchive',
+            },
+            [JOBS_ACTIONS.RESUME.id]: {
+              title: `Resume ${count} jobs?`,
+              text: `These ${count} jobs will be active again.`,
+              successText: 'Resume',
+            },
+            [JOBS_ACTIONS.CANCEL.id]: {
+              title: `Cancel ${count} jobs?`,
+              text: `These ${count} jobs will be moved to the cancelled jobs. You can resume them at any time.`,
+              successText: 'Cancel jobs',
+              // "Cancel" next to "Cancel jobs" would read as the same action
+              cancelText: 'Go back',
+            },
+            [JOBS_ACTIONS.GENERATE_REVISE_2.id]: {
+              title: `Generate revise 2 links for ${count} jobs?`,
+              text: `A second revision link will be created for each of these ${count} jobs.`,
+              successText: 'Generate',
+            },
+          }[id]
 
-          openConfirmModal({
-            action: id,
-            text,
-            successCallback: () => submit({id}),
-          })
+          ModalsActions.showModalComponent(
+            MODAL_KEY.WARNING,
+            {
+              text,
+              successText,
+              cancelText: cancelText ?? 'Cancel',
+              closeOnSuccess: true,
+              successCallback: () => submit({id}),
+            },
+            title,
+          )
         } else {
           submit({id})
         }
         break
+      // Deleting can't be undone: always ask, whatever the number of jobs
+      case JOBS_ACTIONS.DELETE_PERMANENTLY.id: {
+        const isSingleJob = jobsBulk.length === 1
+        ModalsActions.showModalComponent(
+          MODAL_KEY.DELETE,
+          {
+            text: isSingleJob
+              ? "This job will be deleted permanently. You won't be able to recover it."
+              : `These ${jobsBulk.length} jobs will be deleted permanently. You won't be able to recover them.`,
+            successCallback: () => submit({id}),
+          },
+          isSingleJob
+            ? 'Delete job permanently?'
+            : `Delete ${jobsBulk.length} jobs permanently?`,
+        )
+        break
+      }
       case JOBS_ACTIONS.CHANGE_PASSWORD.id:
       case JOBS_ACTIONS.ASSIGN_TO_TEAM.id:
       case JOBS_ACTIONS.ASSIGN_TO_MEMBER.id:

@@ -55,7 +55,7 @@ test('onChangeFiles shows an alert and does not set files when a tmx file exceed
 
   expect(ModalsActions.showModalComponent).toHaveBeenCalledWith(
     expect.anything(),
-    expect.objectContaining({buttonText: 'OK'}),
+    expect.objectContaining({successText: 'OK'}),
     'File too big',
   )
   expect(result.current.files).toEqual([])
@@ -195,6 +195,7 @@ test('onSubmit for glossary with more than 10 languages asks for confirmation be
   expect(ModalsActions.showModalComponent).toHaveBeenCalledWith(
     expect.anything(),
     expect.objectContaining({successText: 'Upload termbase'}),
+    'Termbase with more than 10 locales',
   )
 
   const {successCallback} = ModalsActions.showModalComponent.mock.calls[0][1]

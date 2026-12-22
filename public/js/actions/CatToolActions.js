@@ -120,7 +120,8 @@ let CatToolActions = {
     var props = {
       feedback: feedback,
       revisionNumber: revisionNumber,
-      overlay: true,
+      // A click outside would drop the unsent feedback, or close the modal while it is sending
+      closeOnOutsideClick: false,
       onCloseCallback: function () {
         CommonUtils.addInSessionStorage('feedback-modal', 1, 'feedback-modal')
       },
@@ -131,7 +132,8 @@ let CatToolActions = {
     ModalsActions.showModalComponent(
       MODAL_KEY.REVISION_FEEDBACK,
       props,
-      'Feedback submission',
+      'Leave your feedback',
+      {width: '560px'},
     )
   },
   sendRevisionFeedback: function (text) {
@@ -289,19 +291,22 @@ let CatToolActions = {
             'To enjoy unlimited access to the best machine tranlsation, upgrade your plan.'
           : "The <strong>10k-character monthly limit</strong> for Lara's free plan has been reached.<br> " +
             'Translation will pause until the limit resets at the end of the billing cycle or the project owner upgrades the plan.<br>',
-        successText: config.ownerIsMe ? 'Upgrade your plan' : null,
-        cancelText: 'Dismiss',
+        // The owner can upgrade or dismiss; anyone else can only acknowledge,
+        // with the default "Got it" that closes the modal
+        successText: config.ownerIsMe ? 'Upgrade your plan' : undefined,
+        cancelText: config.ownerIsMe ? 'Dismiss' : undefined,
         successCallback: config.ownerIsMe
           ? () => {
               window.open('https://laratranslate.com/pricing', '_blank')
             }
-          : null,
+          : undefined,
+        closeOnSuccess: !config.ownerIsMe,
         onCloseCallback: () => {
           sessionStorage.setItem(key, true)
         },
       }
       ModalsActions.showModalComponent(
-        MODAL_KEY.CONFIRM_MESSAGE,
+        MODAL_KEY.WARNING,
         props,
         'Lara Free Plan Limit Reached',
       )
@@ -363,7 +368,7 @@ let CatToolActions = {
               MODAL_KEY.ALERT,
               {
                 text: 'This segment has been disabled by the project owner.<br />Refresh the page to update segment status.',
-                buttonText: 'Refresh page',
+                successText: 'Refresh page',
                 successCallback: () => CatToolActions.onRender(),
               },
               'Segment disabled',

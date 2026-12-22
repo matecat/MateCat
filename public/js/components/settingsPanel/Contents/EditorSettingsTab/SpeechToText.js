@@ -23,7 +23,7 @@ export const SpeechToText = () => {
         AlertModal,
         {
           text: 'This options is only available on your browser.',
-          buttonText: 'Continue',
+          successText: 'Continue',
         },
         'Option not available',
       )

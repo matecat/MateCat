@@ -28,7 +28,7 @@ describe('LanguageSelectorSearch', () => {
   // instances, so this is the only test allowed to dispatch it.
   test('resets highlight when clicking outside (document mousedown)', () => {
     const {container} = renderComponent()
-    const input = screen.getByPlaceholderText('Search...')
+    const input = screen.getByPlaceholderText('Search languages…')
 
     fireEvent.keyDown(input, {key: 'Backspace'})
     expect(
@@ -55,7 +55,7 @@ describe('LanguageSelectorSearch', () => {
 
   test('typing in the search input calls onQueryChange', () => {
     const {props} = renderComponent()
-    const input = screen.getByPlaceholderText('Search...')
+    const input = screen.getByPlaceholderText('Search languages…')
     fireEvent.change(input, {target: {value: 'ita'}})
     expect(props.onQueryChange).toHaveBeenCalledWith('ita')
   })
@@ -88,7 +88,7 @@ describe('LanguageSelectorSearch', () => {
 
   test('Enter, Tab and arrow keys in the search input reach the modal untouched', () => {
     renderComponent()
-    const input = screen.getByPlaceholderText('Search...')
+    const input = screen.getByPlaceholderText('Search languages…')
     const seen = []
     const documentKeyDown = (event) =>
       seen.push([event.key, event.defaultPrevented])
@@ -108,7 +108,7 @@ describe('LanguageSelectorSearch', () => {
 
   test('backspace with text in the input edits the text instead of highlighting a tag', () => {
     const {container, props} = renderComponent({querySearch: 'ita'})
-    const input = screen.getByPlaceholderText('Search...')
+    const input = screen.getByPlaceholderText('Search languages…')
 
     const notCancelled = fireEvent.keyDown(input, {key: 'Backspace'})
 
@@ -121,7 +121,7 @@ describe('LanguageSelectorSearch', () => {
 
   test('the search input is focused on mount and when the tag area is clicked', () => {
     renderComponent()
-    const input = screen.getByPlaceholderText('Search...')
+    const input = screen.getByPlaceholderText('Search languages…')
     expect(input).toHaveFocus()
 
     input.blur()
@@ -132,7 +132,7 @@ describe('LanguageSelectorSearch', () => {
 
   test('first backspace on an empty input highlights the last tag without deleting it', () => {
     const {container, props} = renderComponent()
-    const input = screen.getByPlaceholderText('Search...')
+    const input = screen.getByPlaceholderText('Search languages…')
 
     fireEvent.keyDown(input, {key: 'Backspace'})
 
@@ -146,7 +146,7 @@ describe('LanguageSelectorSearch', () => {
 
   test('second consecutive backspace deletes the last selected language', () => {
     const {container, props} = renderComponent()
-    const input = screen.getByPlaceholderText('Search...')
+    const input = screen.getByPlaceholderText('Search languages…')
 
     fireEvent.keyDown(input, {key: 'Backspace'})
     fireEvent.keyDown(input, {key: 'Backspace'})
@@ -159,7 +159,7 @@ describe('LanguageSelectorSearch', () => {
 
   test('highlight resets when the querySearch prop changes', () => {
     const {container, rerender, props} = renderComponent()
-    const input = screen.getByPlaceholderText('Search...')
+    const input = screen.getByPlaceholderText('Search languages…')
 
     fireEvent.keyDown(input, {key: 'Backspace'})
     expect(

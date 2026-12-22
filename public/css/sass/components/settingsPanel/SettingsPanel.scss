@@ -56,6 +56,11 @@
   transform: translateX(100%);
 }
 
+// Ghost buttons default to a dark hover tint: on this dark bar, use white
+.settings-panel-header button[class*='ghost'] {
+  --btnBgColorGhostHover: #{rgba(colors.$white, 0.5)};
+}
+
 .settings-panel-header {
   display: flex;
   justify-content: space-between;

@@ -67,9 +67,10 @@ const JobMetadataModal = (props) => {
         <div className="title">
           {CommonUtils.getFileIcon(
             file.file_name.split('.')[file.file_name.split('.').length - 1],
+            20,
           )}
 
-          <div>{file.file_name}</div>
+          <div className="title-name">{file.file_name}</div>
         </div>
       )
 
@@ -103,23 +104,41 @@ const JobMetadataModal = (props) => {
     })
   }
 
+  // Notes of the file the segment belongs to, one labelled entry each
   const createSingleFile = () => {
     const file = props.files.find(
       (file) => parseInt(file.id) === parseInt(props.currentFile),
     )
     return (
-      <div className="matecat-modal-text">
-        <div className={'description'}>
-          <h4>Please read the following notes and references carefully:</h4>
-        </div>
-        <div className="instructions-container">
-          <div
-            className="instructions-text"
-            dangerouslySetInnerHTML={{
-              __html: getHtml(file.metadata.instructions),
-            }}
-          />
-          {getMTCReferences(file)}
+      <div className="file-notes">
+        <p className="matecat-modal-supporting">
+          Please read the following notes and references carefully.
+        </p>
+        <div className="instructions-container file-notes-box">
+          {file.metadata.instructions && (
+            <div className="file-notes-entry">
+              <span className="file-notes-label">Instructions</span>
+              <div
+                className="instructions-text"
+                dangerouslySetInnerHTML={{
+                  __html: getHtml(file.metadata.instructions),
+                }}
+              />
+            </div>
+          )}
+          {isMtcReferenceValued(file) && (
+            <div className="file-notes-entry">
+              <span className="file-notes-label">Reference</span>
+              <div
+                className="file-notes-value"
+                dangerouslySetInnerHTML={{
+                  __html: removeNotAllowedLinksFromHtml(
+                    filterXSS(file.metadata['mtc:references']),
+                  ),
+                }}
+              />
+            </div>
+          )}
         </div>
       </div>
     )
@@ -132,39 +151,38 @@ const JobMetadataModal = (props) => {
     }, 200)
   }, [])
 
+  if (props.showCurrent) {
+    return <div className="instructions-modal-file">{createSingleFile()}</div>
+  }
+
+  const hasFileInstructions =
+    props.files &&
+    props.files.some(
+      (file) => file.metadata.instructions || isMtcReferenceValued(file),
+    )
+
   return (
     <div className="instructions-modal">
-      <div className="matecat-modal-middle">
-        {props.showCurrent ? (
-          createSingleFile()
-        ) : (
-          <div className="matecat-modal-text">
-            {props.projectInfo && (
-              <div>
-                <h4>Project instructions</h4>
-                <div className="instructions-container">
-                  <div
-                    className="instructions-text"
-                    dangerouslySetInnerHTML={{
-                      __html: getHtml(props.projectInfo),
-                    }}
-                  />
-                </div>
-              </div>
-            )}
-            {props.files &&
-              (props.files.find((file) => file.metadata.instructions) ||
-                props.files.find((file) => isMtcReferenceValued(file))) && (
-                <div>
-                  <h4>File instructions</h4>
-                  <div className="file-instructions-accordion">
-                    {createFileList()}
-                  </div>
-                </div>
-              )}
-          </div>
-        )}
-      </div>
+      <p className="matecat-modal-supporting">
+        Read the instructions for each file before you start translating.
+      </p>
+      {props.projectInfo && (
+        <section className="instructions-section project-instructions">
+          <h4>Project instructions</h4>
+          <div
+            className="instructions-text"
+            dangerouslySetInnerHTML={{
+              __html: getHtml(props.projectInfo),
+            }}
+          />
+        </section>
+      )}
+      {hasFileInstructions && (
+        <section className="instructions-section">
+          <h4>File instructions</h4>
+          <div className="file-instructions-accordion">{createFileList()}</div>
+        </section>
+      )}
     </div>
   )
 }

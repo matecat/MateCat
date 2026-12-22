@@ -44,6 +44,7 @@ import {
 } from '../common/Button/Button'
 import {TOOLTIP_POSITION} from '../common/Tooltip'
 import {Checkbox, CHECKBOX_SIZE, CHECKBOX_STATE} from '../common/Checkbox'
+import WarningModal from '../modals/WarningModal'
 
 const SegmentComponent = ({
   segment,
@@ -134,12 +135,16 @@ const SegmentComponent = ({
 
   const alertNotTranslatedYet = useCallback((sid) => {
     setTimeout(() =>
-      ModalsActions.showModalComponent(ConfirmMessageModal, {
-        cancelText: 'Close',
-        successCallback: () => SegmentActions.gotoNextTranslatedSegment(sid),
-        successText: 'Open next translated segment',
-        text: 'This segment is not translated yet.<br /> Only translated segments can be revised.',
-      }),
+      ModalsActions.showModalComponent(
+        ConfirmMessageModal,
+        {
+          cancelText: 'Close',
+          successCallback: () => SegmentActions.gotoNextTranslatedSegment(sid),
+          successText: 'Open next translated segment',
+          text: 'This segment is not translated yet.<br /> Only translated segments can be revised.',
+        },
+        'Segment not translated yet',
+      ),
     )
   }, [])
 
@@ -152,7 +157,11 @@ const SegmentComponent = ({
       },
     }
     setTimeout(() =>
-      ModalsActions.showModalComponent(ConfirmMessageModal, props, 'Warning'),
+      ModalsActions.showModalComponent(
+        WarningModal,
+        props,
+        'No segments to revise',
+      ),
     )
   }, [])
 

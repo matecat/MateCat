@@ -386,7 +386,7 @@ test('shows the replace input once "Replace with" is enabled and blocks replacin
   expect(ModalsActions.showModalComponent).toHaveBeenCalledWith(
     expect.any(Function),
     {text: 'Attention: you are replacing the same text!'},
-    'Replace alert',
+    'Same text in find and replace',
   )
   expect(SegmentActions.replaceCurrentSearch).not.toHaveBeenCalled()
 })

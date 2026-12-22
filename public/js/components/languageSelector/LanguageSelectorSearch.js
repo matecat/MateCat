@@ -1,4 +1,5 @@
 import React, {useEffect, useRef, useState} from 'react'
+import IconClose from '../../../img/icons/IconClose'
 
 const LanguageSelectorSearch = ({
   onQueryChange,
@@ -77,22 +78,22 @@ const LanguageSelectorSearch = ({
                 : ''
             }`}
           >
-            {language.name}{' '}
+            <span className="language-search-tag-label">{language.name}</span>
             <button
               type="button"
               className="language-search-tag-remove"
-              aria-label={`Remove ${language.name}`}
               onKeyDownCapture={stopEnterPropagation}
               onClick={() => onDeleteLanguage(language)}
             >
-              &times;
+              <IconClose size={14} />
+              <span className="visually-hidden">Remove {language.name}</span>
             </button>
           </span>
         ))}
         <input
           ref={inputRef}
           type="text"
-          placeholder="Search..."
+          placeholder="Search languages…"
           value={querySearch}
           onChange={(event) => onQueryChange(event.target.value)}
           onKeyDown={handleKeyDown}
