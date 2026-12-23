@@ -37,6 +37,9 @@ SMTP_HOSTNAME = 'localhost'
 
 ; Filters Configuration
 FILTERS_ADDRESS = https://translated-matecat-filters-v1.p.rapidapi.com
+
+; webapi of translated.com of this environment: the change rates of the outsource panel
+TRANSLATED_WEBAPI_URL = "https://webapi.staging.translated.com"
 FILTERS_RAPIDAPI_KEY = "Register to https://market.rapidapi.com/translated/matecat-filters to obtain your RapidAPI Key"
 
 ; THIS SHOULD BE YOUR LEXIQA LICENSE, Request your license key at
@@ -96,6 +99,9 @@ SMTP_HOSTNAME = 'localhost'
 
 ; Filters Configuration
 FILTERS_ADDRESS = https://translated-matecat-filters-v1.p.rapidapi.com
+
+; webapi of translated.com of this environment: the change rates of the outsource panel
+TRANSLATED_WEBAPI_URL = "https://webapi.staging.translated.com"
 FILTERS_RAPIDAPI_KEY = Register to https://market.rapidapi.com/translated/matecat-filters to obtain your RapidAPI Key
 
 ; THIS SHOULD BE YOUR LEXIQA LICENSE, Request your license key at
@@ -140,6 +146,9 @@ SMTP_HOSTNAME = 'localhost'
 
 ; Filters Configuration
 FILTERS_ADDRESS = https://translated-matecat-filters-v1.p.rapidapi.com
+
+; webapi of translated.com of this environment: the change rates of the outsource panel
+TRANSLATED_WEBAPI_URL = "https://webapi.translated.com"
 FILTERS_RAPIDAPI_KEY = Register to https://market.rapidapi.com/translated/matecat-filters to obtain your RapidAPI Key
 
 ; THIS SHOULD BE YOUR LEXIQA LICENSE, Request your license key at

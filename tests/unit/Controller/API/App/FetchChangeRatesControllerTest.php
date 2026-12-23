@@ -2,6 +2,7 @@
 
 namespace Controller\API\App;
 
+use Controller\API\Commons\Exceptions\ExternalServiceException;
 use Controller\API\Commons\Validators\Base;
 use Controller\API\Commons\Validators\LoginValidator;
 use Klein\Request;
@@ -82,6 +83,22 @@ class FetchChangeRatesControllerTest extends AbstractTest
         self::assertSame([], $decoded['errors']);
         self::assertSame(1, $decoded['code']);
         self::assertSame('{"EUR":"1.0000","USD":"1.1085"}', $decoded['data']);
+    }
+
+    public function testFetchFailsWhenWebapiGivesNoRates(): void
+    {
+        $stubFetcher = $this->createStub(ChangeRatesFetcher::class);
+        $stubFetcher->method('getChangeRates')->willReturn('');
+
+        $controller = new TestableFetchChangeRatesController();
+        $controller->setStubFetcher($stubFetcher);
+        $this->setProp($controller, 'request', new Request());
+        $this->setProp($controller, 'response', new Response());
+
+        $this->expectException(ExternalServiceException::class);
+        $this->expectExceptionCode(503);
+
+        $controller->fetch();
     }
 
     public function testRegisterValidatorsAppendsLoginValidator(): void

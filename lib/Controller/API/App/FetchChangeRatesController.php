@@ -3,6 +3,7 @@
 namespace Controller\API\App;
 
 use Controller\Abstracts\KleinController;
+use Controller\API\Commons\Exceptions\ExternalServiceException;
 use Controller\API\Commons\Validators\LoginValidator;
 use Klein\Exceptions\LockedResponseException;
 use Klein\Exceptions\ResponseAlreadySentException;
@@ -23,6 +24,7 @@ class FetchChangeRatesController extends KleinController
     }
 
     /**
+     * @throws ExternalServiceException when webapi gives no rates: the panel keeps the ones it has
      * @throws LockedResponseException
      * @throws ResponseAlreadySentException
      */
@@ -30,6 +32,10 @@ class FetchChangeRatesController extends KleinController
     {
         $changeRatesFetcher = $this->getChangeRatesFetcher();
         $changeRatesFetcher->fetchChangeRates();
+
+        if ($changeRatesFetcher->getChangeRates() === '') {
+            throw new ExternalServiceException('The change rates are not available');
+        }
 
         $this->response->json([
             "errors" => [],

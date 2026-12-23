@@ -211,6 +211,11 @@ class AppConfig
     public static bool $ALLOW_SEARCH_INDEXING = false;
 
     /**
+     * The webapi of translated.com: the outsource panel reads there the change rates of its currencies
+     */
+    public static string $TRANSLATED_WEBAPI_URL = 'https://webapi.translated.com';
+
+    /**
      * MateCat Filters configuration
      */
     public static string $FILTERS_USER_AGENT = "MateCat Community Instance";
