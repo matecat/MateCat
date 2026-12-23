@@ -6,10 +6,12 @@ import {ActionMenu} from './ActionMenu'
 import {exportQualityReport} from '../../api/exportQualityReport'
 import CatToolActions from '../../actions/CatToolActions'
 import ModalsActions from '../../actions/ModalsActions'
+import {useHotkeys} from 'react-hotkeys-hook'
 
 jest.mock('../../api/exportQualityReport')
 jest.mock('../../actions/CatToolActions')
 jest.mock('../../actions/ModalsActions')
+jest.mock('react-hotkeys-hook', () => ({useHotkeys: jest.fn()}))
 
 class ResizeObserver {
   observe() {}
@@ -302,6 +304,13 @@ test('Clicking Shortcuts opens the shortcuts modal', async () => {
     expect.any(Function),
     {},
     'Shortcuts',
+    {width: '90%', maxWidth: '720px'},
+  )
+  // An open Radix menu would block the wheel on the modal above it
+  await waitFor(() =>
+    expect(
+      screen.queryByText('XLIFF-to-target converter'),
+    ).not.toBeInTheDocument(),
   )
 })
 
@@ -318,4 +327,26 @@ test('The quality report menu toggle is not an onboarding tour target', () => {
   render(<ActionMenu jobUrls={{translate_url: 'https://dev.matecat.com/1'}} />)
 
   expect(screen.getByRole('button')).not.toHaveAttribute('data-onboarding')
+})
+
+test('The shortcuts hotkey opens the modal and stops the browser default', () => {
+  render(<ActionMenu cattoolMenu jobUrls={{}} />)
+
+  const [, onHotkey, options] = useHotkeys.mock.calls[0]
+  const event = {preventDefault: jest.fn(), stopPropagation: jest.fn()}
+  onHotkey(event)
+
+  // Ctrl+H would otherwise open the browser history
+  expect(event.preventDefault).toHaveBeenCalledTimes(1)
+  expect(event.stopPropagation).toHaveBeenCalledTimes(1)
+  expect(options).toEqual({
+    enableOnContentEditable: true,
+    enableOnFormTags: true,
+  })
+  expect(ModalsActions.showModalComponent).toHaveBeenCalledWith(
+    expect.any(Function),
+    {},
+    'Shortcuts',
+    {width: '90%', maxWidth: '720px'},
+  )
 })

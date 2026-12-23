@@ -44,15 +44,24 @@ import {
   splittedTranslationPlaceholder,
 } from '../constants/Constants'
 
-import {transformTagsToText, removeTagsFromText, checkXliffTagsInText} from '../components/segments/utils/DraftMatecatUtils/tagUtils'
-import {checkTPEnabled, checkCurrentSegmentTPEnabled} from '../utils/tagProjectionUtils'
+import {
+  transformTagsToText,
+  removeTagsFromText,
+  checkXliffTagsInText,
+} from '../utils/segmentText/tagUtils'
+import {fromDraftTranslation} from '../utils/segmentText/draftTagTextCompat'
+import {
+  checkTPEnabled,
+  checkCurrentSegmentTPEnabled,
+} from '../utils/tagProjectionUtils'
 // Async-loaded to break circular dependency for static analysis.
 let _SegmentUtils
 import('../utils/segmentUtils').then((m) => {
   _SegmentUtils = m.default
 })
 const getSegmentUtils = () => {
-  if (!_SegmentUtils) throw new Error('[SegmentStore] SegmentUtils not loaded yet')
+  if (!_SegmentUtils)
+    throw new Error('[SegmentStore] SegmentUtils not loaded yet')
   return _SegmentUtils
 }
 
@@ -107,8 +116,6 @@ const SegmentStore = assign({}, EventEmitter.prototype, {
   nextUntranslatedFromServer: null,
   consecutiveCopySourceNum: [],
   consecutiveUnlockSegments: [],
-  clipboardFragment: '',
-  clipboardPlainText: '',
   sideOpen: false,
   isSearchingGlossaryInTarget: false,
   helpAiAssistantWords: undefined,
@@ -141,6 +148,8 @@ const SegmentStore = assign({}, EventEmitter.prototype, {
   normalizeSplittedSegments: function (segments) {
     let newSegments = []
     $.each(segments, (i, segment) => {
+      // TEMPORARY, see draftTagTextCompat.js
+      segment.translation = fromDraftTranslation(segment.translation)
       let splittedSourceAr = segment.segment.split(
         splittedTranslationPlaceholder,
       )
@@ -172,9 +181,7 @@ const SegmentStore = assign({}, EventEmitter.prototype, {
             has_reference: 'false',
             readonly: false,
             segment: splittedSourceAr[i],
-            decodedSource: transformTagsToText(
-              segment.segment,
-            ),
+            decodedSource: transformTagsToText(segment.segment),
             segment_hash: segment.segment_hash,
             original_sid: segment.sid,
             sid: segment.sid + '-' + (i + 1),
@@ -190,8 +197,7 @@ const SegmentStore = assign({}, EventEmitter.prototype, {
             originalDecodedTranslation: translation ? translation : '',
             savedTranslation: translation ? translation : '',
             translation: translation ? translation : '',
-            decodedTranslation:
-              transformTagsToText(translation),
+            decodedTranslation: transformTagsToText(translation),
             warning: false,
             warnings: {},
             tagged: !this.hasSegmentTagProjectionEnabled(segment),
@@ -241,15 +247,9 @@ const SegmentStore = assign({}, EventEmitter.prototype, {
         segment.searchParams = this.searchParams
         segment.originalDecodedTranslation = segment.translation
         segment.savedTranslation = segment.translation
-        segment.decodedTranslation = transformTagsToText(
-          segment.translation,
-        )
-        segment.decodedSource = transformTagsToText(
-          segment.segment,
-        )
-        segment.updatedSource = checkCurrentSegmentTPEnabled(
-          segment,
-        )
+        segment.decodedTranslation = transformTagsToText(segment.translation)
+        segment.decodedSource = transformTagsToText(segment.segment)
+        segment.updatedSource = checkCurrentSegmentTPEnabled(segment)
           ? removeTagsFromText(segment.segment)
           : segment.segment
         segment.openComments = false
@@ -476,7 +476,6 @@ const SegmentStore = assign({}, EventEmitter.prototype, {
     sid,
     translation,
     decodedTranslation,
-    tagMap,
     missingTagsInTarget,
     lxqDecodedTranslation,
   ) {
@@ -495,7 +494,6 @@ const SegmentStore = assign({}, EventEmitter.prototype, {
       [index, 'decodedTranslation'],
       decodedTranslation,
     )
-    this._segments = this._segments.setIn([index, 'targetTagMap'], tagMap)
     this._segments = this._segments.setIn(
       [index, 'missingTagsInTarget'],
       missingTagsInTarget,
@@ -1351,18 +1349,6 @@ const SegmentStore = assign({}, EventEmitter.prototype, {
     )
     return commentOpen !== -1 || issueOpen !== -1
   },
-  copyFragmentToClipboard: function (fragment, plainText) {
-    this.clipboardFragment = fragment
-    this.clipboardPlainText = plainText
-  },
-  getFragmentFromClipboard: function () {
-    const fragment = this.clipboardFragment
-    const plainText = this.clipboardPlainText
-    return {
-      fragment,
-      plainText,
-    }
-  },
   emitChange: function () {
     this.emit.apply(this, arguments)
   },
@@ -1614,7 +1600,6 @@ AppDispatcher.register(function (action) {
         action.id,
         action.translation,
         action.decodedTranslation,
-        action.tagMap,
         action.missingTagsInTarget,
         action.lxqDecodedTranslation,
       )
@@ -2086,10 +2071,8 @@ AppDispatcher.register(function (action) {
       SegmentStore.emitChange(
         EditAreaConstants.REPLACE_SEARCH_RESULTS,
         action.text,
+        action.outcome,
       )
-      break
-    case EditAreaConstants.COPY_FRAGMENT_TO_CLIPBOARD:
-      SegmentStore.copyFragmentToClipboard(action.fragment, action.plainText)
       break
     case SegmentConstants.SET_GUESS_TAGS: {
       SegmentStore.setTagProjectionStatus(action.enabled)
@@ -2117,8 +2100,7 @@ AppDispatcher.register(function (action) {
         SegmentConstants.HIGHLIGHT_TAGS,
         action.tagId,
         action.tagPlaceholder,
-        action.entityKey,
-        action.isTarget,
+        action.chipKey,
       )
       break
     case SegmentConstants.SET_SEGMENT_SAVING:
@@ -2186,11 +2168,6 @@ AppDispatcher.register(function (action) {
       break
     case SegmentConstants.OPEN_GLOSSARY_FORM_PREFILL:
       SegmentStore.emitChange(SegmentConstants.OPEN_GLOSSARY_FORM_PREFILL, {
-        ...action,
-      })
-      break
-    case SegmentConstants.FOCUS_TAGS:
-      SegmentStore.emitChange(SegmentConstants.FOCUS_TAGS, {
         ...action,
       })
       break

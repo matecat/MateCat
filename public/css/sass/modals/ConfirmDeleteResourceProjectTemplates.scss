@@ -1,8 +1,22 @@
+@use '../tokens/colors';
+@use 'commons/variables';
+
 .confirm-delete-resource-project-templates {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: variables.$font-size-small;
+  line-height: 20px;
+  color: colors.$modalSupportingText;
+
   ul {
+    margin: 0;
+    padding: 0 0 0 20px;
     list-style: disc;
-    padding: 10px 20px;
-    font-weight: bold;
+    font-size: variables.$font-size-base;
+    font-weight: variables.$font-weight-bold;
+    line-height: 24px;
+    color: colors.$modalTitle;
   }
 
   .tm-row-delete-remove-from-content {
@@ -11,4 +25,13 @@
       margin-bottom: 5px;
     }
   }
+}
+
+// Reads as the header's supporting text, 24px from the list as in the design.
+// Beats the margin reset of .message-modal .modal-grid__body p
+.matecat-modal-content
+  .message-modal
+  .confirm-delete-resource-project-templates
+  .matecat-modal-supporting {
+  margin-bottom: 12px;
 }

@@ -108,6 +108,34 @@ describe('NumericStepper', () => {
     expect(onChangeCommitted).toHaveBeenCalledWith(3)
   })
 
+  it('commits the maximum when the increase would go past it', () => {
+    const onChangeCommitted = jest.fn()
+    render(
+      <NumericStepper
+        {...defaultProps}
+        value={9}
+        stepValue={2}
+        onChangeCommitted={onChangeCommitted}
+      />,
+    )
+    fireEvent.click(screen.getAllByRole('button')[0])
+    expect(onChangeCommitted).toHaveBeenCalledWith(10)
+  })
+
+  it('commits the minimum when the decrease would go below it', () => {
+    const onChangeCommitted = jest.fn()
+    render(
+      <NumericStepper
+        {...defaultProps}
+        value={1}
+        stepValue={2}
+        onChangeCommitted={onChangeCommitted}
+      />,
+    )
+    fireEvent.click(screen.getAllByRole('button')[1])
+    expect(onChangeCommitted).toHaveBeenCalledWith(0)
+  })
+
   it('does not require onChangeCommitted to be passed', () => {
     render(<NumericStepper {...defaultProps} />)
     const buttons = screen.getAllByRole('button')

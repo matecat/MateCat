@@ -6,7 +6,6 @@ import SegmentStore from '../../../../stores/SegmentStore'
 import CatToolActions from '../../../../actions/CatToolActions'
 import {removeNotification} from '../../../../actions/notificationActions'
 import ModalsActions from '../../../../actions/ModalsActions'
-import ConfirmMessageModal from '../../../modals/ConfirmMessageModal'
 import {
   Button,
   BUTTON_MODE,
@@ -15,6 +14,7 @@ import {
 } from '../../../common/Button/Button'
 import IconChevronLeft from '../../../../../img/icons/IconChevronLeft'
 import CircleCheckmark from '../../../../../img/icons/CircleCheckmark'
+import WarningModal from '../../../modals/WarningModal'
 
 // The bulk endpoints reject with {response, errors}; a plain Error can also reach us if the request
 // never left the browser.
@@ -162,7 +162,7 @@ const BulkSelectionBar = ({isReview, active, onActiveChange = () => {}}) => {
 
   const onClickBulk = () => {
     ModalsActions.showModalComponent(
-      ConfirmMessageModal,
+      WarningModal,
       {
         text: (
           <>

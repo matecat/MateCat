@@ -52,7 +52,7 @@ test('shows the confirm modal on click when there are no unresolved errors', () 
       successText: 'Continue',
       cancelText: 'Cancel',
     }),
-    'Confirmation required',
+    'Mark job as complete?',
   )
   const call = ModalsActions.showModalComponent.mock.calls[0][1]
   expect(call.text).toContain('mark this job as completed')

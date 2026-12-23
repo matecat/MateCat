@@ -8,7 +8,7 @@ jest.mock('../actions/CreateProjectActions', () => ({
 jest.mock('../actions/ModalsActions', () => ({
   showModalComponent: jest.fn(),
 }))
-jest.mock('../components/modals/AlertModal', () => 'AlertModal')
+jest.mock('../components/modals/WarningModal', () => 'WarningModal')
 jest.mock('./commonUtils', () => ({
   dispatchAnalyticsEvents: jest.fn(),
 }))
@@ -70,8 +70,8 @@ test('shows the empty-project modal when the project has no text', async () => {
   await flush()
 
   expect(ModalsActions.showModalComponent).toHaveBeenCalledWith(
-    'AlertModal',
-    expect.objectContaining({buttonText: 'Continue'}),
+    'WarningModal',
+    expect.objectContaining({successText: 'Continue'}),
     'No text to translate',
   )
 })

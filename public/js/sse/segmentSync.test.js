@@ -48,13 +48,6 @@ if (!globalThis.crypto?.subtle) {
   })
 }
 
-jest.mock('../components/segments/utils/DraftMatecatUtils/tagUtils', () => ({
-  transformTagsToText: (t) => (t === undefined || t === null ? '' : t),
-  removeTagsFromText: (t) => t,
-  checkXliffTagsInText: () => false,
-  hasDataOriginalTags: () => false,
-}))
-
 jest.mock('../utils/tagProjectionUtils', () => ({
   checkTPEnabled: () => false,
   checkCurrentSegmentTPEnabled: () => false,

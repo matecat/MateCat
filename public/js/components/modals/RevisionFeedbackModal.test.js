@@ -70,6 +70,19 @@ test('shows an error notification when sending feedback fails', async () => {
       expect.objectContaining({title: 'Feedback not sent', type: 'error'}),
     ),
   )
+  // The reviewer can try again
+  expect(screen.getByText('Submit')).toBeEnabled()
+})
+
+test('shows the message as supporting text above the feedback field', () => {
+  render(<RevisionFeedbackModal revisionNumber={1} feedback="" />)
+
+  expect(
+    screen.getByText(/leave some feedback for the translator/),
+  ).toHaveClass('matecat-modal-supporting')
+  expect(screen.getByPlaceholderText('Leave your feedback here')).toHaveClass(
+    'feedback-modal-textarea',
+  )
 })
 
 test('when feedback already exists the buttons read Modify/Close instead of Submit', () => {

@@ -28,7 +28,7 @@ import ModalsActions from '../../actions/ModalsActions'
 import {SegmentContext} from './SegmentContext'
 import CatToolConstants from '../../constants/CatToolConstants'
 import CatToolStore from '../../stores/CatToolStore'
-import DraftMatecatUtils from './utils/DraftMatecatUtils'
+import SegmentStringUtils from '../../utils/segmentText/segmentStringUtils'
 import CommentsStore from '../../stores/CommentsStore'
 import {SEGMENTS_STATUS} from '../../constants/Constants'
 import {ApplicationWrapperContext} from '../common/ApplicationWrapper/ApplicationWrapperContext'
@@ -46,6 +46,7 @@ import {
 } from '../common/Button/Button'
 import {TOOLTIP_POSITION} from '../common/Tooltip'
 import {Checkbox, CHECKBOX_SIZE, CHECKBOX_STATE} from '../common/Checkbox'
+import WarningModal from '../modals/WarningModal'
 
 const SegmentComponent = ({
   segment,
@@ -91,8 +92,8 @@ const SegmentComponent = ({
     segment.status &&
     (segment.status.toLowerCase() === 'draft' ||
       segment.status.toLowerCase() === 'new') &&
-    !DraftMatecatUtils.checkXliffTagsInText(segment.translation) &&
-    DraftMatecatUtils.removeTagsFromText(segment.segment) !== ''
+    !SegmentStringUtils.checkXliffTagsInText(segment.translation) &&
+    SegmentStringUtils.removeTagsFromText(segment.segment) !== ''
   const dataAttrTagged =
     tagProjectionEnabled && !segment.tagged ? 'nottagged' : 'tagged'
 
@@ -137,12 +138,16 @@ const SegmentComponent = ({
 
   const alertNotTranslatedYet = useCallback((sid) => {
     setTimeout(() =>
-      ModalsActions.showModalComponent(ConfirmMessageModal, {
-        cancelText: 'Close',
-        successCallback: () => SegmentActions.gotoNextTranslatedSegment(sid),
-        successText: 'Open next translated segment',
-        text: 'This segment is not translated yet.<br /> Only translated segments can be revised.',
-      }),
+      ModalsActions.showModalComponent(
+        ConfirmMessageModal,
+        {
+          cancelText: 'Close',
+          successCallback: () => SegmentActions.gotoNextTranslatedSegment(sid),
+          successText: 'Open next translated segment',
+          text: 'This segment is not translated yet.<br /> Only translated segments can be revised.',
+        },
+        'Segment not translated yet',
+      ),
     )
   }, [])
 
@@ -155,7 +160,11 @@ const SegmentComponent = ({
       },
     }
     setTimeout(() =>
-      ModalsActions.showModalComponent(ConfirmMessageModal, props, 'Warning'),
+      ModalsActions.showModalComponent(
+        WarningModal,
+        props,
+        'No segments to revise',
+      ),
     )
   }, [])
 

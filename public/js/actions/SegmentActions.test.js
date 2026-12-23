@@ -79,7 +79,7 @@ jest.mock('../components/segments/utils/translationMatches', () => ({
   },
 }))
 
-jest.mock('../components/segments/utils/DraftMatecatUtils', () => ({
+jest.mock('../utils/segmentText/segmentStringUtils', () => ({
   __esModule: true,
   default: {
     removePlaceholdersForGlossary: jest.fn((t) => t),
@@ -141,7 +141,6 @@ jest.mock('../api/getTranslationMismatches', () => ({
   getTranslationMismatches: jest.fn(),
 }))
 
-jest.mock('react', () => ({createElement: jest.fn()}))
 jest.mock('jquery', () => {
   const $ = jest.fn(() => ({find: jest.fn()}))
   $.each = (arr, cb) =>
@@ -186,6 +185,7 @@ jest.mock('../utils/segmentLocalStorage', () => ({
 }))
 
 import React from 'react'
+import {render, screen} from '@testing-library/react'
 import SegmentActions, {GLOSSARY_PENDING_TIMEOUT_MS} from './SegmentActions'
 import SegmentUtils from '../utils/segmentUtils'
 import ModalsActions from './ModalsActions'
@@ -294,23 +294,18 @@ describe('SegmentActions.handleClickOnReadOnly', () => {
     SegmentActions.handleClickOnReadOnly(segment)
 
     expect(ModalsActions.showModalComponent).toHaveBeenCalledWith(
-      'Alert',
+      'Warning',
       expect.any(Object),
       'Locked segment',
     )
 
-    // `react` is mocked to a bare `createElement` stub in this file (see the
-    // jest.mock('react', ...) above), so the locked-segment alert's JSX `text`
-    // can't be rendered here — instead verify the message was built by
-    // inspecting the arguments passed to the mocked createElement.
-    const lockedTextCall = React.createElement.mock.calls.find((call) =>
-      call.some(
-        (arg) =>
-          typeof arg === 'string' &&
-          arg.includes("locked and shouldn't be edited"),
-      ),
+    const [, {text}] = ModalsActions.showModalComponent.mock.calls.find(
+      ([, , title]) => title === 'Locked segment',
     )
-    expect(lockedTextCall).toBeDefined()
+    render(text)
+    expect(
+      screen.getByText(/locked and shouldn't be edited/),
+    ).toBeInTheDocument()
   })
 
   test('does not show disabled modal when translation_disabled is false', () => {
@@ -529,6 +524,13 @@ describe('SegmentActions — simple dispatch actions', () => {
     )
   })
 
+  test('replaceCurrentSearch returns the outcome the editor reports on', () => {
+    AppDispatcher.dispatch.mockImplementationOnce((action) => {
+      action.outcome.refused = true
+    })
+    expect(SegmentActions.replaceCurrentSearch('foo')).toEqual({refused: true})
+  })
+
   test('setOpenSegment dispatches sid and fid', () => {
     SegmentActions.setOpenSegment('1', 2)
     expect(AppDispatcher.dispatch).toHaveBeenCalledWith(
@@ -537,7 +539,7 @@ describe('SegmentActions — simple dispatch actions', () => {
   })
 
   test('updateTranslation dispatches full payload', () => {
-    SegmentActions.updateTranslation('1', 't', 'd', {}, [], 'l')
+    SegmentActions.updateTranslation('1', 't', 'd', [], 'l')
     expect(AppDispatcher.dispatch).toHaveBeenCalledWith(
       expect.objectContaining({id: '1', translation: 't'}),
     )
@@ -687,9 +689,8 @@ describe('SegmentActions — simple dispatch actions', () => {
   })
 
   test('editarea / misc dispatchers', () => {
-    SegmentActions.copyFragmentToClipboard('f', 'p')
     SegmentActions.editAreaChanged('1', true)
-    SegmentActions.highlightTags('t', 'p', 'k', true)
+    SegmentActions.highlightTags('t', 'p', 'k')
     SegmentActions.hideAiAssistant()
     SegmentActions.characterCounter({
       sid: '1',
@@ -706,7 +707,6 @@ describe('SegmentActions — simple dispatch actions', () => {
       hasError: false,
     })
     SegmentActions.setIsCurrentSearchOccurrenceTag(true)
-    SegmentActions.focusTags(['a'])
     SegmentActions.aiAlternativeSuggestion({sid: '1', data: {}})
     SegmentActions.aiFeedbackSuggestion({sid: '1', data: {}})
     SegmentActions.changeCharactersCounterRules()
@@ -1328,7 +1328,7 @@ describe('SegmentActions copySource flows', () => {
     expect(ModalsActions.showModalComponent).toHaveBeenCalledWith(
       'CopySource',
       expect.any(Object),
-      'Copy source to ALL segments',
+      'Copy source to all new segments?',
     )
   })
 
@@ -1803,12 +1803,9 @@ describe('SegmentActions bulk approve/translate', () => {
 
   const bulkWarningText = () => {
     expect(ModalsActions.showModalComponent).toHaveBeenCalledTimes(1)
-    // React is mocked in this file (createElement only), so the JSX text cannot be rendered: read
-    // the strings it was built from off the createElement calls instead
-    return React.createElement.mock.calls
-      .flatMap(([, , ...children]) => children)
-      .filter((child) => typeof child === 'string')
-      .join('')
+    const [, {text}] = ModalsActions.showModalComponent.mock.calls[0]
+    render(<div data-testid="bulk-warning">{text}</div>)
+    return screen.getByTestId('bulk-warning').textContent
   }
 
   test('approveFilteredSegments sends every selected segment, in chunks of 100', async () => {
@@ -2012,7 +2009,7 @@ describe('SegmentActions lock/unlock', () => {
     expect(ModalsActions.showModalComponent).toHaveBeenCalledWith(
       'UnlockAllSegments',
       {},
-      'Unlock all locked segments',
+      'Unlock all locked segments?',
     )
   })
 

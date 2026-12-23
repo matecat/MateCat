@@ -1,6 +1,6 @@
 import React from 'react'
-import {render, screen, fireEvent} from '@testing-library/react'
-import ShortCutsModal from './ShortCutsModal'
+import {render, screen, fireEvent, waitFor} from '@testing-library/react'
+import ShortCutsModal, {getKeyLabel} from './ShortCutsModal'
 import {isMacOS} from '../../utils/Utils'
 
 jest.mock('../../utils/Utils', () => ({
@@ -34,19 +34,37 @@ test('renders shortcut groups using mac keystrokes on macOS', () => {
   isMacOS.mockReturnValue(true)
   const {container} = render(<ShortCutsModal onClose={jest.fn()} />)
 
+  expect(
+    screen.getByText('Keyboard shortcuts you can use in the editor.'),
+  ).toHaveClass('matecat-modal-supporting')
   expect(screen.getByText('Editing')).toBeInTheDocument()
   expect(screen.getByText('Save')).toBeInTheDocument()
-  expect(container.querySelector('.keys.cmd')).toBeInTheDocument()
-  expect(container.querySelectorAll('.keys.s').length).toBeGreaterThan(0)
+  const keys = [...container.querySelectorAll('kbd.shortcut-key')].map(
+    (key) => key.textContent,
+  )
+  expect(keys).toEqual(['Cmd', 'S'])
   // groups without a label are not rendered as a section
   expect(screen.queryByText('Hidden group (no label)')).not.toBeInTheDocument()
 })
 
 test('renders standard keystrokes on non-macOS', () => {
   isMacOS.mockReturnValue(false)
-  const {container} = render(<ShortCutsModal onClose={jest.fn()} />)
+  render(<ShortCutsModal onClose={jest.fn()} />)
 
-  expect(container.querySelector('.keys.ctrl')).toBeInTheDocument()
+  expect(screen.getByText('Ctrl')).toHaveClass('shortcut-key')
+  expect(screen.getByText('S')).toHaveClass('shortcut-key')
+  expect(screen.queryByText('Cmd')).not.toBeInTheDocument()
+})
+
+test('getKeyLabel names special keys and uppercases the others', () => {
+  expect(getKeyLabel('meta')).toBe('Cmd')
+  expect(getKeyLabel('return')).toBe('Enter')
+  expect(getKeyLabel('down')).toBe('Arrow down')
+  expect(getKeyLabel('bracketLeft')).toBe('[')
+  expect(getKeyLabel('h')).toBe('H')
+  // keystrokes written with spaces around the plus sign
+  expect(getKeyLabel(' Alt ')).toBe('Alt')
+  expect(getKeyLabel(' Arrows/Enter')).toBe('Arrows/Enter')
 })
 
 test('pressing Escape calls onClose', () => {
@@ -78,4 +96,13 @@ test('removes the keyup listener on unmount', () => {
   fireEvent.keyUp(document, {key: 'Escape'})
 
   expect(onClose).not.toHaveBeenCalled()
+})
+
+test('takes the focus once open, so the list scrolls without a click', async () => {
+  isMacOS.mockReturnValue(true)
+  render(<ShortCutsModal onClose={jest.fn()} />)
+
+  await waitFor(() =>
+    expect(screen.getByTestId('shortcuts-groups')).toHaveFocus(),
+  )
 })
