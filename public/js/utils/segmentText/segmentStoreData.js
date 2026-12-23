@@ -144,7 +144,8 @@ const isLineFeed = (piece) => piece?.lineBreak?.data.name === 'lineFeed'
 
 /**
  * The plain text: each tag as its placeholder, each line break as one `\n` (a CR LF pair too, written in the text or
- * as placeholders).
+ * as placeholders). A space tag other than the ordinary space (narrow, thin, the quads...) stays its character, as the
+ * space signature's `textRegex` says: it has a mark of its own, and the cattool search finds it there.
  */
 const plainTextOf = (pieces) =>
   untype(
@@ -153,7 +154,12 @@ const plainTextOf = (pieces) =>
         .map((piece, i) => {
           if (piece.text !== undefined)
             return piece.text.replace(/\r\n|\r/g, '\n')
-          if (piece.tag) return piece.tag.data.placeholder
+          if (piece.tag) {
+            const {name, encodedText, placeholder} = piece.tag.data
+            return name === 'space' && encodedText !== ' '
+              ? encodedText
+              : placeholder
+          }
           return isCarriageReturn(piece) && isLineFeed(pieces[i + 1])
             ? ''
             : '\n'

@@ -1,4 +1,5 @@
 import {createSegmentEditor} from './createSegmentEditor'
+import {SEARCH_LAYER, setLayer} from './layers'
 import {
   LINE_BREAK,
   SPECIAL_CHARS,
@@ -105,11 +106,11 @@ describe('invisible characters (display only)', () => {
   })
 
   test.each([
-    ['\u200e', 'special-char-lrm', '\u2192', 'Left-to-right mark (U+200E)'],
-    ['\u200f', 'special-char-rlm', '\u2190', 'Right-to-left mark (U+200F)'],
-    ['\u061c', 'special-char-alm', '\u21e0', 'Arabic letter mark (U+061C)'],
+    ['\u200e', 'special-char-lrm', '\u21b1', 'Left-to-right mark (U+200E)'],
+    ['\u200f', 'special-char-rlm', '\u21b0', 'Right-to-left mark (U+200F)'],
+    ['\u061c', 'special-char-alm', '\u21b0', 'Arabic letter mark (U+061C)'],
   ])(
-    'the bidi mark %j is a bar with the arrow of its direction, holds the character, and is no CodeMirror bullet',
+    'the bidi mark %j is the hook arrow of its direction, holds the character, and is no CodeMirror bullet',
     (ch, className, arrow, title) => {
       const editor = mount(`abc${ch}(1)`)
       const marks = editor.view.contentDOM.querySelectorAll('.cm-specialChar')
@@ -285,5 +286,80 @@ describe('spaces (the show whitespace option, display only)', () => {
       editor.view.contentDOM.querySelectorAll('.special-char-nbsp'),
     ).toHaveLength(1)
     expect(editor.getValue()).toBe('a##$_A0$##b')
+  })
+})
+
+describe('special characters inside a search hit', () => {
+  const search = (editor, ranges) =>
+    editor.view.dispatch({
+      effects: setLayer.of({
+        name: SEARCH_LAYER,
+        ranges: ranges.map(([from, to, className = 'searchMarker']) => ({
+          from,
+          to,
+          className,
+          tagName: 'mark',
+        })),
+      }),
+    })
+  const hits = (editor) =>
+    [
+      ...editor.view.contentDOM.querySelectorAll(
+        `[data-layer=${SEARCH_LAYER}]`,
+      ),
+    ].map((hit) => [hit.className, hit.textContent])
+
+  test.each([
+    ['narrow no-break space', '\u202f', 'special-char-narrow-nbsp'],
+    ['zero-width space', '\u200b', 'special-char-zwsp'],
+    ['right-to-left mark', '\u200f', 'special-char-rlm'],
+    ['tab', '##$_09$##', 'special-char-mark-tab'],
+  ])('a %s in a hit keeps its mark, inside the hit', (_, ch, className) => {
+    const editor = mount(`a${ch}b`)
+    search(editor, [[1, 2, 'searchMarker currSearchItem']])
+    const hit = editor.view.contentDOM.querySelector(
+      `[data-layer=${SEARCH_LAYER}]`,
+    )
+    expect(hit.tagName).toBe('MARK')
+    expect(hit).toHaveClass('searchMarker', 'currSearchItem')
+    expect(hit.querySelector('.cm-specialChar')).toHaveClass(className)
+    // the hit is drawn, the text is not changed
+    expect(editor.getValue()).toBe(`a${ch}b`)
+  })
+
+  test('a hit over text and a special character marks both, each in its own hit element', () => {
+    const editor = mount('a\u202fb xy')
+    search(editor, [
+      [0, 3],
+      [4, 6],
+    ])
+    expect(hits(editor)).toEqual([
+      ['searchMarker', 'a'],
+      ['searchMarker', '\u202f'],
+      ['searchMarker', 'b'],
+      ['searchMarker', 'xy'],
+    ])
+  })
+
+  test('with no search, a special character is its plain mark', () => {
+    const editor = mount('a\u202fb')
+    search(editor, [[1, 2]])
+    search(editor, [])
+    expect(hits(editor)).toEqual([])
+    expect(
+      editor.view.contentDOM.querySelector('.special-char-narrow-nbsp'),
+    ).toBeInTheDocument()
+  })
+
+  test('a space is drawn in its hit only while spaces are shown', () => {
+    const editor = mount('a b')
+    search(editor, [[1, 2]])
+    expect(
+      editor.view.contentDOM.querySelector(`mark .special-char-space`),
+    ).not.toBeInTheDocument()
+    editor.setShowWhitespace(true)
+    expect(
+      editor.view.contentDOM.querySelector(`mark .special-char-space`),
+    ).toBeInTheDocument()
   })
 })

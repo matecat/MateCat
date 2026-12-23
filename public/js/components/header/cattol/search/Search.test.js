@@ -1,5 +1,12 @@
 import React from 'react'
-import {render, screen, act, fireEvent, waitFor} from '@testing-library/react'
+import {
+  render,
+  screen,
+  act,
+  fireEvent,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 import Search from './Search'
@@ -240,6 +247,32 @@ test('clicking find submits a normal search and stores the results in the segmen
   await act(async () => {
     await Promise.resolve()
     await Promise.resolve()
+  })
+})
+
+test('the results summary draws the special characters of the term', () => {
+  searchTermIntoSegments.mockResolvedValue({segments: [1], total: 1})
+  render(<Search {...baseProps()} />)
+
+  fireEvent.change(screen.getByPlaceholderText('Find in target'), {
+    target: {value: 'casa\u202fmia'},
+  })
+  fireEvent.click(screen.getByText('FIND'))
+  emitStoreSearchResult({
+    total: 1,
+    searchResults: [{id: 1}],
+    occurrencesList: [1],
+    searchResultsDictionary: {1: {id: 1}},
+    featuredSearchResult: 0,
+  })
+
+  const summary = screen.getByText((_, el) => el.classList.contains('query'))
+  expect(
+    within(summary).getByLabelText('Narrow non-breaking space (U+202F)'),
+  ).toBeInTheDocument()
+  // the term as typed, its narrow space kept (CSS spaces it from "in target")
+  expect(summary).toHaveTextContent(/^casa\u202fmia\s*in target/u, {
+    normalizeWhitespace: false,
   })
 })
 

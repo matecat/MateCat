@@ -149,7 +149,7 @@
     "a°b\tc": {
       "store": {
         "decodedSegment": "a°b\tc",
-        "plainText": "a°b·c",
+        "plainText": "a°b\tc",
         "tagRange": [],
         "lxqText": "a°b< >c"
       },
@@ -2268,7 +2268,7 @@
     "test tag ph con  &lt; &gt; \n &amp;lt; ⇥ &amp;gt; ° \r <p> <strong> </strong>pippoL&apos; placeholder &nbsp; °elle-même": {
       "store": {
         "decodedSegment": "test tag ph con  &lt; &gt; ##$_0A$## &amp;lt; ⇥ &amp;gt; ° \r &lt;p&gt; &lt;strong&gt; &lt;/strong&gt;pippoL&amp;apos; placeholder &amp;nbsp; °elle-même",
-        "plainText": "test·tag·ph·con··< >·\n·&lt;·⇥·&gt;·°···<p>·<strong>·</strong>pippoL&apos;·placeholder·&nbsp;·°elle-même",
+        "plainText": "test·tag·ph·con··< >·\n·&lt;·⇥·&gt;·°·\r·<p>·<strong>·</strong>pippoL&apos;·placeholder·&nbsp;·°elle-même",
         "tagRange": [],
         "lxqText": "test< >tag< >ph< >con< >< ><< >>< >\n< >&lt;< >⇥< >&gt;< >°< >< >< ><p>< ><strong>< ></strong>pippoL&apos;< >placeholder< >&nbsp;< >°elle-même"
       },
@@ -2395,7 +2395,7 @@
     "a\nb\rc\td e": {
       "store": {
         "decodedSegment": "a##$_0A$##b\rc\td e",
-        "plainText": "a\nb·c·d·e",
+        "plainText": "a\nb\rc\td e",
         "tagRange": [],
         "lxqText": "a\nb< >c< >d< >e"
       },
@@ -2404,7 +2404,7 @@
     "a\\u000Ab\\u000Dc\\u0009d e": {
       "store": {
         "decodedSegment": "a\\u000Ab\\u000Dc\\u0009d e",
-        "plainText": "a\\u000Ab\\u000Dc\\u0009d·e",
+        "plainText": "a\\u000Ab\\u000Dc\\u0009d e",
         "tagRange": [],
         "lxqText": "a\\u000Ab\\u000Dc\\u0009d< >e"
       },
@@ -2481,7 +2481,7 @@
     "Em space, line separator, 全角　空白, soft­hyphen, para graph": {
       "store": {
         "decodedSegment": "Em space, line separator, 全角　空白, soft­hyphen, para graph",
-        "plainText": "Em·space,·line·separator,·全角·空白,·soft­hyphen,·para·graph",
+        "plainText": "Em space,·line separator,·全角　空白,·soft­hyphen,·para graph",
         "tagRange": [],
         "lxqText": "Em< >space,< >line< >separator,< >全角< >空白,< >soft­hyphen,< >para< >graph"
       },
@@ -2490,7 +2490,7 @@
     "zero​width em space <x id=\"1\"/>ideo　graphic LS  shy­ wj⁠ bom﻿ nnbsp  thin  hair  zwnj‌ zwj‍ en  fig  math ": {
       "store": {
         "decodedSegment": "zerowidth em space <x id=\"1\"/>ideo　graphic LS  shy­ wj⁠ bom﻿ nnbsp  thin  hair  zwnj‌ zwj‍ en  fig  math ",
-        "plainText": "zerowidth·em·space·1ideo·graphic·LS··shy­·wj⁠·bom··nnbsp··thin··hair··zwnj‌·zwj‍·en··fig··math·",
+        "plainText": "zerowidth·em space·1ideo　graphic·LS ·shy­·wj⁠·bom﻿·nnbsp ·thin ·hair ·zwnj‌·zwj‍·en ·fig ·math ",
         "tagRange": [
           {
             "offset": 20,
@@ -3040,7 +3040,7 @@
     "Real\nnewline and\r\nCRLF and\rCR": {
       "store": {
         "decodedSegment": "Real##$_0A$##newline and\r##$_0A$##CRLF and\rCR",
-        "plainText": "Real\nnewline·and·\nCRLF·and·CR",
+        "plainText": "Real\nnewline·and\r\nCRLF·and\rCR",
         "tagRange": [],
         "lxqText": "Real\nnewline< >and< >\nCRLF< >and< >CR"
       },
@@ -3920,7 +3920,7 @@
       "counter": [5, 5],
       "none": {
         "update": {
-          "plainText": "a°b·c",
+          "plainText": "a°b\tc",
           "tagMap": [
             {
               "offset": 3,
@@ -3940,7 +3940,7 @@
       },
       "empty": {
         "update": {
-          "plainText": "a°b·c",
+          "plainText": "a°b\tc",
           "tagMap": [
             {
               "offset": 3,
@@ -3960,7 +3960,7 @@
       },
       "own": {
         "update": {
-          "plainText": "a°b·c",
+          "plainText": "a°b\tc",
           "tagMap": [
             {
               "offset": 3,
@@ -3981,7 +3981,7 @@
       "neighbours": {
         "<g id=\"1\"></g>": {
           "update": {
-            "plainText": "a°b·c",
+            "plainText": "a°b\tc",
             "tagMap": [
               {
                 "offset": 3,
@@ -18851,7 +18851,7 @@
       "counter": [105, 105],
       "none": {
         "update": {
-          "plainText": "test·tag·ph·con··< >·\n·&lt;·⇥·&gt;·°···<p>·<strong>·</strong>pippoL&apos;·placeholder·&nbsp;·°elle-même",
+          "plainText": "test·tag·ph·con··< >·\n·&lt;·⇥·&gt;·°·\r·<p>·<strong>·</strong>pippoL&apos;·placeholder·&nbsp;·°elle-même",
           "tagMap": [
             {
               "offset": 4,
@@ -19041,7 +19041,7 @@
       },
       "empty": {
         "update": {
-          "plainText": "test·tag·ph·con··< >·\n·&lt;·⇥·&gt;·°···<p>·<strong>·</strong>pippoL&apos;·placeholder·&nbsp;·°elle-même",
+          "plainText": "test·tag·ph·con··< >·\n·&lt;·⇥·&gt;·°·\r·<p>·<strong>·</strong>pippoL&apos;·placeholder·&nbsp;·°elle-même",
           "tagMap": [
             {
               "offset": 4,
@@ -19231,7 +19231,7 @@
       },
       "own": {
         "update": {
-          "plainText": "test·tag·ph·con··< >·\n·&lt;·⇥·&gt;·°···<p>·<strong>·</strong>pippoL&apos;·placeholder·&nbsp;·°elle-même",
+          "plainText": "test·tag·ph·con··< >·\n·&lt;·⇥·&gt;·°·\r·<p>·<strong>·</strong>pippoL&apos;·placeholder·&nbsp;·°elle-même",
           "tagMap": [
             {
               "offset": 4,
@@ -19422,7 +19422,7 @@
       "neighbours": {
         "test tag ph con &lt; &gt; &amp;lt;  &amp;gt; <p> <strong> </strong>pippoL&apos; placeholder &nbsp; elle-même": {
           "update": {
-            "plainText": "test·tag·ph·con··< >·\n·&lt;·⇥·&gt;·°···<p>·<strong>·</strong>pippoL&apos;·placeholder·&nbsp;·°elle-même",
+            "plainText": "test·tag·ph·con··< >·\n·&lt;·⇥·&gt;·°·\r·<p>·<strong>·</strong>pippoL&apos;·placeholder·&nbsp;·°elle-même",
             "tagMap": [
               {
                 "offset": 4,
@@ -21075,7 +21075,7 @@
       "counter": [9, 9],
       "none": {
         "update": {
-          "plainText": "a\nb·c·d·e",
+          "plainText": "a\nb\rc\td e",
           "tagMap": [
             {
               "offset": 3,
@@ -21115,7 +21115,7 @@
       },
       "empty": {
         "update": {
-          "plainText": "a\nb·c·d·e",
+          "plainText": "a\nb\rc\td e",
           "tagMap": [
             {
               "offset": 3,
@@ -21155,7 +21155,7 @@
       },
       "own": {
         "update": {
-          "plainText": "a\nb·c·d·e",
+          "plainText": "a\nb\rc\td e",
           "tagMap": [
             {
               "offset": 3,
@@ -21196,7 +21196,7 @@
       "neighbours": {
         "a\\u000Ab\\u000Dc\\u0009d e": {
           "update": {
-            "plainText": "a\nb·c·d·e",
+            "plainText": "a\nb\rc\td e",
             "tagMap": [
               {
                 "offset": 3,
@@ -21240,7 +21240,7 @@
       "counter": [24, 24],
       "none": {
         "update": {
-          "plainText": "a\\u000Ab\\u000Dc\\u0009d·e",
+          "plainText": "a\\u000Ab\\u000Dc\\u0009d e",
           "tagMap": [
             {
               "offset": 22,
@@ -21260,7 +21260,7 @@
       },
       "empty": {
         "update": {
-          "plainText": "a\\u000Ab\\u000Dc\\u0009d·e",
+          "plainText": "a\\u000Ab\\u000Dc\\u0009d e",
           "tagMap": [
             {
               "offset": 22,
@@ -21280,7 +21280,7 @@
       },
       "own": {
         "update": {
-          "plainText": "a\\u000Ab\\u000Dc\\u0009d·e",
+          "plainText": "a\\u000Ab\\u000Dc\\u0009d e",
           "tagMap": [
             {
               "offset": 22,
@@ -21301,7 +21301,7 @@
       "neighbours": {
         "They started booking stays through Airbnb.&amp;nbsp;&amp;nbsp;<ph id=\"mtc_1\" ctype=\"x-html\" equiv-text=\"base64:Jmx0O2JyIC8mZ3Q7\"/><ph id=\"mtc_2\" ctype=\"x-html\" equiv-text=\"base64:Jmx0O2JyIC8mZ3Q7\"/>At first, Maria paid for these out of her own pocket, and it was putting a strain on her already limited finances—until Aladina Fundación connected her with Airbnb.org.": {
           "update": {
-            "plainText": "a\\u000Ab\\u000Dc\\u0009d·e",
+            "plainText": "a\\u000Ab\\u000Dc\\u0009d e",
             "tagMap": [
               {
                 "offset": 22,
@@ -24130,7 +24130,7 @@
       "counter": [60, 64],
       "none": {
         "update": {
-          "plainText": "Em·space,·line·separator,·全角·空白,·soft­hyphen,·para·graph",
+          "plainText": "Em space,·line separator,·全角　空白,·soft­hyphen,·para graph",
           "tagMap": [
             {
               "offset": 2,
@@ -24220,7 +24220,7 @@
       },
       "empty": {
         "update": {
-          "plainText": "Em·space,·line·separator,·全角·空白,·soft­hyphen,·para·graph",
+          "plainText": "Em space,·line separator,·全角　空白,·soft­hyphen,·para graph",
           "tagMap": [
             {
               "offset": 2,
@@ -24310,7 +24310,7 @@
       },
       "own": {
         "update": {
-          "plainText": "Em·space,·line·separator,·全角·空白,·soft­hyphen,·para·graph",
+          "plainText": "Em space,·line separator,·全角　空白,·soft­hyphen,·para graph",
           "tagMap": [
             {
               "offset": 2,
@@ -24401,7 +24401,7 @@
       "neighbours": {
         "zero​width em space <x id=\"1\"/>ideo　graphic LS  shy­ wj⁠ bom﻿ nnbsp  thin  hair  zwnj‌ zwj‍ en  fig  math ": {
           "update": {
-            "plainText": "Em·space,·line·separator,·全角·空白,·soft­hyphen,·para·graph",
+            "plainText": "Em space,·line separator,·全角　空白,·soft­hyphen,·para graph",
             "tagMap": [
               {
                 "offset": 2,
@@ -24506,7 +24506,7 @@
       "counter": [97, 106],
       "none": {
         "update": {
-          "plainText": "zerowidth·em·space·1ideo·graphic·LS··shy­·wj⁠·bom··nnbsp··thin··hair··zwnj‌·zwj‍·en··fig··math·",
+          "plainText": "zerowidth·em space·1ideo　graphic·LS ·shy­·wj⁠·bom﻿·nnbsp ·thin ·hair ·zwnj‌·zwj‍·en ·fig ·math ",
           "tagMap": [
             {
               "offset": 10,
@@ -24782,7 +24782,7 @@
       },
       "empty": {
         "update": {
-          "plainText": "zerowidth·em·space·1ideo·graphic·LS··shy­·wj⁠·bom··nnbsp··thin··hair··zwnj‌·zwj‍·en··fig··math·",
+          "plainText": "zerowidth·em space·1ideo　graphic·LS ·shy­·wj⁠·bom﻿·nnbsp ·thin ·hair ·zwnj‌·zwj‍·en ·fig ·math ",
           "tagMap": [
             {
               "offset": 10,
@@ -25058,7 +25058,7 @@
       },
       "own": {
         "update": {
-          "plainText": "zerowidth·em·space·1ideo·graphic·LS··shy­·wj⁠·bom··nnbsp··thin··hair··zwnj‌·zwj‍·en··fig··math·",
+          "plainText": "zerowidth·em space·1ideo　graphic·LS ·shy­·wj⁠·bom﻿·nnbsp ·thin ·hair ·zwnj‌·zwj‍·en ·fig ·math ",
           "tagMap": [
             {
               "offset": 10,
@@ -25335,7 +25335,7 @@
       "neighbours": {
         "": {
           "update": {
-            "plainText": "zerowidth·em·space·1ideo·graphic·LS··shy­·wj⁠·bom··nnbsp··thin··hair··zwnj‌·zwj‍·en··fig··math·",
+            "plainText": "zerowidth·em space·1ideo　graphic·LS ·shy­·wj⁠·bom﻿·nnbsp ·thin ·hair ·zwnj‌·zwj‍·en ·fig ·math ",
             "tagMap": [
               {
                 "offset": 10,
@@ -29142,7 +29142,7 @@
       "counter": [29, 29],
       "none": {
         "update": {
-          "plainText": "Real\nnewline·and·\nCRLF·and·CR",
+          "plainText": "Real\nnewline·and\r\nCRLF·and\rCR",
           "tagMap": [
             {
               "offset": 12,
@@ -29192,7 +29192,7 @@
       },
       "empty": {
         "update": {
-          "plainText": "Real\nnewline·and·\nCRLF·and·CR",
+          "plainText": "Real\nnewline·and\r\nCRLF·and\rCR",
           "tagMap": [
             {
               "offset": 12,
@@ -29242,7 +29242,7 @@
       },
       "own": {
         "update": {
-          "plainText": "Real\nnewline·and·\nCRLF·and·CR",
+          "plainText": "Real\nnewline·and\r\nCRLF·and\rCR",
           "tagMap": [
             {
               "offset": 12,
@@ -29293,7 +29293,7 @@
       "neighbours": {
         "​": {
           "update": {
-            "plainText": "Real\nnewline·and·\nCRLF·and·CR",
+            "plainText": "Real\nnewline·and\r\nCRLF·and\rCR",
             "tagMap": [
               {
                 "offset": 12,

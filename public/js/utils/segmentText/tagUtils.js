@@ -15,14 +15,11 @@ const replaceTempTags = (text) => {
       r += chars.charAt(Math.floor(Math.random() * chars.length))
     return r
   }
-  text = text.replace(
-    /<(\/)*(g|x|bx|ex|bpt|ept|ph|it|mrk).*?>/gi,
-    (match) => {
-      const id = makeid(5)
-      tags.push({id, match})
-      return '#_' + id + '_#'
-    },
-  )
+  text = text.replace(/<(\/)*(g|x|bx|ex|bpt|ept|ph|it|mrk).*?>/gi, (match) => {
+    const id = makeid(5)
+    tags.push({id, match})
+    return '#_' + id + '_#'
+  })
   return {tags, text}
 }
 const restoreTempTags = (tags, text) => {
@@ -154,7 +151,7 @@ export const transformTagsToText = (text) => {
   if (!text) return text
   try {
     for (let key in tagSignatures) {
-      const {placeholderRegex, decodeNeeded, placeholder, regex} =
+      const {placeholderRegex, decodeNeeded, placeholder, regex, textRegex} =
         tagSignatures[key]
       if (placeholderRegex) {
         let globalRegex = new RegExp(
@@ -165,7 +162,7 @@ export const transformTagsToText = (text) => {
           return decodeNeeded ? decodeHtmlEntities(Base64.decode(text)) : match
         })
       } else if (regex) {
-        let globalRegex = new RegExp(regex)
+        let globalRegex = new RegExp(textRegex ?? regex)
         text = text.replace(globalRegex, (match) => {
           return placeholder ? placeholder : match
         })
@@ -211,7 +208,10 @@ export const excludeSomeTagsTransformToText = (text, excludeTags = []) => {
       }
     }
   } catch (e) {
-    console.error('Error parsing tag in excludeSomeTagsTransformToText function', e)
+    console.error(
+      'Error parsing tag in excludeSomeTagsTransformToText function',
+      e,
+    )
   }
   return text
 }
@@ -486,7 +486,6 @@ export const encodeHtmlEntities = (text) => {
   return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
   // .replace(/'/g, '&apos;')
 }
-
 
 export const removeTagsFromText = (segmentString) => {
   const regExp = getXliffRegExpression()
