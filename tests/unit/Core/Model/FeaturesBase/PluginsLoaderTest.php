@@ -18,6 +18,7 @@ class PluginsLoaderTest extends AbstractTest
 {
     private string $originalIncludePath;
     private string $originalAppConfigRoot;
+    private ?PluginsLoader $originalInstance;
 
     /** @var array<int, string> */
     private array $tempDirs = [];
@@ -28,11 +29,17 @@ class PluginsLoaderTest extends AbstractTest
 
         $this->originalIncludePath = get_include_path();
         $this->originalAppConfigRoot = AppConfig::$ROOT;
+        // The tests replace the singleton: later tests (RouteCacheTest) need the one the bootstrap loaded
+        $instance = new \ReflectionProperty(PluginsLoader::class, '_INSTANCE');
+        $this->originalInstance = $instance->isInitialized() ? $instance->getValue() : null;
     }
 
     protected function tearDown(): void
     {
         AppConfig::$ROOT = $this->originalAppConfigRoot;
+        if ($this->originalInstance !== null) {
+            (new \ReflectionProperty(PluginsLoader::class, '_INSTANCE'))->setValue(null, $this->originalInstance);
+        }
 
         set_include_path($this->originalIncludePath);
 
@@ -235,29 +242,42 @@ class PluginsLoaderTest extends AbstractTest
     }
 
     #[Test]
-    public function loadRoutesRegistersPluginPrefixWhenRequestContainsAValidFeatureCode(): void
+    public function loadRoutesRegistersEveryPluginWhateverTheRequestUri(): void
     {
         $this->resetSingletonWithFreshInstance();
 
-        $_SERVER['REQUEST_URI'] = '/plugins/project_completion/anything';
+        // A URI outside /plugins: the route cache needs the plugin routes on every request
+        $_SERVER['REQUEST_URI'] = '/api/v2/ping';
 
-        $router = $this->createMock(\Matecat\Jagua\Router::class);
-        $router->expects(self::once())
-            ->method('with')
-            ->with('/plugins/project_completion', self::isCallable());
+        $prefixes = [];
+        $router = $this->createStub(\Matecat\Jagua\Router::class);
+        $router->method('with')->willReturnCallback(function (string $namespace, callable $routes) use (&$prefixes): void {
+            $prefixes[] = $namespace;
+        });
 
         PluginsLoader::loadRoutes($router);
+
+        self::assertSame(
+            [
+                '/plugins/' . FeatureCodes::PROJECT_COMPLETION,
+                '/plugins/' . FeatureCodes::TRANSLATION_VERSIONS,
+                '/plugins/' . FeatureCodes::SECOND_PASS_REVIEW,
+            ],
+            $prefixes
+        );
     }
 
     #[Test]
-    public function loadRoutesSkipsRouteRegistrationWhenRequestContainsAnInvalidFeatureCode(): void
+    public function loadRoutesRegistersARepeatedCodeOnce(): void
     {
         $this->resetSingletonWithFreshInstance();
-
-        $_SERVER['REQUEST_URI'] = '/plugins/not_valid/anything';
+        $reflection = new \ReflectionClass(PluginsLoader::class);
+        $instance = $reflection->getProperty('_INSTANCE')->getValue();
+        $codes = $reflection->getProperty('VALID_CODES');
+        $codes->setValue($instance, [FeatureCodes::PROJECT_COMPLETION, FeatureCodes::PROJECT_COMPLETION]);
 
         $router = $this->createMock(\Matecat\Jagua\Router::class);
-        $router->expects(self::never())->method('with');
+        $router->expects(self::once())->method('with')->with('/plugins/' . FeatureCodes::PROJECT_COMPLETION, self::isCallable());
 
         PluginsLoader::loadRoutes($router);
     }

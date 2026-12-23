@@ -3,11 +3,11 @@
 namespace Model\FeaturesBase;
 
 use DirectoryIterator;
-use Matecat\Jagua\Request;
 use Matecat\Jagua\Router;
 use Plugins\Features\BaseFeature;
 use Plugins\Features\UnknownFeature;
 use RuntimeException;
+use Throwable;
 use Utils\Logger\LoggerFactory;
 use Utils\Registry\AppConfig;
 use Utils\Tools\Utils;
@@ -174,38 +174,25 @@ class PluginsLoader
     }
 
     /**
-     * Give your plugins the possibility to install routes
+     * Registers the routes of every plugin, each under /plugins/<code>.
+     *
+     * Every request registers all of them, whatever its URI: the route cache needs the same routes on every
+     * request (see router.php). A plugin with no routes registers nothing.
+     *
+     * Example: the aligner registers GET /plugins/aligner/index; second_pass_review registers
+     * POST /plugins/second_pass_review/project/[:id_project]/[:password]/reviews.
      *
      * @param Router $router
      * @throws RuntimeException
+     * @throws Throwable
      */
     public static function loadRoutes(Router $router): void
     {
-        $path = explode('/', Request::createFromGlobals()->uri());
-
-        $instance = static::getInstance();
-
-        if (in_array($path[2] ?? null, $instance->VALID_CODES)) {
-            /**
-             * Try to load external plugins classes and fallback to internal plugin code in case of failure
-             *
-             * If external plugin class is not defined ( no manifest or no plugin installed )
-             * Try to load Matecat core plugins, so they can install it's own routes
-             *
-             * @deprecated because all Matecat internal route should not have a "plugins" namespace in the route, but they should have it's own controllers defined
-             *             Ex: http://xxxx/plugins/second_pass_review/quality_report/xxx/xxxxxxx
-             *             should be something like
-             *             http://xxxx/second_pass_review/quality_report/xxx/xxxxxxx
-             */
-            $cls = static::getPluginClass($path[2]);
-            if ($cls) {
-                $router->with("/plugins/" . $path[2], function () use ($cls, $router) {
-                    /**
-                     * @var $cls BaseFeature
-                     */
-                    $cls::loadRoutes($router);
-                });
-            }
+        foreach (array_unique(static::getInstance()->VALID_CODES) as $code) {
+            $cls = static::getPluginClass($code);
+            $router->with('/plugins/' . $code, function () use ($cls, $router) {
+                $cls::loadRoutes($router);
+            });
         }
     }
 
