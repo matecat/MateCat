@@ -10,9 +10,11 @@ use Matecat\TestHelpers\AbstractTest;
 use Model\DataAccess\Database;
 use Model\Projects\ProjectStruct;
 use Model\Teams\TeamStruct;
+use Model\Teams\MembershipDao;
 use Model\Users\UserStruct;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionClass;
+use Utils\Redis\RedisHandler;
 
 /**
  * Minimal controller exposing the seams ProjectAccessValidator touches:
@@ -129,6 +131,25 @@ class ProjectAccessValidatorTest extends AbstractTest
 
         $this->assertInstanceOf(TeamStruct::class, $this->controller->capturedTeam);
         $this->assertSame(self::TEAM_ID, $this->controller->capturedTeam->id);
+    }
+
+    /**
+     * The team membership read is cached for ten minutes by default: a removed member keeps access to
+     * the project until the cache expires, so the duration is part of what the validator decides.
+     */
+    #[Test]
+    public function the_membership_read_is_cached_for_ten_minutes_by_default(): void
+    {
+        $redis  = (new RedisHandler())->getConnection();
+        $keyMap = MembershipDao::class . '::findTeamByIdAndUser-' . self::UID . ':' . self::TEAM_ID;
+        $redis->del([$keyMap]);
+
+        (new ProjectAccessValidator($this->controller, $this->makeProjectStruct(self::TEAM_ID), $this->controller->getUser()))->validate();
+
+        $ttl = $redis->ttl($keyMap);
+        $redis->del([$keyMap]);
+        $this->assertGreaterThan(590, $ttl);
+        $this->assertLessThanOrEqual(600, $ttl);
     }
 
     // ─── happy path: controller without setTeam — branch skipped silently ───

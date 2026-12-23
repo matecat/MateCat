@@ -88,6 +88,35 @@ class AbstractDownloadControllerTest extends AbstractTest
         };
     }
 
+    /**
+     * Subclasses replace createFileStream() to see what a download sends, so it must stay open to them:
+     * a subclass can call it, and the stream it returns writes to the controller's own response.
+     */
+    #[Test]
+    public function createFileStreamIsOpenToSubclassesAndWritesToTheControllerResponse(): void
+    {
+        $response   = new Response();
+        $app        = new App();
+        $app->register('getDatabase', static fn() => obtainTestDatabase());
+        $controller = new class (Request::createFromGlobals(), $response, null, $app) extends AbstractDownloadController {
+            protected bool $useSession = false;
+
+            protected function identifyUser(?bool $useSession = true): void
+            {
+                $this->userIsLogged = false;
+            }
+
+            public function fileStreamFromParent(): JaguaResponseFileStream
+            {
+                return parent::createFileStream();
+            }
+        };
+
+        $stream = $controller->fileStreamFromParent();
+
+        $this->assertSame($response, (new ReflectionProperty(JaguaResponseFileStream::class, 'response'))->getValue($stream));
+    }
+
     #[Test]
     public function setMimeTypeSetsXliffForXlfExtension(): void
     {
