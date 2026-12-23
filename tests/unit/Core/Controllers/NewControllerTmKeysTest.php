@@ -5,8 +5,8 @@ namespace Matecat\Core\Controllers;
 use Controller\API\V1\NewController;
 use Exception;
 use InvalidArgumentException;
-use Klein\DataCollection\DataCollection;
-use Klein\Request;
+use Matecat\Jagua\DataCollection\ReadOnlyDataCollection;
+use Matecat\Jagua\Request;
 use Matecat\TestHelpers\AbstractTest;
 use Model\Users\UserStruct;
 use PHPUnit\Framework\Attributes\Test;
@@ -40,8 +40,7 @@ class NewControllerTmKeysTest extends AbstractTest
         $userProp->setValue($this->controller, $user);
 
         // Set request mock with empty files
-        $filesBag = $this->createStub(DataCollection::class);
-        $filesBag->method('all')->willReturn([]);
+        $filesBag = new ReadOnlyDataCollection([]);
         $requestMock = $this->createStub(Request::class);
         $requestMock->method('files')->willReturn($filesBag);
 

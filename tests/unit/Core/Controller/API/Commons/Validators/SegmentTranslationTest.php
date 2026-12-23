@@ -2,9 +2,9 @@
 
 namespace Matecat\Core\Controller\API\Commons\Validators;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Validators\SegmentTranslation;
-use Klein\Request;
+use Matecat\Jagua\Request;
 use Matecat\TestHelpers\AbstractTest;
 use Model\DataAccess\Database;
 use Model\Exceptions\NotFoundException;
@@ -14,13 +14,13 @@ use ReflectionClass;
 
 /**
  * Minimal controller stub exposing only the seams SegmentTranslation validator touches:
- * getRequest() (inherited from KleinController, reads $this->request).
+ * getRequest() (inherited from JaguaController, reads $this->request).
  */
-class SegmentTranslationTestController extends KleinController
+class SegmentTranslationTestController extends JaguaController
 {
     public function __construct()
     {
-        // intentionally empty — skip the real Klein bootstrap
+        // intentionally empty — skip the real Jagua bootstrap
     }
 }
 
@@ -47,7 +47,7 @@ class SegmentTranslationTest extends AbstractTest
         $this->seedTestData();
 
         $this->controller = new SegmentTranslationTestController();
-        $this->ctrlRef    = new ReflectionClass(KleinController::class);
+        $this->ctrlRef    = new ReflectionClass(JaguaController::class);
         $this->setCtrlProp('database', obtainTestDatabase());
     }
 

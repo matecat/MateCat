@@ -2,7 +2,7 @@
 
 namespace Controller\API\App;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Validators\LoginValidator;
 use Exception;
 use InvalidArgumentException;
@@ -17,7 +17,7 @@ use TypeError;
 use Utils\Constants\TranslationStatus;
 use Utils\Tools\CatUtils;
 
-class SplitSegmentController extends KleinController
+class SplitSegmentController extends JaguaController
 {
 
     protected function registerValidators(): void

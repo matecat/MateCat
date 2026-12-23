@@ -4,8 +4,8 @@ namespace Matecat\Core\Controllers;
 
 use Controller\API\App\CreateRandUserController;
 use Controller\API\Commons\Validators\LoginValidator;
-use Klein\Request;
-use Klein\Response;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
 use Matecat\TestHelpers\AbstractTest;
 use PHPUnit\Framework\MockObject\Exception as MockObjectException;
 use ReflectionClass;

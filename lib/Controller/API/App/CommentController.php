@@ -2,7 +2,7 @@
 
 namespace Controller\API\App;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Validators\ChunkPasswordValidator;
 use Controller\API\Commons\Validators\LoginValidator;
 use Controller\Traits\ChunkNotFoundHandlerTrait;
@@ -23,6 +23,7 @@ use PDOException;
 use Plugins\Features\ReviewExtended\ReviewUtils;
 use ReflectionException;
 use RuntimeException;
+use Stomp\Exception\ConnectionException;
 use Stomp\Transport\Message;
 use Throwable;
 use TypeError;
@@ -35,7 +36,7 @@ use Utils\Registry\AppConfig;
 use Utils\Url\JobUrlBuilder;
 use Utils\Validation\UserSuppliedName;
 
-class CommentController extends KleinController
+class CommentController extends JaguaController
 {
     /** `comments`.`full_name` is a varchar(100). */
     private const int COMMENTER_NAME_MAX_LENGTH = 100;
@@ -472,7 +473,7 @@ class CommentController extends KleinController
      * @throws ReflectionException
      * @throws DomainException
      * @throws Exception
-     * @throws \Stomp\Exception\ConnectionException
+     * @throws ConnectionException
      */
     private function enqueueComment(CommentStruct $comment, int $id_project, string $id_job, string $id_client): void
     {
@@ -536,7 +537,7 @@ class CommentController extends KleinController
      * @throws ReflectionException
      * @throws DomainException
      * @throws Exception
-     * @throws \Stomp\Exception\ConnectionException
+     * @throws ConnectionException
      */
     private function enqueueDeleteCommentMessage(
         string $id_job,
@@ -570,7 +571,7 @@ class CommentController extends KleinController
      * stubbed transport, avoiding a real broker connection in unit tests.
      *
      * @return AMQHandler
-     * @throws \Stomp\Exception\ConnectionException
+     * @throws ConnectionException
      */
     protected function getQueueHandler(): AMQHandler
     {
@@ -578,6 +579,11 @@ class CommentController extends KleinController
     }
 
     /**
+     * E-mails the users of the thread and the mentioned users about the comment, with a link to the segment.
+     *
+     * The comment is already saved, so a missing link only skips the e-mails and logs it: the request still
+     * succeeds. Example: a comment written on the second revision of a job that has no second revision URL.
+     *
      * @param CommentStruct $comment
      * @param JobStruct $job
      * @param UserStruct[] $users
@@ -594,25 +600,13 @@ class CommentController extends KleinController
             'skip_check_segment' => true
         ]);
 
-        if ($jobUrlStruct === null) {
-            $this->response->code(404);
-
-            $this->response->json([
-                "code" => -10,
-                "message" => "No valid url was found for this project."
-            ]);
-
-            return;
-        }
-
-        $url = $jobUrlStruct->getUrlByRevisionNumber($comment->revision_number);
+        $url = $jobUrlStruct?->getUrlByRevisionNumber($comment->revision_number);
 
         if (!$url) {
-            $this->response->code(404);
-
-            $this->response->json([
-                "code" => -10,
-                "message" => "No valid url was found for this project."
+            $this->logger->warning('Comment e-mail not sent: no job url', [
+                'id_job' => $job->id,
+                'id_segment' => $comment->id_segment,
+                'revision_number' => $comment->revision_number,
             ]);
 
             return;

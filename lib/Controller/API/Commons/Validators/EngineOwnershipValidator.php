@@ -2,7 +2,7 @@
 
 namespace Controller\API\Commons\Validators;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Exceptions\AuthorizationError;
 use Exception;
 use Utils\Engines\AbstractEngine;
@@ -23,11 +23,11 @@ class EngineOwnershipValidator extends Base
     private AbstractEngine $engine;
 
     /**
-     * @param KleinController $controller
+     * @param JaguaController $controller
      * @param int $engineId
      * @param class-string<T> $engineClass
      */
-    public function __construct(KleinController $controller, int $engineId, string $engineClass)
+    public function __construct(JaguaController $controller, int $engineId, string $engineClass)
     {
         parent::__construct($controller);
         $this->engineId = $engineId;

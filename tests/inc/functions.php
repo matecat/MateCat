@@ -1,6 +1,6 @@
 <?php
 
-use Klein\Klein;
+use Matecat\Jagua\Router;
 use PHPUnit\Framework\MockObject\MockObject;
 use Utils\ActiveMQ\AMQHandler;
 use Utils\ActiveMQ\WorkerClient;
@@ -92,33 +92,39 @@ function disableAmqWorkerClientHelper(): void
 }
 
 /**
- * Test version of the route() helper of router.php: it registers the route on the global $klein with
- * an empty callback, named after the [class, method] handler. The controller wrapper of router.php is
- * not loaded in tests. RouteOverlapTest reads the routes this way.
+ * Test version of the route() helper of router.php: it registers the [class, method] callback on the
+ * global $router, as router.php does, and names the route after it. Jagua does not load the class of a
+ * lazy callback until the route runs. RouteOverlapTest reads the routes this way.
+ *
+ * Jagua refuses two routes with the same name, and one handler can serve several routes: for example
+ * ProjectCreationStatusController::get answers /creation_status under two prefixes. A "#n" suffix,
+ * the registration order, keeps each name unique: "Controller\API\V2\ProjectCreationStatusController::get #42".
  *
  * @param array{0: class-string, 1: string} $callback
  */
 function route(string $path, string $method, array $callback): void
 {
-    global $klein;
-    $klein->respond($method, $path, static fn() => null)->setName(ltrim($callback[0], '\\') . '::' . $callback[1]);
+    global $router;
+    static $count = 0;
+    $count++;
+    $router->respond($method, $path, $callback, name: ltrim($callback[0], '\\') . '::' . $callback[1] . ' #' . $count);
 }
 
 /**
  * We are not inside a TestUnit, we can't simply invoke
  *
  * <code>
- *     $this->getMockBuilder(Klein::class)->getMock()
+ *     $this->getMockBuilder(Router::class)->getMock()
  * </code>
  *
  * We have to manually instantiate a MockObject Generator
  *
  * @return MockObject
  */
-function mockKleinFramework(): MockObject
+function mockJaguaFramework(): MockObject
 {
     return (new PHPUnit\Framework\MockObject\Generator\Generator())->testDouble(
-        Klein::class,
+        Router::class,
         true
     );
 }

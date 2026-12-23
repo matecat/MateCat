@@ -2,7 +2,7 @@
 
 namespace Controller\Views;
 
-use Controller\Abstracts\BaseKleinViewController;
+use Controller\Abstracts\BaseJaguaViewController;
 use Controller\Abstracts\IController;
 use Controller\API\Commons\ViewValidators\ViewLoginRedirectValidator;
 use Exception;
@@ -23,7 +23,7 @@ use Utils\Tools\Utils;
  * Quality Report Controller
  *
  */
-class QualityReportController extends BaseKleinViewController implements IController
+class QualityReportController extends BaseJaguaViewController implements IController
 {
 
     protected function registerValidators(): void

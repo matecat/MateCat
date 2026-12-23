@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Matecat\Core\Controller\Traits;
 
-use Controller\Traits\KleinResponseFileStream;
-use Klein\Response;
+use Controller\Traits\JaguaResponseFileStream;
+use Matecat\Jagua\Response;
 use Matecat\TestHelpers\AbstractTest;
 use PHPUnit\Framework\Attributes\Test;
 
-class KleinResponseFileStreamTest extends AbstractTest
+class JaguaResponseFileStreamTest extends AbstractTest
 {
     private RecordingHeadersFileStream $streamer;
 
@@ -204,7 +204,7 @@ class KleinResponseFileStreamTest extends AbstractTest
 
         ob_start();
         try {
-            (new KleinResponseFileStream(new Response()))->streamFileFromPointer($tmp, 'text/plain', 'attachment', 'test.txt');
+            (new JaguaResponseFileStream(new Response()))->streamFileFromPointer($tmp, 'text/plain', 'attachment', 'test.txt');
         } finally {
             $output = ob_get_clean();
             restore_error_handler();
@@ -244,7 +244,7 @@ class KleinResponseFileStreamTest extends AbstractTest
 /**
  * Records the headers instead of sending them, each with the replace flag of header().
  */
-class RecordingHeadersFileStream extends KleinResponseFileStream
+class RecordingHeadersFileStream extends JaguaResponseFileStream
 {
     /** @var list<array{string, bool}> */
     public array $headers = [];

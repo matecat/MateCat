@@ -2,10 +2,14 @@
 
 namespace Matecat\Core\Routes;
 
-use Klein\Klein;
-use Klein\Routes\Route;
+use Controller\Abstracts\JaguaController;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Router;
+use Matecat\Jagua\Routes\Route;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use ReflectionMethod;
 
 /**
  * Every request must match at most one route: then the route registration order decides nothing,
@@ -19,11 +23,12 @@ class RouteOverlapTest extends TestCase
 {
     /**
      * Values tried for each parameter type that lib/Routes uses (see RouteRegexCompiler::MATCH_TYPES):
-     * '7' is valid for both types, 'b' and 'x-y' only for the untyped parameter. A route with another
-     * type fails the test until its values are added here.
+     * '7' is valid for every type, 'b' for the alphanumeric and the untyped parameter, 'x-y' only for the
+     * untyped one. A route with another type fails the test until its values are added here.
      */
     private const array SAMPLES = [
         'i' => ['7'],
+        'a' => ['7', 'b'],
         '' => ['7', 'b', 'x-y'],
     ];
 
@@ -62,27 +67,96 @@ class RouteOverlapTest extends TestCase
     }
 
     /**
-     * Registers lib/Routes/*.php on a real Klein, through the test route() helper.
+     * Every route must name a controller and one of its public methods. The lazy callback factory
+     * (RouterCallbacks::buildControllerOrRunMiddleware()) refuses any other class, and a missing method fails only when a
+     * request hits the route, as a 500.
+     *
+     * Example: route('/_status', 'POST', [GlossaryController::class, 'status']) fails here, because
+     * GlossaryController has no status() method.
+     */
+    #[Test]
+    public function every_route_names_a_public_method_of_a_controller(): void
+    {
+        $routes = $this->loadRoutes();
+
+        $broken = [];
+        foreach ($routes as $route) {
+            // The test route() helper names each route "Class::method #n"
+            $this->assertNotNull($route->getName(), 'a route was registered without the route() helper');
+            [$class, $method] = explode('::', explode(' #', $route->getName())[0]);
+            $target = "{$route->method} {$route->namespace}{$route->originalPath} -> $class::$method";
+            if (!is_subclass_of($class, JaguaController::class)) {
+                $broken[] = "$target: not a " . JaguaController::class;
+            } elseif (!method_exists($class, $method) || !(new ReflectionMethod($class, $method))->isPublic()) {
+                $broken[] = "$target: no public method $method()";
+            }
+        }
+
+        $this->assertSame([], $broken, "Routes that answer 500 when a request hits them:\n" . implode("\n", $broken));
+    }
+
+    /**
+     * A GET on /user/metadata answers 405 with "Allow: PUT", as on develop: the key check route takes only a
+     * "key-secret" value, so it does not match "metadata". A plain [:user_api_key] would run the key check on it.
+     */
+    #[Test]
+    #[DataProvider('apiVersions')]
+    public function a_get_on_user_metadata_answers_405_and_a_key_secret_pair_reaches_the_key_check(string $version): void
+    {
+        $router = $this->loadRouter();
+
+        $response = $router->handle(new Request([], [], [], ['REQUEST_METHOD' => 'GET', 'REQUEST_URI' => "/api/$version/user/metadata"]));
+
+        $this->assertSame(405, $response->code());
+        $this->assertSame('PUT', $response->headers()->get('Allow'));
+
+        $keyCheck = array_values(array_filter(
+            array_values($router->routes()->all()),
+            fn(Route $route): bool => str_starts_with((string)$route->getName(), 'Controller\API\V2\KeyCheckController::getUID')
+                && $route->originalPath === "/api/$version/user/[a:user_api_key]-[a:user_api_secret]"
+        ));
+        $this->assertCount(1, $keyCheck);
+        $this->assertSame(1, preg_match($keyCheck[0]->getCompiledRegex(), "/api/$version/user/k3y-s3cret"));
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function apiVersions(): array
+    {
+        return ['v2' => ['v2'], 'v3' => ['v3']];
+    }
+
+    /**
+     * Registers lib/Routes/*.php on a real Jagua, through the test route() helper.
      *
      * @return list<Route>
      */
     private function loadRoutes(): array
     {
-        $previous = $GLOBALS['klein'] ?? null;
-        $GLOBALS['klein'] = $klein = new Klein();
+        return array_values($this->loadRouter()->routes()->all());
+    }
+
+    /**
+     * A real Jagua with lib/Routes/*.php registered through the test route() helper.
+     */
+    private function loadRouter(): Router
+    {
+        $previous = $GLOBALS['router'] ?? null;
+        $GLOBALS['router'] = $router = new Router();
 
         try {
             foreach (glob(__DIR__ . '/../../../../lib/Routes/*.php') ?: [] as $file) {
                 (static function (string $file): void {
-                    $klein = $GLOBALS['klein'];
+                    $router = $GLOBALS['router'];
                     require $file;
                 })($file);
             }
         } finally {
-            $GLOBALS['klein'] = $previous;
+            $GLOBALS['router'] = $previous;
         }
 
-        return array_values($klein->routes()->all());
+        return $router;
     }
 
     /**

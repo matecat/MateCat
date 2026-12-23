@@ -2,10 +2,10 @@
 
 namespace Matecat\Core\Controller\API\Commons\Validators;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Validators\JSONRequestValidator;
 use Exception;
-use Klein\Request;
+use Matecat\Jagua\Request;
 use Matecat\TestHelpers\AbstractTest;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionClass;
@@ -13,7 +13,7 @@ use ReflectionClass;
 /**
  * Minimal controller stub — pure-logic validator, no DB required.
  */
-class JSONRequestValidatorTestController extends KleinController
+class JSONRequestValidatorTestController extends JaguaController
 {
     public function __construct()
     {
@@ -36,7 +36,7 @@ class JSONRequestValidatorTest extends AbstractTest
         parent::setUp();
 
         $this->controller = new JSONRequestValidatorTestController();
-        $this->ctrlRef    = new ReflectionClass(KleinController::class);
+        $this->ctrlRef    = new ReflectionClass(JaguaController::class);
     }
 
     protected function tearDown(): void

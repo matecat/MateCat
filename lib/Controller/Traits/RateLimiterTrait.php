@@ -4,7 +4,7 @@ namespace Controller\Traits;
 
 use Controller\Services\RateLimiterService;
 use Exception;
-use Klein\Response;
+use Matecat\Jagua\Response;
 
 trait RateLimiterTrait
 {

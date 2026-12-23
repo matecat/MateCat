@@ -2,7 +2,7 @@
 
 namespace Controller\API\App\Authentication;
 
-use Controller\Abstracts\AbstractStatefulKleinController;
+use Controller\Abstracts\AbstractStatefulJaguaController;
 use Controller\Abstracts\Authentication\SessionTokenStoreHandler;
 use Controller\Abstracts\Authentication\UserProfileBuilder;
 use Controller\Abstracts\Authentication\UserStateStore;
@@ -11,9 +11,9 @@ use Controller\API\Commons\Validators\LoginValidator;
 use Controller\Traits\RateLimiterTrait;
 use Defuse\Crypto\Exception\EnvironmentIsBrokenException;
 use Exception;
-use Klein\Exceptions\LockedResponseException;
-use Klein\Exceptions\ResponseAlreadySentException;
-use Klein\Response;
+use Matecat\Jagua\Exceptions\LockedResponseException;
+use Matecat\Jagua\Exceptions\ResponseAlreadySentException;
+use Matecat\Jagua\Response;
 use Model\Users\Authentication\ChangePasswordModel;
 use Model\Users\Authentication\PasswordRules;
 use Model\Users\UserDao;
@@ -23,7 +23,7 @@ use Stomp\Exception\ConnectionException;
 use TypeError;
 use Utils\Redis\RedisHandler;
 
-class UserController extends AbstractStatefulKleinController
+class UserController extends AbstractStatefulJaguaController
 {
 
     use RateLimiterTrait;

@@ -2,8 +2,8 @@
 
 namespace Controller\Cors;
 
-use Klein\Request;
-use Klein\Response;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
 
 /**
  * Computes credentialed CORS headers for the AJAX domain-sharding feature.
@@ -75,10 +75,10 @@ class CorsHandler
     }
 
     /**
-     * Klein middleware adapter: stamp the CORS headers on the response if the
-     * request Origin is one of this instance's shard origins. Registered as the
-     * first respond() handler in router.php so it runs before any controller
-     * sends/locks its Response (klein >= 3.3.1 dispatches in registration order).
+     * Jagua middleware adapter: stamp the CORS headers on the response if the
+     * request Origin is one of this instance's shard origins. router.php registers it
+     * on the "*" path, so Jagua runs it as middleware before the route controller
+     * sends its Response.
      */
     public function apply(Request $request, Response $response): bool
     {

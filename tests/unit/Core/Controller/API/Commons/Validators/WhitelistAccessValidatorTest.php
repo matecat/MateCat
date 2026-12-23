@@ -2,10 +2,10 @@
 
 namespace Matecat\Core\Controller\API\Commons\Validators;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Validators\WhitelistAccessValidator;
 use DomainException;
-use Klein\Request;
+use Matecat\Jagua\Request;
 use Matecat\TestHelpers\AbstractTest;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -14,7 +14,7 @@ use ReflectionClass;
 /**
  * Minimal controller stub – WhitelistAccessValidator only reads getRequest().
  */
-class WhitelistAccessValidatorTestController extends KleinController
+class WhitelistAccessValidatorTestController extends JaguaController
 {
     public function __construct()
     {
@@ -46,7 +46,7 @@ class WhitelistAccessValidatorTest extends AbstractTest
         $this->savedServer = $_SERVER;
 
         $this->controller = new WhitelistAccessValidatorTestController();
-        $this->ctrlRef    = new ReflectionClass(KleinController::class);
+        $this->ctrlRef    = new ReflectionClass(JaguaController::class);
 
         $this->setRequest();
     }

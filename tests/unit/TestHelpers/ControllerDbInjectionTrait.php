@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Matecat\TestHelpers;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Exception;
-use Klein\App;
-use Klein\Exceptions\DuplicateServiceException;
-use Klein\Request;
-use Klein\Response;
+use Matecat\Jagua\App;
+use Matecat\Jagua\Exceptions\DuplicateServiceException;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
 use Model\DataAccess\IDatabase;
 use ReflectionClass;
 use ReflectionException;
@@ -23,7 +23,7 @@ use TypeError;
  * Two construction paths are supported:
  *
  *  1. App path — constructs the controller through its real constructor with a
- *     Klein App whose `getDatabase` service returns the supplied stub.  Use
+ *     Jagua App whose `getDatabase` service returns the supplied stub.  Use
  *     this for controllers whose constructor does NOT skip `parent::__construct`.
  *
  *  2. Reflection (neutered-ctor) path — for "Testable*" subclasses that declare
@@ -36,13 +36,13 @@ trait ControllerDbInjectionTrait
 
     /**
      * Build a controller through its real constructor, injecting $stub as the
-     * database dependency via the Klein App service layer.
+     * database dependency via the Jagua App service layer.
      *
      * The App registers a `getDatabase` service that returns $stub.
-     * KleinController::__construct() resolves it via `$this->app->getDatabase()`
+     * JaguaController::__construct() resolves it via `$this->app->getDatabase()`
      * and stores it in `$this->database`.
      *
-     * @template T of KleinController
+     * @template T of JaguaController
      *
      * @param class-string<T> $controllerClass  Fully-qualified class name of the controller to build
      * @param IDatabase       $stub             The database stub to inject
@@ -61,7 +61,7 @@ trait ControllerDbInjectionTrait
         IDatabase $stub,
         ?Request $request = null,
         ?Response $response = null
-    ): KleinController {
+    ): JaguaController {
         $app = new App();
         $app->register('getDatabase', static fn() => $stub);
 
@@ -79,7 +79,7 @@ trait ControllerDbInjectionTrait
      * This mirrors the pattern used throughout the test suite (e.g.
      * TestableCommentController) where the constructor is bypassed entirely.
      *
-     * @template T of KleinController
+     * @template T of JaguaController
      *
      * @param class-string<T> $controllerClass  Fully-qualified class name of the Testable* controller
      * @param IDatabase       $stub             The database stub to inject
@@ -91,11 +91,11 @@ trait ControllerDbInjectionTrait
     protected function buildNeuteredControllerWithDb(
         string $controllerClass,
         IDatabase $stub
-    ): KleinController {
+    ): JaguaController {
         $ref        = new ReflectionClass($controllerClass);
         $controller = $ref->newInstanceWithoutConstructor();
 
-        // Walk up the hierarchy to find `$database` (declared on KleinController).
+        // Walk up the hierarchy to find `$database` (declared on JaguaController).
         $prop = $this->findProperty($ref, 'database');
         $prop->setValue($controller, $stub);
 

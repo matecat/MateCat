@@ -10,7 +10,7 @@
 namespace Controller\API\App;
 
 
-use Controller\Abstracts\AbstractStatefulKleinController;
+use Controller\Abstracts\AbstractStatefulJaguaController;
 use Controller\API\Commons\Exceptions\ValidationError;
 use Exception;
 use Model\Teams\InvitedUser;
@@ -25,7 +25,7 @@ use Utils\Url\CanonicalRoutes;
  * Class TeamsInvitationsController
  * @package API\App
  */
-class TeamsInvitationsController extends AbstractStatefulKleinController
+class TeamsInvitationsController extends AbstractStatefulJaguaController
 {
 
     /**

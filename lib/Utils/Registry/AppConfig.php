@@ -206,7 +206,7 @@ class AppConfig
      *
      * It applies only to requests whose host is the host of HTTPHOST, so an alias host stays noindex.
      *
-     * @see \Controller\Abstracts\BaseKleinViewController::$isIndexable
+     * @see \Controller\Abstracts\BaseJaguaViewController::$isIndexable
      */
     public static bool $ALLOW_SEARCH_INDEXING = false;
 

@@ -2,13 +2,13 @@
 
 namespace Controller\API\V2;
 
-use Controller\Abstracts\AbstractStatefulKleinController;
+use Controller\Abstracts\AbstractStatefulJaguaController;
 use Controller\API\Commons\Validators\JSONRequestValidator;
 use Controller\API\Commons\Validators\LoginValidator;
 use Exception;
 use InvalidArgumentException;
-use Klein\Exceptions\LockedResponseException;
-use Klein\Exceptions\ResponseAlreadySentException;
+use Matecat\Jagua\Exceptions\LockedResponseException;
+use Matecat\Jagua\Exceptions\ResponseAlreadySentException;
 use Model\Users\MetadataDao;
 use Model\Users\UserDao;
 use Model\Users\UserPreference;
@@ -16,7 +16,7 @@ use Throwable;
 use TypeError;
 use Utils\Tools\CatUtils;
 
-class UserController extends AbstractStatefulKleinController
+class UserController extends AbstractStatefulJaguaController
 {
     protected function registerValidators(): void
     {

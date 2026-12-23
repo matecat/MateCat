@@ -10,7 +10,7 @@
 namespace Controller\API\V2;
 
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Validators\LoginValidator;
 use Exception;
 use Model\Engines\EngineDAO;
@@ -18,7 +18,7 @@ use Model\Engines\Structs\EngineStruct;
 use Model\Engines\Structs\NONEStruct;
 use View\API\V2\Json\Engine;
 
-class EnginesController extends KleinController
+class EnginesController extends JaguaController
 {
 
     protected function registerValidators(): void

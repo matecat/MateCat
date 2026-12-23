@@ -2,14 +2,15 @@
 
 namespace Controller\API\App;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Validators\LoginValidator;
-use Klein\Exceptions\LockedResponseException;
-use Klein\Exceptions\ResponseAlreadySentException;
+use InvalidArgumentException;
+use Matecat\Jagua\Exceptions\LockedResponseException;
+use Matecat\Jagua\Exceptions\ResponseAlreadySentException;
 use Utils\Currency\ChangeRatesFetcher;
 use Utils\Currency\TranslatedChangeRatesFetcher;
 
-class FetchChangeRatesController extends KleinController
+class FetchChangeRatesController extends JaguaController
 {
 
     protected function registerValidators(): void
@@ -25,6 +26,7 @@ class FetchChangeRatesController extends KleinController
     /**
      * @throws LockedResponseException
      * @throws ResponseAlreadySentException
+     * @throws InvalidArgumentException
      */
     public function fetch(): void
     {

@@ -10,9 +10,9 @@ namespace Controller\Traits;
 
 
 use Controller\Abstracts\AbstractDownloadController;
-use Klein\Response;
+use Matecat\Jagua\Response;
 
-class KleinResponseFileStream
+class JaguaResponseFileStream
 {
 
     /**
@@ -21,7 +21,7 @@ class KleinResponseFileStream
     protected Response $response;
 
     /**
-     * KleinResponseFileStream constructor.
+     * JaguaResponseFileStream constructor.
      *
      * @param Response $response
      */

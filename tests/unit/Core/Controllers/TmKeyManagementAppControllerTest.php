@@ -4,9 +4,9 @@ namespace Matecat\Core\Controllers;
 
 use Controller\API\App\TmKeyManagementController;
 use Controller\API\Commons\Validators\LoginValidator;
-use Klein\HttpStatus;
-use Klein\Request;
-use Klein\Response;
+use Matecat\Jagua\HttpStatus;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Matecat\TestHelpers\AdaptiveEngineFixture;
 use Matecat\TestHelpers\ControllerSeedFragments;
@@ -150,7 +150,7 @@ class TmKeyManagementAppControllerTest extends AbstractTest
 
     /**
      * The Testable subclass overrides registerValidators() as a no-op so the
-     * other tests don't require an authenticated Klein request; exercise the
+     * other tests don't require an authenticated Jagua request; exercise the
      * real method on a raw (non-overridden) instance instead.
      *
      * @throws \Throwable

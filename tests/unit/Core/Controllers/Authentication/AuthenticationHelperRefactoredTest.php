@@ -344,7 +344,7 @@ class AuthenticationHelperRefactoredTest extends AbstractTest
     }
 
     /**
-     * Every /api/v2 and /api/v3 route is served by a plain KleinController, which is stateless and so
+     * Every /api/v2 and /api/v3 route is served by a plain JaguaController, which is stateless and so
      * is handed a StatelessSessionStore — a store whose get() throws by design.
      *
      * The cookie branch must therefore never read the session to resolve identity. It once did — it

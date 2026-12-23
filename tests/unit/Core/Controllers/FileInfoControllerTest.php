@@ -10,9 +10,9 @@ use Controller\API\Commons\Validators\LoginValidator;
 use Controller\API\Commons\Validators\ProjectAccessValidator;
 use Controller\API\V3\FileInfoController;
 use InvalidArgumentException;
-use Klein\HttpStatus;
-use Klein\Request;
-use Klein\Response;
+use Matecat\Jagua\HttpStatus;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Matecat\TestHelpers\ControllerSeedFragments;
 use Model\FeaturesBase\FeatureSet;
@@ -112,7 +112,7 @@ class FileInfoControllerTest extends AbstractTest
     private function responseMock(): Response&MockObject
     {
         $mock = $this->createMock(Response::class);
-        $mock->method('status')->willReturn($this->createStub(HttpStatus::class));
+        $mock->method('status')->willReturn(new HttpStatus(200));
         $mock->method('json')->willReturnSelf();
         $this->reflector->getProperty('response')->setValue($this->controller, $mock);
         return $mock;
@@ -121,7 +121,7 @@ class FileInfoControllerTest extends AbstractTest
     private function responseStub(): void
     {
         $stub = $this->createStub(Response::class);
-        $stub->method('status')->willReturn($this->createStub(HttpStatus::class));
+        $stub->method('status')->willReturn(new HttpStatus(200));
         $this->reflector->getProperty('response')->setValue($this->controller, $stub);
     }
 

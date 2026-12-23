@@ -2,11 +2,11 @@
 
 namespace Matecat\Core\Controller\API\Commons\Validators;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Exceptions\AuthenticationError;
 use Controller\API\Commons\Exceptions\AuthorizationError;
 use Controller\API\Commons\Validators\InternalUserValidator;
-use Klein\Request;
+use Matecat\Jagua\Request;
 use Matecat\TestHelpers\AbstractTest;
 use Model\FeaturesBase\FeatureSet;
 use Model\FeaturesBase\Hook\Event\Filter\IsAnInternalUserEvent;
@@ -19,7 +19,7 @@ use ReflectionClass;
  * getRequest(), isLoggedIn()/getUser() (from the LoginValidator parent) and
  * getFeatureSet(). featureSet is injected via the public setFeatureSet() seam.
  */
-class InternalUserValidatorTestController extends KleinController
+class InternalUserValidatorTestController extends JaguaController
 {
     public function __construct()
     {
@@ -43,7 +43,7 @@ class InternalUserValidatorTest extends AbstractTest
         parent::setUp();
 
         $this->controller = new InternalUserValidatorTestController();
-        $this->ctrlRef = new ReflectionClass(KleinController::class);
+        $this->ctrlRef = new ReflectionClass(JaguaController::class);
 
         $this->setCtrlProp('request', new Request(
             [], [], [], ['REQUEST_URI' => '/api/test', 'REQUEST_METHOD' => 'GET']

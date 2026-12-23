@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Matecat\Core\Plugins\Features;
 
 use Exception;
-use Klein\Klein;
 use LogicException;
+use Matecat\Jagua\Router;
 use Matecat\TestHelpers\AbstractTest;
 use Model\FeaturesBase\BasicFeatureStruct;
 use PHPUnit\Framework\Attributes\Group;
@@ -208,7 +208,7 @@ class BaseFeatureTest extends AbstractTest
     #[Test]
     public function loadRoutesIsCallableAndReturnsVoid(): void
     {
-        $result = TestFeature::loadRoutes(new Klein());
+        $result = TestFeature::loadRoutes(new Router());
 
         self::assertNull($result);
     }

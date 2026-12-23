@@ -2,10 +2,10 @@
 
 namespace Matecat\Core\Controller\API\Commons\Validators;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Exceptions\AuthenticationError;
 use Controller\API\Commons\Validators\LoginValidator;
-use Klein\Request;
+use Matecat\Jagua\Request;
 use Matecat\TestHelpers\AbstractTest;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionClass;
@@ -14,7 +14,7 @@ use ReflectionClass;
  * Minimal controller exposing the seams LoginValidator touches:
  * getRequest() (Base ctor) and isLoggedIn().
  */
-class LoginValidatorTestController extends KleinController
+class LoginValidatorTestController extends JaguaController
 {
     public function __construct()
     {
@@ -34,7 +34,7 @@ class LoginValidatorTest extends AbstractTest
         parent::setUp();
 
         $this->controller = new LoginValidatorTestController();
-        $this->ctrlRef = new ReflectionClass(KleinController::class);
+        $this->ctrlRef = new ReflectionClass(JaguaController::class);
 
         $this->setCtrlProp('request', new Request(
             [], [], [], ['REQUEST_URI' => '/api/test', 'REQUEST_METHOD' => 'GET']

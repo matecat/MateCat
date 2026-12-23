@@ -2,11 +2,11 @@
 
 namespace Matecat\Core\Controller\API\Commons\Validators;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Exceptions\AuthenticationError;
 use Controller\API\Commons\Exceptions\NotFoundException;
 use Controller\API\Commons\Validators\ProjectValidator;
-use Klein\Request;
+use Matecat\Jagua\Request;
 use Matecat\TestHelpers\AbstractTest;
 use Model\DataAccess\Database;
 use Model\Projects\ProjectStruct;
@@ -18,7 +18,7 @@ use ReflectionClass;
  * Minimal controller exposing the seam ProjectValidator's Base ctor touches: getRequest().
  * ProjectValidator drives the rest through its own setters (setIdProject/setUser/setProject/setFeature).
  */
-class ProjectValidatorTestController extends KleinController
+class ProjectValidatorTestController extends JaguaController
 {
     public function __construct()
     {
@@ -44,7 +44,7 @@ class ProjectValidatorTest extends AbstractTest
         $this->seedTestData();
 
         $this->controller = new ProjectValidatorTestController();
-        $this->ctrlRef = new ReflectionClass(KleinController::class);
+        $this->ctrlRef = new ReflectionClass(JaguaController::class);
         $this->setCtrlProp('request', new Request([], [], [], ['REQUEST_URI' => '/api/v2/projects', 'REQUEST_METHOD' => 'GET']));
         $this->setCtrlProp('database', obtainTestDatabase());
     }

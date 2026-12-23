@@ -6,8 +6,8 @@ use Controller\API\App\RequestExportTMXController;
 use Controller\API\Commons\Validators\LoginValidator;
 use Exception;
 use InvalidArgumentException;
-use Klein\Request;
-use Klein\Response;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Model\Users\UserStruct;
 use PHPUnit\Framework\Attributes\Test;
@@ -169,7 +169,7 @@ class RequestExportTMXControllerTest extends AbstractTest
 
     /**
      * FILTER_SANITIZE_EMAIL / FILTER_SANITIZE_SPECIAL_CHARS never return
-     * `false` for scalar/null input (only for array input); Klein's
+     * `false` for scalar/null input (only for array input); Jagua's
      * Request::param() returns an array when the caller submits the param
      * as an array (e.g. `email[]=a&email[]=b`), which is the genuine,
      * real-input way to reach this guard without faking a failure.

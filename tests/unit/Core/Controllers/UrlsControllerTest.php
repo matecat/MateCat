@@ -8,8 +8,8 @@ use Controller\API\Commons\Validators\LoginValidator;
 use Controller\API\Commons\Validators\ProjectPasswordValidator;
 use Controller\API\V2\UrlsController;
 use Exception;
-use Klein\Request;
-use Klein\Response;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Model\FeaturesBase\FeatureSet;
 use Model\FeaturesBase\Hook\Event\Filter\ProjectUrlsEvent;
@@ -86,7 +86,7 @@ class UrlsControllerTest extends AbstractTest
 
     /** @var \ReflectionClass<UrlsController> */
     private \ReflectionClass $reflector;
-    /** @var \ReflectionClass<\Controller\Abstracts\KleinController> */
+    /** @var \ReflectionClass<\Controller\Abstracts\JaguaController> */
     private \ReflectionClass $baseReflector;
     private TestableUrlsController $controller;
     private Response&MockObject $responseMock;
@@ -109,7 +109,7 @@ class UrlsControllerTest extends AbstractTest
 
         $this->controller    = new TestableUrlsController();
         $this->reflector     = new \ReflectionClass(UrlsController::class);
-        $this->baseReflector = new \ReflectionClass(\Controller\Abstracts\KleinController::class);
+        $this->baseReflector = new \ReflectionClass(\Controller\Abstracts\JaguaController::class);
 
         $this->responseMock = $this->createMock(Response::class);
         $this->setProp('response', $this->responseMock);

@@ -9,7 +9,7 @@
 namespace Controller\API\App;
 
 
-use Controller\Abstracts\AbstractStatefulKleinController;
+use Controller\Abstracts\AbstractStatefulJaguaController;
 use Controller\API\Commons\Validators\LoginValidator;
 use Exception;
 use Model\ConnectedServices\ConnectedServiceDao;
@@ -23,7 +23,7 @@ use Utils\Registry\AppConfig;
 use Utils\Tools\Utils;
 use View\API\App\Json\ConnectedService;
 
-class ConnectedServicesController extends AbstractStatefulKleinController
+class ConnectedServicesController extends AbstractStatefulJaguaController
 {
 
     /**

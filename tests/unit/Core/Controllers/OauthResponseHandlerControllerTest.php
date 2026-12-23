@@ -6,7 +6,7 @@ use Utils\Session\ArraySessionStore;
 
 use Controller\Exceptions\RenderTerminatedException;
 use Controller\Views\OauthResponseHandlerController;
-use Klein\Request;
+use Matecat\Jagua\Request;
 use League\OAuth2\Client\Token\AccessToken;
 use Matecat\TestHelpers\AbstractTest;
 use Model\ConnectedServices\Oauth\AbstractProvider;
@@ -36,7 +36,7 @@ class OauthResponseHandlerControllerTestController extends OauthResponseHandlerC
 
     public function __construct()
     {
-        // Intentionally empty — skip Klein/PHPTAL bootstrap. The store still has to be provided:
+        // Intentionally empty — skip Jagua/PHPTAL bootstrap. The store still has to be provided:
         // skipping the constructor also skips identifyUser(), which is what normally sets it, and
         // the real _processSuccessfulOAuth() below reaches session state through RedeemableProject.
         $this->sessionStore = new ArraySessionStore();
@@ -84,7 +84,7 @@ class OauthResponseHandlerControllerRealProcessTestController extends OauthRespo
 
     public function __construct()
     {
-        // Intentionally empty — skip Klein/PHPTAL bootstrap. The store still has to be provided:
+        // Intentionally empty — skip Jagua/PHPTAL bootstrap. The store still has to be provided:
         // skipping the constructor also skips identifyUser(), which is what normally sets it, and
         // the real _processSuccessfulOAuth() below reaches session state through RedeemableProject.
         $this->sessionStore = new ArraySessionStore();
@@ -131,7 +131,7 @@ class OauthResponseHandlerControllerRealMethodTestController extends OauthRespon
 
     public function __construct()
     {
-        // Intentionally empty — skip Klein/PHPTAL bootstrap. The store still has to be provided:
+        // Intentionally empty — skip Jagua/PHPTAL bootstrap. The store still has to be provided:
         // skipping the constructor also skips identifyUser(), which is what normally sets it, and
         // the real _processSuccessfulOAuth() below reaches session state through RedeemableProject.
         $this->sessionStore = new ArraySessionStore();
@@ -350,7 +350,7 @@ class OauthResponseHandlerControllerTest extends AbstractTest
         $this->sessionStore->set('google-Xsrf-Token', 'valid_state');
 
         // Inject database mock via reflection
-        $ref = new ReflectionClass(\Controller\Abstracts\KleinController::class);
+        $ref = new ReflectionClass(\Controller\Abstracts\JaguaController::class);
         $dbProp = $ref->getProperty('database');
         $dbProp->setAccessible(true);
         // The sign-in path reaches MembershipDao::addMembersByEmail(), which has its own guard requiring an
@@ -520,7 +520,7 @@ class OauthResponseHandlerControllerTest extends AbstractTest
 
     private function setRequestParams(OauthResponseHandlerController $controller, array $params): void
     {
-        $ref = new ReflectionClass(\Controller\Abstracts\KleinController::class);
+        $ref = new ReflectionClass(\Controller\Abstracts\JaguaController::class);
         $prop = $ref->getProperty('request');
         $prop->setAccessible(true);
 

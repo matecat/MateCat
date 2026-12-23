@@ -8,12 +8,12 @@ use Controller\API\Commons\ViewValidators\MandatoryKeysValidator;
 use Controller\Exceptions\RenderTerminatedException;
 use Exception;
 use InvalidArgumentException;
-use Klein\App;
-use Klein\Exceptions\LockedResponseException;
-use Klein\Exceptions\ResponseAlreadySentException;
-use Klein\Request;
-use Klein\Response;
-use Klein\ServiceProvider;
+use Matecat\Jagua\App;
+use Matecat\Jagua\Exceptions\LockedResponseException;
+use Matecat\Jagua\Exceptions\ResponseAlreadySentException;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
+use Matecat\Jagua\ServiceProvider;
 use Model\ConnectedServices\Oauth\Facebook\FacebookProvider;
 use Model\ConnectedServices\Oauth\Github\GithubProvider;
 use Model\ConnectedServices\Oauth\Google\GoogleProvider;
@@ -42,7 +42,7 @@ use Utils\Tools\Utils;
  * Date: 06/10/16
  * Time: 10:24
  */
-abstract class BaseKleinViewController extends AbstractStatefulKleinController implements IController
+abstract class BaseJaguaViewController extends AbstractStatefulJaguaController implements IController
 {
 
     protected bool $isView = true;
@@ -275,7 +275,7 @@ abstract class BaseKleinViewController extends AbstractStatefulKleinController i
      * URL carries no session, so it is sent to sign-in and never reaches render(): without the
      * header on that response the address it followed is still eligible to be listed.
      *
-     * The two redirects below write headers directly instead of going through the Klein response,
+     * The two redirects below write headers directly instead of going through the Jagua response,
      * so this one goes out the same way. Kept overridable so a test can observe it, since a header
      * emitted under CLI cannot be read back.
      */

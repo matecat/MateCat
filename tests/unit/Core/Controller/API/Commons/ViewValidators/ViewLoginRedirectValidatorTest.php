@@ -2,27 +2,27 @@
 
 namespace Matecat\Core\Controller\API\Commons\ViewValidators;
 
-use Controller\Abstracts\BaseKleinViewController;
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\BaseJaguaViewController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\ViewValidators\ViewLoginRedirectValidator;
-use Klein\Request;
+use Matecat\Jagua\Request;
 use Matecat\TestHelpers\AbstractTest;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\Test;
 use Utils\Session\ArraySessionStore;
 
 /**
- * Minimal stub for BaseKleinViewController.
+ * Minimal stub for BaseJaguaViewController.
  *
- * BaseKleinViewController::redirectToWantedUrl() is declared `never` (it always exits).
+ * BaseJaguaViewController::redirectToWantedUrl() is declared `never` (it always exits).
  * PHPUnit refuses to stub a `never` method to return normally, so we use a hand-written
  * stub that overrides it with a trackable no-op.
  *
- * isLoggedIn() is defined in AuthenticationTrait (used by KleinController) and reads
+ * isLoggedIn() is defined in AuthenticationTrait (used by JaguaController) and reads
  * $this->userIsLogged. We override it here so the test controls the return value without
  * touching session/auth internals.
  */
-class ViewLoginRedirectValidatorTestController extends BaseKleinViewController
+class ViewLoginRedirectValidatorTestController extends BaseJaguaViewController
 {
     public bool $loginState         = false;
     public bool $redirectWasCalled  = false;
@@ -31,7 +31,7 @@ class ViewLoginRedirectValidatorTestController extends BaseKleinViewController
     public function __construct()
     {
         // Skip parent constructor (needs Request/Response/session/validators).
-        $ref = new \ReflectionClass(KleinController::class);
+        $ref = new \ReflectionClass(JaguaController::class);
         $req = new Request(
             [],
             [],
@@ -91,7 +91,7 @@ class SigninRedirectSimulatedException extends \RuntimeException {}
  * A) Logged in, no $_SESSION['wanted_url']  → does nothing            ✓ testable
  * B) Logged in, $_SESSION['wanted_url'] set → redirectToWantedUrl()   ✓ testable via stub
  * C) NOT logged in                          → redirectToSignin()      ✓ testable via stub
- *    The header()/exit side-effect now lives in BaseKleinViewController::redirectToSignin()
+ *    The header()/exit side-effect now lives in BaseJaguaViewController::redirectToSignin()
  *    (a `never` method), mirroring redirectToWantedUrl(). The validator only delegates, so
  *    the not-logged-in branch is exercised by overriding redirectToSignin() with a sentinel.
  */

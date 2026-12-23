@@ -2,10 +2,10 @@
 
 namespace Controller\Views;
 
-use Controller\Abstracts\BaseKleinViewController;
+use Controller\Abstracts\BaseJaguaViewController;
 use Exception;
 
-class SignInController extends BaseKleinViewController
+class SignInController extends BaseJaguaViewController
 {
 
     protected bool $isIndexable = true;

@@ -8,13 +8,13 @@
 
 namespace Controller\API\App\Authentication;
 
-use Controller\Abstracts\AbstractStatefulKleinController;
+use Controller\Abstracts\AbstractStatefulJaguaController;
 use Controller\Abstracts\Authentication\AuthCookie;
 use Controller\Abstracts\Authentication\AuthenticationHelper;
 use Controller\Abstracts\Authentication\SessionTokenStoreHandler;
 use Controller\Traits\RateLimiterTrait;
 use Exception;
-use Klein\Response;
+use Matecat\Jagua\Response;
 use Model\Teams\TeamDao;
 use Model\Users\RedeemableProject;
 use Model\Users\UserDao;
@@ -25,7 +25,7 @@ use Utils\Registry\AppConfig;
 use Utils\Tools\SimpleJWT;
 use Utils\Tools\Utils;
 
-class LoginController extends AbstractStatefulKleinController
+class LoginController extends AbstractStatefulJaguaController
 {
 
     use RateLimiterTrait;

@@ -8,7 +8,7 @@
 
 namespace Controller\API\V2;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Validators\LoginValidator;
 use Controller\API\Commons\Validators\ProjectPasswordValidator;
 use Exception;
@@ -20,7 +20,7 @@ use Model\Projects\ProjectDao;
 use Model\Projects\ProjectStruct;
 use View\API\V2\Json\ProjectUrls;
 
-class UrlsController extends KleinController
+class UrlsController extends JaguaController
 {
 
     /**

@@ -7,7 +7,7 @@
  *
  */
 
-global $klein;
+global $router;
 
 // Page Views (replacing old viewController)
 route('/', 'GET', ['Controller\Views\UploadPageController', 'renderView']);

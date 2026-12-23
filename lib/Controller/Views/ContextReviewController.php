@@ -2,7 +2,7 @@
 
 namespace Controller\Views;
 
-use Controller\Abstracts\BaseKleinViewController;
+use Controller\Abstracts\BaseJaguaViewController;
 use Controller\Abstracts\IController;
 use Controller\API\Commons\ViewValidators\ViewLoginRedirectValidator;
 use Exception;
@@ -10,7 +10,7 @@ use Model\Jobs\JobStruct;
 use Model\Projects\ProjectDao;
 use Utils\Tools\CatUtils;
 
-class ContextReviewController extends BaseKleinViewController implements IController
+class ContextReviewController extends BaseJaguaViewController implements IController
 {
 
     protected function registerValidators(): void

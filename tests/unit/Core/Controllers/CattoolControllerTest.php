@@ -4,8 +4,8 @@ namespace Matecat\Core\Controllers;
 
 use Controller\Exceptions\RenderTerminatedException;
 use Controller\Views\CattoolController;
-use Klein\Request;
-use Klein\Response;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Matecat\TestHelpers\ControllerSeedFragments;
 use Model\DataAccess\Database;
@@ -102,6 +102,7 @@ class CattoolControllerTest extends AbstractTest
 
         $this->requestStub = new Request();
         $this->responseMock = $this->createMock(Response::class);
+        $this->responseMock->method('status')->willReturn(new \Matecat\Jagua\HttpStatus(200));
 
         $this->setProp('request', $this->requestStub);
         $this->setProp('response', $this->responseMock);
@@ -138,11 +139,8 @@ class CattoolControllerTest extends AbstractTest
     private function setRequestParams(array $named): void
     {
         $serverParams = ['REQUEST_URI' => '/translate/x/y/en-it', 'REQUEST_METHOD' => 'GET'];
-        $this->requestStub = new Request([], [], [], $serverParams, [], null);
         // paramsNamed() is the source read by validateTheRequest()
-        foreach ($named as $key => $value) {
-            $this->requestStub->paramsNamed()->set($key, $value);
-        }
+        $this->requestStub = (new Request([], [], [], $serverParams, [], null))->withParamsNamed($named);
         $this->setProp('request', $this->requestStub);
     }
 
@@ -429,13 +427,15 @@ class CattoolControllerTest extends AbstractTest
     {
         // On the request rather than in $_SERVER: the render path reads the URI from the request it
         // was given, so there is no global to restore afterwards.
-        $this->requestStub->server()->set(
-            'REQUEST_URI',
-            '/translate/CtrlTestProject/en-it/' . $this->jobId(self::BASE) . '-jobpw'
-        );
-
-        $this->requestStub->paramsNamed()->set('jid', (string) $this->jobId(self::BASE));
-        $this->requestStub->paramsNamed()->set('password', 'jobpw');
+        $this->requestStub = (new Request(
+            [],
+            [],
+            [],
+            ['REQUEST_URI' => '/translate/CtrlTestProject/en-it/' . $this->jobId(self::BASE) . '-jobpw'],
+            [],
+            null
+        ))->withParamsNamed(['jid' => (string) $this->jobId(self::BASE), 'password' => 'jobpw']);
+        $this->setProp('request', $this->requestStub);
 
         // renderView() resolves the seeded chunk, assembles the full template
         // variable map via setView(), then enters the render/decorator
@@ -535,8 +535,10 @@ class CattoolControllerTest extends AbstractTest
         $previousUri = $_SERVER['REQUEST_URI'] ?? null;
         $_SERVER['REQUEST_URI'] = $pathPrefix . $jid . '-' . $password;
 
-        $this->requestStub->paramsNamed()->set('jid', $jid);
-        $this->requestStub->paramsNamed()->set('password', $password);
+        $this->requestStub = $this->requestStub->withParamsNamed(
+            ['jid' => $jid, 'password' => $password] + $this->requestStub->paramsNamed()->all()
+        );
+        $this->setProp('request', $this->requestStub);
 
         try {
             $this->controller->renderView();

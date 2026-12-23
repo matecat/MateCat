@@ -9,7 +9,7 @@
 namespace Controller\API\Commons\Validators;
 
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Exception;
 use Model\Exceptions\NotFoundException;
 use Model\Projects\ProjectDao;
@@ -31,7 +31,7 @@ class ProjectAccessTokenValidator extends Base
     private int $id_project;
     private string $accessToken;
 
-    public function __construct(KleinController $controller)
+    public function __construct(JaguaController $controller)
     {
         $filterArgs = [
             'id_project' => [

@@ -9,11 +9,11 @@ use Controller\API\V2\DownloadController;
 use Controller\API\V2\DownloadJobTMXController;
 use Controller\API\V2\DownloadOriginalController;
 use Controller\Exceptions\RenderTerminatedException;
-use Controller\Traits\KleinResponseFileStream;
+use Controller\Traits\JaguaResponseFileStream;
 use InvalidArgumentException;
-use Klein\App;
-use Klein\Request;
-use Klein\Response;
+use Matecat\Jagua\App;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Model\DataAccess\Database;
 use Matecat\TestHelpers\ControllerSeedFragments;
@@ -355,7 +355,7 @@ class DownloadControllersTest extends AbstractTest
 
         unset($_GET['id_project'], $_GET['password']);
 
-        $prop = new ReflectionProperty(\Controller\Abstracts\KleinController::class, 'validators');
+        $prop = new ReflectionProperty(\Controller\Abstracts\JaguaController::class, 'validators');
         /** @var array<int, mixed> $validators */
         $validators = $prop->getValue($controller);
 
@@ -542,7 +542,7 @@ class DownloadControllersTest extends AbstractTest
      *
      * @throws \Throwable
      */
-    private function runOriginalDownload(array $files, array $s3Objects = []): KleinResponseFileStream
+    private function runOriginalDownload(array $files, array $s3Objects = []): JaguaResponseFileStream
     {
         $jobId = $this->jobId(self::ORIGINAL_BASE);
         // finalize() names the download after the project files, whose row needs every field
@@ -555,7 +555,7 @@ class DownloadControllersTest extends AbstractTest
         $storage = $this->createStub(FsFilesStorage::class);
         $storage->method('getFilesForJob')->willReturn($rows);
 
-        $stream = new class (new Response(), $s3Objects) extends KleinResponseFileStream {
+        $stream = new class (new Response(), $s3Objects) extends JaguaResponseFileStream {
             public ?string $path = null;
             public ?string $body = null;
             public ?string $filename = null;
@@ -582,7 +582,7 @@ class DownloadControllersTest extends AbstractTest
         $controller = new class (Request::createFromGlobals(), new Response(), null, $this->dbApp(), $storage, $stream) extends DownloadOriginalController {
             protected bool $useSession = false;
 
-            public function __construct($request, $response, $service, $app, private readonly AbstractFilesStorage $storage, private readonly KleinResponseFileStream $stream)
+            public function __construct($request, $response, $service, $app, private readonly AbstractFilesStorage $storage, private readonly JaguaResponseFileStream $stream)
             {
                 parent::__construct($request, $response, $service, $app);
             }
@@ -597,7 +597,7 @@ class DownloadControllersTest extends AbstractTest
                 return $this->storage;
             }
 
-            protected function createFileStream(): KleinResponseFileStream
+            protected function createFileStream(): JaguaResponseFileStream
             {
                 return $this->stream;
             }

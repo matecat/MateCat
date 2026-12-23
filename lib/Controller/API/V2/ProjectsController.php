@@ -2,7 +2,7 @@
 
 namespace Controller\API\V2;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Validators\LoginValidator;
 use Controller\API\Commons\Validators\ProjectAccessTokenValidator;
 use Controller\API\Commons\Validators\ProjectAccessValidator;
@@ -25,7 +25,7 @@ use View\API\V2\Json\Project;
  * Class ProjectsController
  * @package API\V2
  */
-class ProjectsController extends KleinController
+class ProjectsController extends JaguaController
 {
 
     /**

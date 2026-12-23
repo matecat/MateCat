@@ -2,7 +2,7 @@
 
 namespace Controller\API\V3;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Exceptions\NotFoundException;
 use Controller\API\Commons\Validators\LoginValidator;
 use Controller\API\Commons\Validators\ProjectAccessValidator;
@@ -23,7 +23,7 @@ use stdClass;
 use Throwable;
 use Utils\Constants\EngineConstants;
 
-class MetaDataController extends KleinController
+class MetaDataController extends JaguaController
 {
     use ChunkNotFoundHandlerTrait;
 

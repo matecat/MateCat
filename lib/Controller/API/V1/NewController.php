@@ -2,7 +2,7 @@
 
 namespace Controller\API\V1;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Exceptions\AuthenticationError;
 use Controller\API\Commons\Validators\LoginValidator;
 use Controller\Traits\ScanDirectoryForConvertedFiles;
@@ -76,7 +76,7 @@ use Utils\Tools\Utils;
 use Utils\Validator\JSONSchema\JSONValidator;
 use Utils\Validator\JSONSchema\JSONValidatorObject;
 
-class NewController extends KleinController
+class NewController extends JaguaController
 {
 
     use ScanDirectoryForConvertedFiles;

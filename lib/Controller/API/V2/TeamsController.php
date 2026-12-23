@@ -10,7 +10,7 @@
 namespace Controller\API\V2;
 
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Exceptions\AuthorizationError;
 use Controller\API\Commons\Validators\LoginValidator;
 use Controller\API\Commons\Validators\TeamAccessValidator;
@@ -30,7 +30,7 @@ use Utils\Redis\RedisHandler;
 use Utils\Validation\UserSuppliedName;
 use View\API\V2\Json\Team;
 
-class TeamsController extends KleinController
+class TeamsController extends JaguaController
 {
 
     use TeamInvitationRateLimitTrait;

@@ -75,6 +75,33 @@ class ErrorTest extends AbstractTest
         $this->assertSame('root cause', $result['errors'][0]['caused_by']['message']);
     }
 
+    public function testTheTraceLeavesOutTheArgumentsOfEveryCall(): void
+    {
+        $ignoreArgs = (string)ini_get('zend.exception_ignore_args');
+        ini_set('zend.exception_ignore_args', '0');
+
+        try {
+            $inner = (static fn(string $password): Exception => new Exception('inner'))('s3cr3tpw');
+            $outer = (static fn(string $key, Exception $previous): RuntimeException => new RuntimeException('outer', 0, $previous))('ab+key', $inner);
+        } finally {
+            ini_set('zend.exception_ignore_args', $ignoreArgs);
+        }
+
+        // The exceptions still carry the arguments: the view is what drops them
+        $this->assertSame('ab+key', $outer->getTrace()[0]['args'][0]);
+        $this->assertSame('s3cr3tpw', $inner->getTrace()[0]['args'][0]);
+
+        $result = (new Error($outer))->render(true);
+        $json   = (string)json_encode($result);
+
+        $this->assertNotEmpty($result['errors'][0]['trace']);
+        $this->assertNotEmpty($result['errors'][0]['caused_by']['trace']);
+        $this->assertArrayNotHasKey('args', $result['errors'][0]['trace'][0]);
+        $this->assertArrayHasKey('function', $result['errors'][0]['trace'][0]);
+        $this->assertStringNotContainsString('ab+key', $json);
+        $this->assertStringNotContainsString('s3cr3tpw', $json);
+    }
+
     public function testJsonSerializeReturnsSameAsRender(): void
     {
         $e    = new Exception('json test', 123);

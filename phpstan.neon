@@ -80,7 +80,7 @@ parameters:
     # OpenAi::chat() declares $stream as null but accepts callable at runtime
     stubFiles:
         - phpstan-stubs/OpenAi.stub
-        - phpstan-stubs/KleinApp.stub
+        - phpstan-stubs/JaguaApp.stub
     scanFiles:
         - router.php
     excludePaths:

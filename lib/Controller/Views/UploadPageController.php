@@ -10,7 +10,7 @@
 namespace Controller\Views;
 
 use Controller\Abstracts\Authentication\CookieManager;
-use Controller\Abstracts\BaseKleinViewController;
+use Controller\Abstracts\BaseJaguaViewController;
 use Controller\API\GDrive\GDriveController;
 use Exception;
 use Matecat\Locales\LanguageDomains;
@@ -22,7 +22,7 @@ use Utils\Templating\PHPTalBoolean;
 use Utils\Templating\PHPTalMap;
 use Utils\Tools\Utils;
 
-class UploadPageController extends BaseKleinViewController
+class UploadPageController extends BaseJaguaViewController
 {
 
     protected bool $isIndexable = true;

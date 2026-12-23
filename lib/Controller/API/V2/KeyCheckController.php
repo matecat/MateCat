@@ -9,7 +9,7 @@
 namespace Controller\API\V2;
 
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Exceptions\AuthenticationError;
 use Controller\API\Commons\Exceptions\NotFoundException;
 use Controller\Traits\RateLimiterTrait;
@@ -17,7 +17,7 @@ use Exception;
 use Model\ApiKeys\ApiKeyDao;
 use Utils\Tools\Utils;
 
-class KeyCheckController extends KleinController
+class KeyCheckController extends JaguaController
 {
 
     use RateLimiterTrait;
@@ -83,21 +83,16 @@ class KeyCheckController extends KleinController
             throw new AuthenticationError('Unauthorized', 401);
         }
 
-        // A value without "-" (e.g. "abc") has no secret part: it gets an empty secret and is
-        // refused below with the same 404 as a wrong secret.
-        $parts = explode('-', $this->params['user_api_key']);
-        $user_api_key = $parts[0];
-        $user_api_secret = $parts[1] ?? '';
+        // Route params only: in $this->params a JSON body or the query string could replace them.
+        // The route /api/v2/user/[a:user_api_key]-[a:user_api_secret] sets both, never empty.
+        $routeParams = $this->request->paramsNamed();
+        $api_record  = $this->getApiKeyDao()->findByKey($routeParams->get('user_api_key'));
 
-        if ($user_api_key && $user_api_secret) {
-            $api_record = $this->getApiKeyDao()->findByKey($user_api_key);
+        if ($api_record && $api_record->validSecret($routeParams->get('user_api_secret'))) {
+            $userJson = ['user' => ['uid' => $api_record->uid]];
+            $this->response->json($userJson);
 
-            if ($api_record && $api_record->validSecret($user_api_secret)) {
-                $userJson = ['user' => ['uid' => $api_record->uid]];
-                $this->response->json($userJson);
-
-                return;
-            }
+            return;
         }
 
         throw new NotFoundException("User not found.", 404);

@@ -3,7 +3,7 @@
 namespace Controller\API\V2;
 
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Validators\ChunkPasswordValidator;
 use Controller\API\Commons\Validators\LoginValidator;
 use DivisionByZeroError;
@@ -15,7 +15,7 @@ use RuntimeException;
 use TypeError;
 use Utils\Tools\CatUtils;
 
-class StatsController extends KleinController
+class StatsController extends JaguaController
 {
 
     /**

@@ -4,8 +4,8 @@ namespace Matecat\Core\Controllers;
 
 use Controller\API\Commons\Exceptions\NotFoundException as ApiNotFoundException;
 use Controller\API\V2\TeamsProjectsController;
-use Klein\Request;
-use Klein\Response;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Matecat\TestHelpers\ControllerSeedFragments;
 use Model\DataAccess\Database;

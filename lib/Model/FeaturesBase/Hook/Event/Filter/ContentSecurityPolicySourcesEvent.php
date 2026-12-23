@@ -20,7 +20,7 @@ use Utils\Logger\LoggerFactory;
  * Sources are string literals written in our own plugins; they never come from users, projects or the
  * database. The only check is the one mistake that would break the policy: a source must be a single token.
  *
- * @see \Controller\Abstracts\BaseKleinViewController::render()
+ * @see \Controller\Abstracts\BaseJaguaViewController::render()
  * @see lib/View/templates/_APIDoc.php
  */
 final class ContentSecurityPolicySourcesEvent extends FilterEvent

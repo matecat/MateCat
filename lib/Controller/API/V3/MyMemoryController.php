@@ -2,12 +2,12 @@
 
 namespace Controller\API\V3;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Validators\LoginValidator;
 use Exception;
 use InvalidArgumentException;
-use Klein\Exceptions\LockedResponseException;
-use Klein\Exceptions\ResponseAlreadySentException;
+use Matecat\Jagua\Exceptions\LockedResponseException;
+use Matecat\Jagua\Exceptions\ResponseAlreadySentException;
 use Model\TmKeyManagement\MemoryKeyDao;
 use Model\TmKeyManagement\MemoryKeyStruct;
 use TypeError;
@@ -18,7 +18,7 @@ use Utils\TMS\TMSService;
 use Utils\TmKeyManagement\TmKeyManager;
 use Utils\Validation\UserSuppliedName;
 
-class MyMemoryController extends KleinController
+class MyMemoryController extends JaguaController
 {
     protected function registerValidators(): void
     {
@@ -31,6 +31,7 @@ class MyMemoryController extends KleinController
      * @throws TypeError
      * @throws LockedResponseException
      * @throws ResponseAlreadySentException
+     * @throws InvalidArgumentException
      */
     public function create(): void
     {

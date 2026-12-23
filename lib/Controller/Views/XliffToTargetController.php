@@ -2,10 +2,10 @@
 
 namespace Controller\Views;
 
-use Controller\Abstracts\BaseKleinViewController;
+use Controller\Abstracts\BaseJaguaViewController;
 use Exception;
 
-class XliffToTargetController extends BaseKleinViewController
+class XliffToTargetController extends BaseJaguaViewController
 {
 
     protected bool $isIndexable = true;

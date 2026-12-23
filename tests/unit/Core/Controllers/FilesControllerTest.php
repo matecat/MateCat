@@ -5,8 +5,8 @@ namespace Matecat\Core\Controllers;
 use Controller\API\App\FilesController;
 use Controller\API\Commons\Exceptions\NotFoundException;
 use InvalidArgumentException;
-use Klein\Request;
-use Klein\Response;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Matecat\TestHelpers\ControllerSeedFragments;
 use Model\FeaturesBase\FeatureSet;
@@ -326,10 +326,9 @@ class FilesControllerTest extends AbstractTest
     {
         $this->setParams([]);
 
-        $statusMock = $this->createMock(\Klein\HttpStatus::class);
-        $statusMock->expects($this->once())->method('setCode')->with(500);
+        $status = new \Matecat\Jagua\HttpStatus(200);
 
-        $this->responseMock->expects($this->once())->method('status')->willReturn($statusMock);
+        $this->responseMock->expects($this->once())->method('status')->willReturn($status);
         $this->responseMock->expects($this->once())
             ->method('json')
             ->with($this->callback(function (array $data): bool {
@@ -339,6 +338,7 @@ class FilesControllerTest extends AbstractTest
             }));
 
         $this->controller->segments();
+        $this->assertSame(500, $status->getCode());
     }
 
     // ─── registerValidators (real validator chain) ───

@@ -2,7 +2,7 @@
 
 namespace Controller\API\App;
 
-use Controller\Abstracts\AbstractStatefulKleinController;
+use Controller\Abstracts\AbstractStatefulJaguaController;
 use Controller\API\Commons\Validators\ChunkPasswordValidator;
 use Controller\API\Commons\Validators\LoginValidator;
 use DomainException;
@@ -37,7 +37,7 @@ use Utils\Search\ReplaceHistory;
 use Utils\Search\ReplaceHistoryFactory;
 use Utils\Tools\Utils;
 
-class GetSearchController extends AbstractStatefulKleinController
+class GetSearchController extends AbstractStatefulJaguaController
 {
 
     private JobStruct $chunk;

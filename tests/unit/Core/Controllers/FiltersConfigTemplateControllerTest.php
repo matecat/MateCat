@@ -6,11 +6,10 @@ namespace Matecat\Core\Controllers;
 
 use Controller\API\V3\FiltersConfigTemplateController;
 use Exception;
-use Klein\DataCollection\DataCollection;
-use Klein\DataCollection\HeaderDataCollection;
-use Klein\HttpStatus;
-use Klein\Request;
-use Klein\Response;
+use Matecat\Jagua\DataCollection\ReadOnlyDataCollection;
+use Matecat\Jagua\HttpStatus;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Model\Filters\FiltersConfigTemplateDao;
 use Model\Filters\FiltersConfigTemplateStruct;
@@ -106,11 +105,9 @@ class FiltersConfigTemplateControllerTest extends AbstractTest
      */
     private function setRequest(array $params = [], ?string $body = null, string $contentType = 'application/json'): void
     {
-        $headers = $this->createStub(HeaderDataCollection::class);
-        $headers->method('get')->willReturn($contentType);
+        $headers = new ReadOnlyDataCollection(['Content-Type' => $contentType]);
 
-        $named = $this->createStub(DataCollection::class);
-        $named->method('get')->willReturnCallback(static fn(string $key, $default = null) => $params[$key] ?? $default);
+        $named = new ReadOnlyDataCollection($params);
 
         $request = $this->createStub(Request::class);
         $request->method('param')->willReturnCallback(static fn(string $key, $default = null) => $params[$key] ?? $default);
@@ -124,7 +121,7 @@ class FiltersConfigTemplateControllerTest extends AbstractTest
     private function responseMock(): Response&MockObject
     {
         $mock = $this->createMock(Response::class);
-        $mock->method('status')->willReturn($this->createStub(HttpStatus::class));
+        $mock->method('status')->willReturn(new HttpStatus(200));
         $mock->method('code')->willReturnSelf();
         $mock->method('json')->willReturnSelf();
         $this->reflector->getProperty('response')->setValue($this->controller, $mock);

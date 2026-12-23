@@ -2,7 +2,7 @@
 
 namespace Controller\API\V3;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Validators\LoginValidator;
 use DivisionByZeroError;
 use Exception;
@@ -30,7 +30,7 @@ use RuntimeException;
 use Utils\Tools\CatUtils;
 use Utils\Url\JobUrls;
 
-class SegmentAnalysisController extends KleinController
+class SegmentAnalysisController extends JaguaController
 {
     const int MAX_PER_PAGE = 200;
 

@@ -2,7 +2,7 @@
 
 namespace Controller\API\App;
 
-use Controller\Abstracts\AbstractStatefulKleinController;
+use Controller\Abstracts\AbstractStatefulJaguaController;
 use Controller\API\Commons\Exceptions\AuthenticationError;
 use Controller\API\Commons\Validators\ChunkPasswordValidator;
 use Controller\API\Commons\Validators\LoginValidator;
@@ -69,7 +69,7 @@ use Utils\TaskRunner\Exceptions\ReQueueException;
 use Utils\Tools\CatUtils;
 use Utils\Tools\Utils;
 
-class SetTranslationController extends AbstractStatefulKleinController
+class SetTranslationController extends AbstractStatefulJaguaController
 {
     /**
      * Whether the stored source of this segment is valid ICU. Decided in validateTheRequest()

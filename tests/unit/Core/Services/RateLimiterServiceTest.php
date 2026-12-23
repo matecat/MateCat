@@ -3,7 +3,7 @@
 namespace Matecat\Core\Services;
 
 use Controller\Services\RateLimiterService;
-use Klein\Response;
+use Matecat\Jagua\Response;
 use Matecat\TestHelpers\AbstractTest;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\Test;

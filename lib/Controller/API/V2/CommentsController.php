@@ -8,14 +8,14 @@
 
 namespace Controller\API\V2;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Validators\ChunkPasswordValidator;
 use Controller\API\Commons\Validators\LoginValidator;
 use Controller\Traits\ChunkNotFoundHandlerTrait;
 use Exception;
 use Model\Comments\CommentDao;
 
-class CommentsController extends KleinController
+class CommentsController extends JaguaController
 {
     use ChunkNotFoundHandlerTrait;
 

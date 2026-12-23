@@ -2,13 +2,13 @@
 
 namespace Controller\API\App;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Validators\LoginValidator;
 use Exception;
 use Utils\Engines\EnginesFactory;
 use Utils\Engines\MyMemory;
 
-class CreateRandUserController extends KleinController
+class CreateRandUserController extends JaguaController
 {
 
     protected function registerValidators(): void

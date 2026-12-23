@@ -2,7 +2,7 @@
 
 namespace Controller\API\V2;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Validators\ProjectPasswordValidator;
 use Controller\API\Commons\Validators\ProjectValidator;
 use Exception;
@@ -12,7 +12,7 @@ use Plugins\Features\ProjectCompletion\Model\ProjectCompletionStatusModel;
 use RuntimeException;
 use TypeError;
 
-class ProjectCompletionStatus extends KleinController
+class ProjectCompletionStatus extends JaguaController
 {
 
     private ?ProjectStruct $project = null;

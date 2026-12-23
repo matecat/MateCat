@@ -8,7 +8,7 @@
 
 namespace Controller\API\GDrive;
 
-use Controller\Abstracts\AbstractStatefulKleinController;
+use Controller\Abstracts\AbstractStatefulJaguaController;
 use Exception;
 use Model\ConnectedServices\ConnectedServiceDao;
 use Model\ConnectedServices\GDrive\GDriveUserAuthorizationModel;
@@ -17,7 +17,7 @@ use ReflectionException;
 use TypeError;
 use Utils\Registry\AppConfig;
 
-class OAuthController extends AbstractStatefulKleinController
+class OAuthController extends AbstractStatefulJaguaController
 {
 
     /**

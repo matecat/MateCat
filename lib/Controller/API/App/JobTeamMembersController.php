@@ -2,7 +2,7 @@
 
 namespace Controller\API\App;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Validators\ChunkPasswordValidator;
 use Controller\API\Commons\Validators\LoginValidator;
 use Exception;
@@ -23,7 +23,7 @@ use View\API\V2\Json\Membership;
  * member names by guessing team ids/names (CWE-639). Only the public projection is
  * emitted (uid + first/last name; no email).
  */
-class JobTeamMembersController extends KleinController
+class JobTeamMembersController extends JaguaController
 {
     protected ProjectStruct $project;
 

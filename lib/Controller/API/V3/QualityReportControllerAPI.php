@@ -8,14 +8,15 @@
 
 namespace Controller\API\V3;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Validators\ChunkPasswordValidator;
 use Controller\API\Commons\Validators\LoginValidator;
 use Controller\Traits\ChunkNotFoundHandlerTrait;
 use DivisionByZeroError;
 use Exception;
-use Klein\Exceptions\LockedResponseException;
-use Klein\Exceptions\ResponseAlreadySentException;
+use InvalidArgumentException;
+use Matecat\Jagua\Exceptions\LockedResponseException;
+use Matecat\Jagua\Exceptions\ResponseAlreadySentException;
 use Model\Analysis\Constants\MatchConstantsFactory;
 use Model\Files\FilesInfoUtility;
 use Model\Projects\MetadataDao as ProjectMetadataDao;
@@ -33,7 +34,7 @@ use ReflectionException;
 use TypeError;
 use Utils\Registry\AppConfig;
 
-class QualityReportControllerAPI extends KleinController
+class QualityReportControllerAPI extends JaguaController
 {
     use ChunkNotFoundHandlerTrait;
 
@@ -340,6 +341,7 @@ class QualityReportControllerAPI extends KleinController
      * @throws ReflectionException
      * @throws LockedResponseException
      * @throws ResponseAlreadySentException
+     * @throws InvalidArgumentException
      */
     public function general(): void
     {

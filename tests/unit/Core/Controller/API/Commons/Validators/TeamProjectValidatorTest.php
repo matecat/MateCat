@@ -2,9 +2,9 @@
 
 namespace Matecat\Core\Controller\API\Commons\Validators;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Validators\TeamProjectValidator;
-use Klein\Request;
+use Matecat\Jagua\Request;
 use Matecat\TestHelpers\AbstractTest;
 use Model\Exceptions\NotFoundException;
 use Model\Projects\ProjectStruct;
@@ -13,9 +13,9 @@ use ReflectionClass;
 
 /**
  * Minimal controller stub exposing the seams TeamProjectValidator touches:
- * getRequest() (from KleinController) and setProject() (so method_exists branch fires if present).
+ * getRequest() (from JaguaController) and setProject() (so method_exists branch fires if present).
  */
-class TeamProjectValidatorTestController extends KleinController
+class TeamProjectValidatorTestController extends JaguaController
 {
     public function __construct()
     {
@@ -40,7 +40,7 @@ class TeamProjectValidatorTest extends AbstractTest
         parent::setUp();
 
         $this->controller = new TeamProjectValidatorTestController();
-        $this->ctrlRef    = new ReflectionClass(KleinController::class);
+        $this->ctrlRef    = new ReflectionClass(JaguaController::class);
 
         // Provide a minimal request so Base::__construct() does not fail
         $this->setCtrlProp(

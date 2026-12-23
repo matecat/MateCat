@@ -2,18 +2,18 @@
 
 namespace Controller\API\App;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Validators\JobPasswordValidator;
 use Controller\API\Commons\Validators\LoginValidator;
 use Controller\API\Commons\Validators\ProjectPasswordValidator;
 use Exception;
 use InvalidArgumentException;
-use Klein\Response;
+use Matecat\Jagua\Response;
 use TypeError;
 use Model\Analysis\Status;
 use Model\Projects\ProjectDao;
 
-class GetVolumeAnalysisController extends KleinController
+class GetVolumeAnalysisController extends JaguaController
 {
 
     /**

@@ -10,7 +10,7 @@
 namespace Controller\API\V2;
 
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Exceptions\ConflictError;
 use Controller\API\Commons\JobRestructureLock;
 use Controller\API\Commons\Exceptions\NotFoundException;
@@ -29,7 +29,7 @@ use ReflectionException;
 use TypeError;
 use View\API\V2\Json\JobTranslator;
 
-class JobsTranslatorsController extends KleinController
+class JobsTranslatorsController extends JaguaController
 {
 
     /**

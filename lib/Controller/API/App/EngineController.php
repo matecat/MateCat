@@ -2,7 +2,7 @@
 
 namespace Controller\API\App;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Exceptions\AuthorizationError;
 use Controller\API\Commons\Validators\LoginValidator;
 use DomainException;
@@ -32,7 +32,7 @@ use Utils\Engines\Validators\IntentoEngineValidator;
 use Utils\Engines\Validators\LaraEngineValidator;
 use Utils\Validation\UserSuppliedName;
 
-class EngineController extends KleinController
+class EngineController extends JaguaController
 {
     /** `engines`.`name` is a varchar(200). */
     private const int ENGINE_NAME_MAX_LENGTH = 200;

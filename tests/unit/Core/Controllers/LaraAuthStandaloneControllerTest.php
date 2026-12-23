@@ -6,9 +6,9 @@ use Controller\API\App\Authentication\LaraAuthStandaloneController;
 use Controller\API\Commons\Validators\LoginValidator;
 use Controller\Services\RateLimiterService;
 use DomainException;
-use Klein\Request;
-use Klein\Response;
 use Lara\Internal\HttpClient as LaraSdkHttpClient;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Model\Engines\EngineDAO;
 use Model\Engines\Structs\EngineStruct;
@@ -79,7 +79,7 @@ class TestableLaraAuthStandaloneController extends LaraAuthStandaloneController
         MatecatLogger $logger,
     ): void {
         $ref = new ReflectionClass(LaraAuthStandaloneController::class);
-        $parentRef = $ref->getParentClass()->getParentClass(); // KleinController
+        $parentRef = $ref->getParentClass()->getParentClass(); // JaguaController
 
         $parentRef->getProperty('request')->setValue($this, $request);
         $parentRef->getProperty('response')->setValue($this, $response);
@@ -464,7 +464,7 @@ class LaraAuthStandaloneControllerTest extends AbstractTest
         $ref->invoke($this->controller);
 
         $validatorsProp = new ReflectionProperty(
-            \Controller\Abstracts\KleinController::class,
+            \Controller\Abstracts\JaguaController::class,
             'validators'
         );
         $validators = $validatorsProp->getValue($this->controller);

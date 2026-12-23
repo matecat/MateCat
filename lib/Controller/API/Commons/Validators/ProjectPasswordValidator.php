@@ -9,7 +9,7 @@
 namespace Controller\API\Commons\Validators;
 
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Exception;
 use Model\Exceptions\NotFoundException;
 use Model\Projects\ProjectDao;
@@ -26,7 +26,7 @@ class ProjectPasswordValidator extends Base
     private int $id_project;
     private string $password;
 
-    public function __construct(KleinController $controller)
+    public function __construct(JaguaController $controller)
     {
         $filterArgs = [
             'id_project' => [

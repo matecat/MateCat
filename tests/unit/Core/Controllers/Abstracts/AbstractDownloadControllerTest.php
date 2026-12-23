@@ -4,12 +4,12 @@ namespace Matecat\Core\Controllers\Abstracts;
 
 use Controller\Abstracts\AbstractDownloadController;
 use Controller\Exceptions\RenderTerminatedException;
-use Controller\Traits\KleinResponseFileStream;
+use Controller\Traits\JaguaResponseFileStream;
 use Exception;
 use ErrorException;
-use Klein\App;
-use Klein\Request;
-use Klein\Response;
+use Matecat\Jagua\App;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Matecat\TestHelpers\ControllerSeedFragments;
 use Model\DataAccess\Database;
@@ -86,6 +86,35 @@ class AbstractDownloadControllerTest extends AbstractTest
                 $this->userIsLogged = false;
             }
         };
+    }
+
+    /**
+     * Subclasses replace createFileStream() to see what a download sends, so it must stay open to them:
+     * a subclass can call it, and the stream it returns writes to the controller's own response.
+     */
+    #[Test]
+    public function createFileStreamIsOpenToSubclassesAndWritesToTheControllerResponse(): void
+    {
+        $response   = new Response();
+        $app        = new App();
+        $app->register('getDatabase', static fn() => obtainTestDatabase());
+        $controller = new class (Request::createFromGlobals(), $response, null, $app) extends AbstractDownloadController {
+            protected bool $useSession = false;
+
+            protected function identifyUser(?bool $useSession = true): void
+            {
+                $this->userIsLogged = false;
+            }
+
+            public function fileStreamFromParent(): JaguaResponseFileStream
+            {
+                return parent::createFileStream();
+            }
+        };
+
+        $stream = $controller->fileStreamFromParent();
+
+        $this->assertSame($response, (new ReflectionProperty(JaguaResponseFileStream::class, 'response'))->getValue($stream));
     }
 
     #[Test]
@@ -480,7 +509,7 @@ class AbstractDownloadControllerTest extends AbstractTest
     #[Test]
     public function finalizeDeletesTheWorkDirBeforeItStreamsTheFile(): void
     {
-        $stream = new class (new Response()) extends KleinResponseFileStream {
+        $stream = new class (new Response()) extends JaguaResponseFileStream {
             public ?bool $fileExisted = null;
             public ?string $body = null;
 
@@ -497,7 +526,7 @@ class AbstractDownloadControllerTest extends AbstractTest
         $controller = new class (Request::createFromGlobals(), new Response(), null, $app, $stream) extends AbstractDownloadController {
             protected bool $useSession = false;
 
-            public function __construct($request, $response, $service, $app, private readonly KleinResponseFileStream $stream)
+            public function __construct($request, $response, $service, $app, private readonly JaguaResponseFileStream $stream)
             {
                 parent::__construct($request, $response, $service, $app);
             }
@@ -507,7 +536,7 @@ class AbstractDownloadControllerTest extends AbstractTest
                 $this->userIsLogged = false;
             }
 
-            protected function createFileStream(): KleinResponseFileStream
+            protected function createFileStream(): JaguaResponseFileStream
             {
                 return $this->stream;
             }

@@ -1,17 +1,17 @@
 <?php
 
-namespace Klein;
+namespace Matecat\Jagua;
 
 /**
  * `getDatabase` is registered dynamically in router.php via
  * $app->register('getDatabase', fn() => Bootstrap::getDatabase());
  * Typed as `object` (not the project IDatabase, which a stub file cannot
  * resolve); callers narrow with `instanceof IDatabase`
- * (see KleinController::resolveDatabase()).
+ * (see JaguaController::resolveDatabase()).
  *
  * @method object getDatabase()
  */
-class App
+final class App
 {
     /**
      * @var array<string, callable> $services

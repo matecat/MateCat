@@ -10,7 +10,7 @@
 namespace Controller\API\V2;
 
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Validators\LoginValidator;
 use Exception;
 use Model\TmKeyManagement\MemoryKeyDao;
@@ -18,7 +18,7 @@ use Model\TmKeyManagement\MemoryKeyStruct;
 use TypeError;
 use View\API\V2\Json\MemoryKeys;
 
-class MemoryKeysController extends KleinController
+class MemoryKeysController extends JaguaController
 {
 
     protected function registerValidators(): void

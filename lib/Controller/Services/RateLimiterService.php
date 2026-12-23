@@ -4,7 +4,7 @@ namespace Controller\Services;
 
 use DateTime;
 use Exception;
-use Klein\Response;
+use Matecat\Jagua\Response;
 use Predis\Client;
 use Utils\Redis\RedisHandler;
 

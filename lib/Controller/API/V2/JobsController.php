@@ -8,7 +8,7 @@
 
 namespace Controller\API\V2;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Validators\ChunkPasswordValidator;
 use Controller\API\Commons\Validators\LoginValidator;
 use Controller\API\Commons\Validators\ProjectAccessValidator;
@@ -21,11 +21,12 @@ use Model\Projects\ProjectStruct;
 use Model\Translations\SegmentTranslationDao;
 use ReflectionException;
 use Throwable;
+use TypeError;
 use Utils\Constants\JobStatus;
 use Utils\Tools\Utils;
 use View\API\V2\Json\Chunk;
 
-class JobsController extends KleinController
+class JobsController extends JaguaController
 {
     use ChunkNotFoundHandlerTrait;
 
@@ -38,19 +39,9 @@ class JobsController extends KleinController
     protected SegmentTranslationDao $segmentTranslationDao;
 
     /**
-     * @throws NotFoundException
-     */
-    protected function return404IfTheJobWasDeleted(): void
-    {
-        if ($this->chunk->isDeleted()) {
-            throw new NotFoundException('No job found.');
-        }
-    }
-
-    /**
      * @throws Exception
      * @throws NotFoundException
-     * @throws \TypeError
+     * @throws TypeError
      */
     public function show(): void
     {

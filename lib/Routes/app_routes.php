@@ -7,10 +7,10 @@
  * Time: 10:17
  */
 
-global $klein;
+global $router;
 
 // Authentication
-$klein->with('/api/app/user', function () {
+$router->with('/api/app/user', function () {
     route('', 'GET', ['Controller\API\App\Authentication\UserController', 'show']);
     route('/password/change', 'POST', ['Controller\API\App\Authentication\UserController', 'changePasswordAsLoggedUser']);
 
@@ -41,7 +41,7 @@ route('/api/app/outsource/confirm/[i:id_job]/[:password]', 'POST', ['\Controller
 route('/api/app/heartbeat/ping', 'GET', ['\Controller\API\App\HeartBeat', 'ping']);
 
 // JOBS
-$klein->with('/api/app/jobs/[:id_job]/[:password]', function () {
+$router->with('/api/app/jobs/[:id_job]/[:password]', function () {
     route('', 'GET', ['\Controller\API\V3\ChunkController', 'show']);
     route('/quality-report', 'GET', ['\Controller\API\App\QualityReportControllerAPI', 'show']); // alias of /api/v2/jobs/[:id_job]/[:password]/quality-report
     route('/quality-report/segments', 'GET', ['Controller\API\App\QualityReportControllerAPI', 'segments_for_ui']); // alias of /api/v2/jobs/[:id_job]/[:password]/quality-report/segments
@@ -67,7 +67,7 @@ $klein->with('/api/app/jobs/[:id_job]/[:password]', function () {
 });
 
 // PROJECTS
-$klein->with('/api/app/projects/[:id_project]/[:password]', function () {
+$router->with('/api/app/projects/[:id_project]/[:password]', function () {
     route('/segment-analysis', 'GET', ['Controller\API\V3\SegmentAnalysisController', 'project']);
     route('/change-name', 'POST', ['Controller\API\V2\ChangeProjectNameController', 'changeName']);
 });
@@ -77,7 +77,7 @@ route('/api/app/projects/[:id_project]/token/[:project_access_token]', 'GET', ['
 route('/api/app/lara/auth', 'GET', ['\Controller\API\App\Authentication\LaraAuthStandaloneController', 'auth']);
 
 // MEMORY KEYS
-$klein->with('/api/app/api-key', function () {
+$router->with('/api/app/api-key', function () {
     route('/create', 'POST', ['\Controller\API\App\ApiKeyController', 'create']);
     route('/show', 'GET', ['\Controller\API\App\ApiKeyController', 'show']);
     route('/delete', 'DELETE', ['\Controller\API\App\ApiKeyController', 'delete']);
@@ -86,13 +86,13 @@ $klein->with('/api/app/api-key', function () {
 route('/api/app/change-password', 'POST', ['Controller\API\V2\ChangePasswordController', 'changePassword']); // ?? this should be in the `jobs` namespace
 
 // MEMORY TM Keys
-$klein->with('/api/app/tm-keys', function () {
+$router->with('/api/app/tm-keys', function () {
     route('/[:id_job]/[:password]', 'GET', ['\Controller\API\App\TmKeyManagementController', 'getByJob']); // ?? this should be in the `jobs` namespace
     route('/engines/info/[:key]', 'GET', ['\Controller\API\App\TmKeyManagementController', 'getByUserAndKey']);
 });
 
 // Glossary
-$klein->with('/api/app/glossary', function () {
+$router->with('/api/app/glossary', function () {
     route('/_check', 'POST', ['\Controller\API\App\GlossaryController', 'check']);
     route('/_delete', 'POST', ['\Controller\API\App\GlossaryController', 'delete']);
     route('/_domains', 'POST', ['\Controller\API\App\GlossaryController', 'domains']);
@@ -100,17 +100,16 @@ $klein->with('/api/app/glossary', function () {
     route('/_keys', 'POST', ['\Controller\API\App\GlossaryController', 'keys']);
     route('/_search', 'POST', ['\Controller\API\App\GlossaryController', 'search']);
     route('/_set', 'POST', ['\Controller\API\App\GlossaryController', 'set']);
-    route('/_status', 'POST', ['\Controller\API\App\GlossaryController', 'status']);
     route('/_update', 'POST', ['\Controller\API\App\GlossaryController', 'update']);
 });
 
 // Intento
-$klein->with('/api/app/intento', function () {
+$router->with('/api/app/intento', function () {
     route('/routing/[:engineId]', 'GET', ['\Controller\API\App\IntentoController', 'routingList']);
 });
 
 // MyMemory
-$klein->with('/api/app/mymemory', function () {
+$router->with('/api/app/mymemory', function () {
     // Glossary entries
     route('/glossary/_check', 'POST', ['\Controller\API\App\GlossaryController', 'check']);
     route('/glossary/_delete', 'POST', ['\Controller\API\App\GlossaryController', 'delete']);
@@ -138,32 +137,27 @@ route('/api/app/ai-assistant', 'POST', ['Controller\API\App\AIAssistantControlle
 route('/api/app/ai-assistant/feedback', 'POST', ['Controller\API\App\AIAssistantController', 'feedback']);
 route('/api/app/ai-assistant/alternative-translations', 'POST', ['Controller\API\App\AIAssistantController', 'alternative_translations']);
 
-$klein->with('/api/app/languages', function () {
+$router->with('/api/app/languages', function () {
     route('', 'GET', ['\Controller\API\App\SupportedLanguagesController', 'index']);
 });
 
-$klein->with('/api/app/files', function () {
+$router->with('/api/app/files', function () {
     route('', 'GET', ['\Controller\API\V2\SupportedFilesController', 'index']);
 });
 
 //PAYABLE RATES
-$klein->with('/api/app/payable_rate', function () {
+$router->with('/api/app/payable_rate', function () {
     route('/default', 'GET', ['\Controller\API\V3\PayableRateController', 'default']);
 });
 
 //QA MODELS
-$klein->with('/api/app/qa_model_template', function () {
+$router->with('/api/app/qa_model_template', function () {
     route('/default', 'GET', ['\Controller\API\V3\QAModelTemplateController', 'default']);
 });
 
 // PROJECT TEMPLATE
-$klein->with('/api/app/project-template', function () {
+$router->with('/api/app/project-template', function () {
     route('/default', 'GET', ['\Controller\API\V3\ProjectTemplateController', 'default']);
-});
-
-// FILTERS CONFIG
-$klein->with('/api/app/filters-config-template', function () {
-    route('/default', 'GET', ['\Controller\API\V3\FiltersConfigTemplateController', 'default']);
 });
 
 

@@ -5,9 +5,9 @@ namespace Matecat\Core\Controllers;
 use Controller\API\App\AIAssistantController;
 use Controller\Services\RateLimiterService;
 use Exception;
-use Klein\HttpStatus;
-use Klein\Request;
-use Klein\Response;
+use Matecat\Jagua\HttpStatus;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
 use Matecat\Locales\InvalidLanguageException;
 use Matecat\TestHelpers\AbstractTest;
 use Model\Exceptions\NotFoundException;
@@ -152,20 +152,15 @@ class AIAssistantControllerTest extends AbstractTest
     {
         $captured = ['json' => null, 'code' => null];
 
-        $status = $this->createStub(HttpStatus::class);
-        $status->method('setCode')->willReturnCallback(
-            static function (int $code) use (&$captured, $status): HttpStatus {
-                $captured['code'] = $code;
-
-                return $status;
-            }
-        );
+        // Starts at 0: the code json() sees is the one the controller set.
+        $status = new HttpStatus(0);
 
         $response = $this->createMock(Response::class);
         $response->method('status')->willReturn($status);
         $response->method('json')->willReturnCallback(
-            static function (mixed $object) use (&$captured, $response) {
+            static function (mixed $object) use (&$captured, $response, $status) {
                 $captured['json'] = $object;
+                $captured['code'] = $status->getCode();
 
                 return $response;
             }

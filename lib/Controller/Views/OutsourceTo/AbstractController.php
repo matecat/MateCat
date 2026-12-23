@@ -5,7 +5,7 @@
 
 namespace Controller\Views\OutsourceTo;
 
-use Controller\Abstracts\BaseKleinViewController;
+use Controller\Abstracts\BaseJaguaViewController;
 use Exception;
 use LogicException;
 use Model\Outsource\ConfirmationStruct;
@@ -23,7 +23,7 @@ use Utils\Tools\SimpleJWT;
  * The user will be redirected to this class to get the session quote data.
  *
  */
-abstract class AbstractController extends BaseKleinViewController
+abstract class AbstractController extends BaseJaguaViewController
 {
 
     /**

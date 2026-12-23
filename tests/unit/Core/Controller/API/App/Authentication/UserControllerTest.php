@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Matecat\Core\Controller\API\App\Authentication;
 
 use Controller\Abstracts\Authentication\UserStateStore;
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\App\Authentication\UserController;
 use Controller\API\Commons\Exceptions\ValidationError;
 use Controller\API\Commons\Validators\LoginValidator;
 use Controller\Services\RateLimiterService;
-use Klein\Request;
-use Klein\Response;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Model\DataAccess\IDatabase;
 use Model\DataAccess\XFetchEnvelope;
@@ -44,7 +44,7 @@ class TestableUserController extends UserController
         ?RateLimiterService $rateLimiter = null,
         ?IDatabase          $database = null,
     ): void {
-        $ref = new ReflectionClass(KleinController::class);
+        $ref = new ReflectionClass(JaguaController::class);
         $ref->getProperty('request')->setValue($this, $request);
         $ref->getProperty('response')->setValue($this, $response);
         $ref->getProperty('user')->setValue($this, $user);
@@ -75,7 +75,7 @@ class TestableUserController extends UserController
 
     public function getResponse(): Response
     {
-        return (new ReflectionClass(KleinController::class))->getProperty('response')->getValue($this);
+        return (new ReflectionClass(JaguaController::class))->getProperty('response')->getValue($this);
     }
 
     private function createStubLogger(): MatecatLogger
@@ -197,11 +197,9 @@ class UserControllerTest extends AbstractTest
         $this->assertTrue($this->controller->isLoggedIn());
 
         ob_start();
-        try {
-            $this->controller->show();
-        } catch (\Klein\Exceptions\ResponseAlreadySentException) {
-        }
-        $output = ob_get_clean();
+        $this->controller->show();
+        ob_end_clean();
+        $output = $this->controller->getResponse()->body();
 
         $this->assertSame(401, $this->controller->getResponse()->code());
         $this->assertSame('Invalid login.', json_decode($output, true)['error']);
@@ -224,11 +222,9 @@ class UserControllerTest extends AbstractTest
         ]));
 
         ob_start();
-        try {
-            $this->controller->show();
-        } catch (\Klein\Exceptions\ResponseAlreadySentException) {
-        }
-        $output = ob_get_clean();
+        $this->controller->show();
+        ob_end_clean();
+        $output = $this->controller->getResponse()->body();
 
         $this->assertSame($payload, json_decode($output, true));
 
@@ -250,11 +246,9 @@ class UserControllerTest extends AbstractTest
         $controller->initWith(new Request(), new Response(), $this->user, null, obtainTestDatabase());
 
         ob_start();
-        try {
-            $controller->show();
-        } catch (\Klein\Exceptions\ResponseAlreadySentException) {
-        }
-        $decoded = json_decode(ob_get_clean(), true);
+        $controller->show();
+        ob_end_clean();
+        $decoded = json_decode($controller->getResponse()->body(), true);
 
         // The payload shape the frontend consumes, asserted as a shape rather than as a 200: a
         // response that dropped 'teams' would still be a 200.
@@ -292,11 +286,9 @@ class UserControllerTest extends AbstractTest
 
         try {
             ob_start();
-            try {
-                $controller->show();
-            } catch (\Klein\Exceptions\ResponseAlreadySentException) {
-            }
-            $decoded = json_decode(ob_get_clean(), true);
+            $controller->show();
+            ob_end_clean();
+            $decoded = json_decode($controller->getResponse()->body(), true);
         } finally {
             AppConfig::$SKIP_SQL_CACHE = $previous;
         }
@@ -313,11 +305,9 @@ class UserControllerTest extends AbstractTest
     {
 
         ob_start();
-        try {
-            $this->controller->show();
-        } catch (\Klein\Exceptions\ResponseAlreadySentException) {
-        }
-        $output = ob_get_clean();
+        $this->controller->show();
+        ob_end_clean();
+        $output = $this->controller->getResponse()->body();
 
         $decoded = json_decode($output, true);
         $this->assertSame('Invalid login.', $decoded['error']);
@@ -424,7 +414,7 @@ class UserControllerTest extends AbstractTest
         $ref = new ReflectionMethod($this->controller, 'registerValidators');
         $ref->invoke($this->controller);
 
-        $validatorsProp = new ReflectionProperty(KleinController::class, 'validators');
+        $validatorsProp = new ReflectionProperty(JaguaController::class, 'validators');
         $validators = $validatorsProp->getValue($this->controller);
 
         $this->assertNotEmpty($validators);
