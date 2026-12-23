@@ -188,6 +188,19 @@ describe('segments_updated', () => {
     expect(segment('100').translation).toBe('Old 100')
   })
 
+  it('shows tag-like text typed in another tab as text, as a page load does', () => {
+    handleSegmentsUpdated(
+      event({
+        segments: [{...event().segments[0], translation: 'A <g> b <g id="1">c</g>'}],
+      }),
+    )
+
+    expect(segment('101').translation).toBe('A &lt;g&gt; b <g id="1">c</g>')
+    expect(segment('101').savedTranslation).toBe(
+      'A &lt;g&gt; b <g id="1">c</g>',
+    )
+  })
+
   it('refreshes the footer statistics once for a whole batch', () => {
     handleSegmentsUpdated(
       event({
@@ -872,6 +885,31 @@ describe('resync after a reconnect', () => {
     await resyncLoadedSegments()
 
     expect(segment('100').translation).toBe('Live update')
+  })
+
+  it('sees no conflict in tag-like text the user saved before the connection dropped', async () => {
+    setSegmentFlag('100', 'opened', true)
+    setSegmentFlag('100', 'modified', true)
+    setSegmentFlag('100', 'savedTranslation', 'A &lt;g&gt; b')
+    setSegmentFlag('100', 'translation', 'A &lt;g&gt; b, still typing')
+    mswServer.use(
+      http.post('/api/app/get-segments', () =>
+        HttpResponse.json({
+          errors: [],
+          data: {
+            where: 'center',
+            files: {
+              1: {segments: [makeSegment(100, {translation: 'A <g> b'})]},
+            },
+          },
+        }),
+      ),
+    )
+
+    await resyncLoadedSegments()
+
+    expect(notificationTitles()).toEqual([])
+    expect(segment('100').translation).toBe('A &lt;g&gt; b, still typing')
   })
 
   it('applies the newer of two reconnect reads that overlap', async () => {

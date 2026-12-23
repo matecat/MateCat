@@ -7,6 +7,7 @@ import CatToolActions from '../actions/CatToolActions'
 import SearchUtils from '../components/header/cattol/search/searchUtils'
 import {splittedTranslationPlaceholder} from '../constants/Constants'
 import {isSegmentSavePending} from '../setTranslationUtil'
+import {fromDraftTranslation} from '../utils/segmentText/draftTagTextCompat'
 import {getSegments} from '../api/getSegments'
 import {removeNotification} from '../actions/notificationActions'
 import {
@@ -52,6 +53,12 @@ export const isForOpenChunk = (event, pageConfig = config) =>
   Number(event?.job_first_segment) === Number(pageConfig.first_job_segment)
 
 const wholeSegmentId = (sid) => String(sid).split('-')[0]
+
+// TEMPORARY, see draftTagTextCompat.js: a segment read here gets the text a page load would give it
+const fromServer = (segment) => ({
+  ...segment,
+  translation: fromDraftTranslation(segment.translation),
+})
 
 /**
  * The store segments that make up the whole segment `sid`: itself, or the parts of a split segment.
@@ -315,8 +322,9 @@ const holdBack = (sid, segment, asOf, kind) => {
   return true
 }
 
-export const handleSegmentsUpdated = (event) => {
-  if (!isForOpenChunk(event)) return
+export const handleSegmentsUpdated = (message) => {
+  if (!isForOpenChunk(message)) return
+  const event = {...message, segments: message.segments?.map(fromServer)}
   const own = hasOwnOrigin(event.origin)
   const plan = planSegmentsUpdate(event)
   const applied = applyItems(plan.apply)
@@ -432,7 +440,7 @@ const fetchSegment = async (sid) => {
   const segment = Object.values(response?.data?.files ?? {})
     .flatMap((file) => file.segments ?? [])
     .find((item) => wholeSegmentId(item.sid) === sid)
-  return {segment, asOf: response?.data?.as_of}
+  return {segment: segment && fromServer(segment), asOf: response?.data?.as_of}
 }
 
 /**
@@ -604,7 +612,7 @@ const readLoadedSegments = () => {
       const asOf = data?.as_of
       const items = []
       Object.values(data?.files ?? {}).forEach(({segments}) => {
-        ;(segments ?? []).forEach((segment) => {
+        ;(segments ?? []).map(fromServer).forEach((segment) => {
           const sid = wholeSegmentId(segment.sid)
           const parts = findParts(sid)
           // A live update newer than this read already reached the store
