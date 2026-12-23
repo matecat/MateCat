@@ -57,8 +57,10 @@ class RouterCallbacksTest extends AbstractTest
         $this->requestUri  = $_SERVER['REQUEST_URI'] ?? null;
         $_SERVER['REQUEST_URI'] = '/api/v2/router-callbacks-test';
         $this->setIsView(false);
-        RouterCallbacksTestThrower::$exception     = null;
-        RouterCallbacksTestThrower::$onErrorResult = null;
+        RouterCallbacksTestThrower::$exception      = null;
+        RouterCallbacksTestThrower::$onErrorResult  = null;
+        RouterCallbacksTestThrower::$exceptionClass = RuntimeException::class;
+        RouterCallbacksTestThrower::$thrown         = null;
     }
 
     protected function tearDown(): void
@@ -368,6 +370,50 @@ class RouterCallbacksTest extends AbstractTest
         $this->assertSame('Record Not found error for URI: /api/v2/my%20team/user/***-***', $log->getRecords()[0]->message);
     }
 
+    /**
+     * A 404 or 409 thrown inside the route, after a call that got the secret route param: the trace of that
+     * exception carries the secret as a call argument, and neither the URI line nor the logged error shows it.
+     *
+     * @param class-string<Exception> $exceptionClass
+     */
+    #[Test]
+    #[DataProvider('loggedUriErrors')]
+    public function an_error_thrown_inside_the_route_does_not_log_the_secret_it_was_called_with(string $exceptionClass, string $uriLine): void
+    {
+        $log                                        = $this->captureLog('exception_handler');
+        RouterCallbacksTestThrower::$exceptionClass = $exceptionClass;
+        $router                                     = $this->router();
+        $router->respond('GET', '/api/v2/jobs/[:id_job]/[:password]', [RouterCallbacksTestThrower::class, 'failInsideTheRoute']);
+
+        $ignoreArgs = (string)ini_get('zend.exception_ignore_args');
+        ini_set('zend.exception_ignore_args', '0');
+        try {
+            $router->handle($this->request('GET', '/api/v2/jobs/12/s3cr3tpw'));
+        } finally {
+            ini_set('zend.exception_ignore_args', $ignoreArgs);
+        }
+
+        // The exception itself still has the secret in its trace: the log is what leaves it out
+        $this->assertSame('s3cr3tpw', RouterCallbacksTestThrower::$thrown?->getTrace()[0]['args'][0] ?? null);
+        $this->assertSame($uriLine . '/api/v2/jobs/12/***', $log->getRecords()[0]->message);
+        $this->assertCount(2, $log->getRecords(), 'the URI line, then the error with its trace');
+        $this->assertStringNotContainsString(
+            's3cr3tpw',
+            (string)json_encode(array_map(fn(LogRecord $record): array => $record->toArray(), $log->getRecords()))
+        );
+    }
+
+    /**
+     * @return array<string, array{class-string<Exception>, string}>
+     */
+    public static function loggedUriErrors(): array
+    {
+        return [
+            '404' => [NotFoundException::class, 'Record Not found error for URI: '],
+            '409' => [ConflictError::class, 'Conflict error for URI: '],
+        ];
+    }
+
     #[Test]
     public function a_validation_error_logs_nothing(): void
     {
@@ -562,6 +608,13 @@ class RouterCallbacksTestThrower
     public static mixed $onErrorResult = null;
 
     /**
+     * @var class-string<Exception>
+     */
+    public static string $exceptionClass = RuntimeException::class;
+
+    public static ?Throwable $thrown = null;
+
+    /**
      * Calls onError() from inside a route, while the response is still open, and keeps what it returns.
      */
     public static function callOnError(Request $request, Response $response, mixed $service, mixed $app, Router $router): void
@@ -575,5 +628,25 @@ class RouterCallbacksTestThrower
     public static function fail(): void
     {
         throw self::$exception ?? new RuntimeException('no exception set');
+    }
+
+    /**
+     * Passes the password route param to a lookup that throws, as a controller would.
+     *
+     * @throws Throwable
+     */
+    public static function failInsideTheRoute(Request $request): void
+    {
+        self::lookUp((string)$request->paramsNamed()->get('password'));
+    }
+
+    /**
+     * @throws Throwable
+     */
+    private static function lookUp(string $password): void
+    {
+        self::$thrown = new (self::$exceptionClass)('no record for ' . strlen($password) . ' characters');
+
+        throw self::$thrown;
     }
 }
