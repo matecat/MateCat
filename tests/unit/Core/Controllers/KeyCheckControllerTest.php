@@ -6,6 +6,7 @@ use Controller\API\Commons\Exceptions\AuthenticationError;
 use Controller\API\Commons\Exceptions\NotFoundException;
 use Controller\API\V2\KeyCheckController;
 use Controller\Services\RateLimiterService;
+use Matecat\Jagua\DataCollection\ReadOnlyDataCollection;
 use Matecat\Jagua\Request;
 use Matecat\Jagua\Response;
 use Matecat\TestHelpers\AbstractTest;
@@ -118,6 +119,16 @@ class KeyCheckControllerTest extends AbstractTest
         }
     }
 
+    /**
+     * Sets the params the router reads from the path, as getUID() gets them from paramsNamed().
+     * Example: setRouteParams('k3y', 's3cret') for GET /api/v2/user/k3y-s3cret.
+     */
+    private function setRouteParams(string $key, string $secret): void
+    {
+        $this->requestMock->method('paramsNamed')
+            ->willReturn(ReadOnlyDataCollection::of(['user_api_key' => $key, 'user_api_secret' => $secret]));
+    }
+
     private function setControllerNoAuth(): void
     {
         $ref = new ReflectionClass($this->controller);
@@ -202,7 +213,31 @@ class KeyCheckControllerTest extends AbstractTest
             ->with('target_key')
             ->willReturn($targetRecord);
 
-        $this->controller->params = ['user_api_key' => 'target_key', 'user_api_secret' => 'target_secret'];
+        $this->setRouteParams('target_key', 'target_secret');
+
+        $this->responseMock->expects($this->once())
+            ->method('json')
+            ->with(['user' => ['uid' => 77]]);
+
+        $this->controller->getUID();
+    }
+
+    #[Test]
+    public function getUIDIgnoresABodyThatOverridesTheRouteParams(): void
+    {
+        $targetRecord = new ApiKeyStruct([
+            'api_key' => 'target_key', 'api_secret' => 'target_secret',
+            'uid' => 77, 'enabled' => true,
+            'create_date' => '2024-01-01', 'last_update' => '2024-01-01',
+        ]);
+
+        $this->apiKeyDaoMock->method('findByKey')
+            ->with('target_key')
+            ->willReturn($targetRecord);
+
+        $this->setRouteParams('target_key', 'target_secret');
+        // What the constructor merges from a JSON body {"user_api_key": null, "user_api_secret": "other"}
+        $this->controller->params = ['user_api_key' => null, 'user_api_secret' => 'other'];
 
         $this->responseMock->expects($this->once())
             ->method('json')
@@ -216,7 +251,7 @@ class KeyCheckControllerTest extends AbstractTest
     {
         $this->apiKeyDaoMock->method('findByKey')->willReturn(null);
 
-        $this->controller->params = ['user_api_key' => 'unknown_key', 'user_api_secret' => 'unknown_secret'];
+        $this->setRouteParams('unknown_key', 'unknown_secret');
 
         $this->expectException(NotFoundException::class);
 
@@ -236,7 +271,7 @@ class KeyCheckControllerTest extends AbstractTest
             ->with('target_key')
             ->willReturn($targetRecord);
 
-        $this->controller->params = ['user_api_key' => 'target_key', 'user_api_secret' => 'wrong_secret'];
+        $this->setRouteParams('target_key', 'wrong_secret');
 
         $this->expectException(NotFoundException::class);
 
@@ -248,7 +283,7 @@ class KeyCheckControllerTest extends AbstractTest
     {
         $this->setControllerNoAuth();
 
-        $this->controller->params = ['user_api_key' => 'any', 'user_api_secret' => 'key'];
+        $this->setRouteParams('any', 'key');
 
         $this->expectException(AuthenticationError::class);
 
@@ -261,7 +296,7 @@ class KeyCheckControllerTest extends AbstractTest
         $rateLimitResponse = $this->createMock(Response::class);
         $this->controller->setRateLimitEmailResponse($rateLimitResponse);
 
-        $this->controller->params = ['user_api_key' => 'any', 'user_api_secret' => 'key'];
+        $this->setRouteParams('any', 'key');
         $this->controller->getUID();
 
         $ref = new ReflectionClass($this->controller);
@@ -278,7 +313,7 @@ class KeyCheckControllerTest extends AbstractTest
         $rateLimitResponse = $this->createMock(Response::class);
         $this->controller->setRateLimitIpResponse($rateLimitResponse);
 
-        $this->controller->params = ['user_api_key' => 'any', 'user_api_secret' => 'key'];
+        $this->setRouteParams('any', 'key');
         $this->controller->getUID();
 
         $ref = new ReflectionClass($this->controller);

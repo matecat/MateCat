@@ -83,10 +83,12 @@ class KeyCheckController extends JaguaController
             throw new AuthenticationError('Unauthorized', 401);
         }
 
-        // The route /api/v2/user/[a:user_api_key]-[a:user_api_secret] sets both, never empty
-        $api_record = $this->getApiKeyDao()->findByKey($this->params['user_api_key']);
+        // Route params only: in $this->params a JSON body or the query string could replace them.
+        // The route /api/v2/user/[a:user_api_key]-[a:user_api_secret] sets both, never empty.
+        $routeParams = $this->request->paramsNamed();
+        $api_record  = $this->getApiKeyDao()->findByKey($routeParams->get('user_api_key'));
 
-        if ($api_record && $api_record->validSecret($this->params['user_api_secret'])) {
+        if ($api_record && $api_record->validSecret($routeParams->get('user_api_secret'))) {
             $userJson = ['user' => ['uid' => $api_record->uid]];
             $this->response->json($userJson);
 
