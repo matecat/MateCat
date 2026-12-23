@@ -1,5 +1,5 @@
-// TEMPORARY: remove this file and its two call sites (api/setTranslation, SegmentStore.normalizeSplittedSegments)
-// once the backend keeps typed markup as text: https://app.asana.com/1/991845504084/project/1134617950425092/task/1220665721859271
+// TEMPORARY: remove this file and its call sites (api/setTranslation, SegmentStore.normalizeSplittedSegments,
+// sse/segmentSync) once the backend keeps typed markup as text: https://app.asana.com/1/991845504084/project/1134617950425092/task/1220665721859271
 //
 // The editor sends text the translator typed as encoded text (`&lt;g&gt;`), which is right. The backend
 // subfiltering then turns that escaped markup into a `ph` tag when the segment is read back, and the QA reports a

@@ -208,9 +208,10 @@ describe('NotificationItem', () => {
     expect(onRemove).toHaveBeenCalledWith(2)
   })
 
-  test('does not trigger hide when remove is true but not yet visible', () => {
+  test('a removal requested before the reveal hides the notification once it is revealed', () => {
     jest.useFakeTimers()
     const onRemove = jest.fn()
+    const closeCallback = jest.fn()
     render(
       <NotificationItem
         uid={3}
@@ -218,15 +219,27 @@ describe('NotificationItem', () => {
         text="Some text"
         autoDismiss={false}
         onRemove={onRemove}
+        closeCallback={closeCallback}
         remove={true}
       />,
     )
 
+    // nothing happens before the 50 ms reveal
+    act(() => {
+      jest.advanceTimersByTime(49)
+    })
+    expect(closeCallback).not.toHaveBeenCalled()
+
+    act(() => {
+      jest.advanceTimersByTime(1)
+    })
     act(() => {
       jest.advanceTimersByTime(1000)
     })
 
-    expect(onRemove).not.toHaveBeenCalled()
+    expect(onRemove).toHaveBeenCalledTimes(1)
+    expect(onRemove).toHaveBeenCalledWith(3)
+    expect(closeCallback).toHaveBeenCalledTimes(1)
   })
 
   test.each([

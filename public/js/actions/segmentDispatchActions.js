@@ -41,6 +41,32 @@ export const hideSegmentHeader = (sid, fid) => {
   })
 }
 
+/**
+ * Replaces the rows of a whole segment with the server's version of it.
+ *
+ * @param {string} sid the whole segment id
+ * @param {Object} segment the segment as get-segments returns it
+ */
+export const replaceSegmentRows = (sid, segment) => {
+  AppDispatcher.dispatch({
+    actionType: SegmentConstants.REPLACE_SEGMENT_ROWS,
+    sid,
+    segment,
+  })
+}
+
+/**
+ * Applies the states other tabs saved.
+ *
+ * @param {Array<{sid: string, translation: string, state: Object}>} segments
+ */
+export const setRemoteSegments = (segments) => {
+  AppDispatcher.dispatch({
+    actionType: SegmentConstants.SET_REMOTE_SEGMENTS,
+    segments,
+  })
+}
+
 export const setSegmentPropagation = (sid, fid, propagation, from) => {
   AppDispatcher.dispatch({
     actionType: SegmentConstants.SET_SEGMENT_PROPAGATION,

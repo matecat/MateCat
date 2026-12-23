@@ -7,7 +7,6 @@ import {getMatecatApiDomain} from '../../utils/getMatecatApiDomain'
  * @param {number} options.idSegment
  * @param {string} options.username
  * @param {string} options.message
- * @param {string} [options.idClient=config.id_client]
  * @param {string} [options.idJob=config.id_job]
  * @param {string} [options.password=config.currentPassword]
  * @returns {Promise<object>}
@@ -40,6 +39,8 @@ export const submitComment = async ({
     {
       method: 'POST',
       credentials: 'include',
+      // Names this tab in the comment socket echo, as on every other write
+      ...(config.id_client ? {headers: {'X-Client-Id': config.id_client}} : {}),
       body: formData,
     },
   )

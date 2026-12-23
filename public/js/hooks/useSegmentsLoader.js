@@ -4,6 +4,7 @@ import {getSegments} from '../api/getSegments'
 import SegmentActions from '../actions/SegmentActions'
 import SegmentStore from '../stores/SegmentStore'
 import {ApplicationWrapperContext} from '../components/common/ApplicationWrapper/ApplicationWrapperContext'
+import {recordAsOf} from '../sse/segmentSyncState'
 
 const INIT_NUM_SEGMENTS = 40
 const MORE_NUM_SEGMENTS = 25
@@ -68,6 +69,9 @@ function useSegmentsLoader({
             .map(([, value]) => value.segments)
             .flat()
           SegmentActions.addSegments(segments, where)
+          // The database clock of this read: a live update read before it is older than what the
+          // page now shows
+          segments.forEach(({sid}) => recordAsOf(sid, data.as_of))
 
           const isFilesObjectEmpty = Object.keys(data.files).length === 0
           if (isFilesObjectEmpty && where === 'before')

@@ -196,6 +196,34 @@ describe('NotificationBox', () => {
     expect(screen.queryByText('Removable')).not.toBeInTheDocument()
   })
 
+  test('REMOVE_NOTIFICATION sent before the notification is revealed still removes it', () => {
+    jest.useFakeTimers()
+    const closeCallback = jest.fn()
+    render(<NotificationBox />)
+
+    addNotification({
+      uid: 'quick',
+      title: 'Changing segment status',
+      text: 'working',
+      autoDismiss: false,
+      closeCallback,
+    })
+    removeNotification({uid: 'quick'})
+
+    act(() => {
+      jest.advanceTimersByTime(50)
+    })
+    act(() => {
+      jest.advanceTimersByTime(1000)
+    })
+
+    expect(
+      screen.queryByText('Changing segment status'),
+    ).not.toBeInTheDocument()
+    expect(closeCallback).toHaveBeenCalledTimes(1)
+    expect(closeCallback).toHaveBeenCalledWith(false)
+  })
+
   test('REMOVE_NOTIFICATION on an unknown uid does not affect other notifications', () => {
     jest.useFakeTimers()
     render(<NotificationBox />)

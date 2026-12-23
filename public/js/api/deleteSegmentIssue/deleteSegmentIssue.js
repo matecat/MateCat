@@ -22,6 +22,9 @@ export const deleteSegmentIssue = async ({
     {
       method: 'DELETE',
       credentials: 'include',
+      // A header, not the query string: the id is the name of this tab's private socket room, and
+      // the access logs record the query string
+      ...(config.id_client && {headers: {'X-Client-Id': config.id_client}}),
       // The issue panel sends pending deletions while the page is being left
       keepalive: true,
     },

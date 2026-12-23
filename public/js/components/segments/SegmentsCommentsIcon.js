@@ -18,8 +18,12 @@ const SegmentsCommentsIcon = () => {
   // effect was registered with, rather than the one from the first render.
   useEffect(() => {
     const updateComments = (updatedSid) => {
-      // The store omits the sid when it reloads every comment at once.
-      if (isUndefined(updatedSid) || updatedSid === sid) {
+      // The store omits the sid when it reloads every comment at once. A comment from another tab
+      // names the whole segment, as a number: compare whole ids, as the comments panel does.
+      if (
+        isUndefined(updatedSid) ||
+        parseInt(updatedSid) === parseInt(originalSid)
+      ) {
         setComments(CommentsStore.getCommentsCountBySegment(originalSid))
       }
     }

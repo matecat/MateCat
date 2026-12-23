@@ -3,6 +3,19 @@ import {getSocketAuthToken} from '../api/loginUser'
 import {io} from 'socket.io-client'
 
 // Object to represent connection states
+// Events dispatched to their handlers without being kept in state: a bulk action sends them in batches
+// of up to 100 segments, and storing each one would re-render the listener for nothing
+const STATELESS_EVENTS = new Set([
+  'segments_updated',
+  'segment_issues_updated',
+  'bulk_action_completed',
+  'job_room_revoked',
+])
+
+// The reason socket.io gives when the server closed the socket: the client does not reconnect by
+// itself after it
+const SERVER_DISCONNECT = 'io server disconnect'
+
 export const ConnectionStates = {
   CONNECTING: 'CONNECTING',
   OPEN: 'OPEN',
@@ -25,6 +38,12 @@ const useSocketLayer = (
   const [eventData, setEventData] = useState({})
 
   const retryingInterval = useRef()
+  // Set when the connection drops: the retry timer clears retryingInterval before it reconnects, so
+  // that ref cannot tell a reconnection from the first connection
+  const wasDisconnected = useRef(false)
+  // Set when the server revoked the job room, or closed the socket, which it does right after: the
+  // next token tells whether the page password still opens the job
+  const jobRoomRevoked = useRef(false)
 
   const dispatchEventNotification = (type, payload) => {
     const event = new CustomEvent(type, {detail: payload})
@@ -32,8 +51,15 @@ const useSocketLayer = (
   }
 
   const connect = () => {
-    getSocketAuthToken()
+    getSocketAuthToken({jobId: options.jobId, jobPassword: options.jobPassword})
       .then((response) => {
+        if (jobRoomRevoked.current) {
+          jobRoomRevoked.current = false
+          // Once per revocation: the socket still connects, with its user room only
+          if (options.jobId && options.jobPassword && !response.jobRoom) {
+            eventHandlers['job_room_lost']?.()
+          }
+        }
         connectUnderlyingSocket({
           'x-token': response.token,
           'x-uuid': options.uuidV4,
@@ -49,6 +75,9 @@ const useSocketLayer = (
   }
 
   const reconnect = () => {
+    // A retry after a failed first connection counts too: the page loaded its segments before the
+    // socket was up, so writes made meanwhile were missed
+    wasDisconnected.current = true
     eventHandlers['disconnected'] ? eventHandlers['disconnected']() : null
     // Attempt to reconnect every 5 seconds
     if (!retryingInterval.current) {
@@ -77,13 +106,17 @@ const useSocketLayer = (
       if (retryingInterval.current) {
         clearTimeout(retryingInterval.current) // Clear the timeout if it was active
         retryingInterval.current = null
+      }
+      if (wasDisconnected.current) {
+        wasDisconnected.current = false
         eventHandlers['reconnected'] ? eventHandlers['reconnected']() : null
       }
     })
 
     // CLIENT CODE: The server has forcefully disconnected the socket with socket.disconnect(),
     // the client will not try to reconnect and, you need to manually call socket.connect().
-    socket.on('disconnect', function () {
+    socket.on('disconnect', function (reason) {
+      if (reason === SERVER_DISCONNECT) jobRoomRevoked.current = true
       reconnect()
     })
 
@@ -112,12 +145,15 @@ const useSocketLayer = (
       try {
         const parsedData = event.data // Parse the incoming JSON message
         const {_type: eventIdentifier} = parsedData // Extract event identifier and data
+        if (eventIdentifier === 'job_room_revoked')
+          jobRoomRevoked.current = true
 
-        // Update state with the received data
-        setEventData((prevData) => ({
-          ...prevData,
-          [eventIdentifier]: parsedData, // Use the event identifier as the key
-        }))
+        if (!STATELESS_EVENTS.has(eventIdentifier)) {
+          setEventData((prevData) => ({
+            ...prevData,
+            [eventIdentifier]: parsedData, // Use the event identifier as the key
+          }))
+        }
 
         // Check if the eventIdentifier matches any of the provided event handlers
         if (eventHandlers[eventIdentifier]) {

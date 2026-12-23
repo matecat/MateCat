@@ -3,6 +3,11 @@ import useSegmentsLoader from './useSegmentsLoader'
 import {getSegments} from '../api/getSegments'
 import SegmentActions from '../actions/SegmentActions'
 import SegmentStore from '../stores/SegmentStore'
+import {
+  getLastAsOf,
+  recordAsOf,
+  resetSegmentSyncState,
+} from '../sse/segmentSyncState'
 
 // --- Mocks ---
 
@@ -76,6 +81,7 @@ const emptyFilesResponse = {
 describe('useSegmentsLoader', () => {
   beforeEach(() => {
     jest.clearAllMocks()
+    resetSegmentSyncState()
     getSegments.mockResolvedValue(mockFilesResponse)
   })
 
@@ -148,6 +154,25 @@ describe('useSegmentsLoader', () => {
         [{sid: 1}, {sid: 2}],
         'center',
       )
+    })
+
+    it('records the as_of of the read for every segment it loaded, never lowering it', async () => {
+      recordAsOf('2', '2026-12-03 10:00:09.000000')
+      getSegments.mockResolvedValue({
+        data: {
+          ...mockFilesResponse.data,
+          as_of: '2026-12-03 10:00:05.000000',
+        },
+      })
+      const {result} = renderHook(() => useSegmentsLoader(defaultProps), {
+        wrapper: createWrapper(true),
+      })
+
+      await waitFor(() => expect(result.current.result).toBeDefined())
+
+      expect(getLastAsOf('1')).toBe('2026-12-03 10:00:05.000000')
+      // A live update applied after this read started is newer, and stays
+      expect(getLastAsOf('2')).toBe('2026-12-03 10:00:09.000000')
     })
 
     it('sets result with data and segmentId after successful fetch', async () => {

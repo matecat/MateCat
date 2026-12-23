@@ -1,5 +1,11 @@
 import React from 'react'
-import {act, render, screen, waitFor} from '@testing-library/react'
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react'
 
 const mockIsReadonlySegment = jest.fn()
 
@@ -174,6 +180,11 @@ import ModalsActions from '../../actions/ModalsActions'
 import CatToolStore from '../../stores/CatToolStore'
 import SegmentActions from '../../actions/SegmentActions'
 import WarningModal from '../modals/WarningModal'
+import {
+  getRemoteUpdate,
+  markRemoteUpdate,
+  resetRemoteUpdates,
+} from '../../sse/remoteUpdates'
 
 function makeSegment(overrides = {}) {
   return {
@@ -368,6 +379,67 @@ describe('Segment side buttons', () => {
       screen.getByTestId('translation-issues-side-button'),
     ).toBeInTheDocument()
     expect(screen.getByTestId('segments-comments-icon')).toBeInTheDocument()
+  })
+})
+
+describe('Segment remote update mark', () => {
+  beforeEach(() => {
+    window.config = {
+      id_job: 2,
+      basepath: '/',
+      password: 'test',
+      isReview: false,
+      project_completion_feature_enabled: false,
+      segmentFilterEnabled: false,
+      source_code: 'en-US',
+      target_code: 'it-IT',
+      isSourceRTL: false,
+      isTargetRTL: false,
+      tag_projection_languages: '{}',
+    }
+    mockIsReadonlySegment.mockReturnValue(false)
+    resetRemoteUpdates()
+  })
+
+  const markButton = () =>
+    screen.queryByRole('button', {name: 'Updated from another tab or user'})
+
+  test('shows the mark on a closed segment changed elsewhere, without opening it on click', () => {
+    renderSegment(makeSegment())
+    expect(markButton()).not.toBeInTheDocument()
+
+    act(() =>
+      markRemoteUpdate('10', {
+        by: 'user',
+        name: 'Ann',
+        translationChanged: true,
+      }),
+    )
+    fireEvent.click(markButton())
+
+    expect(screen.getByRole('tooltip')).toHaveTextContent('Updated by Ann')
+    expect(SegmentActions.setOpenSegment).not.toHaveBeenCalled()
+  })
+
+  test('clears the mark when the segment is opened', () => {
+    markRemoteUpdate('10', {by: 'other'})
+    const {rerender} = renderSegment(makeSegment())
+    expect(markButton()).toBeInTheDocument()
+
+    const opened = makeSegment({opened: true})
+    rerender(
+      <Segment
+        segment={opened}
+        segImmutable={fromJS(opened)}
+        isReview={false}
+        guessTagActive={false}
+        speechToTextActive={false}
+        files={{}}
+      />,
+    )
+
+    expect(markButton()).not.toBeInTheDocument()
+    expect(getRemoteUpdate('10')).toBeUndefined()
   })
 })
 

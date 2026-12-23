@@ -12,6 +12,8 @@ const SegmentConstants = keyMirror({
   REMOVE_SEGMENT_CLASS: null,
   PROPAGATE_TRANSLATION: null,
   SET_SEGMENT_STATUS: null,
+  SET_REMOTE_SEGMENTS: null,
+  REPLACE_SEGMENT_ROWS: null,
   SET_SEGMENT_DISABLED: null,
   UPDATE_SEGMENTS: null,
   SET_SEGMENT_HEADER: null,
