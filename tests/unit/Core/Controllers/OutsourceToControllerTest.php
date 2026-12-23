@@ -2,18 +2,22 @@
 
 namespace Matecat\Core\Controllers;
 
+use ArrayObject;
 use Controller\API\App\OutsourceToController;
 use InvalidArgumentException;
 use Klein\Request;
 use Klein\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Model\FeaturesBase\FeatureSet;
+use Model\FeaturesBase\Hook\Event\Filter\OutsourceProviderEvent;
 use Model\Users\UserStruct;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionClass;
 use ReflectionException;
 use Utils\Logger\MatecatLogger;
 use Utils\OutsourceTo\Translated;
+use Utils\Registry\AppConfig;
+use Utils\Session\ArraySessionStore;
 
 /**
  * Testable subclass: empty constructor bypasses Klein DI wiring so properties
@@ -28,12 +32,27 @@ class TestableOutsourceToController extends OutsourceToController
     {
     }
 
-    protected function getOutsourceService(): Translated
+    protected function getOutsourceService(bool $orderPage): Translated
     {
         /** @var Translated $stub */
         $stub = $this->outsourceServiceStub;
 
         return $stub;
+    }
+}
+
+/**
+ * Keeps the real getOutsourceService(), to see which provider the features leave.
+ */
+class ProviderOutsourceToController extends OutsourceToController
+{
+    public function __construct()
+    {
+    }
+
+    public function provider(bool $orderPage = true): Translated
+    {
+        return $this->getOutsourceService($orderPage);
     }
 }
 
@@ -341,6 +360,7 @@ class OutsourceToControllerTest extends AbstractTest
             ['https://example.org/confirm/5901/6decb661a182'],
             $body['return_url']['confirm_urls']
         );
+        self::assertSame(AppConfig::$TRANSLATED_ORDER_URL, $body['return_url']['order_url']);
     }
 
     /**
@@ -358,5 +378,166 @@ class OutsourceToControllerTest extends AbstractTest
         $this->expectExceptionMessage('No id project provided');
 
         $this->controller->outsource();
+    }
+
+    /**
+     * @return array{0: ProviderOutsourceToController, 1: ArraySessionStore}
+     * @throws ReflectionException
+     */
+    private function providerController(FeatureSet $featureSet): array
+    {
+        $controller = new ProviderOutsourceToController();
+        $session = new ArraySessionStore();
+        $this->reflector->getProperty('featureSet')->setValue($controller, $featureSet);
+        $this->reflector->getProperty('sessionStore')->setValue($controller, $session);
+
+        return [$controller, $session];
+    }
+
+    /**
+     * @throws ReflectionException
+     */
+    #[Test]
+    public function outsource_service_is_the_translated_provider_when_no_feature_replaces_it(): void
+    {
+        $featureSet = $this->createMock(FeatureSet::class);
+        $featureSet->expects($this->once())->method('dispatch')->willReturnArgument(0);
+        [$controller] = $this->providerController($featureSet);
+
+        self::assertSame(Translated::class, $controller->provider()::class);
+    }
+
+    /**
+     * @throws ReflectionException
+     */
+    #[Test]
+    public function outsource_service_of_an_older_panel_is_the_translated_provider_whatever_the_features(): void
+    {
+        $featureSet = $this->createMock(FeatureSet::class);
+        $featureSet->expects($this->never())->method('dispatch');
+        [$controller] = $this->providerController($featureSet);
+
+        self::assertSame(Translated::class, $controller->provider(false)::class);
+    }
+
+    /**
+     * @throws ReflectionException
+     */
+    #[Test]
+    public function outsource_service_is_the_provider_a_feature_sets_on_the_same_session(): void
+    {
+        $replacement = new Translated(new ArraySessionStore());
+        $featureSet = $this->createMock(FeatureSet::class);
+        [$controller, $session] = $this->providerController($featureSet);
+
+        $featureSet->expects($this->once())->method('dispatch')->willReturnCallback(
+            function (OutsourceProviderEvent $event) use ($replacement, $session): OutsourceProviderEvent {
+                self::assertSame($session, $event->getSession());
+                $event->setFilterable($replacement);
+
+                return $event;
+            }
+        );
+
+        self::assertSame($replacement, $controller->provider());
+    }
+
+    /**
+     * The answer of outsource() for a provider that gives these quotes
+     *
+     * @param array<string, mixed> $params
+     * @param array<int|string, mixed> $quotes
+     *
+     * @return array<string, mixed>
+     * @throws ReflectionException
+     */
+    private function outsourceAnswer(array $params, array $quotes): array
+    {
+        $this->setRequestParams($params + [
+            'pid'           => '5901',
+            'ppassword'     => '6decb661a182',
+            'currency'      => 'EUR',
+            'timezone'      => 'Europe/Rome',
+            'fixedDelivery' => '0',
+            'typeOfService' => 'premium',
+            'jobs'          => $this->jobsParam(),
+        ]);
+
+        $stub = $this->createStub(Translated::class);
+        foreach (['setPid', 'setPpassword', 'setCurrency', 'setTimezone', 'setJobList', 'setFixedDelivery', 'setTypeOfService', 'setUser', 'setFeatures'] as $setter) {
+            $stub->method($setter)->willReturnSelf();
+        }
+        $stub->method('getQuotesResult')->willReturn($quotes);
+        $stub->method('getOutsourceConfirmUrl')->willReturn([]);
+        $this->controller->outsourceServiceStub = $stub;
+
+        ob_start();
+        try {
+            $this->controller->outsource();
+        } finally {
+            ob_end_clean();
+        }
+
+        return json_decode($this->reflector->getProperty('response')->getValue($this->controller)->body(), true);
+    }
+
+    /**
+     * A quote of a provider that gives keys, as a cart item: an ArrayObject
+     *
+     * @return ArrayObject<string, string>
+     */
+    private static function keyedQuote(): ArrayObject
+    {
+        return new ArrayObject([
+            'id' => '5901-6decb661a182-0',
+            'quote_pid' => '9001',
+            'quote_k' => 'key-of-9001',
+            'r_quote_pid' => '9002',
+            'r_quote_k' => 'key-of-9002',
+        ]);
+    }
+
+    /**
+     * @throws ReflectionException
+     */
+    #[Test]
+    public function validate_the_request_reads_whether_the_panel_opens_the_order_page(): void
+    {
+        $this->setRequestParams(['pid' => '5901', 'ppassword' => '6decb661a182', 'jobs' => $this->jobsParam()]);
+        self::assertFalse($this->callValidateTheRequest()['orderPage']);
+
+        $this->setRequestParams(['pid' => '5901', 'ppassword' => '6decb661a182', 'jobs' => $this->jobsParam(), 'orderPage' => '1']);
+        self::assertTrue($this->callValidateTheRequest()['orderPage']);
+    }
+
+    /**
+     * @throws ReflectionException
+     */
+    #[Test]
+    public function outsource_gives_the_keys_of_the_quotes_to_a_panel_that_opens_the_order_page(): void
+    {
+        // the provider keys its quotes by chunk: the panel reads a list
+        $quote = $this->outsourceAnswer(['orderPage' => '1'], ['5901-6decb661a182' => [self::keyedQuote()]])['data'][0][0];
+
+        self::assertSame('9001', $quote['quote_pid']);
+        self::assertSame('key-of-9001', $quote['quote_k']);
+        self::assertSame('key-of-9002', $quote['r_quote_k']);
+    }
+
+    /**
+     * An older panel, still open in a tab, would send the keys through the form of before and the analytics event
+     *
+     * @throws ReflectionException
+     */
+    #[Test]
+    public function outsource_keeps_the_keys_of_the_quotes_from_an_older_panel(): void
+    {
+        $data = $this->outsourceAnswer([], [[self::keyedQuote()], ['id' => '5902-x', 'quote_k' => 'key-of-a-plain-quote']])['data'];
+
+        self::assertSame('9001', $data[0][0]['quote_pid']);
+        self::assertSame('9002', $data[0][0]['r_quote_pid']);
+        self::assertArrayNotHasKey('quote_k', $data[0][0]);
+        self::assertArrayNotHasKey('r_quote_k', $data[0][0]);
+        self::assertSame(['id' => '5902-x'], $data[1]);
     }
 }

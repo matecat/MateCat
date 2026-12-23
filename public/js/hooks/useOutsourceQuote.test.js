@@ -34,6 +34,7 @@ const successQuotePayload = (overrides = {}) => ({
     url_ok: 'http://ok',
     url_ko: 'http://ko',
     confirm_urls: ['http://confirm'],
+    order_url: 'https://translated.com/order/',
   },
 })
 
@@ -91,6 +92,9 @@ describe('useOutsourceQuote', () => {
     expect(result.current.jobOutsourced).toBe(false)
     expect(result.current.outsourceConfirmed).toBe(false)
     expect(result.current.urlOkRef.current).toBe('http://ok')
+    expect(result.current.orderUrlRef.current).toBe(
+      'https://translated.com/order/',
+    )
     expect(result.current.dataKeyRef.current).toBe(99)
 
     act(() => {

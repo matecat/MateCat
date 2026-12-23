@@ -58,6 +58,7 @@ const OutsourceVendor = ({
     urlOkRef,
     urlKoRef,
     confirmUrlsRef,
+    orderUrlRef,
     dataKeyRef,
     selectedDateRef,
     fetchQuote,
@@ -141,18 +142,35 @@ const OutsourceVendor = ({
   }, [deliveryDate, selectedTime, selectedDateRef, setOutsource, fetchQuote])
 
   const sendOutsource = useCallback(() => {
-    quoteResponseRef.current[0] = chunkQuote.toJS()
-    const form = outsourceFormRef.current
-    form.querySelector('input[name=url_ok]').value = urlOkRef.current
-    form.querySelector('input[name=url_ko]').value = urlKoRef.current
-    form.querySelector('input[name=confirm_urls]').value =
-      confirmUrlsRef.current
-    form.querySelector('input[name=data_key]').value = dataKeyRef.current
-    form.querySelector('input[name=quoteData]').value = JSON.stringify(
-      quoteResponseRef.current,
-    )
-    form.submit()
-    form.querySelector('input[name=quoteData]').value = ''
+    // the keys open the quotes on the order page: they stay out of the analytics event
+    quoteResponseRef.current[0] = chunkQuote
+      .delete('quote_k')
+      .delete('r_quote_k')
+      .toJS()
+    // a quote of tos-api carries its key: the customer buys it on the order page of the site
+    const prefix = revision ? 'r_' : ''
+    const quoteKey = chunkQuote.get(`${prefix}quote_k`)
+    if (quoteKey && orderUrlRef.current) {
+      const orderUrl = new URL(orderUrlRef.current)
+      orderUrl.searchParams.set('mcq', chunkQuote.get(`${prefix}quote_pid`))
+      orderUrl.searchParams.set('k', quoteKey)
+      // the dashboard, not this page: the address of this page carries the password of the project or job
+      orderUrl.searchParams.set('back', `${window.location.origin}/manage`)
+      orderUrl.hash = 'step=user-info'
+      window.open(orderUrl.toString(), '_blank')
+    } else {
+      const form = outsourceFormRef.current
+      form.querySelector('input[name=url_ok]').value = urlOkRef.current
+      form.querySelector('input[name=url_ko]').value = urlKoRef.current
+      form.querySelector('input[name=confirm_urls]').value =
+        confirmUrlsRef.current
+      form.querySelector('input[name=data_key]').value = dataKeyRef.current
+      form.querySelector('input[name=quoteData]').value = JSON.stringify(
+        quoteResponseRef.current,
+      )
+      form.submit()
+      form.querySelector('input[name=quoteData]').value = ''
+    }
 
     CommonUtils.dispatchAnalyticsEvents({
       event: 'outsource_clicked',
@@ -160,10 +178,12 @@ const OutsourceVendor = ({
     })
   }, [
     chunkQuote,
+    revision,
     quoteResponseRef,
     urlOkRef,
     urlKoRef,
     confirmUrlsRef,
+    orderUrlRef,
     dataKeyRef,
   ])
 

@@ -199,6 +199,18 @@ class AppConfig
     public static bool $ENABLE_OUTSOURCE = true;
 
     /**
+     * The order page of translated.com of this environment, where the outsource panel sends the customer to buy a quote
+     * of tos-api. Empty, the panel keeps the quotes of before: a key of one environment never reaches the order page
+     * of another
+     */
+    public static string $TRANSLATED_ORDER_URL = '';
+
+    /**
+     * The customer area of translated.com, where "View status" shows the order
+     */
+    public static string $TRANSLATED_OTS_URL = 'https://ots.translated.com/ots';
+
+    /**
      * Lets search engines index the pages meant to be found (home, sign-in, file converter) on this
      * installation. Off by default: a staging copy or a self-hosted install answers
      * `X-Robots-Tag: noindex, nofollow` on every page. Example: `ALLOW_SEARCH_INDEXING = true` in

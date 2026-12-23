@@ -81,6 +81,7 @@ const makeQuoteHook = (overrides = {}) => ({
   urlOkRef: {current: 'url-ok'},
   urlKoRef: {current: 'url-ko'},
   confirmUrlsRef: {current: 'confirm-urls'},
+  orderUrlRef: {current: null},
   dataKeyRef: {current: 'data-key'},
   selectedDateRef: {current: null},
   fetchQuote: jest.fn(),
@@ -227,6 +228,86 @@ describe('OutsourceVendor', () => {
       expect.objectContaining({event: 'outsource_clicked'}),
     )
     dispatchSpy.mockRestore()
+  })
+
+  describe('with a quote of tos-api', () => {
+    const tosApiQuote = fromJS({
+      price: '100',
+      r_price: '20',
+      quote_pid: '9001',
+      r_quote_pid: '9002',
+      quote_k: 'key-of-9001',
+      r_quote_k: 'key-of-9002',
+    })
+    const orderUrlRef = {current: 'https://translated.com/order/'}
+
+    const sendAndReadOrderPage = (revision) => {
+      const openSpy = jest.spyOn(window, 'open').mockImplementation(() => {})
+      const dispatchSpy = jest.spyOn(CommonUtils, 'dispatchAnalyticsEvents')
+      HTMLFormElement.prototype.submit = jest.fn()
+      useOutsourceQuote.mockReturnValue(
+        makeQuoteHook({
+          outsource: true,
+          revision,
+          chunkQuote: tosApiQuote,
+          orderUrlRef,
+        }),
+      )
+
+      render(<OutsourceVendor {...baseProps} />)
+      fireEvent.click(screen.getByText('send-outsource'))
+
+      expect(HTMLFormElement.prototype.submit).not.toHaveBeenCalled()
+      expect(openSpy).toHaveBeenCalledTimes(1)
+      expect(openSpy.mock.calls[0][1]).toBe('_blank')
+      // the keys open the quotes: they never reach the analytics event
+      const event = dispatchSpy.mock.calls[0][0]
+      expect(event.event).toBe('outsource_clicked')
+      expect(event.quote_data[0]).not.toHaveProperty('quote_k')
+      expect(event.quote_data[0]).not.toHaveProperty('r_quote_k')
+      expect(event.quote_data[0].quote_pid).toBe('9001')
+      const url = new URL(openSpy.mock.calls[0][0])
+      openSpy.mockRestore()
+      dispatchSpy.mockRestore()
+      return url
+    }
+
+    test('opens the order page of the site on the quote without revision', () => {
+      const url = sendAndReadOrderPage(false)
+
+      expect(url.origin + url.pathname).toBe('https://translated.com/order/')
+      expect(url.searchParams.get('mcq')).toBe('9001')
+      expect(url.searchParams.get('k')).toBe('key-of-9001')
+      expect(url.searchParams.get('back')).toBe(
+        `${window.location.origin}/manage`,
+      )
+      expect(url.hash).toBe('#step=user-info')
+    })
+
+    test('opens the order page of the site on the quote with revision', () => {
+      const url = sendAndReadOrderPage(true)
+
+      expect(url.searchParams.get('mcq')).toBe('9002')
+      expect(url.searchParams.get('k')).toBe('key-of-9002')
+      expect(url.searchParams.get('back')).toBe(
+        `${window.location.origin}/manage`,
+      )
+    })
+
+    test('submits the form of before without the address of the order page', () => {
+      const openSpy = jest.spyOn(window, 'open').mockImplementation(() => {})
+      HTMLFormElement.prototype.submit = jest.fn()
+      useOutsourceQuote.mockReturnValue(
+        makeQuoteHook({outsource: true, chunkQuote: tosApiQuote}),
+      )
+
+      render(<OutsourceVendor {...baseProps} />)
+      fireEvent.click(screen.getByText('send-outsource'))
+
+      expect(HTMLFormElement.prototype.submit).toHaveBeenCalled()
+      expect(openSpy).not.toHaveBeenCalled()
+      openSpy.mockRestore()
+    })
   })
 
   test('opens the outsource review page in a new tab', () => {

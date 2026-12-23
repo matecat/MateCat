@@ -115,8 +115,8 @@ use Utils\Shop\ItemHTSQuoteJob;
 class Translated extends AbstractProvider
 {
 
-    private string $fixedDelivery;
-    private string $typeOfService;
+    protected string $fixedDelivery;
+    protected string $typeOfService;
 
     /** @var array<int, mixed> */
     private array $_curlOptions;
@@ -138,7 +138,7 @@ class Translated extends AbstractProvider
      */
     private array $carts = [];
 
-    private function cart(string $cartName): Cart
+    protected function cart(string $cartName): Cart
     {
         return $this->carts[$cartName] ??= new Cart($cartName, $this->session);
     }
@@ -217,7 +217,7 @@ class Translated extends AbstractProvider
      * @see GUIDE->"PROCEDURE"->POINT 1 for details
      *
      */
-    private function __getProjectData(): array
+    protected function __getProjectData(): array
     {
         /**
          ************************** GET VOLUME ANALYSIS FIRST *************************
@@ -651,7 +651,7 @@ class Translated extends AbstractProvider
      *
      * @see Translated::__addCartElement
      */
-    private function __updateCartElements(string $cartId, string $newCurrency, string $newTimezone, ?string $newTypeOfService = null): void
+    protected function __updateCartElements(string $cartId, string $newCurrency, string $newTimezone, ?string $newTypeOfService = null): void
     {
         $cartElem = $this->cart('outsource_to_external_cache')->getItem($cartId);
 
@@ -684,7 +684,7 @@ class Translated extends AbstractProvider
      * @see Translated::__addCartElementToCart
      *
      */
-    private function __addCartElement(ItemHTSQuoteJob $cartElem, bool $deleteOnPartialMatch = false): void
+    protected function __addCartElement(ItemHTSQuoteJob $cartElem, bool $deleteOnPartialMatch = false): void
     {
         $this->__addCartElementToCart($cartElem, 'outsource_to_external', $deleteOnPartialMatch);
         $this->__addCartElementToCart($cartElem, 'outsource_to_external_cache', $deleteOnPartialMatch);
@@ -826,7 +826,7 @@ class Translated extends AbstractProvider
      *
      * @return array<string, string>
      */
-    private function getLangPairs(int|string $jid, string $password, array $volAnalysis): array
+    protected function getLangPairs(int|string $jid, string $password, array $volAnalysis): array
     {
         foreach ($volAnalysis['jobs'] as $job) {
             foreach ($job['chunks'] as $chunk) {

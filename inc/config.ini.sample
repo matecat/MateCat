@@ -48,6 +48,10 @@ FILE_STORAGE_METHOD = 's3'
 
 AUTOLOAD_PLUGINS[] = "review_extended"
 
+; translated.com of this environment: the order page the outsource panel opens, and the orders behind "View status"
+TRANSLATED_ORDER_URL = "https://staging.translated.com/order/"
+TRANSLATED_OTS_URL = "https://ots.staging.translated.com/ots"
+
 ;AWS_ACCESS_KEY_ID = 'xxxxxxx'
 ;AWS_SECRET_KEY = 'xxxxxxxxxxxx'
 AWS_VERSION = 'latest'
@@ -107,6 +111,10 @@ FILE_STORAGE_METHOD = 's3'
 
 AUTOLOAD_PLUGINS[] = "review_extended"
 
+; translated.com of this environment: the order page the outsource panel opens, and the orders behind "View status"
+TRANSLATED_ORDER_URL = "https://staging.translated.com/order/"
+TRANSLATED_OTS_URL = "https://ots.staging.translated.com/ots"
+
 ;AWS_ACCESS_KEY_ID = 'xxxxxxx'
 ;AWS_SECRET_KEY = 'xxxxxxxxxxxx'
 AWS_VERSION = 'latest'
@@ -150,6 +158,10 @@ LXQ_PARTNERID = false
 FILE_STORAGE_METHOD = 's3'
 
 AUTOLOAD_PLUGINS[] = "review_extended"
+
+; translated.com of this environment: the order page the outsource panel opens, and the orders behind "View status"
+TRANSLATED_ORDER_URL = "https://translated.com/order/"
+TRANSLATED_OTS_URL = "https://ots.translated.com/ots"
 
 ;AWS_ACCESS_KEY_ID = 'xxxxxxx'
 ;AWS_SECRET_KEY = 'xxxxxxxxxxxx'
