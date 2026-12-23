@@ -8,6 +8,8 @@ use Controller\Routing\RouteCacheFile;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\AbstractLogger;
+use Stringable;
 
 /**
  * Tests for {@see RouteCacheFile}: each case works in its own temp directory, which stands for both the
@@ -166,10 +168,13 @@ class RouteCacheFileTest extends TestCase
     #[Test]
     public function any_other_environment_keeps_the_cache_off_and_creates_nothing(): void
     {
-        $this->assertNull(RouteCacheFile::path('testing', 'v5.0.20', $this->root, $this->temp));
-        $this->assertNull(RouteCacheFile::path('', 'v5.0.20', $this->root, $this->temp));
-        $this->assertNull(RouteCacheFile::path(null, 'v5.0.20', $this->root, $this->temp));
+        $logger = new RouteCacheFileTestLogger();
+
+        $this->assertNull(RouteCacheFile::path('testing', 'v5.0.20', $this->root, $this->temp, $logger));
+        $this->assertNull(RouteCacheFile::path('', 'v5.0.20', $this->root, $this->temp, $logger));
+        $this->assertNull(RouteCacheFile::path(null, 'v5.0.20', $this->root, $this->temp, $logger));
         $this->assertDirectoryDoesNotExist($this->cacheDir());
+        $this->assertSame([], $logger->lines);
     }
 
     #[Test]
@@ -186,7 +191,13 @@ class RouteCacheFileTest extends TestCase
         mkdir($this->cacheDir(), 0700);
         chmod($this->cacheDir(), 0702);
 
-        $this->assertNull(RouteCacheFile::path('production', 'v5.0.20', $this->root, $this->temp));
+        $logger = new RouteCacheFileTestLogger();
+
+        $this->assertNull(RouteCacheFile::path('production', 'v5.0.20', $this->root, $this->temp, $logger));
+        $this->assertSame(
+            [$this->refusedLine($this->cacheDir(), 'can be written by the group or by others')],
+            $logger->lines
+        );
     }
 
     #[Test]
@@ -195,7 +206,13 @@ class RouteCacheFileTest extends TestCase
         mkdir($this->cacheDir(), 0700);
         chmod($this->cacheDir(), 0720);
 
-        $this->assertNull(RouteCacheFile::path('production', 'v5.0.20', $this->root, $this->temp));
+        $logger = new RouteCacheFileTestLogger();
+
+        $this->assertNull(RouteCacheFile::path('production', 'v5.0.20', $this->root, $this->temp, $logger));
+        $this->assertSame(
+            [$this->refusedLine($this->cacheDir(), 'can be written by the group or by others')],
+            $logger->lines
+        );
     }
 
     #[Test]
@@ -203,11 +220,13 @@ class RouteCacheFileTest extends TestCase
     {
         mkdir($this->cacheDir(), 0700);
         chmod($this->cacheDir(), 0755);
+        $logger = new RouteCacheFileTestLogger();
 
         $this->assertSame(
             $this->cacheDir() . '/routes-v5.0.20.php',
-            RouteCacheFile::path('production', 'v5.0.20', $this->root, $this->temp)
+            RouteCacheFile::path('production', 'v5.0.20', $this->root, $this->temp, $logger)
         );
+        $this->assertSame([], $logger->lines);
     }
 
     #[Test]
@@ -216,7 +235,13 @@ class RouteCacheFileTest extends TestCase
         mkdir($this->work . '/elsewhere', 0700);
         symlink($this->work . '/elsewhere', $this->cacheDir());
 
-        $this->assertNull(RouteCacheFile::path('production', 'v5.0.20', $this->root, $this->temp));
+        $logger = new RouteCacheFileTestLogger();
+
+        $this->assertNull(RouteCacheFile::path('production', 'v5.0.20', $this->root, $this->temp, $logger));
+        $this->assertSame(
+            [$this->refusedLine($this->cacheDir(), 'is not a directory: a symlink or a file is in its place')],
+            $logger->lines
+        );
     }
 
     #[Test]
@@ -225,13 +250,40 @@ class RouteCacheFileTest extends TestCase
         touch($this->cacheDir());
         chmod($this->cacheDir(), 0600);
 
-        $this->assertNull(RouteCacheFile::path('production', 'v5.0.20', $this->root, $this->temp));
+        $logger = new RouteCacheFileTestLogger();
+
+        $this->assertNull(RouteCacheFile::path('production', 'v5.0.20', $this->root, $this->temp, $logger));
+        $this->assertSame(
+            [$this->refusedLine($this->cacheDir(), 'is not a directory: a symlink or a file is in its place')],
+            $logger->lines
+        );
+    }
+
+    #[Test]
+    public function a_file_that_others_can_write_is_refused_as_not_a_directory(): void
+    {
+        touch($this->cacheDir());
+        chmod($this->cacheDir(), 0622);
+        $logger = new RouteCacheFileTestLogger();
+
+        $this->assertNull(RouteCacheFile::path('production', 'v5.0.20', $this->root, $this->temp, $logger));
+        $this->assertSame(
+            [$this->refusedLine($this->cacheDir(), 'is not a directory: a symlink or a file is in its place')],
+            $logger->lines
+        );
     }
 
     #[Test]
     public function a_temp_dir_that_does_not_exist_keeps_the_cache_off(): void
     {
-        $this->assertNull(RouteCacheFile::path('production', 'v5.0.20', $this->root, $this->work . '/missing'));
+        $logger = new RouteCacheFileTestLogger();
+        $missing = $this->work . '/missing';
+
+        $this->assertNull(RouteCacheFile::path('production', 'v5.0.20', $this->root, $missing, $logger));
+        $this->assertSame(
+            [$this->refusedLine($missing . '/' . basename($this->cacheDir()), 'cannot be created')],
+            $logger->lines
+        );
     }
 
     /**
@@ -281,6 +333,15 @@ class RouteCacheFileTest extends TestCase
     /**
      * The cache directory RouteCacheFile derives from the root of this test.
      */
+    /**
+     * The warning path() logs when it refuses a cache directory, as the test logger keeps it.
+     * Example: "warning: Route cache off: /tmp/x/matecat-route-cache-3f9a1c0e7b2d belongs to another user".
+     */
+    private function refusedLine(string $dir, string $reason): string
+    {
+        return 'warning: Route cache off: ' . $dir . ' ' . $reason;
+    }
+
     private function cacheDir(): string
     {
         return $this->temp . '/matecat-route-cache-' . substr(md5($this->root), 0, 12);
@@ -324,5 +385,19 @@ class RouteCacheFileTest extends TestCase
             }
         }
         rmdir($path);
+    }
+}
+
+/**
+ * Keeps every line logged to it as "level: message", for the assertions.
+ */
+final class RouteCacheFileTestLogger extends AbstractLogger
+{
+    /** @var list<string> */
+    public array $lines = [];
+
+    public function log($level, string|Stringable $message, array $context = []): void
+    {
+        $this->lines[] = $level . ': ' . $message;
     }
 }
