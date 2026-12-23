@@ -36,7 +36,7 @@ import Trash from '../../../img/icons/Trash'
 import FlipBackward from '../../../img/icons/FlipBackward'
 import DotsHorizontal from '../../../img/icons/DotsHorizontal'
 import ModalsActions from '../../actions/ModalsActions'
-import ConfirmMessageModal from '../modals/ConfirmMessageModal'
+import {MODAL_KEY} from '../../constants/ModalKeys'
 import IconDown from '../../../img/icons/IconDown'
 import ManageConstants from '../../constants/ManageConstants'
 import UserStore from '../../stores/UserStore'
@@ -471,19 +471,15 @@ export const ProjectContainer = ({
 
   const deleteProject = () => {
     const props = {
-      text:
-        'You are about to delete this project permanently. This action cannot be undone.' +
-        ' Are you sure you want to proceed?',
-      successText: 'Yes, delete it',
+      text: "This project and all its jobs will be deleted permanently. You won't be able to recover them.",
       successCallback: () => {
         ManageActions.updateStatusProject(project, 'delete')
       },
-      cancelCallback: () => {},
     }
     ModalsActions.showModalComponent(
-      ConfirmMessageModal,
+      MODAL_KEY.DELETE,
       props,
-      'Confirmation required',
+      'Delete project permanently?',
     )
   }
 

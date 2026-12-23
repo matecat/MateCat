@@ -114,7 +114,11 @@ a.button-component-container {
 
     &:not(:disabled):hover,
     &:not(:disabled):focus-visible {
-      background-color: var(--btnBgColorSemitrans);
+      // Neutral types set a dark tint; coloured types fall back to their own
+      background-color: var(
+        --btnBgColorGhostHover,
+        var(--btnBgColorSemitrans)
+      );
       color: var(--btnAltTextColor);
     }
 
@@ -260,6 +264,9 @@ a.button-component-container {
       transparent
     )};
   --btnBgColorOutline: #{color-mix(in srgb, colors.$white 50%, transparent)};
+  // Ghost hover: visible on light surfaces (a white tint was invisible there);
+  // dark surfaces such as the header switch it back to white
+  --btnBgColorGhostHover: #{colors.$black100};
 }
 .neutral {
   --btnTextColor: #{colors.$black};
@@ -286,6 +293,9 @@ a.button-component-container {
       transparent
     )};
   --btnBgColorOutline: #{color-mix(in srgb, colors.$white 50%, transparent)};
+  // Ghost hover: visible on light surfaces (a white tint was invisible there);
+  // dark surfaces such as the header switch it back to white
+  --btnBgColorGhostHover: #{colors.$black100};
 }
 .primary {
   --btnTextColor: #{colors.$on-accent};
@@ -505,4 +515,7 @@ a.button-component-container {
       transparent
     )};
   --btnBgColorOutline: #{color-mix(in srgb, colors.$white 50%, transparent)};
+  // Ghost hover: visible on light surfaces (a white tint was invisible there);
+  // dark surfaces such as the header switch it back to white
+  --btnBgColorGhostHover: #{colors.$black100};
 }

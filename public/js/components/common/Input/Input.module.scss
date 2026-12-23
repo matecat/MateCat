@@ -54,7 +54,7 @@
       box-shadow: 0 0 0 1000px colors.$white inset;
     }
     &::placeholder {
-      color: colors.$grey400;
+      color: colors.$text-placeholder;
       opacity: 1;
     }
     &:not(:disabled) {
@@ -119,7 +119,7 @@
 
 .input-component-togglePwdButton {
   position: absolute !important;
-  top: 10px;
+  top: 8px;
   right: 10px;
 
   .isCompressed + & {

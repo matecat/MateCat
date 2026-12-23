@@ -1,0 +1,40 @@
+@use '../tokens/colors';
+@use '../commons/variables';
+
+.feedback-modal {
+  // 24px between the field and the buttons, as in the design
+  .modal-grid {
+    gap: 24px;
+  }
+
+  // The supporting text reads as the header's, 24px above the field
+  .modal-grid .modal-grid__body {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .feedback-modal-textarea {
+    box-sizing: border-box;
+    width: 100%;
+    height: 160px;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    background-color: color-mix(in srgb, colors.$grey1300 7%, transparent);
+    font-family: inherit;
+    font-size: variables.$font-size-small;
+    line-height: 20px;
+    color: colors.$modalTitle;
+    resize: vertical;
+
+    &::placeholder {
+      color: colors.$text-placeholder;
+    }
+
+    &:focus {
+      outline: 2px solid colors.$blue500;
+      outline-offset: -2px;
+    }
+  }
+}

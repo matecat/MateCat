@@ -153,76 +153,62 @@ const PreferencesModal = (props) => {
 
   const getApiKeyHtml = () => {
     return (
-      <div data-testid="preferences-modal">
-        <h4>API key</h4>
+      <div className="profile-section" data-testid="preferences-modal">
+        <h4 className="profile-label">API key</h4>
         {credentials ? (
           confirmDelete ? (
-            <div className={'user-api'}>
-              <div className={'user-api-text user-api-text-confirm-delete'}>
-                <label>Are you sure you want to delete the token?</label>
-                <label>This action cannot be undone.</label>
+            <div className="profile-api-row">
+              <div className="profile-api-confirm">
+                <span>Are you sure you want to delete the token?</span>
+                <span>This action cannot be undone.</span>
               </div>
-              <div className={'user-api-buttons'}>
+              <div className="profile-api-buttons">
                 <Button
-                  type={BUTTON_TYPE.PRIMARY}
+                  mode={BUTTON_MODE.GHOST}
+                  size={BUTTON_SIZE.STANDARD}
+                  onClick={(e) => undoDelete(e)}
+                  tabIndex="0"
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type={BUTTON_TYPE.CRITICAL}
                   size={BUTTON_SIZE.STANDARD}
                   onClick={() => deleteKey()}
                   tabIndex="0"
                 >
                   Delete
                 </Button>
-                <Button
-                  mode={BUTTON_MODE.OUTLINE}
-                  size={BUTTON_SIZE.STANDARD}
-                  onClick={(e) => undoDelete(e)}
-                  className={'btn-cancel'}
-                  tabIndex="0"
-                >
-                  Cancel
-                </Button>
               </div>
             </div>
-          ) : (
-            <div
-              className={
-                'user-api ' + (credentialsCreated ? 'user-api-created' : '')
-              }
-            >
-              <div className={'user-api-text'}>
-                {credentialsCreated ? (
-                  <>
-                    <div>
-                      <label>API key</label>
-                      <input
-                        type="text"
-                        readOnly
-                        value={credentials.api_key}
-                        onFocus={(e) => e.target.select()}
-                      />
-                    </div>
-                    <div>
-                      <label>API secret</label>
-                      <input
-                        type="text"
-                        readOnly
-                        value={credentials.api_secret}
-                        onFocus={(e) => e.target.select()}
-                      />
-                    </div>
-                  </>
-                ) : (
-                  <textarea
-                    rows="1"
-                    readOnly={true}
-                    tabIndex={-1}
-                    value={credentials.api_key + '-' + credentials.api_secret}
-                  />
-                )}
-              </div>
-              {credentialsCreated ? (
-                <div className={'user-api-buttons'}>
+          ) : credentialsCreated ? (
+            <>
+              <div className="profile-api-row">
+                <div className="profile-api-fields">
+                  <div className="profile-field">
+                    <label htmlFor="profile-api-key">API key</label>
+                    <input
+                      id="profile-api-key"
+                      type="text"
+                      readOnly
+                      value={credentials.api_key}
+                      onFocus={(e) => e.target.select()}
+                    />
+                  </div>
+                  <div className="profile-field">
+                    <label htmlFor="profile-api-secret">API secret</label>
+                    <input
+                      id="profile-api-secret"
+                      type="text"
+                      readOnly
+                      value={credentials.api_secret}
+                      onFocus={(e) => e.target.select()}
+                    />
+                  </div>
+                </div>
+                <div className="profile-api-buttons">
                   <Button
-                    type={BUTTON_TYPE.PRIMARY}
+                    mode={BUTTON_MODE.OUTLINE}
                     size={BUTTON_SIZE.STANDARD}
                     onClick={(e) => copyToClipboard(e)}
                     tabIndex="0"
@@ -231,7 +217,8 @@ const PreferencesModal = (props) => {
                     {credentialsCopied ? 'Copied' : 'Copy'}
                   </Button>
                   <Button
-                    type={BUTTON_TYPE.PRIMARY}
+                    type={BUTTON_TYPE.CRITICAL}
+                    mode={BUTTON_MODE.OUTLINE}
                     size={BUTTON_SIZE.STANDARD}
                     onClick={() => confirmDeleteHandler()}
                     tabIndex="0"
@@ -239,57 +226,44 @@ const PreferencesModal = (props) => {
                     Delete
                   </Button>
                 </div>
-              ) : config.isAnInternalUser ? (
-                <div className="user-api-buttons">
-                  <Button
-                    type={BUTTON_TYPE.PRIMARY}
-                    size={BUTTON_SIZE.STANDARD}
-                    onClick={() => confirmDeleteHandler()}
-                    tabIndex="0"
-                  >
-                    Delete
-                  </Button>
-                </div>
-              ) : (
-                <div className="user-api-message">
-                  <div className={'user-api-message-content'}>
-                    <label>
-                      An API key associated to your account is already existing.
-                      If you need a new one, please{' '}
-                      <a
-                        href="mailto:support@matecat.com"
-                        className="email-link"
-                        rel="noreferrer"
-                        target="_blank"
-                      >
-                        contact us
-                      </a>
-                      .
-                    </label>
+              </div>
+              <div className="profile-message">
+                <IconInfo />
+                <span>
+                  This is the only time that the secret access key can be viewed
+                  or copied. You cannot recover it later. However, you can
+                  delete and create new access keys at any time.
+                </span>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="profile-api-row">
+                <input
+                  className="profile-api-value"
+                  type="text"
+                  readOnly={true}
+                  tabIndex={-1}
+                  value={credentials.api_key + '-' + credentials.api_secret}
+                />
+                {config.isAnInternalUser && (
+                  <div className="profile-api-buttons">
+                    <Button
+                      type={BUTTON_TYPE.CRITICAL}
+                      mode={BUTTON_MODE.OUTLINE}
+                      size={BUTTON_SIZE.STANDARD}
+                      onClick={() => confirmDeleteHandler()}
+                      tabIndex="0"
+                    >
+                      Delete
+                    </Button>
                   </div>
-                </div>
-              )}
-              {credentialsCreated ? (
-                <div className={'user-api-message'}>
-                  <IconInfo />
-                  <div className={'user-api-message-content'}>
-                    This is the only time that the secret access key can be
-                    viewed or copied. You cannot recover it later. However, you
-                    can delete and create new access keys at any time.
-                  </div>
-                </div>
-              ) : null}
-            </div>
-          )
-        ) : (
-          <div className="user-api">
-            <div className={'user-api-text'}>
-              {config.isAnInternalUser ? (
-                <label>No API Key associated to your account</label>
-              ) : (
-                <label>
-                  There is no API key associated to your account. If you need
-                  one, please{' '}
+                )}
+              </div>
+              {!config.isAnInternalUser && (
+                <p className="profile-text">
+                  An API key associated to your account is already existing. If
+                  you need a new one, please{' '}
                   <a
                     href="mailto:support@matecat.com"
                     className="email-link"
@@ -299,11 +273,33 @@ const PreferencesModal = (props) => {
                     contact us
                   </a>
                   .
-                </label>
+                </p>
               )}
-            </div>
-            <div className="user-api-buttons">
-              {config.isAnInternalUser ? (
+            </>
+          )
+        ) : (
+          <div className="profile-api-row">
+            {config.isAnInternalUser ? (
+              <p className="profile-text">
+                No API Key associated to your account
+              </p>
+            ) : (
+              <p className="profile-text">
+                There is no API key associated to your account. If you need one,
+                please{' '}
+                <a
+                  href="mailto:support@matecat.com"
+                  className="email-link"
+                  rel="noreferrer"
+                  target="_blank"
+                >
+                  contact us
+                </a>
+                .
+              </p>
+            )}
+            {config.isAnInternalUser ? (
+              <div className="profile-api-buttons">
                 <Button
                   type={BUTTON_TYPE.PRIMARY}
                   size={BUTTON_SIZE.STANDARD}
@@ -312,18 +308,18 @@ const PreferencesModal = (props) => {
                 >
                   Generate
                 </Button>
-              ) : null}
-            </div>
+              </div>
+            ) : null}
           </div>
         )}
       </div>
     )
   }
 
-  let gdriveMessage = ''
+  let gdriveMessage = null
   if (props.showGDriveMessage) {
     gdriveMessage = (
-      <div className="preference-modal-message">
+      <div className="profile-message profile-message-gdrive">
         Connect your Google account to translate files in your Drive
       </div>
     )
@@ -334,72 +330,46 @@ const PreferencesModal = (props) => {
     services_label = `Connected to Google Drive (${service.email})`
   }
 
-  let resetPasswordHtml = ''
-  if (user.has_password) {
-    resetPasswordHtml = (
-      <a className="reset-password pull-left" onClick={openResetPassword}>
-        Reset password
-      </a>
-    )
-  }
-
   let avatar = (
-    <span className="user-generic">{CommonUtils.getUserShortName(user)}</span>
+    <span className="profile-avatar">{CommonUtils.getUserShortName(user)}</span>
   )
   if (metadata && metadata[`${metadata.oauth_provider}_picture`]) {
     avatar = (
-      <div className="avatar-user pull-left">
-        <img
-          src={metadata[`${metadata.oauth_provider}_picture`]}
-          style={{width: '48px'}}
-        />
-      </div>
+      <span className="profile-avatar">
+        <img src={metadata[`${metadata.oauth_provider}_picture`]} />
+      </span>
     )
   }
 
   let googleDrive = null
   if (config.googleDriveEnabled) {
     googleDrive = (
-      <div>
-        <h4>Google Drive</h4>
-        <div className="user-gdrive">
+      <div className="profile-section">
+        <h4 className="profile-title">Google Drive</h4>
+        <div className="profile-gdrive">
           <Switch
             name="onoffswitch"
-            activeText="ON"
-            inactiveText="OFF"
+            showText={false}
             onChange={(selected) => {
               checkboxChange(selected)
             }}
             active={driveActive}
           />
-          <label>{services_label}</label>
+          <span>{services_label}</span>
         </div>
       </div>
     )
   }
-  const themeSection = (
-    <div>
-      <h4 id="user-theme-heading">Theme</h4>
-      <ThemeControl
-        name="theme"
-        labelledBy="user-theme-heading"
-        showHint
-        className="user-theme"
-        switchClassName="user-theme-control"
-        hintClassName="user-theme-hint"
-      />
-    </div>
-  )
   useEffect(() => {
     modifyUser && inputName.current.focus()
   }, [modifyUser])
   return (
     <div className="preferences-modal">
-      <div className="user-info-form">
+      <div className="profile-user">
         {avatar}
-        <div className="user-name pull-left">
+        <div className="profile-user-info">
           {modifyUser ? (
-            <div className={'user-info-details user-info-modify'}>
+            <div className="profile-user-modify">
               <input
                 ref={inputName}
                 value={firstName}
@@ -411,61 +381,85 @@ const PreferencesModal = (props) => {
                 onKeyUp={(e) => e.key === 'Enter' && modifyUserDetails()}
                 onChange={(e) => setLastName(e.target.value)}
               />
-              <div className="user-info-modify-buttons">
-                <Button
-                  type={BUTTON_TYPE.PRIMARY}
-                  size={BUTTON_SIZE.MEDIUM}
-                  onClick={modifyUserDetails}
-                  tabIndex={0}
-                  disabled={!firstName || !lastName}
-                >
-                  Confirm
-                </Button>
-                <Button
-                  type={BUTTON_TYPE.WARNING}
-                  size={BUTTON_SIZE.ICON_STANDARD}
-                  tabIndex="0"
-                  onClick={() => {
-                    setFirstName(user.first_name)
-                    setLastName(user.last_name)
-                    setModifyUser(false)
-                  }}
-                >
-                  <IconClose />
-                </Button>
-              </div>
+              <Button
+                type={BUTTON_TYPE.PRIMARY}
+                size={BUTTON_SIZE.STANDARD}
+                onClick={modifyUserDetails}
+                tabIndex={0}
+                disabled={!firstName || !lastName}
+              >
+                Confirm
+              </Button>
+              <Button
+                type={BUTTON_TYPE.ICON}
+                mode={BUTTON_MODE.GHOST}
+                size={BUTTON_SIZE.ICON_STANDARD}
+                testId="cancel-edit-name"
+                tabIndex="0"
+                onClick={() => {
+                  setFirstName(user.first_name)
+                  setLastName(user.last_name)
+                  setModifyUser(false)
+                }}
+              >
+                <IconClose size={20} />
+              </Button>
             </div>
           ) : (
-            <div className="user-info-details">
+            <div className="profile-user-name">
               <strong>
                 {firstName} {lastName}
               </strong>
-              <div
-                className="user-info-icon-update"
+              <button
+                type="button"
+                className="profile-user-edit"
+                data-testid="edit-user-name"
                 onClick={() => {
                   setModifyUser(true)
                 }}
               >
-                <IconEdit size={18} />
-              </div>
+                <IconEdit size={20} />
+                <span className="visually-hidden">Edit name</span>
+              </button>
             </div>
           )}
-          <span className="grey-txt">{user.email}</span>
-          <br />
+          <span className="profile-user-email">{user.email}</span>
         </div>
-        <br />
-        <div className="user-link">
-          {resetPasswordHtml}
-          <div id="logoutlink" className="pull-right" onClick={logoutFn}>
-            Logout
-          </div>
+        <div className="profile-user-links">
+          {user.has_password && (
+            <Button
+              mode={BUTTON_MODE.GHOST}
+              size={BUTTON_SIZE.SMALL}
+              onClick={openResetPassword}
+            >
+              Reset password
+            </Button>
+          )}
+          <Button
+            id="logoutlink"
+            mode={BUTTON_MODE.GHOST}
+            size={BUTTON_SIZE.SMALL}
+            onClick={logoutFn}
+          >
+            Log out
+          </Button>
         </div>
       </div>
-      <div className="user-info-attributes">
-        <div className="user-reset-password">{gdriveMessage}</div>
-        {getApiKeyHtml()}
-        {googleDrive}
-        {themeSection}
+      {gdriveMessage}
+      {getApiKeyHtml()}
+      {googleDrive}
+      <div className="profile-section">
+        <h4 className="profile-title" id="user-theme-heading">
+          Theme
+        </h4>
+        <ThemeControl
+          name="theme"
+          labelledBy="user-theme-heading"
+          showHint
+          className="user-theme"
+          switchClassName="user-theme-control"
+          hintClassName="user-theme-hint"
+        />
       </div>
     </div>
   )

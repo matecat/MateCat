@@ -1,4 +1,3 @@
-
 @use '../../tokens/colors';
 @use 'SigninPage';
 @use 'Login';
@@ -7,59 +6,45 @@
 @use 'PasswordReset';
 @use 'commons/variables';
 
-.onboarding-controls {
-  position: absolute;
-  width: 100%;
+.onboarding-wrapper {
+  position: relative;
 
-  .container-buttons {
-    display: flex;
-    justify-content: space-between;
-    padding: 20px;
-    .forgotpassword-component {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      max-width: 480px;
-      padding: 48px 64px 48px 64px;
+  .button-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    z-index: 1;
+    --btnAltTextColor: #{colors.$grey400};
 
-      h2,
-      p {
-        text-align: left;
-      }
-
-      p {
-        color: colors.$grey400;
-      }
-
-
-      .forgotpassword-form {
-        display: flex;
-        flex-direction: column;
-        width: 100%;
-        gap: 24px;
-      }
+    &:not(:disabled):hover,
+    &:not(:disabled):focus-visible {
+      --btnAltTextColor: #{colors.$grey600};
     }
+  }
 
-    .button-back {
-      width: 35px;
-      height: 35px;
-      line-height: 35px;
-
-      > svg {
-        transform: rotate(90deg);
-      }
-    }
-
-    .button-close {
-      width: 20px;
-      height: 20px;
+  // Filled inputs, as in the design
+  .login-form,
+  .forgotpassword-form,
+  .passwordreset-form,
+  .register-form {
+    label {
+      font-size: variables.$font-size-xsmall;
+      font-weight: variables.$font-weight-bold;
       line-height: 20px;
-      border-radius: 50%;
-      background-color: colors.$chip-grey400;
-      color: colors.$on-accent;
+      color: colors.$modalTitle;
+    }
+
+    label + div {
+      margin-top: 4px;
+    }
+
+    input {
+      border-color: transparent;
+      background-color: colors.$neutral-fill;
     }
   }
 }
+
 .form-errorMessage {
   font-size: variables.$font-size-xsmall;
   color: colors.$red500;

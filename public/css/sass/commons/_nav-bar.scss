@@ -1,6 +1,16 @@
 @use '../tokens/colors';
 @use 'commons/variables';
 
+// Ghost buttons default to a dark hover tint: on the dark header, use white
+// (popovers opened from the header reset it, see Popover.module.scss)
+header button[class*='ghost'] {
+  --btnBgColorGhostHover: #{color-mix(
+      in srgb,
+      colors.$on-accent 50%,
+      transparent
+    )};
+}
+
 header {
   font-family: 'Calibri', 'Helvetica Neue', Arial, Helvetica, sans-serif;
   position: relative;

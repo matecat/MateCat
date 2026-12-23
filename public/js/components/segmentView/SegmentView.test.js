@@ -197,6 +197,37 @@ describe('SegmentView special characters (the marks of the editor)', () => {
     expect(rootText()).toBe('a\u00a0b\tc\u2060d\ne\nf')
   })
 
+  test.each([
+    ['\u200e', '\u2192', 'Left-to-right mark (U+200E)'],
+    ['\u200f', '\u2190', 'Right-to-left mark (U+200F)'],
+    ['\u061c', '\u21e0', 'Arabic letter mark (U+061C)'],
+  ])(
+    'the bidi mark %j is a bar with the arrow of its direction, and holds the character in the text',
+    (ch, arrow, title) => {
+      render(<SegmentView data-testid="view" segment={`abc${ch}(1)`} />)
+      const mark = screen.getByLabelText(title)
+      expect(mark).toHaveClass('special-char-mark-bidi')
+      expect(mark).toContainHTML(
+        `<span class="special-char-mark-label" aria-hidden="true" data-label="${arrow}"></span>${ch}`,
+      )
+      expect(rootText()).toBe(`abc${ch}(1)`)
+    },
+  )
+
+  test('the carriage return chip shows the boxed CR mark with its tooltip, and adds no text', () => {
+    render(<SegmentView data-testid="view" segment={'e##$_0D$##f'} />)
+    const mark = screen.getByLabelText('Carriage return')
+    expect(mark).toHaveClass('special-char-mark-separator')
+    expect(mark).toContainHTML(
+      '<span class="special-char-mark-label" aria-hidden="true" data-label="CR"></span>',
+    )
+    expect(mark).toHaveTextContent('')
+    expect(screen.getByText(byClassAndText('tag-cr', '\n'))).toContainElement(
+      mark,
+    )
+    expect(rootText()).toBe('e\nf')
+  })
+
   test('a zero-width joiner inside an emoji sequence is not marked, so the emoji stays whole', () => {
     render(
       <SegmentView

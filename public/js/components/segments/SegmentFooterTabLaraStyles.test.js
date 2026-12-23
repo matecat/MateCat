@@ -72,6 +72,8 @@ jest.mock('../common/Button/Button', () => ({
     <button onClick={onClick}>{children}</button>
   ),
   BUTTON_MODE: {OUTLINE: 'outline'},
+  // AlertModal, loaded through commonUtils, reads it for its propTypes
+  BUTTON_TYPE: {PRIMARY: 'primary'},
 }))
 
 jest.mock('../../utils/MemoizeRequest', () => ({

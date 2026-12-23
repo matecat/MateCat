@@ -3,7 +3,6 @@ import Cookies from 'js-cookie'
 import CatToolActions from '../actions/CatToolActions'
 import CommonUtils from './commonUtils'
 import ModalsActions from '../actions/ModalsActions'
-import ConfirmMessageModal from '../components/modals/ConfirmMessageModal'
 import {downloadFileGDrive} from '../api/downloadFileGDrive'
 import {downloadFile} from '../api/downloadFile'
 import {downloadFromUrl} from '../api/downloadFromUrl'
@@ -11,6 +10,7 @@ import {
   createDownloadProgressStore,
   DownloadProgress,
 } from '../components/common/DownloadProgress/DownloadProgress'
+import AlertModal from '../components/modals/AlertModal'
 
 // Next to the download menus, which sit on the right of the header and of each job row
 const NOTIFICATION_POSITION = 'tr'
@@ -167,11 +167,7 @@ const DownloadFileUtils = {
             ModalsActions.onCloseModal()
           },
         }
-        ModalsActions.showModalComponent(
-          ConfirmMessageModal,
-          props,
-          'Download fail',
-        )
+        ModalsActions.showModalComponent(AlertModal, props, 'Download fail')
         return
       }
 
@@ -223,11 +219,7 @@ const DownloadFileUtils = {
               ModalsActions.onCloseModal()
             },
           }
-          ModalsActions.showModalComponent(
-            ConfirmMessageModal,
-            props,
-            'Download fail',
-          )
+          ModalsActions.showModalComponent(AlertModal, props, 'Download fail')
           Cookies.remove(downloadToken)
         }
       })

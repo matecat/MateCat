@@ -17,9 +17,6 @@ export const JobMetadata = ({metadata}) => {
   const [files, setFiles] = useState()
   const [projectInfo, setProjectInfo] = useState()
   const [showButton, setShowButton] = useState(false)
-  const closedPopupStorage = localStorage.getItem(
-    'infoInstructions-' + config.userMail,
-  )
   const openModal = () => {
     let currentSegment = SegmentStore.getCurrentSegment()
     let props = {
@@ -31,9 +28,8 @@ export const JobMetadata = ({metadata}) => {
       projectInfo: projectInfo,
     }
     let styleContainer = {
-      minWidth: 600,
-      minHeight: 400,
-      maxWidth: 900,
+      width: '90%',
+      maxWidth: 720,
     }
     ModalsActions.showModalComponent(
       JobMetadataModal,
@@ -55,12 +51,6 @@ export const JobMetadata = ({metadata}) => {
       }
     }
   }, [metadata])
-
-  // useEffect(() => {
-  //   // if (showButton && !closedPopupStorage) {
-  //   //   showInfoTooltipFunction()
-  //   // }
-  // }, [showButton])
 
   useEffect(() => {
     const updateFiles = (files) => {

@@ -61,7 +61,9 @@ jest.mock('../components/header/Header', () => () => <div>header</div>)
 jest.mock('../components/common/Select', () => ({
   Select: ({label}) => <div>{label}</div>,
 }))
-jest.mock('../components/modals/AlertModal', () => () => <div>alert-modal</div>)
+jest.mock('../components/modals/WarningModal', () => () => (
+  <div>warning-modal</div>
+))
 jest.mock('../components/modals/SupportedFilesModal', () => () => (
   <div>supported-files-modal</div>
 ))
@@ -277,7 +279,13 @@ describe('NewProject', () => {
 
     fireEvent.click(screen.getByTitle('Swap languages'))
 
-    expect(ModalsActions.showModalComponent).toHaveBeenCalled()
+    expect(ModalsActions.showModalComponent).toHaveBeenCalledWith(
+      expect.anything(),
+      {
+        text: "You can't swap source and target when more than one target language is selected.",
+      },
+      "Can't swap languages",
+    )
   })
 
   test('sends the mt glossaries as their own params and spreads the rest of mt extra', async () => {

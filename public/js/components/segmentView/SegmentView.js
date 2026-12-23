@@ -12,6 +12,7 @@ import {
 import {tagSignatures} from '../../utils/segmentText/tagModel'
 import {ApplicationWrapperContext} from '../common/ApplicationWrapper/ApplicationWrapperContext'
 import {
+  CARRIAGE_RETURN,
   CHARACTER_TAGS,
   specialCharMark,
   specialCharsPattern,
@@ -102,11 +103,9 @@ const renderMark = (ch, mark, key) => (
     )}
     {/* the character after the drawing: Firefox does not wrap the line after a space that an absolutely positioned
         element follows */}
-    {mark.keepsWidth ? (
-      ch
-    ) : (
-      <span className="special-char-mark-char">{ch}</span>
-    )}
+    {mark.keepsWidth
+      ? ch
+      : ch && <span className="special-char-mark-char">{ch}</span>}
   </span>
 )
 
@@ -191,6 +190,8 @@ const renderToken = (token, i, options, next) => {
       {...tagData}
     >
       <span className="tag-text">{content}</span>
+      {/* the carriage return chip shows its mark (the boxed CR) in place of its label (Tag.scss), as in the editor */}
+      {token.name === 'carriageReturn' && renderMark(null, CARRIAGE_RETURN)}
     </span>
   )
 }

@@ -1,58 +1,85 @@
 @use '../../tokens/colors';
 @use 'commons/variables';
+
 .login-component {
   display: flex;
   flex-direction: column;
-  width: 500px;
-  align-items: center;
-  padding: 48px 64px 48px 64px;
-  gap: 24px;
+  align-items: stretch;
+  gap: 16px;
+  width: 440px;
+  max-width: 100%;
+  padding: 32px;
+
   h2 {
-    font-size: 24px;
-    line-height: 32px;
-    margin:0;
-  }
-  .login-form {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    gap: 24px;
-  }
-
-  .login-divider {
-    color: colors.$grey700;
-    display: flex;
-    align-items: center;
-    width: 100%;
-    gap: 16px;
-    div {
-      flex-grow: 1;
-      height: 1px;
-      background-color: colors.$grey400;
-    }
-
-    span {
-      font-size: variables.$font-size-small;
-      font-weight: bold;
-    }
+    // header bottom (16px) + body top (8px)
+    margin: 0 48px 8px 0;
+    font-size: 20px;
+    font-weight: variables.$font-weight-bold;
+    line-height: 28px;
+    letter-spacing: -0.2px;
+    color: colors.$modalTitle;
+    text-align: left;
   }
 
   .login-social-buttons {
     display: flex;
-    gap: 16px;
     justify-content: center;
+    gap: 12px;
+
+    button {
+      width: 48px;
+      height: 48px;
+      border: 1px solid colors.$neutral-border;
+      border-radius: variables.$border-radius-default;
+    }
+  }
+
+  .login-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    color: colors.$modalSupportingText;
+
+    div {
+      flex-grow: 1;
+      height: 1px;
+      background-color: colors.$divider;
+    }
+
+    span {
+      font-size: variables.$font-size-xsmall;
+      line-height: 20px;
+    }
+  }
+
+  .login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+
+    button[type='submit'] {
+      width: 100%;
+      height: 48px;
+      font-size: variables.$font-size-small;
+      line-height: 24px;
+    }
   }
 
   .footer-links-container {
     display: flex;
     flex-direction: column;
-    gap: 30px;
-    font-size: variables.$font-size-small;
-    color: colors.$grey700;
+    align-items: center;
+    gap: 16px;
+    font-size: variables.$font-size-xsmall;
+    line-height: 20px;
+    color: colors.$modalSupportingText;
 
-    > :first-child {
+    > span {
       display: flex;
       align-items: center;
+      gap: 4px;
     }
   }
 }

@@ -122,6 +122,30 @@
   // Raised layers (modal bodies): the grey-50 fill in light, lighter than the
   // page in dark, where elevation reads as a lighter surface.
   --color-surface-raised: var(--color-grey-50);
+  // Modal window: white in light; in dark lifted above the page behind it.
+  --color-surface-modal: var(--color-white);
+  // Titles and secondary copy of the modals.
+  --color-modal-title: #2d2d30;
+  --color-modal-supporting-text: #6e6e77;
+  --color-text-tertiary: #85858d;
+  // Placeholder of a filled field, accent text on an accent tint, and the side
+  // panel of a modal: their light values are too close to the fill in dark.
+  --color-text-placeholder: var(--color-grey-400);
+  --color-accent-text: var(--color-blue-600);
+  --color-surface-aside: var(--color-grey-50);
+  // Initials circle in a modal
+  --color-surface-avatar: var(--color-grey-100);
+  // Neutral translucent fill and border of fields, pills and quiet buttons.
+  --color-neutral-fill: rgba(13, 13, 28, 0.07);
+  --color-neutral-subtle: rgba(56, 56, 56, 0.04);
+  --color-neutral-border: rgba(1, 1, 24, 0.13);
+  // Thin rule beside the "or" of the sign-in forms.
+  --color-divider: #eeeeef;
+  // Between the rows of a modal list
+  --color-divider-row: var(--color-grey-100);
+  // The two soft layers of the modal drop shadow.
+  --color-shadow-near: rgba(13, 13, 28, 0.07);
+  --color-shadow-far: rgba(5, 5, 15, 0.1);
   // Floating panels (dropdown menus, popovers): white in light; in dark a
   // surface lifted above the cards they open over, with a faint light edge.
   --color-surface-overlay: var(--color-white);
@@ -274,6 +298,21 @@
   --color-text-danger: #fca5a5;
   --color-chip-brand: #3a6ca8;
   --color-surface-raised: #2b2f36;
+  --color-surface-modal: #2b2f36;
+  --color-modal-title: #f1f2f4;
+  --color-modal-supporting-text: #b4b9c1;
+  --color-text-tertiary: #9aa1ab;
+  --color-text-placeholder: #a8afb9;
+  --color-accent-text: #5cc0e4;
+  --color-surface-aside: #22252a;
+  --color-surface-avatar: #454b54;
+  --color-neutral-fill: rgba(255, 255, 255, 0.07);
+  --color-neutral-subtle: rgba(255, 255, 255, 0.04);
+  --color-neutral-border: rgba(255, 255, 255, 0.16);
+  --color-divider: #3f444c;
+  --color-divider-row: #3f444c;
+  --color-shadow-near: rgba(0, 0, 0, 0.3);
+  --color-shadow-far: rgba(0, 0, 0, 0.45);
   --color-surface-sunken: #1b1e22;
   --color-surface-overlay: #30343b;
   --color-edge-overlay: rgba(255, 255, 255, 0.12);
@@ -449,3 +488,20 @@ $rebuttedRed: var(--color-rebutted);
 $redDefaultTransparent: $red100;
 $redDefault: $red500;
 $redDefaultHover: $red600;
+
+// Modal copy
+$modalTitle: var(--color-modal-title);
+$modalSupportingText: var(--color-modal-supporting-text);
+$surface-modal: var(--color-surface-modal);
+$text-tertiary: var(--color-text-tertiary);
+$text-placeholder: var(--color-text-placeholder);
+$accent-text: var(--color-accent-text);
+$surface-aside: var(--color-surface-aside);
+$surface-avatar: var(--color-surface-avatar);
+$neutral-fill: var(--color-neutral-fill);
+$neutral-subtle: var(--color-neutral-subtle);
+$neutral-border: var(--color-neutral-border);
+$divider: var(--color-divider);
+$divider-row: var(--color-divider-row);
+$shadow-near: var(--color-shadow-near);
+$shadow-far: var(--color-shadow-far);

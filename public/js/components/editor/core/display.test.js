@@ -90,18 +90,75 @@ describe('invisible characters (display only)', () => {
     },
   )
 
-  test('the tab and bidi controls keep their CodeMirror marks', () => {
-    const editor = mount('a\u200eb##$_09$##c')
+  test('the tab and the bidi controls with no mark of their own keep their CodeMirror marks', () => {
+    const editor = mount('a\u202eb##$_09$##c')
     const bidi = editor.view.contentDOM.querySelector('.cm-specialChar')
     expect(bidi.className).toBe('cm-specialChar')
     expect(bidi).toHaveAttribute(
       'aria-label',
-      expect.stringMatching(/left-to-right mark/),
+      expect.stringMatching(/right-to-left override/),
     )
     expect(bidi).not.toHaveAttribute('title')
     expect(bidi).toHaveTextContent('\u2022')
     expect(editor.view.contentDOM.querySelectorAll('.cm-tab')).toHaveLength(1)
-    expect(editor.getValue()).toBe('a\u200eb##$_09$##c')
+    expect(editor.getValue()).toBe('a\u202eb##$_09$##c')
+  })
+
+  test.each([
+    ['\u200e', 'special-char-lrm', '\u2192', 'Left-to-right mark (U+200E)'],
+    ['\u200f', 'special-char-rlm', '\u2190', 'Right-to-left mark (U+200F)'],
+    ['\u061c', 'special-char-alm', '\u21e0', 'Arabic letter mark (U+061C)'],
+  ])(
+    'the bidi mark %j is a bar with the arrow of its direction, holds the character, and is no CodeMirror bullet',
+    (ch, className, arrow, title) => {
+      const editor = mount(`abc${ch}(1)`)
+      const marks = editor.view.contentDOM.querySelectorAll('.cm-specialChar')
+      expect(marks).toHaveLength(1)
+      expect(marks[0]).toHaveClass('special-char-mark-bidi', className)
+      expect(marks[0]).toHaveAttribute('aria-label', title)
+      expect(
+        marks[0].querySelector(':scope > .special-char-mark-label'),
+      ).toHaveAttribute('data-label', arrow)
+      // the character stays in the line, so it still orders the text around it; no bullet in its place
+      expect(marks[0]).toHaveTextContent(new RegExp(`^${ch}$`, 'u'))
+      expect(editor.view.contentDOM).not.toHaveTextContent('\u2022')
+      expect(editor.getValue()).toBe(`abc${ch}(1)`)
+    },
+  )
+
+  test('a non-breaking hyphen keeps its glyph with a \u00b0 over it, and the document keeps it', () => {
+    const editor = mount('e\u2011mail')
+    const mark = editor.view.contentDOM.querySelector('.special-char-nb-hyphen')
+    expect(mark).toHaveClass('special-char-mark-glyph')
+    expect(mark).toHaveAttribute('aria-label', 'Non-breaking hyphen (U+2011)')
+    expect(
+      mark.querySelector(':scope > .special-char-mark-label'),
+    ).toHaveAttribute('data-label', '\u00b0')
+    expect(mark.lastChild.nodeValue).toBe('\u2011')
+    expect(editor.getValue()).toBe('e\u2011mail')
+  })
+
+  test('the en quad and the em quad get the bracket of the typographic spaces', () => {
+    const editor = mount('a\u2000b\u2001c')
+    const marks = [
+      ...editor.view.contentDOM.querySelectorAll(
+        '.special-char-typographic-space',
+      ),
+    ]
+    expect(marks.map((el) => el.getAttribute('aria-label'))).toEqual([
+      'En quad (U+2000)',
+      'Em quad (U+2001)',
+    ])
+    for (const el of marks) {
+      expect(
+        el.querySelector(':scope > .special-char-mark-bracket'),
+      ).toBeInTheDocument()
+    }
+    expect(marks.map((el) => el.lastChild.nodeValue)).toEqual([
+      '\u2000',
+      '\u2001',
+    ])
+    expect(editor.getValue()).toBe('a\u2000b\u2001c')
   })
 
   test('a zero-width joiner inside an emoji sequence is not marked, so the emoji stays whole', () => {
@@ -175,6 +232,20 @@ describe('line breaks (display only)', () => {
     expect(
       editor.view.contentDOM.querySelector('.special-char-mark-line-break'),
     ).toBeNull()
+    expect(editor.getValue()).toBe('a##$_0D$##b')
+  })
+
+  test('the carriage return chip shows the boxed CR mark with its tooltip, and stays a tag', () => {
+    const editor = mount('a##$_0D$##b')
+    const chip = editor.view.contentDOM.querySelector('.tag-cr')
+    expect(chip).toHaveAttribute('data-tag-name', 'carriageReturn')
+    const mark = chip.querySelector(':scope > .special-char-mark-separator')
+    expect(mark).toHaveAttribute('aria-label', 'Carriage return')
+    expect(
+      mark.querySelector(':scope > .special-char-mark-label'),
+    ).toHaveAttribute('data-label', 'CR')
+    // the drawing adds no text to the chip
+    expect(mark).toHaveTextContent('')
     expect(editor.getValue()).toBe('a##$_0D$##b')
   })
 })

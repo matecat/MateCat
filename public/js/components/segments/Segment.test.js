@@ -1,5 +1,5 @@
 import React from 'react'
-import {render, screen} from '@testing-library/react'
+import {act, render, screen, waitFor} from '@testing-library/react'
 
 const mockIsReadonlySegment = jest.fn()
 
@@ -170,6 +170,10 @@ jest.mock('../modals/ConfirmMessageModal', () => 'ConfirmMessageModal')
 
 import Segment from './Segment'
 import {fromJS} from 'immutable'
+import ModalsActions from '../../actions/ModalsActions'
+import CatToolStore from '../../stores/CatToolStore'
+import SegmentActions from '../../actions/SegmentActions'
+import WarningModal from '../modals/WarningModal'
 
 function makeSegment(overrides = {}) {
   return {
@@ -364,5 +368,70 @@ describe('Segment side buttons', () => {
       screen.getByTestId('translation-issues-side-button'),
     ).toBeInTheDocument()
     expect(screen.getByTestId('segments-comments-icon')).toBeInTheDocument()
+  })
+})
+
+describe('Segment opened in revision before it is translated', () => {
+  beforeEach(() => {
+    window.React = React
+    window.config = {
+      id_job: 2,
+      basepath: '/',
+      password: 'test',
+      isReview: true,
+      project_completion_feature_enabled: false,
+      segmentFilterEnabled: false,
+      source_code: 'en-US',
+      target_code: 'it-IT',
+      isSourceRTL: false,
+      isTargetRTL: false,
+      tag_projection_languages: '{}',
+    }
+    mockIsReadonlySegment.mockReset()
+    ModalsActions.showModalComponent.mockClear()
+    ModalsActions.onCloseModal.mockClear()
+  })
+
+  test('offers to open the next translated segment', async () => {
+    renderSegment(makeSegment({status: 'NEW'}), {isReview: true})
+
+    act(() => mockSegmentStoreListeners.OPEN_SEGMENT('10'))
+
+    await waitFor(() =>
+      expect(ModalsActions.showModalComponent).toHaveBeenCalledWith(
+        'ConfirmMessageModal',
+        expect.objectContaining({
+          cancelText: 'Close',
+          successText: 'Open next translated segment',
+        }),
+        'Segment not translated yet',
+      ),
+    )
+
+    const [, props] = ModalsActions.showModalComponent.mock.calls[0]
+    props.successCallback()
+    expect(SegmentActions.gotoNextTranslatedSegment).toHaveBeenCalledWith('10')
+  })
+
+  test('warns that there is nothing to revise when no segment is translated', async () => {
+    CatToolStore.getProgress.mockReturnValueOnce({raw: {translated: 0}})
+    renderSegment(makeSegment({status: 'NEW'}), {isReview: true})
+
+    act(() => mockSegmentStoreListeners.OPEN_SEGMENT('10'))
+
+    await waitFor(() =>
+      expect(ModalsActions.showModalComponent).toHaveBeenCalledWith(
+        WarningModal,
+        expect.objectContaining({
+          text: 'There are no translated segments to revise in this job.',
+          successText: 'Ok',
+        }),
+        'No segments to revise',
+      ),
+    )
+
+    const [, props] = ModalsActions.showModalComponent.mock.calls[0]
+    props.successCallback()
+    expect(ModalsActions.onCloseModal).toHaveBeenCalledTimes(1)
   })
 })
