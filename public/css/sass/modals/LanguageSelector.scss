@@ -5,14 +5,14 @@
 #matecat-modal-languages {
   $text-primary: colors.$modalTitle;
   $text-secondary: colors.$modalSupportingText;
-  $text-tertiary: #85858d;
-  $neutral-fill: rgba(13, 13, 28, 0.07);
-  $neutral-subtle: rgba(56, 56, 56, 0.04);
-  $neutral-border: rgba(1, 1, 24, 0.13);
+  $text-tertiary: colors.$text-tertiary;
+  $neutral-fill: colors.$neutral-fill;
+  $neutral-subtle: colors.$neutral-subtle;
+  $neutral-border: colors.$neutral-border;
   $accent: colors.$blue500;
-  $accent-text: colors.$blue600;
-  $accent-subtle: rgba(colors.$blue500, 0.08);
-  $accent-border: rgba(colors.$blue500, 0.16);
+  $accent-text: colors.$accent-text;
+  $accent-subtle: color-mix(in srgb, colors.$blue500 8%, transparent);
+  $accent-border: color-mix(in srgb, colors.$blue500 16%, transparent);
 
   /* Modal Content */
   .matecat-modal-content {
@@ -134,7 +134,7 @@
       align-items: stretch;
       border: 1px solid $neutral-border;
       border-radius: 999px;
-      background: colors.$white;
+      background: colors.$surface-modal;
       color: $text-primary;
       text-transform: capitalize;
       cursor: default;
@@ -206,7 +206,7 @@
       padding: 2px 10px;
       border: 1px solid $neutral-border;
       border-radius: 999px;
-      background: colors.$white;
+      background: colors.$surface-modal;
       cursor: pointer;
 
       &:hover {
@@ -351,7 +351,7 @@
     justify-content: space-between;
     min-height: unset;
     padding: 16px 32px 32px;
-    background: colors.$white;
+    background: colors.$surface-modal;
 
     .selected-counter {
       display: flex;

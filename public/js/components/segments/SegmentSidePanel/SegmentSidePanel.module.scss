@@ -15,8 +15,8 @@ $arrow-size: 12px;
   border: 1px solid colors.$grey100;
   border-radius: variables.$border-radius-default;
   box-shadow:
-    0 0 2px rgba(0, 0, 0, 0.12),
-    0 2px 4px rgba(0, 0, 0, 0.24);
+    0 0 2px color-mix(in srgb, colors.$shadow 12%, transparent),
+    0 2px 4px color-mix(in srgb, colors.$shadow 24%, transparent);
   font-family: variables.$font-family;
   font-size: variables.$font-size-xsmall;
   color: colors.$black;
@@ -35,7 +35,9 @@ $arrow-size: 12px;
     border-top: $arrow-size solid transparent;
     border-bottom: $arrow-size solid transparent;
     border-right: $arrow-size solid var(--side-panel-accent);
-    filter: drop-shadow(-1px 0 1px rgba(0, 0, 0, 0.15));
+    filter: drop-shadow(
+      -1px 0 1px color-mix(in srgb, colors.$shadow 15%, transparent)
+    );
   }
 }
 

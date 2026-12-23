@@ -32,8 +32,8 @@ export const OnboardingTooltips = ({show, page}) => {
           <div className={'onboarding-tooltip'}>
             <h3 className="header">Manage your projects</h3>
             <p>
-              Click here, then &quot;My projects&quot; to retrieve and manage all the
-              projects you have created in Matecat.
+              Click here, then &quot;My projects&quot; to retrieve and manage
+              all the projects you have created in Matecat.
             </p>
           </div>
         ),
@@ -108,8 +108,11 @@ export const OnboardingTooltips = ({show, page}) => {
           // does nothing, so the element cannot be used during the tour; only a
           // click on the dark overlay around it closes the step.
           options={{
+            // primaryColor stays a hex: the beacon converts it with hexToRGB.
             primaryColor: '#0099cc',
-            textColor: '#333',
+            backgroundColor: 'var(--color-white)',
+            arrowColor: 'var(--color-white)',
+            textColor: 'var(--color-grey-1300)',
             overlayColor: 'rgba(0, 0, 0, 0.5)',
             blockTargetInteraction: true,
           }}

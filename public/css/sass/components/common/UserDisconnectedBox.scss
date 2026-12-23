@@ -7,7 +7,7 @@
   bottom: 0;
   left: 0;
   z-index: 11;
-  background: rgba(0, 0, 0, 0.8);
+  background: color-mix(in srgb, colors.$scrim 80%, transparent);
   backdrop-filter: blur(6px);
 
   .user-disconnect-box_content {
@@ -21,10 +21,11 @@
     border-radius: 16px;
     width: calc(100% - 32px);
     max-width: 560px;
-    background-color: colors.$white;
+    background-color: colors.$surface-modal;
     box-shadow:
-      0 8px 16px -8px rgba(13, 13, 28, 0.07),
-      0 32px 64px -12px rgba(5, 5, 15, 0.1);
+      0 8px 16px -8px colors.$shadow-near,
+      0 32px 64px -12px colors.$shadow-far,
+      0 0 0 1px colors.$edge-raised;
     text-align: left;
   }
 
@@ -65,7 +66,7 @@
     width: 40px;
     height: 40px;
     border-radius: 50%;
-    background-color: rgba(colors.$orange400, 0.11);
+    background-color: color-mix(in srgb, colors.$orange400 11%, transparent);
     color: colors.$warning;
   }
 

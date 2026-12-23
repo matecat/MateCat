@@ -1,7 +1,7 @@
 @use '../../tokens/colors';
 
 .files-menu-button {
-  color: colors.$white !important;
+  color: colors.$on-accent !important;
   text-decoration: underline !important;
   &:hover {
     text-decoration: none !important;
@@ -20,7 +20,7 @@
   }
   .selected {
     background: colors.$blue900;
-    color: colors.$white;
+    color: colors.$on-accent;
   }
   .dropdownmenu-item {
     display: flex;

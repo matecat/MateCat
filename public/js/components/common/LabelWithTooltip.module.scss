@@ -13,7 +13,7 @@
     margin-left: -4px;
     border-left: 4px solid transparent;
     border-right: 4px solid transparent;
-    border-top: 6px solid white;
+    border-top: 6px solid colors.$white;
     content: '';
   }
 }
@@ -29,7 +29,7 @@
     margin-left: -4px;
     border-left: 4px solid transparent;
     border-right: 4px solid transparent;
-    border-bottom: 6px solid white;
+    border-bottom: 6px solid colors.$white;
     content: '';
   }
 
@@ -42,7 +42,7 @@
   border-radius: variables.$border-radius-default;
   padding: 5px 10px;
   background-color: colors.$white;
-  box-shadow: 0 0 16px rgba(colors.$black, 0.25);
+  box-shadow: 0 0 16px color-mix(in srgb, colors.$shadow 25%, transparent);
   color: colors.$grey700;
   white-space: normal;
   // An email or a URL has no break point: let it wrap anywhere, so it can wrap

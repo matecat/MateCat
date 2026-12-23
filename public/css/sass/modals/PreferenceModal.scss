@@ -26,7 +26,7 @@
     padding: 10px 12px;
     border: 1px solid transparent;
     border-radius: variables.$border-radius-default;
-    background-color: rgba(13, 13, 28, 0.07);
+    background-color: colors.$neutral-fill;
     font-family: inherit;
     font-size: variables.$font-size-xsmall;
     line-height: 20px;
@@ -35,7 +35,7 @@
     &:focus {
       border-color: colors.$blue500;
       outline: 1px solid colors.$blue500;
-      background-color: colors.$white;
+      background-color: colors.$surface-modal;
     }
   }
 
@@ -59,7 +59,7 @@
     height: 48px;
     overflow: hidden;
     border-radius: 50%;
-    background-color: colors.$grey100;
+    background-color: colors.$surface-avatar;
     font-size: 18px;
     line-height: 28px;
     font-weight: variables.$font-weight-bold;
@@ -106,7 +106,7 @@
 
     &:hover {
       color: colors.$grey600;
-      background-color: rgba(13, 13, 28, 0.07);
+      background-color: colors.$neutral-fill;
     }
   }
 
@@ -233,7 +233,7 @@
   align-items: flex-start;
   gap: 8px;
   padding: 12px 16px;
-  border: 1px solid rgba(1, 1, 24, 0.13);
+  border: 1px solid colors.$neutral-border;
   border-radius: variables.$border-radius-default;
   font-size: variables.$font-size-xsmall;
   line-height: 20px;
@@ -246,8 +246,8 @@
   }
 
   &.profile-message-gdrive {
-    border-color: rgba(colors.$blue500, 0.24);
-    background-color: rgba(colors.$blue500, 0.08);
+    border-color: color-mix(in srgb, colors.$blue500 24%, transparent);
+    background-color: color-mix(in srgb, colors.$blue500 8%, transparent);
   }
 }
 
@@ -262,4 +262,19 @@
     line-height: 24px;
     color: colors.$modalTitle;
   }
+}
+
+.preferences-modal .user-theme {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.preferences-modal .user-theme-control {
+  flex: 0 0 300px;
+}
+
+.preferences-modal .user-theme-hint {
+  color: colors.$grey500;
+  font-size: variables.$font-size-xsmall;
 }

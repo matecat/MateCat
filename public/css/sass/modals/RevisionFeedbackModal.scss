@@ -21,7 +21,7 @@
     padding: 12px;
     border: none;
     border-radius: 8px;
-    background-color: rgba(colors.$grey1300, 0.07);
+    background-color: color-mix(in srgb, colors.$grey1300 7%, transparent);
     font-family: inherit;
     font-size: variables.$font-size-small;
     line-height: 20px;
@@ -29,7 +29,7 @@
     resize: vertical;
 
     &::placeholder {
-      color: colors.$grey400;
+      color: colors.$text-placeholder;
     }
 
     &:focus {

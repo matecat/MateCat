@@ -109,7 +109,8 @@ section.muted .segment-side-buttons {
 // --- Status color dots ---
 #header-bars-wrapper .filter-status .status-dot {
   &.new-color {
-    box-shadow: 0px 0px 0px 1px rgba(34, 36, 38, 0.25) inset;
+    box-shadow: 0px 0px 0px 1px
+      color-mix(in srgb, colors.$black 21.5%, transparent) inset;
     background: colors.$white;
   }
   &.draft-color {
@@ -150,7 +151,7 @@ section.muted .segment-side-buttons {
 #header-bars-wrapper .clear-filter button,
 #header-bars-wrapper .select-all-filter button {
   background: none;
-  color: grey;
+  color: colors.$grey500;
   text-decoration: underline;
   cursor: pointer;
   border: none;
@@ -222,7 +223,7 @@ section.muted .segment-side-buttons {
 
   margin-top: 10px;
   border-radius: variables.$border-radius-default;
-  box-shadow: 0 5px 20px rgba(102, 102, 102, 0.4);
+  box-shadow: 0 5px 20px color-mix(in srgb, colors.$shadow 24%, transparent);
   width: 100%;
   height: auto;
   padding: 8px;
@@ -236,7 +237,7 @@ section.muted .segment-side-buttons {
 .data-sample-dropdown-container .dropdown .divider {
   width: 90%;
   position: absolute;
-  background-color: lightgray;
+  background-color: colors.$grey200;
   height: 1px;
   bottom: 0;
 }
@@ -388,4 +389,11 @@ section.muted .segment-side-buttons {
   .custom-dropdown {
     width: max-content;
   }
+}
+
+// Dark theme: with nothing selected, the filter selects show their placeholder,
+// which is the control's label here. The placeholder grey reads as disabled on
+// the dark bar, so the label takes the text colour of a filled select.
+:root[data-theme='dark'] #header-bars-wrapper .select.select--is-placeholder {
+  color: colors.$grey1300;
 }

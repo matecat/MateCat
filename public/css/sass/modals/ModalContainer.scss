@@ -22,8 +22,7 @@
   width: 100%;
   height: 100%;
   overflow: auto;
-  background-color: colors.$black;
-  background-color: rgba(0, 0, 0, 0.4);
+  background-color: color-mix(in srgb, colors.$scrim 40%, transparent);
   @include mixins.animation-name(fadeIn);
   @include mixins.animation-duration(0.25s);
 }
@@ -44,7 +43,7 @@
   margin: 0 !important;
   padding: 32px 64px 16px 32px;
   border-radius: 16px 16px 0 0;
-  background: colors.$white;
+  background: colors.$surface-modal;
   color: colors.$modalTitle;
   text-align: left;
 }
@@ -90,12 +89,12 @@
 }
 
 .matecat-modal-icon-critical {
-  background-color: rgba(colors.$red400, 0.06);
+  background-color: color-mix(in srgb, colors.$red400 6%, transparent);
   color: colors.$red400;
 }
 
 .matecat-modal-icon-warning {
-  background-color: rgba(colors.$orange400, 0.11);
+  background-color: color-mix(in srgb, colors.$orange400 11%, transparent);
   color: colors.$warning;
 }
 
@@ -134,7 +133,7 @@
 .matecat-modal-overlay .matecat-modal-body {
   min-height: 50px;
   height: 100%;
-  background-color: colors.$white;
+  background-color: colors.$surface-modal;
   border-radius: 0 0 16px 16px;
   margin: 0 auto;
   overflow: hidden;
@@ -175,10 +174,11 @@
   max-width: 640px;
   min-width: 400px;
   z-index: 2;
-  background-color: colors.$white;
+  background-color: colors.$surface-modal;
   box-shadow:
-    0 8px 16px -8px rgba(13, 13, 28, 0.07),
-    0 32px 64px -12px rgba(5, 5, 15, 0.1);
+    0 8px 16px -8px colors.$shadow-near,
+    0 32px 64px -12px colors.$shadow-far,
+    0 0 0 1px colors.$edge-raised;
 }
 
 .matecat-modal .matecat-modal-content .half-form-left,
@@ -258,7 +258,7 @@
   cursor: default;
   -moz-box-shadow: none;
   -webkit-box-shadow: none;
-  border: 1px solid colors.$grey700;
+  border: 1px solid colors.$border-grey700;
 }
 
 .matecat-modal-content .disabled,

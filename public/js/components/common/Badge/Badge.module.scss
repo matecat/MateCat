@@ -24,12 +24,16 @@
 .badge-black {
   &.badge-default {
     border: solid 1px colors.$grey400;
-    background-color: rgba(colors.$grey400, 0.3);
+    background-color: color-mix(in srgb, colors.$grey400 30%, transparent);
     color: colors.$black;
   }
 
   &.badge-full {
-    background-color: rgba(colors.$black, 0.72);
+    background-color: color-mix(
+      in srgb,
+      colors.$surface-inverse 72%,
+      transparent
+    );
   }
 
   &.badge-outline {
@@ -41,13 +45,13 @@
 .badge-primary {
   &.badge-default {
     border: solid 1px colors.$blue200;
-    background-color: rgba(colors.$blue200, 0.24);
+    background-color: color-mix(in srgb, colors.$blue200 24%, transparent);
     color: colors.$blue500;
   }
 
   &.badge-full {
-    background-color: rgba(colors.$blue500, 0.72);
-    color: colors.$white;
+    background-color: color-mix(in srgb, colors.$blue500 72%, transparent);
+    color: colors.$on-accent;
   }
 
   &.badge-outline {
@@ -59,13 +63,13 @@
 .badge-green {
   &.badge-default {
     border: solid 1px colors.$green200;
-    background-color: rgba(colors.$green200, 0.24);
+    background-color: color-mix(in srgb, colors.$green200 24%, transparent);
     color: colors.$green700;
   }
 
   &.badge-full {
-    background-color: rgba(colors.$green800, 0.72);
-    color: colors.$white;
+    background-color: color-mix(in srgb, colors.$green800 72%, transparent);
+    color: colors.$on-accent;
   }
 
   &.badge-outline {
@@ -77,13 +81,13 @@
 .badge-yellow {
   &.badge-default {
     border: solid 1px colors.$orange100;
-    background-color: rgba(colors.$orange100, 0.15);
+    background-color: color-mix(in srgb, colors.$orange100 15%, transparent);
     color: colors.$orange400;
   }
 
   &.badge-full {
-    background-color: rgba(colors.$orange200, 0.72);
-    color: colors.$white;
+    background-color: color-mix(in srgb, colors.$orange200 72%, transparent);
+    color: colors.$on-accent;
   }
 
   &.badge-outline {
@@ -95,13 +99,13 @@
 .badge-blue {
   &.badge-default {
     border: solid 1px colors.$blue700;
-    background-color: rgba(colors.$blue700, 0.15);
+    background-color: color-mix(in srgb, colors.$blue700 15%, transparent);
     color: colors.$blue700;
   }
 
   &.badge-full {
-    background-color: rgba(colors.$blue700, 0.72);
-    color: colors.$white;
+    background-color: color-mix(in srgb, colors.$blue700 72%, transparent);
+    color: colors.$on-accent;
   }
 
   &.badge-outline {
@@ -113,13 +117,13 @@
 .badge-red {
   &.badge-default {
     border: solid 1px colors.$red500;
-    background-color: rgba(colors.$red500, 0.15);
+    background-color: color-mix(in srgb, colors.$red500 15%, transparent);
     color: colors.$red500;
   }
 
   &.badge-full {
-    background-color: rgba(colors.$red500, 0.72);
-    color: colors.$white;
+    background-color: color-mix(in srgb, colors.$red500 72%, transparent);
+    color: colors.$on-accent;
   }
 
   &.badge-outline {
@@ -131,13 +135,13 @@
 .badge-purple {
   &.badge-default {
     border: solid 1px colors.$purple500;
-    background-color: rgba(colors.$purple500, 0.15);
+    background-color: color-mix(in srgb, colors.$purple500 15%, transparent);
     color: colors.$purple500;
   }
 
   &.badge-full {
-    background-color: rgba(colors.$purple500, 0.72);
-    color: colors.$white;
+    background-color: color-mix(in srgb, colors.$purple500 72%, transparent);
+    color: colors.$on-accent;
   }
 
   &.badge-outline {
@@ -149,13 +153,13 @@
 .badge-orange {
   &.badge-default {
     border: solid 1px colors.$orange600;
-    background-color: rgba(colors.$orange600, 0.15);
+    background-color: color-mix(in srgb, colors.$orange600 15%, transparent);
     color: colors.$orange600;
   }
 
   &.badge-full {
-    background-color: rgba(colors.$orange600, 0.72);
-    color: colors.$white;
+    background-color: color-mix(in srgb, colors.$orange600 72%, transparent);
+    color: colors.$on-accent;
   }
 
   &.badge-outline {
@@ -167,13 +171,13 @@
 .badge-grey {
   &.badge-default {
     border: solid 1px colors.$grey500;
-    background-color: rgba(colors.$grey500, 0.15);
+    background-color: color-mix(in srgb, colors.$grey500 15%, transparent);
     color: colors.$grey500;
   }
 
   &.badge-full {
-    background-color: rgba(colors.$grey500, 0.72);
-    color: colors.$white;
+    background-color: color-mix(in srgb, colors.$chip-grey500 72%, transparent);
+    color: colors.$on-accent;
   }
 
   &.badge-outline {

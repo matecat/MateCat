@@ -39,13 +39,13 @@
     box-sizing: border-box;
     width: 100%;
     height: 40px;
-    background-color: rgba(colors.$grey1300, 0.07);
+    background-color: color-mix(in srgb, colors.$grey1300 7%, transparent);
     font-size: variables.$font-size-small;
     line-height: 20px;
     color: colors.$modalTitle;
 
     &::placeholder {
-      color: colors.$grey400;
+      color: colors.$text-placeholder;
     }
 
     // Border only on hover and focus
@@ -71,7 +71,7 @@
     border: 1px solid colors.$grey200;
     border-radius: variables.$border-radius-default;
     padding: 8px 12px;
-    background-color: rgba(colors.$grey1300, 0.07);
+    background-color: color-mix(in srgb, colors.$grey1300 7%, transparent);
     font-size: variables.$font-size-small;
 
     &:hover {
@@ -102,7 +102,7 @@
     width: 40px;
     height: 40px;
     border-radius: 50%;
-    background-color: colors.$grey100;
+    background-color: colors.$surface-avatar;
     color: colors.$grey600;
     font-size: variables.$font-size-small;
     font-weight: variables.$font-weight-medium;
@@ -199,7 +199,7 @@
     padding: 0 12px;
     border: 1px solid colors.$grey400;
     border-radius: 8px;
-    background-color: rgba(colors.$grey1300, 0.07);
+    background-color: color-mix(in srgb, colors.$grey1300 7%, transparent);
     color: colors.$grey600;
 
     // Border only on hover and focus, like the other fields
@@ -224,7 +224,7 @@
       color: colors.$modalTitle;
 
       &::placeholder {
-        color: colors.$grey400;
+        color: colors.$text-placeholder;
       }
     }
   }

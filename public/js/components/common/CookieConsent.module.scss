@@ -1,3 +1,4 @@
+@use 'tokens/colors';
 .cookiebanner {
   position: absolute;
   left: 0px;
@@ -5,8 +6,8 @@
   height: auto;
   min-height: 21px;
   z-index: var(--z-tooltip);
-  background: rgb(0, 0, 0);
-  color: rgb(221, 221, 221);
+  background: colors.$surface-inverse;
+  color: colors.$on-inverse;
   line-height: 21px;
   padding: 5px 16px;
   font-family: arial, sans-serif;
@@ -21,6 +22,6 @@
   }
   a {
     text-decoration: none;
-    color: rgb(170, 170, 170);
+    color: colors.$on-inverse-subtle;
   }
 }

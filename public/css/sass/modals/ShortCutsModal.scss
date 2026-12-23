@@ -45,7 +45,7 @@
     align-items: center;
     gap: 16px;
     padding: 8px 0;
-    border-bottom: 1px solid colors.$grey100;
+    border-bottom: 1px solid colors.$divider-row;
   }
 
   .shortcut-title {
@@ -64,9 +64,9 @@
 
   .shortcut-key {
     padding: 4px 6px;
-    border: 1px solid rgba(colors.$grey1300, 0.07);
+    border: 1px solid color-mix(in srgb, colors.$grey1300 7%, transparent);
     border-radius: 4px;
-    background-color: rgba(colors.$grey1300, 0.04);
+    background-color: color-mix(in srgb, colors.$grey1300 4%, transparent);
     font-family: inherit;
     font-size: 12px;
     font-weight: variables.$font-weight-medium;

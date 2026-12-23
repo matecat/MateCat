@@ -25,7 +25,7 @@
     gap: 28px;
     flex: 0 0 340px;
     padding: 48px 32px 48px 40px;
-    background: colors.$grey50;
+    background: colors.$surface-aside;
 
     ul {
       display: flex;
@@ -92,7 +92,7 @@
     button {
       width: 48px;
       height: 48px;
-      border: 1px solid rgba(1, 1, 24, 0.13);
+      border: 1px solid colors.$neutral-border;
       border-radius: variables.$border-radius-default;
     }
   }
@@ -107,7 +107,7 @@
     div {
       flex-grow: 1;
       height: 1px;
-      background-color: #eeeeef;
+      background-color: colors.$divider;
     }
 
     span {

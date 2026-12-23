@@ -125,7 +125,7 @@ body.cattool .main-container {
     height: 100%;
     left: 0;
     top: 0;
-    background-color: rgba(255, 255, 255, 0.4);
+    background-color: color-mix(in srgb, colors.$white 40%, transparent);
   }
 }
 body.cattool .context-preview-wrapper--collapsed {

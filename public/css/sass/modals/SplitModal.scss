@@ -91,7 +91,7 @@ $split-chunks-height: 4 * 54px + 3 * 8px;
       align-items: center;
       gap: 12px;
       padding: 10px 12px 10px 16px;
-      border: 1px solid colors.$grey100;
+      border: 1px solid colors.$divider-row;
       border-radius: 8px;
       font-size: variables.$font-size-small;
       line-height: 20px;
@@ -130,7 +130,7 @@ $split-chunks-height: 4 * 54px + 3 * 8px;
     height: 32px;
     padding: 6px 12px;
     border: 1px solid transparent;
-    background-color: rgba(colors.$grey1300, 0.07);
+    background-color: color-mix(in srgb, colors.$grey1300 7%, transparent);
     font-size: variables.$font-size-small;
     color: colors.$modalTitle;
   }

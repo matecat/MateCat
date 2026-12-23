@@ -36,7 +36,7 @@
   height: 40px;
   border-radius: variables.$border-radius-default;
   bottom: 0;
-  background-color: rgba(colors.$white, 0.9);
+  background-color: color-mix(in srgb, colors.$white 90%, transparent);
 
   .project-template-select-loading-icon {
     background: url(/public/img/loading.gif) 47% 6px no-repeat !important;
