@@ -2,6 +2,8 @@
 
 namespace Controller\Routing;
 
+use Psr\Log\LoggerInterface;
+
 /**
  * Picks the file where Jagua keeps its route cache, or turns the cache off.
  *
@@ -25,7 +27,7 @@ namespace Controller\Routing;
  *
  * Jagua includes the cache file as PHP code, so it must sit in a directory only the app user can write. The
  * directory is created under the system temp directory with mode 0700; when it belongs to another user or
- * others can write it, the cache stays off.
+ * others can write it, the cache stays off and path() logs a warning with the reason.
  *
  * The cache pays off only with OPcache: the file of about 380 routes is 230 KB of PHP. Measured with mod_php on
  * the web-node packages, including it costs 4 microseconds from OPcache and about 2 milliseconds without, more
@@ -57,9 +59,16 @@ final class RouteCacheFile
      * @param string  $buildNumber AppConfig::$BUILD_NUMBER, e.g. "v5.0.20"
      * @param string  $root        AppConfig::$ROOT: two installations on one host get two directories
      * @param string  $tempDir     The directory that holds the cache directory, sys_get_temp_dir() in router.php
+     * @param ?LoggerInterface $logger Gets a warning when the cache directory is refused, e.g.
+     *                             "Route cache off: /tmp/matecat-route-cache-3f9a1c0e7b2d belongs to another user"
      */
-    public static function path(?string $env, string $buildNumber, string $root, string $tempDir): ?string
-    {
+    public static function path(
+        ?string $env,
+        string $buildNumber,
+        string $root,
+        string $tempDir,
+        ?LoggerInterface $logger = null
+    ): ?string {
         $key = match ($env) {
             'production' => $buildNumber,
             'development' => $buildNumber . '-' . self::routeSourcesHash($root),
@@ -70,7 +79,10 @@ final class RouteCacheFile
         }
 
         $dir = rtrim($tempDir, '/') . '/matecat-route-cache-' . substr(md5($root), 0, 12);
-        if (!self::isPrivateDirectory($dir)) {
+        $problem = self::privateDirectoryProblem($dir);
+        if ($problem !== null) {
+            $logger?->warning('Route cache off: ' . $dir . ' ' . $problem);
+
             return null;
         }
 
@@ -115,13 +127,14 @@ final class RouteCacheFile
     }
 
     /**
-     * Whether the directory exists, or was just created, as a real directory that only this process user owns
-     * and can write. A symlink, a directory of another user or one that others can write is refused.
+     * Why the directory cannot hold the cache, or null when it exists, or was just created, as a real directory
+     * that only this process user owns and can write. A symlink, a directory of another user or one that others
+     * can write is refused. Example: "can be written by the group or by others" for a directory with mode 0770.
      */
-    private static function isPrivateDirectory(string $dir): bool
+    private static function privateDirectoryProblem(string $dir): ?string
     {
         if (!function_exists('posix_geteuid')) {
-            return false;
+            return 'cannot be checked: the posix extension is missing';
         }
 
         // Another process may create it between the two calls: the checks below then judge its directory
@@ -131,12 +144,21 @@ final class RouteCacheFile
 
         $stat = @lstat($dir);
         if ($stat === false) {
-            return false;
+            return 'cannot be created';
         }
 
-        $isDirectory = ($stat['mode'] & 0170000) === 0040000;
-        $onlyOwnerWrites = ($stat['mode'] & 0022) === 0;
+        if (($stat['mode'] & 0170000) !== 0040000) {
+            return 'is not a directory: a symlink or a file is in its place';
+        }
 
-        return $isDirectory && $onlyOwnerWrites && $stat['uid'] === posix_geteuid();
+        if (($stat['mode'] & 0022) !== 0) {
+            return 'can be written by the group or by others';
+        }
+
+        if ($stat['uid'] !== posix_geteuid()) {
+            return 'belongs to another user';
+        }
+
+        return null;
     }
 }

@@ -6,6 +6,7 @@ use Controller\Routing\RouterCallbacks;
 use Matecat\Jagua\App;
 use Matecat\Jagua\Router;
 use Model\FeaturesBase\PluginsLoader;
+use Utils\Logger\LoggerFactory;
 use Utils\Registry\AppConfig;
 
 require_once './lib/Bootstrap.php';
@@ -15,6 +16,10 @@ Bootstrap::start();
 $app = new App();
 $app->register('getDatabase', [Bootstrap::class, 'getDatabase']);
 $router = new Router(app: $app);
+// The same logger as JaguaController: without one, Jagua writes its route cache lines (a file it cannot write
+// or ignores) with error_log(), into the Apache error log, outside the application logs
+$routerLogger = LoggerFactory::getLogger();
+$router->setLogger($routerLogger);
 
 // Every callback below names a class and a method, never a closure, so that Jagua can keep the
 // routes in its route cache. RouterCallbacks::buildControllerOrRunMiddleware() builds the controller
@@ -48,7 +53,13 @@ function route(string $path, string $method, array $callback): void
 // RouteCacheFile picks the file, or returns null to keep the cache off (in the tests). Without OPcache the
 // cache stays off: parsing the cache file on every request costs more than registering the routes.
 $routeCacheFile = RouteCacheFile::opcacheIsActive()
-    ? RouteCacheFile::path(AppConfig::$ENV, AppConfig::$BUILD_NUMBER, AppConfig::$ROOT, sys_get_temp_dir())
+    ? RouteCacheFile::path(
+        AppConfig::$ENV,
+        AppConfig::$BUILD_NUMBER,
+        AppConfig::$ROOT,
+        sys_get_temp_dir(),
+        $routerLogger
+    )
     : null;
 
 if ($routeCacheFile === null || !$router->useRouteCache($routeCacheFile)) {
