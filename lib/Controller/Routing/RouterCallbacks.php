@@ -102,6 +102,19 @@ final class RouterCallbacks
     }
 
     /**
+     * Clears what the previous request left, so that each request starts as an API request with no view.
+     *
+     * router.php calls it before dispatch(). Under mod_php and PHP-FPM every request already starts with fresh
+     * static properties; a server that keeps the app in memory between requests (a worker mode) does not.
+     * Example: without it, a 404 page leaves the flag true there, and the next unknown API path gets the HTML
+     * 404 page in place of the JSON error.
+     */
+    public static function resetRequestState(): void
+    {
+        self::$isView = false;
+    }
+
+    /**
      * The lazy callback factory: Jagua calls it when a route with a [class, method] callback runs.
      *
      * A controller is built with the request, the response, the service provider and the app, then runs

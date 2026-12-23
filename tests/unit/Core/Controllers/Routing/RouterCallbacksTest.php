@@ -200,6 +200,29 @@ class RouterCallbacksTest extends AbstractTest
     }
 
     #[Test]
+    public function after_a_reset_an_unknown_api_path_gets_the_json_404_even_after_a_page(): void
+    {
+        $router = $this->router();
+        $this->registerRoutes($router);
+        try {
+            $router->handle($this->request('GET', '/missing-page'));
+            $this->fail('the page 404 must leave handle()');
+        } catch (NotFoundException) {
+        }
+        $this->assertTrue(RouterCallbacks::isView(), 'the page leaves the flag set');
+
+        // The next request of a server that keeps the app in memory
+        RouterCallbacks::resetRequestState();
+        $router = $this->router();
+        $this->registerRoutes($router);
+        $response = $router->handle($this->request('GET', '/api/v2/missing'));
+
+        $this->assertFalse(RouterCallbacks::isView());
+        $this->assertSame(404, $response->code());
+        $this->assertSame('Not found.', json_decode($response->body(), true)['errors'][0]['message']);
+    }
+
+    #[Test]
     public function an_unknown_page_throws_to_the_bootstrap_exception_handler(): void
     {
         $router = $this->router();

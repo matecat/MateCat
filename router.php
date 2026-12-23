@@ -74,4 +74,5 @@ if ($routeCacheFile === null || !$router->useRouteCache($routeCacheFile)) {
     PluginsLoader::loadRoutes($router);
 }
 
+RouterCallbacks::resetRequestState();
 $router->dispatch();
