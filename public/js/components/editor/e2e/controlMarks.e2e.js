@@ -21,13 +21,13 @@ const hover = async (page, locator) => {
 }
 
 const BIDI_MARKS = [
-  ['\u200e', 'special-char-lrm', '\u2192', 'Left-to-right mark (U+200E)'],
-  ['\u200f', 'special-char-rlm', '\u2190', 'Right-to-left mark (U+200F)'],
-  ['\u061c', 'special-char-alm', '\u21e0', 'Arabic letter mark (U+061C)'],
+  ['\u200e', 'special-char-lrm', '\u21b1', 'Left-to-right mark (U+200E)'],
+  ['\u200f', 'special-char-rlm', '\u21b0', 'Right-to-left mark (U+200F)'],
+  ['\u061c', 'special-char-alm', '\u21b0', 'Arabic letter mark (U+061C)'],
 ]
 
 test.describe('bidi marks', () => {
-  test('each is a blue bar with the arrow of its direction and its tooltip, and none is a red CodeMirror bullet', async ({
+  test('each is the blue hook arrow of its direction and its tooltip, and none is a red CodeMirror bullet', async ({
     page,
   }) => {
     await open(page)
@@ -45,7 +45,8 @@ test.describe('bidi marks', () => {
           return {
             glyph: before.content,
             color: before.color,
-            bar: `${style.borderLeftWidth} ${style.borderLeftStyle} ${style.borderLeftColor}`,
+            // the hook's arm drawn shorter
+            transform: style.transform,
             width,
             height,
           }
@@ -53,13 +54,13 @@ test.describe('bidi marks', () => {
       expect(drawn).toEqual({
         glyph: JSON.stringify(arrow),
         color: BLUE,
-        bar: `2px solid ${BLUE}`,
+        transform: 'matrix(0.6, 0, 0, 1, 0, 0)',
         width: expect.any(Number),
         height: expect.any(Number),
       })
       expect(drawn.width).toBeGreaterThan(4)
       expect(drawn.height).toBeGreaterThan(8)
-      // over the bar the translator sees (bidi ordering can put the mark's character away from it)
+      // over the hook the translator sees (bidi ordering can put the mark's character away from it)
       await hover(page, mark.locator('.special-char-mark-label'))
       await expect
         .poll(() => tooltip(mark))
