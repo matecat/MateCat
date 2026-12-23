@@ -273,27 +273,31 @@ final class RouterCallbacks
     }
 
     /**
-     * The request path for the log: the query string is left out, and each path segment that holds the value
-     * of a secret route parameter becomes "***".
+     * The request path for the log: the query string is left out, and the value of each secret route parameter
+     * becomes "***", also when it is only part of a segment.
      *
      * Example: GET /api/v2/jobs/12/a1b2c3d4?x=1, matched on /api/v2/jobs/[:id_job]/[:password], gives
-     * "/api/v2/jobs/12/***".
+     * "/api/v2/jobs/12/***"; GET /api/v2/user/k3y-s3cret, matched on
+     * /api/v2/user/[a:user_api_key]-[a:user_api_secret], gives "/api/v2/user/***-***".
      */
     private static function pathForLog(Router $router): string
     {
         $request = $router->request();
-        $secrets = [];
+        $masks   = [];
         foreach ($request->paramsNamed()->all() as $name => $value) {
             // The router sets every named param as a string, URL-decoded
             if (is_string($value) && preg_match(self::SECRET_PARAM_NAME, (string)$name)) {
-                $secrets[] = $value;
+                $masks[$value] = '***';
             }
         }
 
         $segments = explode('/', $request->pathname());
         foreach ($segments as $i => $segment) {
-            if (in_array(rawurldecode($segment), $secrets, true)) {
-                $segments[$i] = '***';
+            // strtr() replaces the longest value first, so a secret that starts with another one is masked whole
+            $decoded = rawurldecode($segment);
+            $masked  = strtr($decoded, $masks);
+            if ($masked !== $decoded) {
+                $segments[$i] = $masked;
             }
         }
 

@@ -3,8 +3,10 @@
 namespace Matecat\Core\Routes;
 
 use Controller\Abstracts\JaguaController;
+use Matecat\Jagua\Request;
 use Matecat\Jagua\Router;
 use Matecat\Jagua\Routes\Route;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
@@ -21,11 +23,12 @@ class RouteOverlapTest extends TestCase
 {
     /**
      * Values tried for each parameter type that lib/Routes uses (see RouteRegexCompiler::MATCH_TYPES):
-     * '7' is valid for both types, 'b' and 'x-y' only for the untyped parameter. A route with another
-     * type fails the test until its values are added here.
+     * '7' is valid for every type, 'b' for the alphanumeric and the untyped parameter, 'x-y' only for the
+     * untyped one. A route with another type fails the test until its values are added here.
      */
     private const array SAMPLES = [
         'i' => ['7'],
+        'a' => ['7', 'b'],
         '' => ['7', 'b', 'x-y'],
     ];
 
@@ -93,11 +96,51 @@ class RouteOverlapTest extends TestCase
     }
 
     /**
+     * A GET on /user/metadata answers 405 with "Allow: PUT", as on develop: the key check route takes only a
+     * "key-secret" value, so it does not match "metadata". A plain [:user_api_key] would run the key check on it.
+     */
+    #[Test]
+    #[DataProvider('apiVersions')]
+    public function a_get_on_user_metadata_answers_405_and_a_key_secret_pair_reaches_the_key_check(string $version): void
+    {
+        $router = $this->loadRouter();
+
+        $response = $router->handle(new Request([], [], [], ['REQUEST_METHOD' => 'GET', 'REQUEST_URI' => "/api/$version/user/metadata"]));
+
+        $this->assertSame(405, $response->code());
+        $this->assertSame('PUT', $response->headers()->get('Allow'));
+
+        $keyCheck = array_values(array_filter(
+            array_values($router->routes()->all()),
+            fn(Route $route): bool => str_starts_with((string)$route->getName(), 'Controller\API\V2\KeyCheckController::getUID')
+                && $route->originalPath === "/api/$version/user/[a:user_api_key]-[a:user_api_secret]"
+        ));
+        $this->assertCount(1, $keyCheck);
+        $this->assertSame(1, preg_match($keyCheck[0]->getCompiledRegex(), "/api/$version/user/k3y-s3cret"));
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function apiVersions(): array
+    {
+        return ['v2' => ['v2'], 'v3' => ['v3']];
+    }
+
+    /**
      * Registers lib/Routes/*.php on a real Jagua, through the test route() helper.
      *
      * @return list<Route>
      */
     private function loadRoutes(): array
+    {
+        return array_values($this->loadRouter()->routes()->all());
+    }
+
+    /**
+     * A real Jagua with lib/Routes/*.php registered through the test route() helper.
+     */
+    private function loadRouter(): Router
     {
         $previous = $GLOBALS['router'] ?? null;
         $GLOBALS['router'] = $router = new Router();
@@ -113,7 +156,7 @@ class RouteOverlapTest extends TestCase
             $GLOBALS['router'] = $previous;
         }
 
-        return array_values($router->routes()->all());
+        return $router;
     }
 
     /**

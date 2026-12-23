@@ -354,6 +354,21 @@ class RouterCallbacksTest extends AbstractTest
     }
 
     #[Test]
+    public function the_logged_path_hides_secret_route_params_inside_a_segment(): void
+    {
+        $log                                   = $this->captureLog('exception_handler');
+        RouterCallbacksTestThrower::$exception = new NotFoundException('no record');
+        $router                                = $this->router();
+        $router->respond('GET', '/api/v2/[:name]/user/[a:user_api_key]-[a:user_api_secret]', [RouterCallbacksTestThrower::class, 'fail']);
+
+        // The key is the start of the secret: the secret is masked whole, not left as "***cr3t".
+        // A segment with no secret stays as it was sent.
+        $router->handle($this->request('GET', '/api/v2/my%20team/user/s3-s3cr3t'));
+
+        $this->assertSame('Record Not found error for URI: /api/v2/my%20team/user/***-***', $log->getRecords()[0]->message);
+    }
+
+    #[Test]
     public function a_validation_error_logs_nothing(): void
     {
         $log                                   = $this->captureLog('exception_handler');

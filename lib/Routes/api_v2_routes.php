@@ -78,7 +78,8 @@ $router->with('/api/v2/glossaries', function () {
 
 route('/api/v2/ping', 'HEAD', ['\Controller\API\V2\KeyCheckController', 'ping']);
 
-route('/api/v2/user/[:user_api_key]', 'GET', ['\Controller\API\V2\KeyCheckController', 'getUID']);
+// Key and secret as two params: a plain [:user_api_key] would also match /user/metadata, whose GET must answer 405
+route('/api/v2/user/[a:user_api_key]-[a:user_api_secret]', 'GET', ['\Controller\API\V2\KeyCheckController', 'getUID']);
 route('/api/v2/keys/list', 'GET', ['\Controller\API\V2\MemoryKeysController', 'listKeys']);
 route('/api/v2/engines/list', 'GET', ['\Controller\API\V2\EnginesController', 'listEngines']);
 

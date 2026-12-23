@@ -202,7 +202,7 @@ class KeyCheckControllerTest extends AbstractTest
             ->with('target_key')
             ->willReturn($targetRecord);
 
-        $this->controller->params = ['user_api_key' => 'target_key-target_secret'];
+        $this->controller->params = ['user_api_key' => 'target_key', 'user_api_secret' => 'target_secret'];
 
         $this->responseMock->expects($this->once())
             ->method('json')
@@ -216,7 +216,7 @@ class KeyCheckControllerTest extends AbstractTest
     {
         $this->apiKeyDaoMock->method('findByKey')->willReturn(null);
 
-        $this->controller->params = ['user_api_key' => 'unknown_key-unknown_secret'];
+        $this->controller->params = ['user_api_key' => 'unknown_key', 'user_api_secret' => 'unknown_secret'];
 
         $this->expectException(NotFoundException::class);
 
@@ -236,7 +236,7 @@ class KeyCheckControllerTest extends AbstractTest
             ->with('target_key')
             ->willReturn($targetRecord);
 
-        $this->controller->params = ['user_api_key' => 'target_key-wrong_secret'];
+        $this->controller->params = ['user_api_key' => 'target_key', 'user_api_secret' => 'wrong_secret'];
 
         $this->expectException(NotFoundException::class);
 
@@ -248,7 +248,7 @@ class KeyCheckControllerTest extends AbstractTest
     {
         $this->setControllerNoAuth();
 
-        $this->controller->params = ['user_api_key' => 'any-key'];
+        $this->controller->params = ['user_api_key' => 'any', 'user_api_secret' => 'key'];
 
         $this->expectException(AuthenticationError::class);
 
@@ -261,7 +261,7 @@ class KeyCheckControllerTest extends AbstractTest
         $rateLimitResponse = $this->createMock(Response::class);
         $this->controller->setRateLimitEmailResponse($rateLimitResponse);
 
-        $this->controller->params = ['user_api_key' => 'any-key'];
+        $this->controller->params = ['user_api_key' => 'any', 'user_api_secret' => 'key'];
         $this->controller->getUID();
 
         $ref = new ReflectionClass($this->controller);
@@ -278,7 +278,7 @@ class KeyCheckControllerTest extends AbstractTest
         $rateLimitResponse = $this->createMock(Response::class);
         $this->controller->setRateLimitIpResponse($rateLimitResponse);
 
-        $this->controller->params = ['user_api_key' => 'any-key'];
+        $this->controller->params = ['user_api_key' => 'any', 'user_api_secret' => 'key'];
         $this->controller->getUID();
 
         $ref = new ReflectionClass($this->controller);
@@ -287,28 +287,5 @@ class KeyCheckControllerTest extends AbstractTest
         }
         $actual = $ref->getProperty('response')->getValue($this->controller);
         $this->assertSame($rateLimitResponse, $actual);
-    }
-
-    #[Test]
-    public function getUIDThrowsNotFoundWhenKeyOrSecretEmpty(): void
-    {
-        $this->controller->params = ['user_api_key' => '-'];
-
-        $this->expectException(NotFoundException::class);
-
-        $this->controller->getUID();
-    }
-
-    #[Test]
-    public function getUIDThrowsNotFoundWithoutWarningWhenValueHasNoDash(): void
-    {
-        // "abc" has no "-", so there is no secret: same 404, and no "Undefined array key 1" warning.
-        $this->apiKeyDaoMock->expects($this->never())->method('findByKey');
-
-        $this->controller->params = ['user_api_key' => 'abc'];
-
-        $this->expectException(NotFoundException::class);
-
-        $this->controller->getUID();
     }
 }

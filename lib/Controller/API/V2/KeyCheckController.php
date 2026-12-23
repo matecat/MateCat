@@ -83,21 +83,14 @@ class KeyCheckController extends JaguaController
             throw new AuthenticationError('Unauthorized', 401);
         }
 
-        // A value without "-" (e.g. "abc") has no secret part: it gets an empty secret and is
-        // refused below with the same 404 as a wrong secret.
-        $parts = explode('-', $this->params['user_api_key']);
-        $user_api_key = $parts[0];
-        $user_api_secret = $parts[1] ?? '';
+        // The route /api/v2/user/[a:user_api_key]-[a:user_api_secret] sets both, never empty
+        $api_record = $this->getApiKeyDao()->findByKey($this->params['user_api_key']);
 
-        if ($user_api_key && $user_api_secret) {
-            $api_record = $this->getApiKeyDao()->findByKey($user_api_key);
+        if ($api_record && $api_record->validSecret($this->params['user_api_secret'])) {
+            $userJson = ['user' => ['uid' => $api_record->uid]];
+            $this->response->json($userJson);
 
-            if ($api_record && $api_record->validSecret($user_api_secret)) {
-                $userJson = ['user' => ['uid' => $api_record->uid]];
-                $this->response->json($userJson);
-
-                return;
-            }
+            return;
         }
 
         throw new NotFoundException("User not found.", 404);
