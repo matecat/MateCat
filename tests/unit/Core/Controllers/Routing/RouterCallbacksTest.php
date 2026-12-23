@@ -215,6 +215,21 @@ class RouterCallbacksTest extends AbstractTest
     }
 
     #[Test]
+    public function a_page_whose_constructor_throws_still_goes_to_the_bootstrap_exception_handler(): void
+    {
+        $router = $this->router();
+        $router->respond('GET', '/api/v2/broken-page', [RouterCallbacksTestBrokenViewController::class, 'show']);
+
+        try {
+            $router->handle($this->request('GET', '/api/v2/broken-page'));
+            $this->fail('the page error must leave handle(), not answer JSON');
+        } catch (RuntimeException $e) {
+            $this->assertSame('constructor failed', $e->getMessage());
+        }
+        $this->assertTrue(RouterCallbacks::isView());
+    }
+
+    #[Test]
     public function a_404_after_a_view_controller_ran_throws_even_on_an_api_path(): void
     {
         $this->setIsView(true);
@@ -274,9 +289,9 @@ class RouterCallbacksTest extends AbstractTest
     public static function errorsLoggedWithTheUri(): array
     {
         return [
-            'not found'       => [new NotFoundException('no record'), 'Record Not found error for URI: /api/v2/router-callbacks-test'],
-            'model not found' => [new ModelNotFoundException('no model'), 'Record Not found error for URI: /api/v2/router-callbacks-test'],
-            'conflict'        => [new ConflictError('conflict'), 'Conflict error for URI: /api/v2/router-callbacks-test'],
+            'not found'       => [new NotFoundException('no record'), 'Record Not found error for URI: /api/v2/fail'],
+            'model not found' => [new ModelNotFoundException('no model'), 'Record Not found error for URI: /api/v2/fail'],
+            'conflict'        => [new ConflictError('conflict'), 'Conflict error for URI: /api/v2/fail'],
         ];
     }
 
@@ -295,6 +310,22 @@ class RouterCallbacksTest extends AbstractTest
         $this->assertSame($uriLine, $messages[0] ?? null);
         $this->assertCount(2, $messages, 'the URI line, then the error with its trace');
         $this->assertStringContainsString($exception->getMessage(), (string)json_encode($log->getRecords()[1]->context));
+    }
+
+    #[Test]
+    public function the_logged_path_hides_secret_route_params_and_the_query_string(): void
+    {
+        $log                                   = $this->captureLog('exception_handler');
+        RouterCallbacksTestThrower::$exception = new NotFoundException('no record');
+        $router                                = $this->router();
+        $router->respond('GET', '/api/v2/jobs/[:id_job]/[:password]/[:user_api_key]/[:project_access_token]', [RouterCallbacksTestThrower::class, 'fail']);
+
+        $router->handle($this->request('GET', '/api/v2/jobs/12/s3cr3tpw/ab%2Bkey/t0ken?password=s3cr3tpw'));
+
+        $this->assertSame('Record Not found error for URI: /api/v2/jobs/12/***/***/***', $log->getRecords()[0]->message);
+        $logged = (string)json_encode(array_map(fn(LogRecord $record): array => $record->toArray(), $log->getRecords()));
+        $this->assertStringNotContainsString('s3cr3tpw', $logged);
+        $this->assertStringNotContainsString('t0ken', $logged);
     }
 
     #[Test]
@@ -440,6 +471,24 @@ class RouterCallbacksTestViewController extends JaguaController
     public function show(): void
     {
         $this->response->body('page');
+    }
+}
+
+/**
+ * A page controller whose constructor fails, as one does when a validator or the database breaks.
+ */
+class RouterCallbacksTestBrokenViewController extends JaguaController
+{
+    protected bool $isView = true;
+
+    /** @noinspection PhpMissingParentConstructorInspection */
+    public function __construct()
+    {
+        throw new RuntimeException('constructor failed');
+    }
+
+    public function show(): void
+    {
     }
 }
 

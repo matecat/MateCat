@@ -24,6 +24,7 @@ use Model\Exceptions\ValidationError as ModelValidationError;
 use PDOException;
 use Swaggest\JsonSchema\Exception as JsonSchemaException;
 use Swaggest\JsonSchema\InvalidValue;
+use ReflectionClass;
 use Throwable;
 use UnexpectedValueException;
 use Utils\Logger\LoggerFactory;
@@ -73,12 +74,18 @@ final class RouterCallbacks
     ];
 
     /**
-     * The codes whose errors onError() also logs with the request URI, and the text before the URI.
+     * The codes whose errors onError() also logs with the request path, and the text before the path.
      */
     private const array LOGGED_URI_ERRORS = [
         404 => 'Record Not found error for URI: ',
         409 => 'Conflict error for URI: ',
     ];
+
+    /**
+     * The route parameters whose value the log must not show, by name: a job password, an API key, a token.
+     * Example: [:password], [:job_password], [:user_api_key], [:project_access_token].
+     */
+    private const string SECRET_PARAM_NAME = '/pass|key|token|secret/i';
 
     /**
      * Whether the controller that runs the request renders a page (true) or answers JSON (false).
@@ -117,10 +124,12 @@ final class RouterCallbacks
     public static function buildControllerOrRunMiddleware(string $class, string $method, array $args): mixed
     {
         if (is_subclass_of($class, JaguaController::class)) {
+            // The error handlers read it to answer an HTML page or a JSON error. Set from the class default
+            // first, so that a page whose constructor throws still gets the HTML error page
+            self::$isView = (new ReflectionClass($class))->getDefaultProperties()['isView'] === true;
             // The fifth arg, the router, is one more than the constructor takes: PHP drops it
             // args: [$request, $response, $service, $app, $router]
             $controller = new $class(...$args);
-            // The error handlers read it to answer an HTML page or a JSON error
             self::$isView = $controller->isView();
             $controller->respond($method);
 
@@ -240,7 +249,7 @@ final class RouterCallbacks
         }
 
         if (isset(self::LOGGED_URI_ERRORS[$code])) {
-            $logger->debug(self::LOGGED_URI_ERRORS[$code] . $_SERVER['REQUEST_URI']);
+            $logger->debug(self::LOGGED_URI_ERRORS[$code] . self::pathForLog($router));
             $logger->debug((new Error($exception))->render(true));
         }
 
@@ -248,6 +257,34 @@ final class RouterCallbacks
         $router->response()->json((new Error($exception))->render());
 
         return true;
+    }
+
+    /**
+     * The request path for the log: the query string is left out, and each path segment that holds the value
+     * of a secret route parameter becomes "***".
+     *
+     * Example: GET /api/v2/jobs/12/a1b2c3d4?x=1, matched on /api/v2/jobs/[:id_job]/[:password], gives
+     * "/api/v2/jobs/12/***".
+     */
+    private static function pathForLog(Router $router): string
+    {
+        $request = $router->request();
+        $secrets = [];
+        foreach ($request->paramsNamed()->all() as $name => $value) {
+            // The router sets every named param as a string, URL-decoded
+            if (is_string($value) && preg_match(self::SECRET_PARAM_NAME, (string)$name)) {
+                $secrets[] = $value;
+            }
+        }
+
+        $segments = explode('/', $request->pathname());
+        foreach ($segments as $i => $segment) {
+            if (in_array(rawurldecode($segment), $secrets, true)) {
+                $segments[$i] = '***';
+            }
+        }
+
+        return implode('/', $segments);
     }
 
     /**

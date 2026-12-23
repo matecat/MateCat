@@ -11,9 +11,11 @@ namespace Controller\Routing;
  *
  * - production: the build number, which every deploy sets from its version tag. A deploy writes a new file
  *   and costs nothing per request. Example: /tmp/matecat-route-cache-3f9a1c0e7b2d/routes-v5.0.20.php
- * - development: the build number and the last change time of the route files, their directories and the
- *   plugin manifests, so a pull, an edit, a deleted route file or a new plugin writes a new file. It costs a
- *   few globs and one stat per file: about 0.2 ms per request on a Mac, 1.8 ms in a bind-mounted container.
+ * - development: the build number and a hash of the path and change time of every route file and plugin
+ *   manifest, so a pull, an edit, a deleted route file or a new plugin writes a new file, even when the
+ *   changed file ends up older than another one. It costs a few globs and one stat per file: about 0.2 ms per
+ *   request on a Mac, 1.8 ms in a bind-mounted container.
+ *   Example: /tmp/matecat-route-cache-3f9a1c0e7b2d/routes-v5.0.20-9b1e04c2d7aa.php
  * - any other environment (testing): no cache.
  *
  * An installation that runs develop with ENV = production gets a new key only when version.ini changes:
@@ -31,20 +33,15 @@ namespace Controller\Routing;
 final class RouteCacheFile
 {
     /**
-     * The paths whose change moves the development key, relative to the root: every file that registers routes,
-     * the plugin manifests, which pick the plugin classes, and the directories that hold them, whose time
-     * changes when a file is added or deleted.
+     * The files whose change moves the development key, relative to the root: every file that registers routes,
+     * and the plugin manifests, which pick the plugin classes. A file added or deleted changes the list itself.
      */
     private const array ROUTE_SOURCES = [
         'router.php',
-        'lib/Routes',
         'lib/Routes/*.php',
         'lib/Model/FeaturesBase/PluginsLoader.php',
-        'lib/Plugins/Features',
         'lib/Plugins/Features/*.php',
-        'plugins',
         'plugins/*/manifest.php',
-        'plugins/*/lib/Features',
         'plugins/*/lib/Features/*.php',
     ];
 
@@ -64,7 +61,7 @@ final class RouteCacheFile
     {
         $key = match ($env) {
             'production' => $buildNumber,
-            'development' => $buildNumber . '-' . self::lastRouteChange($root),
+            'development' => $buildNumber . '-' . self::routeSourcesHash($root),
             default => null,
         };
         if ($key === null) {
@@ -98,18 +95,22 @@ final class RouteCacheFile
     }
 
     /**
-     * The last modification time of the route sources under the root, 0 when none is found.
+     * 12 hex characters of a hash of the path and modification time of each route source under the root.
+     *
+     * A hash of every pair, and not the newest time alone, so that a file whose time goes back still moves the
+     * key. Example: a route file copied back with its old time (cp -p, rsync -t) stays older than the newest
+     * file, yet its pair changes.
      */
-    private static function lastRouteChange(string $root): int
+    private static function routeSourcesHash(string $root): string
     {
-        $last = 0;
+        $sources = [];
         foreach (self::ROUTE_SOURCES as $pattern) {
             foreach (glob($root . '/' . $pattern) ?: [] as $file) {
-                $last = max($last, (int)filemtime($file));
+                $sources[] = $file . ':' . filemtime($file);
             }
         }
 
-        return $last;
+        return substr(md5(implode("\n", $sources)), 0, 12);
     }
 
     /**

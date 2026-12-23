@@ -71,79 +71,96 @@ class RouteCacheFileTest extends TestCase
     }
 
     #[Test]
-    public function development_keys_the_file_on_the_build_number_and_the_newest_route_file(): void
+    public function development_keys_the_file_on_the_build_number_and_a_hash_of_the_route_files(): void
     {
         $this->routeFile('router.php', 1_000);
-        $this->routeFile('lib/Routes/api_v2_routes.php', 3_000);
         $this->routeFile('lib/Routes/app_routes.php', 2_000);
 
         $path = RouteCacheFile::path('development', 'v5.0.20', $this->root, $this->temp);
 
-        $this->assertSame($this->cacheDir() . '/routes-v5.0.20-3000.php', $path);
+        $this->assertMatchesRegularExpression('#^' . preg_quote($this->cacheDir(), '#') . '/routes-v5\.0\.20-[0-9a-f]{12}\.php$#', (string)$path);
+        $this->assertSame($path, $this->developmentPath(), 'the same files give the same key');
     }
 
     #[Test]
-    public function development_moves_the_key_when_a_plugin_route_file_changes(): void
+    public function development_with_no_route_file_still_gives_a_key(): void
+    {
+        $this->assertMatchesRegularExpression('#/routes-v5\.0\.20-[0-9a-f]{12}\.php$#', (string)$this->developmentPath());
+    }
+
+    #[Test]
+    public function development_keeps_the_key_when_a_file_that_is_not_a_route_source_changes(): void
     {
         $this->routeFile('lib/Routes/app_routes.php', 2_000);
-        $before = RouteCacheFile::path('development', 'v5.0.20', $this->root, $this->temp);
+        $before = $this->developmentPath();
 
-        $this->routeFile('plugins/aligner/lib/Features/Aligner.php', 4_000);
+        $this->routeFile('lib/Utils/Other.php', 9_000);
+        $this->routeFile('lib/Routes/notes.txt', 9_000);
 
-        $this->assertSame($this->cacheDir() . '/routes-v5.0.20-2000.php', $before);
-        $this->assertSame(
-            $this->cacheDir() . '/routes-v5.0.20-4000.php',
-            RouteCacheFile::path('development', 'v5.0.20', $this->root, $this->temp)
-        );
+        $this->assertSame($before, $this->developmentPath());
     }
 
-    #[Test]
-    public function development_moves_the_key_when_a_plugin_manifest_changes(): void
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function routeSources(): array
     {
-        $this->routeFile('plugins/aligner/lib/Features/Aligner.php', 2_000);
-        $this->routeFile('plugins/aligner/manifest.php', 1_000);
-        $before = RouteCacheFile::path('development', 'v5.0.20', $this->root, $this->temp);
-
-        $this->routeFile('plugins/aligner/manifest.php', 5_000);
-
-        $this->assertSame($this->cacheDir() . '/routes-v5.0.20-2000.php', $before);
-        $this->assertSame(
-            $this->cacheDir() . '/routes-v5.0.20-5000.php',
-            RouteCacheFile::path('development', 'v5.0.20', $this->root, $this->temp)
-        );
+        return [
+            'router'            => ['router.php'],
+            'core route file'   => ['lib/Routes/app_routes.php'],
+            'plugins loader'    => ['lib/Model/FeaturesBase/PluginsLoader.php'],
+            'internal feature'  => ['lib/Plugins/Features/ReviewExtended.php'],
+            'plugin manifest'   => ['plugins/aligner/manifest.php'],
+            'plugin route file' => ['plugins/aligner/lib/Features/Aligner.php'],
+        ];
     }
 
     #[Test]
-    public function development_moves_the_key_when_an_older_route_file_is_deleted(): void
+    #[DataProvider('routeSources')]
+    public function development_moves_the_key_when_a_route_source_changes(string $source): void
+    {
+        $this->routeFile($source, 2_000);
+        $before = $this->developmentPath();
+
+        $this->routeFile($source, 4_000);
+
+        $this->assertNotSame($before, $this->developmentPath());
+    }
+
+    #[Test]
+    public function development_moves_the_key_when_a_file_goes_back_to_an_older_time(): void
+    {
+        $this->routeFile('lib/Routes/app_routes.php', 3_000);
+        $this->routeFile('lib/Routes/api_v2_routes.php', 2_000);
+        $before = $this->developmentPath();
+
+        // Copied back with its old time: still older than app_routes.php, so the newest time does not change
+        $this->routeFile('lib/Routes/api_v2_routes.php', 1_000);
+
+        $this->assertNotSame($before, $this->developmentPath());
+    }
+
+    #[Test]
+    public function development_moves_the_key_when_a_route_file_is_deleted(): void
     {
         $this->routeFile('lib/Routes/old_routes.php', 1_000);
         $this->routeFile('lib/Routes/app_routes.php', 3_000);
-        $before = RouteCacheFile::path('development', 'v5.0.20', $this->root, $this->temp);
+        $before = $this->developmentPath();
 
         unlink($this->root . '/lib/Routes/old_routes.php');
 
-        $this->assertSame($this->cacheDir() . '/routes-v5.0.20-3000.php', $before);
-        $this->assertNotSame($before, RouteCacheFile::path('development', 'v5.0.20', $this->root, $this->temp));
+        $this->assertNotSame($before, $this->developmentPath());
     }
 
     #[Test]
     public function development_moves_the_key_when_a_plugin_is_added(): void
     {
-        $this->routeFile('plugins/aligner/lib/Features/Aligner.php', 2_000);
-        $before = RouteCacheFile::path('development', 'v5.0.20', $this->root, $this->temp);
+        $this->routeFile('plugins/aligner/manifest.php', 2_000);
+        $before = $this->developmentPath();
 
-        mkdir($this->root . '/plugins/newplugin');
+        $this->routeFile('plugins/newplugin/manifest.php', 1_000);
 
-        $this->assertSame($this->cacheDir() . '/routes-v5.0.20-2000.php', $before);
-        $this->assertNotSame($before, RouteCacheFile::path('development', 'v5.0.20', $this->root, $this->temp));
-    }
-
-    #[Test]
-    public function development_with_no_route_file_keys_on_zero(): void
-    {
-        $path = RouteCacheFile::path('development', 'v5.0.20', $this->root, $this->temp);
-
-        $this->assertSame($this->cacheDir() . '/routes-v5.0.20-0.php', $path);
+        $this->assertNotSame($before, $this->developmentPath());
     }
 
     #[Test]
@@ -270,8 +287,15 @@ class RouteCacheFileTest extends TestCase
     }
 
     /**
-     * Writes a route source with the given time, and sets every directory under the root to time 100, so that
-     * only the files decide the key until a test adds or deletes one.
+     * The development cache path for the root of this test.
+     */
+    private function developmentPath(): ?string
+    {
+        return RouteCacheFile::path('development', 'v5.0.20', $this->root, $this->temp);
+    }
+
+    /**
+     * Writes a file under the root of this test with the given modification time.
      */
     private function routeFile(string $relative, int $mtime): void
     {
@@ -281,16 +305,6 @@ class RouteCacheFileTest extends TestCase
         }
         file_put_contents($file, '<?php');
         touch($file, $mtime);
-
-        $directories = new \RecursiveIteratorIterator(
-            new \RecursiveDirectoryIterator($this->root, \FilesystemIterator::SKIP_DOTS),
-            \RecursiveIteratorIterator::SELF_FIRST
-        );
-        foreach ($directories as $entry) {
-            if ($entry->isDir()) {
-                touch($entry->getPathname(), 100);
-            }
-        }
     }
 
     private function remove(string $path): void
