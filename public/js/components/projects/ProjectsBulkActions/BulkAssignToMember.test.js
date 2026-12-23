@@ -53,7 +53,7 @@ test('pre-selects the currently assigned member', () => {
   )
 
   expect(screen.getByTestId('active-option')).toHaveTextContent('10')
-  expect(screen.getByText('Continue')).toBeEnabled()
+  expect(screen.getByText('Assign')).toBeEnabled()
 })
 
 test('renders every member as an option, covering both avatar branches', () => {
@@ -80,7 +80,7 @@ test('selecting a different member and continuing calls successCallback', async 
   )
 
   await userEvent.click(screen.getByTestId('option-11'))
-  await userEvent.click(screen.getByText('Continue'))
+  await userEvent.click(screen.getByText('Assign'))
 
   expect(successCallback).toHaveBeenCalledWith({id_assignee: 11})
 })
@@ -97,4 +97,18 @@ test('clicking Cancel closes the modal', async () => {
   await userEvent.click(screen.getByText('Cancel'))
 
   expect(ModalsActions.onCloseModal).toHaveBeenCalledTimes(1)
+})
+
+test('explains who the jobs are assigned to', () => {
+  render(
+    <BulkAssignToMember
+      teams={teams}
+      projects={projects}
+      successCallback={jest.fn()}
+    />,
+  )
+
+  expect(
+    screen.getByText('Choose who will work on the selected jobs.'),
+  ).toBeInTheDocument()
 })

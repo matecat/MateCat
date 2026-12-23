@@ -36,6 +36,7 @@ export const ApplicationWrapper = ({children}) => {
         ModalsActions.openSuccessModal({
           title: 'Registration complete',
           text: 'You are now logged in and ready to use Matecat.',
+          confirmText: 'Start translating',
         })
         //After confirm email or google register
         // CommonUtils.dispatchAnalyticsEvents({

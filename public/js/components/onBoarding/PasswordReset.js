@@ -3,7 +3,7 @@ import {useForm, Controller} from 'react-hook-form'
 import {INPUT_TYPE, Input} from '../common/Input/Input'
 import {
   BUTTON_HTML_TYPE,
-  BUTTON_SIZE,
+  BUTTON_MODE,
   BUTTON_TYPE,
   Button,
 } from '../common/Button/Button'
@@ -65,21 +65,40 @@ const PasswordReset = ({newPassword = false}) => {
     },
   }
 
+  const title = newPassword ? 'Set a new password' : 'Reset password'
+
+  const renderPasswordInput = ({name, label, placeholder, rules}) => (
+    <fieldset>
+      <Controller
+        control={control}
+        defaultValue=""
+        name={name}
+        rules={rules}
+        render={({field: {name, onChange, value}, fieldState: {error}}) => (
+          <Input
+            type={INPUT_TYPE.PASSWORD}
+            {...{label, placeholder, name, value, onChange, error}}
+          />
+        )}
+      />
+    </fieldset>
+  )
+
   return (
     <div className="passwordreset-component">
-      <h2>Reset password</h2>
       {showSuccess ? (
         <>
-          <p>
-            Your password has been changed. You can now use the new password to
-            log in.
-          </p>
-          <div className="passwordreset-form">
+          <div className="passwordreset-header">
+            <h2>{title}</h2>
+            <p>
+              Your password has been changed. You can now use the new password
+              to log in.
+            </p>
+          </div>
+          <div className="passwordreset-footer">
             {newPassword ? (
               <Button
                 type={BUTTON_TYPE.PRIMARY}
-                size={BUTTON_SIZE.MEDIUM}
-                htmlType={BUTTON_HTML_TYPE.SUBMIT}
                 onClick={() => setStep(ONBOARDING_STEP.LOGIN)}
               >
                 Back to sign in
@@ -87,8 +106,6 @@ const PasswordReset = ({newPassword = false}) => {
             ) : (
               <Button
                 type={BUTTON_TYPE.PRIMARY}
-                size={BUTTON_SIZE.MEDIUM}
-                htmlType={BUTTON_HTML_TYPE.SUBMIT}
                 onClick={() => ModalsActions.onCloseModal()}
               >
                 Close
@@ -97,88 +114,64 @@ const PasswordReset = ({newPassword = false}) => {
           </div>
         </>
       ) : (
-        <>
-          <form
-            className="passwordreset-form"
-            onSubmit={handleSubmit(handleFormSubmit)}
-          >
-            {!newPassword ? (
-              <fieldset>
-                <Controller
-                  control={control}
-                  defaultValue=""
-                  name="password"
-                  rules={{
-                    required: 'This field is mandatory',
-                  }}
-                  render={({
-                    field: {name, onChange, value},
-                    fieldState: {error},
-                  }) => (
-                    <Input
-                      type={INPUT_TYPE.PASSWORD}
-                      label="Current password"
-                      {...{name, value, onChange, error}}
-                    />
-                  )}
-                />
-              </fieldset>
-            ) : null}
-
-            <fieldset>
-              <Controller
-                control={control}
-                defaultValue=""
-                name="newPassword"
-                rules={passwordRules}
-                render={({
-                  field: {name, onChange, value},
-                  fieldState: {error},
-                }) => (
-                  <Input
-                    type={INPUT_TYPE.PASSWORD}
-                    label="New password"
-                    {...{name, value, onChange, error}}
-                  />
-                )}
-              />
-            </fieldset>
-            <fieldset>
-              <Controller
-                control={control}
-                defaultValue=""
-                name="confirmNewPassword"
-                rules={{
-                  required: 'This field is mandatory',
-                  validate: (value, formValues) =>
-                    value !== formValues.newPassword
-                      ? "Passwords don't match"
-                      : true,
-                }}
-                render={({
-                  field: {name, onChange, value},
-                  fieldState: {error},
-                }) => (
-                  <Input
-                    type={INPUT_TYPE.PASSWORD}
-                    label="Confirm new password"
-                    {...{name, value, onChange, error}}
-                  />
-                )}
-              />
-            </fieldset>
-            <Button
-              type={BUTTON_TYPE.PRIMARY}
-              size={BUTTON_SIZE.MEDIUM}
-              htmlType={BUTTON_HTML_TYPE.SUBMIT}
-            >
-              Reset
-            </Button>
+        <form
+          className="passwordreset-form"
+          onSubmit={handleSubmit(handleFormSubmit)}
+        >
+          <div className="passwordreset-header">
+            <h2>{title}</h2>
+            {newPassword && (
+              <p>Choose a new password for your Matecat account.</p>
+            )}
+          </div>
+          <div className="passwordreset-body">
+            {!newPassword &&
+              renderPasswordInput({
+                name: 'password',
+                label: 'Current password',
+                placeholder: 'Enter your current password',
+                rules: {required: 'This field is mandatory'},
+              })}
+            {renderPasswordInput({
+              name: 'newPassword',
+              label: 'New password',
+              placeholder: 'Enter a new password',
+              rules: passwordRules,
+            })}
+            {renderPasswordInput({
+              name: 'confirmNewPassword',
+              label: 'Confirm new password',
+              placeholder: 'Repeat the new password',
+              rules: {
+                required: 'This field is mandatory',
+                validate: (value, formValues) =>
+                  value !== formValues.newPassword
+                    ? "Passwords don't match"
+                    : true,
+              },
+            })}
             {errorMessage && (
               <span className="form-errorMessage">{errorMessage}</span>
             )}
-          </form>
-        </>
+          </div>
+          <div className="passwordreset-footer">
+            {!newPassword && (
+              <Button
+                type={BUTTON_TYPE.DEFAULT}
+                mode={BUTTON_MODE.GHOST}
+                onClick={() => ModalsActions.onCloseModal()}
+              >
+                Cancel
+              </Button>
+            )}
+            <Button
+              type={BUTTON_TYPE.PRIMARY}
+              htmlType={BUTTON_HTML_TYPE.SUBMIT}
+            >
+              Reset password
+            </Button>
+          </div>
+        </form>
       )}
     </div>
   )

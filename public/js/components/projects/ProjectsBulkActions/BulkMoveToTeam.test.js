@@ -41,7 +41,7 @@ test('pre-selects the team when all projects share the same team', () => {
   )
 
   expect(screen.getByTestId('active-option')).toHaveTextContent('1')
-  expect(screen.getByText('Continue')).toBeEnabled()
+  expect(screen.getByText('Move')).toBeEnabled()
 })
 
 test('does not pre-select a team when projects belong to different teams', () => {
@@ -56,7 +56,7 @@ test('does not pre-select a team when projects belong to different teams', () =>
   )
 
   expect(screen.getByTestId('active-option')).toBeEmptyDOMElement()
-  expect(screen.getByText('Continue')).toBeDisabled()
+  expect(screen.getByText('Move')).toBeDisabled()
 })
 
 test('selecting a team and continuing calls successCallback with the new team id', async () => {
@@ -72,7 +72,7 @@ test('selecting a team and continuing calls successCallback with the new team id
   )
 
   await userEvent.click(screen.getByTestId('option-2'))
-  await userEvent.click(screen.getByText('Continue'))
+  await userEvent.click(screen.getByText('Move'))
 
   expect(successCallback).toHaveBeenCalledWith({id_team: 2})
 })
@@ -91,4 +91,18 @@ test('clicking Cancel closes the modal', async () => {
   await userEvent.click(screen.getByText('Cancel'))
 
   expect(ModalsActions.onCloseModal).toHaveBeenCalledTimes(1)
+})
+
+test('explains where the projects are moved', () => {
+  render(
+    <BulkMoveToTeam
+      teams={teams}
+      projects={[{id_team: 1}]}
+      successCallback={jest.fn()}
+    />,
+  )
+
+  expect(
+    screen.getByText('Move the selected projects to another team.'),
+  ).toBeInTheDocument()
 })

@@ -4,9 +4,13 @@ import Login from './Login'
 import Register from './Register'
 import PasswordReset from './PasswordReset'
 import ForgotPassword from './ForgotPassword'
-import {BUTTON_MODE, BUTTON_SIZE, Button} from '../common/Button/Button'
+import {
+  BUTTON_MODE,
+  BUTTON_SIZE,
+  BUTTON_TYPE,
+  Button,
+} from '../common/Button/Button'
 import IconClose from '../../../img/icons/IconClose'
-import ChevronDown from '../../../img/icons/ChevronDown'
 import ModalsActions from '../../actions/ModalsActions'
 import CommonUtils from '../../utils/commonUtils'
 
@@ -19,16 +23,7 @@ const OnBoarding = ({
 }) => {
   const [stepState, setStep] = useState(step)
 
-  const backHandler = () =>
-    setStep((prevState) =>
-      prevState === ONBOARDING_STEP.FORGOT_PASSWORD
-        ? ONBOARDING_STEP.LOGIN
-        : prevState,
-    )
-
   const closeHandler = () => ModalsActions.onCloseModal()
-
-  const isBackButtonEnabled = stepState === ONBOARDING_STEP.FORGOT_PASSWORD
 
   const redirectAfterLogin = () => {
     location.reload()
@@ -59,31 +54,17 @@ const OnBoarding = ({
       value={{setStep, socialLogin, redirectAfterLogin}}
     >
       <div className="onboarding-wrapper">
-        <div className="onboarding-controls">
-          <div className="container-buttons">
-            <div>
-              {isBackButtonEnabled && (
-                <Button
-                  className="button-back"
-                  mode={BUTTON_MODE.OUTLINE}
-                  size={BUTTON_SIZE.ICON_STANDARD}
-                  onClick={backHandler}
-                >
-                  <ChevronDown />
-                </Button>
-              )}
-            </div>
-            {isCloseButtonEnabled && (
-              <Button
-                className="button-close"
-                size={BUTTON_SIZE.ICON_XSMALL}
-                onClick={closeHandler}
-              >
-                <IconClose size={10} />
-              </Button>
-            )}
-          </div>
-        </div>
+        {isCloseButtonEnabled && (
+          <Button
+            className="button-close"
+            type={BUTTON_TYPE.ICON}
+            mode={BUTTON_MODE.GHOST}
+            size={BUTTON_SIZE.ICON_STANDARD}
+            onClick={closeHandler}
+          >
+            <IconClose size={24} />
+          </Button>
+        )}
 
         {stepState === ONBOARDING_STEP.LOGIN && <Login />}
         {stepState === ONBOARDING_STEP.REGISTER && <Register />}

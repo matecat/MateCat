@@ -1,6 +1,8 @@
 import React from 'react'
 import PropTypes from 'prop-types'
 import ConfirmMessageModal from './ConfirmMessageModal'
+import {BUTTON_TYPE} from '../common/Button/Button'
+import Trash from '../../../img/icons/Trash'
 
 export const ConfirmDeleteResourceProjectTemplates = ({
   projectTemplatesInvolved,
@@ -13,7 +15,7 @@ export const ConfirmDeleteResourceProjectTemplates = ({
     ...rest,
     text: (
       <div className="confirm-delete-resource-project-templates">
-        {content}
+        <p className="matecat-modal-supporting">{content}</p>
         {projectTemplatesInvolved.length > 0 && (
           <ul>
             {projectTemplatesInvolved.map(({name}, index) => (
@@ -21,13 +23,15 @@ export const ConfirmDeleteResourceProjectTemplates = ({
             ))}
           </ul>
         )}
-
-        {typeof footerContent !== 'undefined'
-          ? footerContent
-          : 'If you confirm, it will be removed from the template(s).'}
+        <div className="confirm-delete-resource-project-templates-footer">
+          {typeof footerContent !== 'undefined'
+            ? footerContent
+            : 'If you confirm, it will be removed from the template(s).'}
+        </div>
       </div>
     ),
-    successText: 'Continue',
+    successText: 'Delete',
+    successType: BUTTON_TYPE.CRITICAL,
     cancelText: 'Cancel',
     successCallback,
     closeOnSuccess: true,
@@ -42,3 +46,13 @@ ConfirmDeleteResourceProjectTemplates.propTypes = {
   successCallback: PropTypes.func.isRequired,
   footerContent: PropTypes.node,
 }
+
+// Shown by ModalContainer next to the title
+ConfirmDeleteResourceProjectTemplates.headerIcon = (
+  <span
+    className="matecat-modal-icon matecat-modal-icon-critical"
+    data-testid="modal-header-icon"
+  >
+    <Trash size={24} />
+  </span>
+)

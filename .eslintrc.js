@@ -100,7 +100,7 @@ module.exports = {
       // Injected by the server template, same as under public/js.
       globals: {config: 'readonly'},
       extends: ['plugin:react/recommended', 'plugin:react-hooks/recommended'],
-      settings: {react: {version: '16.9'}},
+      settings: {react: {version: 'detect'}},
       rules: {
         'react/prop-types': 'off',
         // @vitejs/plugin-react builds these with the automatic JSX runtime, so
@@ -131,14 +131,10 @@ module.exports = {
       parserOptions: babelParserOptions(browserEcmaVersion),
       extends: ['plugin:react/recommended', 'plugin:react-hooks/recommended'],
       settings: {
-        react: {version: '16.9'},
+        react: {version: 'detect'},
       },
       rules: {
         'react/prop-types': 'off',
-        // `unselectable` is not a React DOM property, but the DraftJS decorator
-        // spans set it deliberately to keep a tag from being selected inside the
-        // contenteditable. Dropping it would change editor selection, not lint.
-        'react/no-unknown-property': ['error', {ignore: ['unselectable']}],
         // The class form is gone from the tree; keep it out. Until the
         // migration finished this was a per-directory allowlist that grew
         // one PR at a time.

@@ -103,67 +103,82 @@ const Register = () => {
         <h2>Sign up to Matecat</h2>
         <ul>
           <li>
-            <Checkmark size={22} /> Completely free!
+            <Checkmark size={20} /> Completely free!
           </li>
           <li>
-            <Checkmark size={22} /> User friendly
+            <Checkmark size={20} /> User friendly
           </li>
           <li>
-            <Checkmark size={22} /> GPT-powered AI assistant
+            <Checkmark size={20} /> GPT-powered AI assistant
           </li>
           <li>
-            <Checkmark size={22} /> Best-in-class adaptive Machine Translation
+            <Checkmark size={20} /> Best-in-class adaptive Machine Translation
           </li>
           <li>
-            <Checkmark size={22} /> Best terminology QA in the industry
+            <Checkmark size={20} /> Best terminology QA in the industry
           </li>
           <li>
-            <Checkmark size={22} /> Live support chat
+            <Checkmark size={20} /> Live support chat
           </li>
         </ul>
       </div>
       <div className="column-form">
-        <h4>Signup with</h4>
-        <SocialButtons />
+        <h2>Create your account</h2>
+        <div className="register-social">
+          <span>Sign up with</span>
+          <SocialButtons />
+        </div>
         <div className="register-divider">
           <div />
-          <span>Or</span>
+          <span>or</span>
           <div />
         </div>
         <form
           className="register-form"
           onSubmit={handleSubmit(handleFormSubmit)}
         >
-          <fieldset>
-            <Controller
-              control={control}
-              defaultValue=""
-              name="name"
-              rules={{
-                required: 'This field is mandatory',
-              }}
-              render={({
-                field: {name, onChange, value},
-                fieldState: {error},
-              }) => <Input label="Name" {...{name, value, onChange, error}} />}
-            />
-          </fieldset>
-          <fieldset>
-            <Controller
-              control={control}
-              defaultValue=""
-              name="surname"
-              rules={{
-                required: 'This field is mandatory',
-              }}
-              render={({
-                field: {name, onChange, value},
-                fieldState: {error},
-              }) => (
-                <Input label="Surname" {...{name, value, onChange, error}} />
-              )}
-            />
-          </fieldset>
+          <div className="register-name-row">
+            <fieldset>
+              <Controller
+                control={control}
+                defaultValue=""
+                name="name"
+                rules={{
+                  required: 'This field is mandatory',
+                }}
+                render={({
+                  field: {name, onChange, value},
+                  fieldState: {error},
+                }) => (
+                  <Input
+                    label="Name"
+                    placeholder="Name"
+                    {...{name, value, onChange, error}}
+                  />
+                )}
+              />
+            </fieldset>
+            <fieldset>
+              <Controller
+                control={control}
+                defaultValue=""
+                name="surname"
+                rules={{
+                  required: 'This field is mandatory',
+                }}
+                render={({
+                  field: {name, onChange, value},
+                  fieldState: {error},
+                }) => (
+                  <Input
+                    label="Surname"
+                    placeholder="Surname"
+                    {...{name, value, onChange, error}}
+                  />
+                )}
+              />
+            </fieldset>
+          </div>
           <fieldset>
             <Controller
               control={control}
@@ -183,6 +198,7 @@ const Register = () => {
                 <Input
                   type={INPUT_TYPE.EMAIL}
                   label="Email"
+                  placeholder="Enter your email"
                   {...{name, value, onChange, error}}
                 />
               )}
@@ -212,6 +228,7 @@ const Register = () => {
                 <Input
                   type={INPUT_TYPE.PASSWORD}
                   label="Password"
+                  placeholder="Create a password"
                   {...{name, value, onChange, error}}
                 />
               )}
@@ -236,6 +253,7 @@ const Register = () => {
                 <Input
                   type={INPUT_TYPE.PASSWORD}
                   label="Confirm password"
+                  placeholder="Repeat your password"
                   {...{name, value, onChange, error}}
                 />
               )}
@@ -265,9 +283,8 @@ const Register = () => {
                       onChange={(isChecked) => onChange(isChecked)}
                     />
                     <span>
-                      Accept{' '}
+                      I accept the{' '}
                       <Button
-                        className="link-underline"
                         type={BUTTON_TYPE.PRIMARY}
                         mode={BUTTON_MODE.LINK}
                         size={BUTTON_SIZE.LINK_MEDIUM}
@@ -301,7 +318,6 @@ const Register = () => {
         <div className="footer-links-container">
           Already have an account?{' '}
           <Button
-            className="link-underline"
             type={BUTTON_TYPE.PRIMARY}
             mode={BUTTON_MODE.LINK}
             size={BUTTON_SIZE.LINK_MEDIUM}

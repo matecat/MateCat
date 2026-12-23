@@ -1,8 +1,7 @@
 import React, {useContext, useEffect, useRef, useState} from 'react'
-import $ from 'jquery'
 import {isEmpty, isUndefined} from 'lodash'
 
-import EditArea from './Editarea'
+import TargetEditor from '../editor/matecat/TargetEditor'
 import CursorUtils from '../../utils/cursorUtils'
 import SegmentConstants from '../../constants/SegmentConstants'
 import SegmentStore from '../../stores/SegmentStore'
@@ -10,17 +9,18 @@ import SegmentButtons from './SegmentButtons'
 import SegmentWarnings from './SegmentWarnings'
 import SegmentActions from '../../actions/SegmentActions'
 import {SegmentContext} from './SegmentContext'
-import DraftMatecatUtils from './utils/DraftMatecatUtils'
+import SegmentStringUtils from '../../utils/segmentText/segmentStringUtils'
 import {
   removeTagsFromText as removeTagsFromTextUtil,
   textHasTags,
-} from './utils/DraftMatecatUtils/tagUtils'
+} from '../../utils/segmentText/tagUtils'
 import {Button, BUTTON_MODE, BUTTON_SIZE} from '../common/Button/Button'
 import ReviseLockIcon from '../../../img/icons/ReviseLockIcon'
 import OfflineUtils from '../../utils/offlineUtils'
 import SegmentUtils from '../../utils/segmentUtils'
 import CatToolStore from '../../stores/CatToolStore'
 import {SegmentTargetToolbar} from './SegmentTargetToolbar'
+import SegmentView from '../segmentView/SegmentView'
 
 const SegmentTarget = ({segment}) => {
   const context = useContext(SegmentContext)
@@ -44,9 +44,7 @@ const SegmentTarget = ({segment}) => {
   liveRef.current.segment = segment
 
   // Created once via useRef so its identity never changes across renders — required
-  // because updateCounter is passed down as a long-lived prop to <EditArea> and is also
-  // invoked directly through the imperative ref bridge, exactly like the class field's
-  // single stable per-instance identity.
+  // because updateCounter is passed down as a long-lived prop to <TargetEditor>.
   const updateCounterRef = useRef((value) => {
     const {segmentCharacters, unitCharacters} =
       SegmentUtils.getRelativeTransUnitCharactersCounter({
@@ -62,7 +60,7 @@ const SegmentTarget = ({segment}) => {
   const updateCounter = updateCounterRef.current
 
   // Created once via useRef for the same stable-identity reason as updateCounter — it is
-  // passed down as a long-lived prop to <EditArea> and invoked through the ref bridge.
+  // passed down as a long-lived prop to <TargetEditor>.
   const toggleFormatMenuRef = useRef((show) => {
     // Show/Hide Edit Toolbar
     clearTimeout(tmOutShowFormatMenuRef.current)
@@ -86,7 +84,7 @@ const SegmentTarget = ({segment}) => {
   const autoFillTagsInTargetRef = useRef((sid) => {
     const {segment} = liveRef.current
     if (isUndefined(sid) || sid === segment.sid) {
-      const newTranslation = DraftMatecatUtils.autoFillTagsInTarget(segment)
+      const newTranslation = SegmentStringUtils.autoFillTagsInTarget(segment)
       //lock tags and run again getWarnings
       setTimeout(() => {
         SegmentActions.replaceEditAreaTextContent(
@@ -103,9 +101,8 @@ const SegmentTarget = ({segment}) => {
 
   const selectIssueText = (event) => {
     let selection = document.getSelection()
-    const container = $(issuesHighlightAreaRef.current).find(
-      '.errorTaggingArea',
-    )
+    const container =
+      issuesHighlightAreaRef.current?.querySelector('.errorTaggingArea')
     if (textSelectedInsideSelectionArea(selection, container)) {
       event.preventDefault()
       event.stopPropagation()
@@ -127,11 +124,10 @@ const SegmentTarget = ({segment}) => {
 
   const textSelectedInsideSelectionArea = (selection, container) => {
     if (!selection?.focusNode || !selection.anchorNode) return false
+    const text = container ? container.textContent : ''
     return (
-      container.contents().text().indexOf(selection.focusNode.textContent) >=
-        0 &&
-      container.contents().text().indexOf(selection.anchorNode.textContent) >=
-        0 &&
+      text.indexOf(selection.focusNode.textContent) >= 0 &&
+      text.indexOf(selection.anchorNode.textContent) >= 0 &&
       selection.toString().length > 0
     )
   }
@@ -142,10 +138,6 @@ const SegmentTarget = ({segment}) => {
       SegmentActions.showIssuesMessage(segment.sid, 0)
     }
     SegmentActions.lockEditArea(segment.sid, segment.fid)
-  }
-
-  const allowHTML = (string) => {
-    return {__html: string}
   }
 
   const getAllIssues = () => {
@@ -180,10 +172,6 @@ const SegmentTarget = ({segment}) => {
         segment.versions && segment.versions[0].translation
           ? segment.versions[0].translation
           : translation
-      let currentTranslationVersion = DraftMatecatUtils.transformTagsToHtml(
-        text,
-        config.isTargetRTL,
-      )
       textAreaContainer = (
         <div
           className="segment-text-area-container"
@@ -194,9 +182,13 @@ const SegmentTarget = ({segment}) => {
             onMouseUp={selectIssueText}
             ref={(div) => (issuesHighlightAreaRef.current = div)}
           >
-            <div
+            {/* Rendered as the area itself: the issue selection offsets
+                (CursorUtils.getSelectionData) count its direct children. */}
+            <SegmentView
+              as="div"
               className="targetarea issuesHighlightArea errorTaggingArea"
-              dangerouslySetInnerHTML={allowHTML(currentTranslationVersion)}
+              segment={text}
+              isRtl={!!config.isTargetRTL}
             />
           </div>
           <div className="segment-actions-container">
@@ -265,9 +257,14 @@ const SegmentTarget = ({segment}) => {
       //Text Area
       textAreaContainer = (
         <div className="textarea-container">
-          <EditArea
+          <TargetEditor
             ref={(ref) => (editAreaRef.current = ref)}
             segment={segment}
+            value={
+              SegmentUtils.checkCurrentSegmentTPEnabled(segment)
+                ? removeTagsFromTextUtil(translation)
+                : translation
+            }
             translation={translation}
             toggleFormatMenu={toggleFormatMenu}
             updateCounter={updateCounter}
