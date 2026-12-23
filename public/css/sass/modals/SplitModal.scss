@@ -1,194 +1,166 @@
 @use '../tokens/colors';
 @use 'commons/variables';
 
-/*Split modal*/
+// Four chunk rows (54px each) with their 8px gaps
+$split-chunks-height: 4 * 54px + 3 * 8px;
+
+// Split job: chunk count, each chunk's share of the words, raw word count option
 .popup-split {
-  box-sizing: content-box;
-  #split-modal-cont {
-    margin: 0 auto;
-    position: relative;
-    padding: 0 0 0 0;
-    left: 0;
-    top: 0;
-    border-radius: 0 0 4px 4px;
-    text-align: left;
-    border: 1px solid colors.$grey700;
-    min-width: 670px;
-  }
-  .splitbtn-cont {
-    //margin-left: 10px;
-    margin-top: 20px;
-    //width: 100%;
-    .popup-split-job-id {
-      font-weight: 100;
-      font-size: variables.$font-size-small;
-      color: colors.$grey500;
-      margin-right: 5px;
-    }
+  .modal-grid {
+    gap: 24px;
   }
 
-  .error-count {
-    padding: 0;
-    margin-top: 0px;
-    margin-right: 15px !important;
-    font-size: variables.$font-size-base;
-    text-align: right;
-    color: colors.$red400 !important;
-    display: block;
-    line-height: 13px !important;
-  }
-  .error-count.current {
-    color: black !important;
-  }
-  .splitbtn-cont {
-    overflow: hidden;
-    font-size: variables.$font-size-base;
-    color: colors.$grey500;
+  .modal-grid .modal-grid__body {
     display: flex;
     flex-direction: column;
-    padding: 8px 25px;
-    gap: 18px;
-    > div {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .split-checkbox {
-      display: flex;
-      gap: 10px;
-    }
-  }
-  .splitbtn-cont .label {
-    padding: 5px 10px;
+    gap: 20px;
+    text-align: left;
   }
 
-  .none {
-    display: none;
-  }
-
-  h3 {
-    font-size: variables.$font-size-big !important;
-    font-weight: bold !important;
-    color: colors.$grey1300 !important;
-    display: inline-block;
-    vertical-align: text-top;
-  }
-
-  h4 {
-    font-size: variables.$font-size-base;
-  }
-
-  .container-split-numeric-stepper {
+  .split-into {
     display: flex;
     align-items: center;
+    gap: 12px;
+    font-size: variables.$font-size-small;
+    line-height: 20px;
   }
 
-  .split-box3 {
-    margin: 5px 15px;
+  .split-into-label {
+    font-weight: variables.$font-weight-medium;
+    color: colors.$modalTitle;
   }
-  .split-box3 .jobs {
-    list-style: none;
+
+  .split-into-unit {
+    color: colors.$modalSupportingText;
+  }
+
+  .split-distribution {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  // Same height as the bar and the chunk list, so the modal does not move once
+  // the split data arrives
+  .split-loader {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 8px + 8px + $split-chunks-height;
+  }
+
+  // Two shades of the app blue, alternating from one chunk to the next
+  .split-color-0 {
+    background-color: colors.$blue500;
+  }
+
+  .split-color-1 {
+    background-color: colors.$blue200;
+  }
+
+  .split-bar {
+    display: flex;
+    gap: 3px;
+    height: 8px;
+  }
+
+  .split-bar-share {
+    min-width: 4px;
+    border-radius: 4px;
+  }
+
+  .split-chunks {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    // Fixed height: adding chunks scrolls the list instead of growing the modal
+    height: $split-chunks-height;
+    margin: 0;
     padding: 0;
     overflow-y: auto;
-    max-height: 325px;
-    width: 645px;
-    margin-top: 20px;
+    // Room for the scrollbar is kept from the start, so rows do not narrow
+    // when it appears
+    scrollbar-gutter: stable;
+    list-style: none;
+
+    li {
+      flex-shrink: 0;
+      box-sizing: border-box;
+      height: 54px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px 10px 16px;
+      border: 1px solid colors.$grey100;
+      border-radius: 8px;
+      font-size: variables.$font-size-small;
+      line-height: 20px;
+
+      &.void {
+        opacity: 0.6;
+      }
+    }
+
+    h4 {
+      flex: 1 1 0;
+      margin: 0;
+      font-size: variables.$font-size-small;
+      font-weight: variables.$font-weight-medium;
+      line-height: 20px;
+      color: colors.$modalTitle;
+    }
+  }
+
+  .split-dot {
+    flex-shrink: 0;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+
+  .split-chunk-share,
+  .split-chunk-unit {
+    white-space: nowrap;
+    color: colors.$modalTitle;
   }
 
   .input-small {
-    text-align: right;
-    width: 70px;
-    padding: 4px 12px;
+    box-sizing: border-box;
+    width: 88px;
+    height: 32px;
+    padding: 6px 12px;
+    border: 1px solid transparent;
+    background-color: rgba(colors.$grey1300, 0.07);
+    font-size: variables.$font-size-small;
+    color: colors.$modalTitle;
   }
 
-  .split-box3 .jobs li {
-    float: left;
-    margin: 0px 0 10px 0;
-    padding: 0px;
-    width: 99%;
-    border-radius: 0px;
-    background: colors.$white;
-    //box-shadow: 0 0 0 #e0e0e0, 0 0 2px rgba(0, 0, 0, 0.12), 0 2px 4px rgba(0, 0, 0, 0.24) !important;
-  }
-
-  .split-box3 .jobs li.void {
-    border: 1px solid red !important;
-  }
-  .error {
-    margin-right: auto;
-    color: colors.$red500;
-  }
-
-  .jobs h4 {
-    margin: 11px 0 0 10px;
-    float: left;
-    line-height: 30px;
-  }
-  .job-details {
-    float: right;
-  }
-  .job-perc {
-    color: colors.$grey400;
+  .error-count {
+    min-height: 20px;
     margin: 0;
-    float: left;
-    padding: 10px;
-    font-size: variables.$font-size-base;
-    color: colors.$black;
+    font-size: variables.$font-size-small;
+    line-height: 20px;
     text-align: right;
-  }
-  .job-perc p {
-    float: left;
-    font-size: variables.$font-size-xsmall;
-    margin: 1px 6px 0 3px !important;
-    padding: 0;
-    line-height: 30px !important;
+    color: colors.$red400;
   }
 
-  .total .wordsum {
-    font-size: variables.$font-size-big;
-    color: colors.$grey500;
-    text-align: right;
-    margin-right: 15px;
-    margin-top: 10px;
-    padding: 0;
-    line-height: 13px;
-    font-weight: bold;
-    span {
-      color: black;
-    }
-  }
-
-  .total .wordsum .total-w,
-  .total .curr-w,
-  .total .diff-w {
-    float: right;
-    clear: both;
-    width: 83px;
-    font-weight: bold;
-  }
-
-  .empty {
-    border: 0 !important;
-    background: colors.$grey75 !important;
-    width: 120px;
-  }
-
-  .split-box4 {
+  .split-raw-label {
     display: flex;
-    justify-content: flex-end;
-    padding: 30px 20px;
-    gap: 20px;
+    flex-direction: column;
   }
-  .button-loader {
-    position: relative;
-    top: 10px;
-    margin-right: 10px;
-  }
-}
-/************/
 
-.split-loader {
-  border: 1px solid colors.$grey200;
-  border-radius: 8px;
-  background: colors.$white;
+  .split-raw-label > span:first-child {
+    font-weight: variables.$font-weight-medium;
+    color: colors.$modalTitle;
+  }
+
+  .split-raw-hint {
+    color: colors.$grey800;
+  }
+
+  .err-msg {
+    font-size: variables.$font-size-small;
+    line-height: 20px;
+    color: colors.$red400;
+  }
 }

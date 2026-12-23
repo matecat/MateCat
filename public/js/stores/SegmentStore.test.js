@@ -14,7 +14,7 @@ jest.mock('./AppDispatcher', () => ({
   default: {register: jest.fn(), dispatch: jest.fn()},
 }))
 
-jest.mock('../components/segments/utils/DraftMatecatUtils/tagUtils', () => ({
+jest.mock('../utils/segmentText/tagUtils', () => ({
   transformTagsToText: (t) => (t === undefined || t === null ? '' : t),
   removeTagsFromText: (t) => t,
   checkXliffTagsInText: () => false,
@@ -81,8 +81,6 @@ describe('SegmentStore', () => {
     SegmentStore.currentInSearch = 0
     SegmentStore.searchParams = {}
     SegmentStore.nextUntranslatedFromServer = null
-    SegmentStore.clipboardFragment = ''
-    SegmentStore.clipboardPlainText = ''
     SegmentStore.sideOpen = false
     SegmentStore._aiSuggestions = []
     SegmentStore.currentSegmentId = undefined
@@ -403,7 +401,6 @@ describe('SegmentStore', () => {
         id: '1',
         translation: 'brand new',
         decodedTranslation: 'brand new',
-        tagMap: [],
         missingTagsInTarget: [],
         lxqDecodedTranslation: 'brand new',
       })
@@ -415,13 +412,13 @@ describe('SegmentStore', () => {
     test('updateTranslation marks not modified when equal to original', () => {
       const original =
         SegmentStore.getSegmentByIdToJS('1').originalDecodedTranslation
-      SegmentStore.updateTranslation('1', original, original, [], [], original)
+      SegmentStore.updateTranslation('1', original, original, [], original)
       expect(SegmentStore.getSegmentByIdToJS('1').modified).toBe(false)
     })
 
     test('updateTranslation no-op for unknown segment', () => {
       expect(() =>
-        SegmentStore.updateTranslation('999', 't', 't', [], [], 't'),
+        SegmentStore.updateTranslation('999', 't', 't', [], 't'),
       ).not.toThrow()
     })
 
@@ -1003,32 +1000,23 @@ describe('SegmentStore', () => {
       expect(SegmentStore.currentInSearch).toBe(0)
     })
 
-    test('REPLACE_SEARCH_RESULTS emits with text', () => {
+    test('REPLACE_SEARCH_RESULTS emits with text and the outcome the editor reports on', () => {
+      const outcome = {refused: false}
       dispatch({
         actionType: EditAreaConstants.REPLACE_SEARCH_RESULTS,
         text: 'abc',
+        outcome,
       })
       expect(SegmentStore.emitChange).toHaveBeenCalledWith(
         EditAreaConstants.REPLACE_SEARCH_RESULTS,
         'abc',
+        outcome,
       )
     })
   })
 
   describe('clipboard / ai suggestions / misc', () => {
     beforeEach(() => render([makeSegment(1)]))
-
-    test('COPY_FRAGMENT_TO_CLIPBOARD stores fragment', () => {
-      dispatch({
-        actionType: EditAreaConstants.COPY_FRAGMENT_TO_CLIPBOARD,
-        fragment: 'frag',
-        plainText: 'plain',
-      })
-      expect(SegmentStore.getFragmentFromClipboard()).toEqual({
-        fragment: 'frag',
-        plainText: 'plain',
-      })
-    })
 
     test('COPY_GLOSSARY_IN_EDIT_AREA emits change', () => {
       dispatch({
@@ -1180,7 +1168,6 @@ describe('SegmentStore', () => {
           sid: '1',
         },
         {actionType: SegmentConstants.OPEN_GLOSSARY_FORM_PREFILL, sid: '1'},
-        {actionType: SegmentConstants.FOCUS_TAGS, sid: '1'},
         {actionType: SegmentConstants.REFRESH_TAG_MAP},
         {actionType: SegmentConstants.CHANGE_CHARACTERS_COUNTER_RULES},
         {actionType: SegmentConstants.LARA_STYLES, data: {}},
@@ -1192,8 +1179,7 @@ describe('SegmentStore', () => {
           actionType: SegmentConstants.HIGHLIGHT_TAGS,
           tagId: 't',
           tagPlaceholder: 'p',
-          entityKey: 'e',
-          isTarget: true,
+          chipKey: 'e',
         },
         {actionType: 'UNKNOWN_ACTION_TYPE', sid: '1', data: 'x'},
       ]
@@ -1287,14 +1273,6 @@ describe('SegmentStore', () => {
         .setIn([1, 'segment_hash'], 'h1')
       const result = SegmentStore.getSegmentsInPropagation('h1', true)
       expect(Array.isArray(result)).toBe(true)
-    })
-
-    test('copyFragmentToClipboard / getFragmentFromClipboard round-trips', () => {
-      SegmentStore.copyFragmentToClipboard('f', 'p')
-      expect(SegmentStore.getFragmentFromClipboard()).toEqual({
-        fragment: 'f',
-        plainText: 'p',
-      })
     })
 
     test('setLastTranslatedSegmentId stores id on the store', () => {

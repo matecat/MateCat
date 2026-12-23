@@ -11,6 +11,16 @@ const url = config.basepath + 'api/app/set-translation'
 
 const answer = (resolver) => mswServer.use(http.post(url, resolver))
 
+// Answers every save and returns the fields it was sent
+const receiveRequest = () => {
+  const received = {}
+  answer(async ({request}) => {
+    Object.assign(received, Object.fromEntries(await request.formData()))
+    return HttpResponse.json({data: 'OK'})
+  })
+  return received
+}
+
 // The save queue tells a lost connection from a server failure by the response on the rejection:
 // every answer the server gives must carry it.
 describe('setTranslation', () => {
@@ -56,5 +66,41 @@ describe('setTranslation', () => {
 
     expect(rejection.response).toBeUndefined()
     expect(rejection.errors).toBeUndefined()
+  })
+
+  test('sends typed tag-like text unencoded and the real tags as they are, as the backend expects for now', async () => {
+    const received = receiveRequest()
+
+    await setTranslation({
+      id_segment: '5',
+      translation: 'A &lt;g&gt; b <g id="1">c</g> &lt;b&gt;',
+    })
+
+    expect(received.id_segment).toBe('5')
+    expect(received.translation).toBe('A <g> b <g id="1">c</g> &lt;b&gt;')
+  })
+
+  test('leaves out the fields that have no value', async () => {
+    const received = receiveRequest()
+
+    await setTranslation({id_segment: '5', translation: 'a', propagate: null})
+
+    expect(received).not.toHaveProperty('propagate')
+  })
+
+  test('rejects a failed request with the response and its errors', async () => {
+    answer(() =>
+      HttpResponse.json(
+        {errors: [{code: -10, message: 'error'}]},
+        {status: 500},
+      ),
+    )
+
+    await expect(
+      setTranslation({id_segment: '5', translation: 'a'}),
+    ).rejects.toMatchObject({
+      response: {status: 500},
+      errors: [{code: -10, message: 'error'}],
+    })
   })
 })

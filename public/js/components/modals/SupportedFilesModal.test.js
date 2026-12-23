@@ -108,3 +108,29 @@ test('does not fetch the list when the page passes it in', () => {
 
   expect(getSupportedFiles).not.toHaveBeenCalled()
 })
+
+test('long extensions take two cells of the format grid', () => {
+  render(
+    <SupportedFilesModal
+      supportedFiles={{Documents: [[{ext: 'doc'}], [{ext: 'numbers'}]]}}
+    />,
+  )
+
+  expect(screen.getByTestId('format-numbers')).toHaveClass('file-wide')
+  expect(screen.getByTestId('format-doc')).not.toHaveClass('file-wide')
+})
+
+test('shows the ZIP note before the formats, as supporting text', () => {
+  render(
+    <SupportedFilesModal
+      supportedFiles={{Archives: [[{ext: 'zip'}]], Documents: [[{ext: 'doc'}]]}}
+    />,
+  )
+
+  const note = screen.getByText(/You can also upload ZIP archives/)
+  expect(note).toHaveClass('matecat-modal-supporting')
+  expect(
+    note.compareDocumentPosition(screen.getByText('Documents')) &
+      Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy()
+})
