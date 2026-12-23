@@ -11,12 +11,14 @@ namespace Controller\Routing;
  *
  * - production: the build number, which every deploy sets from its version tag. A deploy writes a new file
  *   and costs nothing per request. Example: /tmp/matecat-route-cache-3f9a1c0e7b2d/routes-v5.0.20.php
- * - development: the build number and the last change time of the route files, so a pull or an edit of a
- *   route file writes a new file. It costs one stat per route file, about 10 microseconds per request.
+ * - development: the build number and the last change time of the route files, their directories and the
+ *   plugin manifests, so a pull, an edit, a deleted route file or a new plugin writes a new file. It costs a
+ *   few globs and one stat per file: about 0.2 ms per request on a Mac, 1.8 ms in a bind-mounted container.
  * - any other environment (testing): no cache.
  *
  * An installation that runs develop with ENV = production gets a new key only when version.ini changes:
- * after a pull that changes the routes, restart Apache or delete the cache directory.
+ * after a pull that changes the routes, delete the cache directory. Restarting Apache is not enough, since the
+ * file stays on disk under the same name.
  *
  * Jagua includes the cache file as PHP code, so it must sit in a directory only the app user can write. The
  * directory is created under the system temp directory with mode 0700; when it belongs to another user or
@@ -29,13 +31,20 @@ namespace Controller\Routing;
 final class RouteCacheFile
 {
     /**
-     * The files whose change moves the development key, relative to the root: every file that registers routes.
+     * The paths whose change moves the development key, relative to the root: every file that registers routes,
+     * the plugin manifests, which pick the plugin classes, and the directories that hold them, whose time
+     * changes when a file is added or deleted.
      */
     private const array ROUTE_SOURCES = [
         'router.php',
+        'lib/Routes',
         'lib/Routes/*.php',
         'lib/Model/FeaturesBase/PluginsLoader.php',
+        'lib/Plugins/Features',
         'lib/Plugins/Features/*.php',
+        'plugins',
+        'plugins/*/manifest.php',
+        'plugins/*/lib/Features',
         'plugins/*/lib/Features/*.php',
     ];
 
@@ -89,7 +98,7 @@ final class RouteCacheFile
     }
 
     /**
-     * The last modification time of the route files under the root, 0 when none is found.
+     * The last modification time of the route sources under the root, 0 when none is found.
      */
     private static function lastRouteChange(string $root): int
     {

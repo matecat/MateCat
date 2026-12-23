@@ -23,6 +23,8 @@ use Matecat\Jagua\Response;
 use Matecat\Jagua\Router;
 use Matecat\Jagua\Routes\RouteCacheState;
 use Matecat\TestHelpers\AbstractTest;
+use Matecat\TestHelpers\CapturesNamedLogs;
+use Monolog\LogRecord;
 use Model\Exceptions\AuthorizationError as ModelAuthorizationError;
 use Model\Exceptions\NotFoundException as ModelNotFoundException;
 use Model\Exceptions\ValidationError as ModelValidationError;
@@ -41,6 +43,8 @@ use Utils\Registry\AppConfig;
  */
 class RouterCallbacksTest extends AbstractTest
 {
+    use CapturesNamedLogs;
+
     private string $httpHost;
     private bool $multiDomain;
     private mixed $requestUri;
@@ -254,10 +258,56 @@ class RouterCallbacksTest extends AbstractTest
             'conflict'              => [new ConflictError('conflict'), 409],
             'unprocessable'         => [new UnprocessableException('unprocessable'), 422],
             'other, code in range'  => [new RuntimeException('teapot', 418), 418],
+            'other, lowest code'    => [new RuntimeException('lowest', 400), 400],
+            'other, highest code'   => [new RuntimeException('highest', 511), 511],
             'other, code too low'   => [new RuntimeException('low', 399), 500],
             'other, code too high'  => [new RuntimeException('high', 512), 500],
             'other, no code'        => [new Exception('plain'), 500],
+            // The match is on the exact class: a subclass of a listed class takes the fallback code
+            'subclass of a listed'  => [new class ('sub domain') extends DomainException {}, 500],
         ];
+    }
+
+    /**
+     * @return array<string, array{Throwable, string}>
+     */
+    public static function errorsLoggedWithTheUri(): array
+    {
+        return [
+            'not found'       => [new NotFoundException('no record'), 'Record Not found error for URI: /api/v2/router-callbacks-test'],
+            'model not found' => [new ModelNotFoundException('no model'), 'Record Not found error for URI: /api/v2/router-callbacks-test'],
+            'conflict'        => [new ConflictError('conflict'), 'Conflict error for URI: /api/v2/router-callbacks-test'],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('errorsLoggedWithTheUri')]
+    public function a_not_found_or_conflict_error_logs_the_request_uri_and_the_error(Throwable $exception, string $uriLine): void
+    {
+        $log                                   = $this->captureLog('exception_handler');
+        RouterCallbacksTestThrower::$exception = $exception;
+        $router                                = $this->router();
+        $router->respond('GET', '/api/v2/fail', [RouterCallbacksTestThrower::class, 'fail']);
+
+        $router->handle($this->request('GET', '/api/v2/fail'));
+
+        $messages = array_map(fn(LogRecord $record): string => $record->message, $log->getRecords());
+        $this->assertSame($uriLine, $messages[0] ?? null);
+        $this->assertCount(2, $messages, 'the URI line, then the error with its trace');
+        $this->assertStringContainsString($exception->getMessage(), (string)json_encode($log->getRecords()[1]->context));
+    }
+
+    #[Test]
+    public function a_validation_error_logs_nothing(): void
+    {
+        $log                                   = $this->captureLog('exception_handler');
+        RouterCallbacksTestThrower::$exception = new ValidationError('bad input');
+        $router                                = $this->router();
+        $router->respond('GET', '/api/v2/fail', [RouterCallbacksTestThrower::class, 'fail']);
+
+        $router->handle($this->request('GET', '/api/v2/fail'));
+
+        $this->assertSame([], $log->getRecords());
     }
 
     #[Test]
@@ -288,6 +338,19 @@ class RouterCallbacksTest extends AbstractTest
 
         $this->assertSame(503, $response->code());
         $this->assertSame('', $response->body());
+    }
+
+    #[Test]
+    public function a_pdo_error_subclass_takes_the_fallback_code_and_a_body(): void
+    {
+        RouterCallbacksTestThrower::$exception = new class ('lost') extends PDOException {};
+        $router                                = $this->router();
+        $router->respond('GET', '/api/v2/fail', [RouterCallbacksTestThrower::class, 'fail']);
+
+        $response = $router->handle($this->request('GET', '/api/v2/fail'));
+
+        $this->assertSame(500, $response->code());
+        $this->assertNotSame('', $response->body());
     }
 
     #[Test]

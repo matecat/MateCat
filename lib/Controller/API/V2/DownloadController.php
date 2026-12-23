@@ -799,8 +799,8 @@ class DownloadController extends AbstractDownloadController
      * Sends the Google Drive links of the files as JSON, for example
      * `{"urls":[{"localId":12,"alternateLink":"https://docs.google.com/..."}]}`.
      *
-     * The download token cookie goes first: json() sends the response at once, and a cookie set
-     * after the body is lost.
+     * json() only sets the body and the headers: the router sends the response, with the download
+     * token cookie, after the controller returns.
      *
      * @param array<string, mixed> $response
      *

@@ -24,7 +24,7 @@ class RouteCacheFileTest extends TestCase
         $this->work = sys_get_temp_dir() . '/route-cache-file-test-' . bin2hex(random_bytes(6));
         $this->root = $this->work . '/root';
         $this->temp = $this->work . '/tmp';
-        mkdir($this->root . '/lib/Routes', 0700, true);
+        mkdir($this->root, 0700, true);
         mkdir($this->temp, 0700);
     }
 
@@ -88,7 +88,6 @@ class RouteCacheFileTest extends TestCase
         $this->routeFile('lib/Routes/app_routes.php', 2_000);
         $before = RouteCacheFile::path('development', 'v5.0.20', $this->root, $this->temp);
 
-        mkdir($this->root . '/plugins/aligner/lib/Features', 0700, true);
         $this->routeFile('plugins/aligner/lib/Features/Aligner.php', 4_000);
 
         $this->assertSame($this->cacheDir() . '/routes-v5.0.20-2000.php', $before);
@@ -96,6 +95,47 @@ class RouteCacheFileTest extends TestCase
             $this->cacheDir() . '/routes-v5.0.20-4000.php',
             RouteCacheFile::path('development', 'v5.0.20', $this->root, $this->temp)
         );
+    }
+
+    #[Test]
+    public function development_moves_the_key_when_a_plugin_manifest_changes(): void
+    {
+        $this->routeFile('plugins/aligner/lib/Features/Aligner.php', 2_000);
+        $this->routeFile('plugins/aligner/manifest.php', 1_000);
+        $before = RouteCacheFile::path('development', 'v5.0.20', $this->root, $this->temp);
+
+        $this->routeFile('plugins/aligner/manifest.php', 5_000);
+
+        $this->assertSame($this->cacheDir() . '/routes-v5.0.20-2000.php', $before);
+        $this->assertSame(
+            $this->cacheDir() . '/routes-v5.0.20-5000.php',
+            RouteCacheFile::path('development', 'v5.0.20', $this->root, $this->temp)
+        );
+    }
+
+    #[Test]
+    public function development_moves_the_key_when_an_older_route_file_is_deleted(): void
+    {
+        $this->routeFile('lib/Routes/old_routes.php', 1_000);
+        $this->routeFile('lib/Routes/app_routes.php', 3_000);
+        $before = RouteCacheFile::path('development', 'v5.0.20', $this->root, $this->temp);
+
+        unlink($this->root . '/lib/Routes/old_routes.php');
+
+        $this->assertSame($this->cacheDir() . '/routes-v5.0.20-3000.php', $before);
+        $this->assertNotSame($before, RouteCacheFile::path('development', 'v5.0.20', $this->root, $this->temp));
+    }
+
+    #[Test]
+    public function development_moves_the_key_when_a_plugin_is_added(): void
+    {
+        $this->routeFile('plugins/aligner/lib/Features/Aligner.php', 2_000);
+        $before = RouteCacheFile::path('development', 'v5.0.20', $this->root, $this->temp);
+
+        mkdir($this->root . '/plugins/newplugin');
+
+        $this->assertSame($this->cacheDir() . '/routes-v5.0.20-2000.php', $before);
+        $this->assertNotSame($before, RouteCacheFile::path('development', 'v5.0.20', $this->root, $this->temp));
     }
 
     #[Test]
@@ -229,11 +269,28 @@ class RouteCacheFileTest extends TestCase
         return $this->temp . '/matecat-route-cache-' . substr(md5($this->root), 0, 12);
     }
 
+    /**
+     * Writes a route source with the given time, and sets every directory under the root to time 100, so that
+     * only the files decide the key until a test adds or deletes one.
+     */
     private function routeFile(string $relative, int $mtime): void
     {
         $file = $this->root . '/' . $relative;
+        if (!is_dir(dirname($file))) {
+            mkdir(dirname($file), 0700, true);
+        }
         file_put_contents($file, '<?php');
         touch($file, $mtime);
+
+        $directories = new \RecursiveIteratorIterator(
+            new \RecursiveDirectoryIterator($this->root, \FilesystemIterator::SKIP_DOTS),
+            \RecursiveIteratorIterator::SELF_FIRST
+        );
+        foreach ($directories as $entry) {
+            if ($entry->isDir()) {
+                touch($entry->getPathname(), 100);
+            }
+        }
     }
 
     private function remove(string $path): void

@@ -46,6 +46,41 @@ use View\API\Commons\Error;
 final class RouterCallbacks
 {
     /**
+     * The HTTP code that onError() answers for each exception class.
+     *
+     * The match is on the exact class: a subclass is not listed, so it takes the fallback code.
+     * Example: a ValidationError answers 400, while UnknownPropertyException, a DomainException subclass,
+     * answers its own code or 500.
+     */
+    private const array API_ERROR_CODES = [
+        JsonSchemaException::class           => 400,
+        JSONValidatorException::class        => 400,
+        JsonValidatorGenericException::class => 400,
+        ValidationError::class               => 400,
+        InvalidLanguageException::class      => 400,
+        InvalidValue::class                  => 400,
+        InvalidArgumentException::class      => 400,
+        DomainException::class               => 400,
+        UnexpectedValueException::class      => 400,
+        ModelValidationError::class          => 400,
+        AuthenticationError::class           => 401,
+        AuthorizationError::class            => 403,
+        ModelAuthorizationError::class       => 403,
+        NotFoundException::class             => 404,
+        ModelNotFoundException::class        => 404,
+        ConflictError::class                 => 409,
+        UnprocessableException::class        => 422,
+    ];
+
+    /**
+     * The codes whose errors onError() also logs with the request URI, and the text before the URI.
+     */
+    private const array LOGGED_URI_ERRORS = [
+        404 => 'Record Not found error for URI: ',
+        409 => 'Conflict error for URI: ',
+    ];
+
+    /**
      * Whether the controller that runs the request renders a page (true) or answers JSON (false).
      *
      * {@see buildControllerOrRunMiddleware()} sets it from the controller it builds; the error handlers read
@@ -187,58 +222,44 @@ final class RouterCallbacks
         $router->response()->noCache();
         $logger = LoggerFactory::getLogger('exception_handler', 'fatal_errors.txt');
 
-        switch (get_class($exception)) {
-            case JsonSchemaException::class:
-            case JSONValidatorException::class:
-            case JsonValidatorGenericException::class:
-            case ValidationError::class:
-            case InvalidLanguageException::class:
-            case InvalidValue::class:
-            case InvalidArgumentException::class:
-            case DomainException::class:
-            case UnexpectedValueException::class:
-            case ModelValidationError::class:
-                $router->response()->code(400);
-                $router->response()->json((new Error($exception))->render());
-                break;
-            case AuthenticationError::class: // authentication requested
-                $router->response()->code(401);
-                $router->response()->json((new Error($exception))->render());
-                break;
-            case AuthorizationError::class: // invalid permissions to access the resource
-            case ModelAuthorizationError::class:
-                $router->response()->code(403);
-                $router->response()->json((new Error($exception))->render());
-                break;
-            case NotFoundException::class:
-            case ModelNotFoundException::class:
-                $logger->debug('Record Not found error for URI: ' . $_SERVER['REQUEST_URI']);
-                $logger->debug((new Error($exception))->render(true));
-                $router->response()->code(404);
-                $router->response()->json((new Error($exception))->render());
-                break;
-            case ConflictError::class:
-                $logger->debug('Conflict error for URI: ' . $_SERVER['REQUEST_URI']);
-                $logger->debug((new Error($exception))->render(true));
-                $router->response()->code(409);
-                $router->response()->json((new Error($exception))->render());
-                break;
-            case UnprocessableException::class:
-                $router->response()->code(422);
-                $router->response()->json((new Error($exception))->render());
-                break;
-            case PDOException::class:
-                $router->response()->code(503);
-                $logger->debug((new Error($exception))->render(true));
-                break;
-            default:
-                $httpCode = $exception->getCode() >= 400 && $exception->getCode() <= 511 ? $exception->getCode() : 500;
-                $router->response()->code($httpCode);
-                $logger->debug((new Error($exception))->render(true));
-                $router->response()->json(new Error($exception));
-                break;
+        if ($exception::class === PDOException::class) {
+            $router->response()->code(503);
+            $logger->debug((new Error($exception))->render(true));
+
+            return true;
         }
 
+        $code = self::API_ERROR_CODES[$exception::class] ?? null;
+
+        if ($code === null) {
+            $router->response()->code(self::fallbackCode($exception));
+            $logger->debug((new Error($exception))->render(true));
+            $router->response()->json(new Error($exception));
+
+            return true;
+        }
+
+        if (isset(self::LOGGED_URI_ERRORS[$code])) {
+            $logger->debug(self::LOGGED_URI_ERRORS[$code] . $_SERVER['REQUEST_URI']);
+            $logger->debug((new Error($exception))->render(true));
+        }
+
+        $router->response()->code($code);
+        $router->response()->json((new Error($exception))->render());
+
         return true;
+    }
+
+    /**
+     * The HTTP code of an exception that API_ERROR_CODES does not list: its own code when it is an HTTP
+     * error code, else 500.
+     *
+     * Example: an exception with code 429 answers 429; one with code 0 or 23000 answers 500.
+     */
+    private static function fallbackCode(Throwable $exception): int
+    {
+        $code = $exception->getCode();
+
+        return $code >= 400 && $code <= 511 ? $code : 500;
     }
 }
