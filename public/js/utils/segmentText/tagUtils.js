@@ -154,7 +154,7 @@ export const transformTagsToText = (text) => {
   if (!text) return text
   try {
     for (let key in tagSignatures) {
-      const {placeholderRegex, decodeNeeded, placeholder, regex} =
+      const {placeholderRegex, decodeNeeded, placeholder, regex, textRegex} =
         tagSignatures[key]
       if (placeholderRegex) {
         let globalRegex = new RegExp(
@@ -165,7 +165,7 @@ export const transformTagsToText = (text) => {
           return decodeNeeded ? decodeHtmlEntities(Base64.decode(text)) : match
         })
       } else if (regex) {
-        let globalRegex = new RegExp(regex)
+        let globalRegex = new RegExp(textRegex ?? regex)
         text = text.replace(globalRegex, (match) => {
           return placeholder ? placeholder : match
         })

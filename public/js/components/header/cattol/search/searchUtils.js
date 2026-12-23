@@ -260,7 +260,7 @@ let SearchUtils = {
       })
       .join('')
     return new Set(
-      [...segment.matchAll(new RegExp(tagSignatures.space.regex))].map(
+      [...segment.matchAll(new RegExp(tagSignatures.space.textRegex))].map(
         (match) => pieceAt[match.index],
       ),
     )
@@ -300,13 +300,16 @@ let SearchUtils = {
     let occurrencesList = [],
       searchResultsDictionary = {}
     let searchParams = {}
-    searchParams.source = this.searchParams.source
-      ? this.searchParams.source.replace(/\u00A0/g, tagSignatures.nbsp.placeholder)
-      : null
-
-    searchParams.target = this.searchParams.target
-      ? this.searchParams.target.replace(/\u00A0/g, tagSignatures.nbsp.placeholder)
-      : null
+    // the terms as the text they are searched in shows them: a character with a chip (nbsp, tab...) as its placeholder
+    const shown = new Map(
+      Object.values(tagSignatures)
+        .filter(({unicodeChar, placeholder}) => unicodeChar && placeholder)
+        .map(({unicodeChar, placeholder}) => [unicodeChar, placeholder]),
+    )
+    const asShown = (term) =>
+      term ? [...term].map((char) => shown.get(char) ?? char).join('') : null
+    searchParams.source = asShown(this.searchParams.source)
+    searchParams.target = asShown(this.searchParams.target)
 
     if (tagSignatures.space) {
       searchParams.target = this.searchParams.target

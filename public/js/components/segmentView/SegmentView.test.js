@@ -198,11 +198,11 @@ describe('SegmentView special characters (the marks of the editor)', () => {
   })
 
   test.each([
-    ['\u200e', '\u2192', 'Left-to-right mark (U+200E)'],
-    ['\u200f', '\u2190', 'Right-to-left mark (U+200F)'],
-    ['\u061c', '\u21e0', 'Arabic letter mark (U+061C)'],
+    ['\u200e', '\u21b1', 'Left-to-right mark (U+200E)'],
+    ['\u200f', '\u21b0', 'Right-to-left mark (U+200F)'],
+    ['\u061c', '\u21b0', 'Arabic letter mark (U+061C)'],
   ])(
-    'the bidi mark %j is a bar with the arrow of its direction, and holds the character in the text',
+    'the bidi mark %j is the hook arrow of its direction, and holds the character in the text',
     (ch, arrow, title) => {
       render(<SegmentView data-testid="view" segment={`abc${ch}(1)`} />)
       const mark = screen.getByLabelText(title)

@@ -6,7 +6,9 @@
 // are the exceptions: there Draft was wrong. So is every segment with a carriage return (`##$_0D$##`, alone or before
 // a line feed): Draft wrote it as a line feed in the decoded segment and the Lexiqa text, which then had one line
 // break less than the editor text (the editor shows the CR as its own chip), so no Lexiqa warning lined up. Frozen
-// with the CR kept.
+// with the CR kept. So is every plain text with a space other than the ordinary one (narrow, thin, a quad...): Draft
+// wrote it as the space placeholder, and the cattool search, which looks for it there, could not tell it from a space.
+// Frozen with the character kept.
 import CORPUS from '../../components/editor/core/__fixtures__/roundTripCorpus.json'
 import {
   charactersCounter,

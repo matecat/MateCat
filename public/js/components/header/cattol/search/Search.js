@@ -25,6 +25,7 @@ import ChevronRight from '../../../../../img/icons/ChevronRight'
 import {MODAL_KEY} from '../../../../constants/ModalKeys'
 import {Checkbox, CHECKBOX_SIZE, CHECKBOX_STATE} from '../../../common/Checkbox'
 import WarningModal from '../../../modals/WarningModal'
+import {SearchTermText} from './SearchTermText'
 
 // Mirrors TranslationStatus::$REVISION_STATUSES on the server
 const REVISION_STATUSES = [
@@ -440,13 +441,19 @@ const Search = (props) => {
       if (search.searchSource)
         query.push(
           <span key="source" className="query">
-            <span className="param">{search.searchSource}</span>in source{' '}
+            <span className="param">
+              <SearchTermText term={search.searchSource} />
+            </span>
+            in source{' '}
           </span>,
         )
       if (search.searchTarget)
         query.push(
           <span key="target" className="query">
-            <span className="param">{search.searchTarget}</span>in target{' '}
+            <span className="param">
+              <SearchTermText term={search.searchTarget} />
+            </span>
+            in target{' '}
           </span>,
         )
       if (search.selectStatus !== 'all') {

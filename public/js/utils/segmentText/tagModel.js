@@ -16,6 +16,10 @@
 // closes one.
 const SPACE_REGEX = /(?<!<[^>]*)[^\S\n](?![^<]*>)/g
 const BLANK = /[^\S\n]/
+// The ordinary space outside `<...>`, the only space the searched text shows as the space placeholder (`textRegex`):
+// every other space (narrow, thin, the quads...) has a mark of its own (specialChars.js) and stays itself there, so the
+// cattool search finds it, and a space does not.
+const TEXT_SPACE_REGEX = /(?<!<[^>]*) (?![^<]*>)/g
 
 /**
  * The matches of SPACE_REGEX in `text`, as `[{0: blank, index}]`, in linear time: a pass from the end notes which
@@ -266,6 +270,7 @@ const tagSignaturesMap = {
     // For the code that needs a RegExp. The tag scan (tagScan.js) uses `find`: the lookarounds scan to the ends of the string
     // for every blank, quadratic on a long segment.
     regex: SPACE_REGEX,
+    textRegex: TEXT_SPACE_REGEX,
     find: findSpaces,
     selfClosing: true,
     isClosure: false,

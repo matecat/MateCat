@@ -1,5 +1,10 @@
 // Display-only marks for characters the translator cannot otherwise see. Nothing here changes the document.
-import {Compartment, RangeSetBuilder, StateField} from '@codemirror/state'
+import {
+  Compartment,
+  Facet,
+  RangeSetBuilder,
+  StateField,
+} from '@codemirror/state'
 import {
   Decoration,
   EditorView,
@@ -14,6 +19,7 @@ import {
   specialCharsPattern,
 } from '../../../utils/segmentText/specialChars'
 import {placeMarkTooltipOnHover} from '../../../utils/segmentText/markTooltip'
+import {LAYER_ATTRIBUTE, SEARCH_LAYER, layers} from './layers'
 
 // The marks are drawn by the editor, never by a glyph of the font: a font with no glyph for the character (LSEP in
 // Chrome on macOS) would show nothing. The table and the classes are shared with SegmentView
@@ -168,9 +174,76 @@ const markTooltips = EditorView.domEventHandlers({
 // The show whitespace option can change while the editor lives (the user's setting): it sits in a compartment.
 const whitespaceCompartment = new Compartment()
 
+// Whether spaces are marked, as the compartment holding the special characters was last configured.
+const showWhitespaceFacet = Facet.define({
+  combine: (values) => values.includes(true),
+})
+
+const specialCharsDisplay = (showWhitespace) => [
+  specialChars(showWhitespace),
+  showWhitespaceFacet.of(showWhitespace),
+]
+
+// A special character inside a search hit, drawn as its mark inside a hit element of its own: CodeMirror does not wrap
+// the drawing of a character in the mark of a layer.
+class SearchedSpecialCharWidget extends WidgetType {
+  constructor(ch, mark, className) {
+    super()
+    this.ch = ch
+    this.mark = mark
+    this.className = className
+  }
+  eq(other) {
+    return other.ch === this.ch && other.className === this.className
+  }
+  toDOM() {
+    // the hit around the mark, as a hit on text is: the mark keeps its own background (a zero-width bar is one)
+    const hit = document.createElement('mark')
+    hit.className = this.className
+    hit.setAttribute(LAYER_ATTRIBUTE, SEARCH_LAYER)
+    hit.append(renderMark(this.mark, this.ch, 'cm-specialChar'))
+    return hit
+  }
+  ignoreEvent() {
+    return false
+  }
+}
+
+const searchedSpecialChars = EditorView.decorations.compute(
+  [layers, showWhitespaceFacet],
+  (state) => {
+    const search = state.field(layers).get(SEARCH_LAYER)
+    if (!search?.set.size) return Decoration.none
+    const showWhitespace = state.facet(showWhitespaceFacet)
+    const hits = []
+    search.set.between(0, state.doc.length, (from, to, deco) => {
+      hits.push({from, to, className: deco.spec.class})
+    })
+    // the characters are found in the whole text: a joiner inside an emoji is no lone joiner, even at the edge of a hit
+    const pattern = new RegExp(specialCharsPattern({showWhitespace}), 'gu')
+    const builder = new RangeSetBuilder()
+    for (const {0: ch, index: at} of state.doc.toString().matchAll(pattern)) {
+      const hit = hits.find(({from, to}) => from <= at && at < to)
+      if (!hit) continue
+      builder.add(
+        at,
+        at + ch.length,
+        Decoration.replace({
+          widget: new SearchedSpecialCharWidget(
+            ch,
+            specialCharMark(ch, {showWhitespace}),
+            hit.className,
+          ),
+        }),
+      )
+    }
+    return builder.finish()
+  },
+)
+
 /** The effect that turns the space marks on or off in a live editor. */
 export const setShowWhitespaceEffect = (showWhitespace) =>
-  whitespaceCompartment.reconfigure(specialChars(showWhitespace))
+  whitespaceCompartment.reconfigure(specialCharsDisplay(showWhitespace))
 
 /**
  * The characters of `SPECIAL_CHARS` and the tab are always marked (nbsp, tab and word joiner are what the cattool
@@ -178,7 +251,9 @@ export const setShowWhitespaceEffect = (showWhitespace) =>
  * spaces only when `showWhitespace` is on.
  */
 export const displayExtensions = ({showWhitespace = false} = {}) => [
-  whitespaceCompartment.of(specialChars(showWhitespace)),
+  // before the special characters: of higher precedence, the drawing of a searched one replaces theirs
+  searchedSpecialChars,
+  whitespaceCompartment.of(specialCharsDisplay(showWhitespace)),
   zeroWidthJoiners,
   lineBreaks,
   displayTheme,

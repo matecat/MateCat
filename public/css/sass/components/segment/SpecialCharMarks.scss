@@ -170,18 +170,26 @@ $mark-color: colors.$blue500;
   vertical-align: middle;
 }
 
-// A bidi mark: a bar with the arrow of its direction at its top, in the flow. The mark holds its character (no width of
-// its own), outside the bar, so it still orders the text around it.
+// A bidi mark: the hook arrow of its direction, in the flow. The mark holds its character (no width of its own),
+// outside the hook, so it still orders the text around it.
 .special-char-mark-bidi > .special-char-mark-label {
   position: static;
   display: inline-block;
   margin: 0 1px;
-  padding-left: 1px;
-  height: 1.3em;
-  border-left: 2px solid $mark-color;
-  font-size: 0.75em;
+  font-size: 1.1em;
+  font-weight: bold;
   line-height: 1;
   vertical-align: text-bottom;
+  // a shorter arm: the hook drawn at 60% of its width; the room it no longer needs is taken back after it (Firefox
+  // misses the hover of a mark pulled back over the letter before it)
+  transform: scaleX(0.6);
+  transform-origin: left;
+  margin-inline-end: -0.3em;
+}
+
+// the Arabic letter mark: the right-to-left hook, dotted underneath
+.special-char-alm > .special-char-mark-label {
+  text-decoration: underline dotted $mark-color;
 }
 
 // Also inside the carriage return chip, which reverts every span of it (Tag.scss): hence the two classes.

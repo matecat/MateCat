@@ -330,7 +330,7 @@ export const markableText = (segment, options) =>
 export const searchedTagText = (raw) => {
   let text = raw ?? ''
   Object.values(tagSignatures).forEach(
-    ({placeholderRegex, decodeNeeded, placeholder, regex}) => {
+    ({placeholderRegex, decodeNeeded, placeholder, regex, textRegex}) => {
       if (placeholderRegex) {
         const all = new RegExp(
           placeholderRegex.source,
@@ -345,7 +345,10 @@ export const searchedTagText = (raw) => {
             : match,
         )
       } else if (regex) {
-        text = text.replace(new RegExp(regex), (match) => placeholder || match)
+        text = text.replace(
+          new RegExp(textRegex ?? regex),
+          (match) => placeholder || match,
+        )
       }
     },
   )

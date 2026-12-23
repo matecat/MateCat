@@ -36,7 +36,7 @@ const glyph = (title, className, label) => ({
   title,
   keepsWidth: true,
 })
-// A bidi mark (left-to-right, right-to-left, Arabic letter): a bar with the arrow of its direction, its `label`. The
+// A bidi mark (left-to-right, right-to-left, Arabic letter): the hook arrow of its direction, its `label`. The
 // mark holds the character, so the text around it is still ordered as the character says.
 const bidiMark = (title, className, label) => ({
   label,
@@ -126,9 +126,9 @@ export const SPECIAL_CHARS = {
     'special-char-nb-hyphen',
     '°',
   ),
-  '\u200e': bidiMark('Left-to-right mark (U+200E)', 'special-char-lrm', '→'),
-  '\u200f': bidiMark('Right-to-left mark (U+200F)', 'special-char-rlm', '←'),
-  '\u061c': bidiMark('Arabic letter mark (U+061C)', 'special-char-alm', '⇠'),
+  '\u200e': bidiMark('Left-to-right mark (U+200E)', 'special-char-lrm', '↱'),
+  '\u200f': bidiMark('Right-to-left mark (U+200F)', 'special-char-rlm', '↰'),
+  '\u061c': bidiMark('Arabic letter mark (U+061C)', 'special-char-alm', '↰'),
   ' ': separator('Line separator (U+2028)', 'LS'),
   ' ': separator('Paragraph separator (U+2029)', 'PS'),
 }

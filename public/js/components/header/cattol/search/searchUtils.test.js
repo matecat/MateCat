@@ -9,6 +9,8 @@ import {
 } from '../../../../actions/segmentDispatchActions'
 import {searchTermIntoSegments} from '../../../../api/searchTermIntoSegments'
 import {replaceAllIntoSegments} from '../../../../api/replaceAllIntoSegments'
+import {initTagSignature} from '../../../../utils/segmentText/tagModel'
+import {transformTagsToText} from '../../../../utils/segmentText/tagUtils'
 import {REVISE_STEP_NUMBER} from '../../../../constants/Constants'
 
 jest.mock('../../../../actions/CatToolActions')
@@ -355,6 +357,60 @@ describe('createSearchObject', () => {
 
     expect(result.occurrencesList).toEqual([4])
     expect(result.searchResultsDictionary[4].occurrences).toEqual([])
+  })
+})
+
+describe('createSearchObject with special characters', () => {
+  // The target as the store holds it: its text as transformTagsToText shows it
+  const searchTarget = (translation, target) => {
+    jest.spyOn(SegmentStore, 'getSegmentByIdToJS').mockReturnValue({
+      decodedSource: '',
+      decodedTranslation: transformTagsToText(translation),
+    })
+    SearchUtils.searchParams = {
+      target,
+      'match-case': false,
+      'exact-match': false,
+      searchMode: 'normal',
+    }
+    return SearchUtils.createSearchObject([
+      7,
+    ]).searchResultsDictionary[7].occurrences.map(
+      ({matchPosition}) => matchPosition,
+    )
+  }
+
+  afterEach(() => initTagSignature({show_whitespace: 0}))
+
+  describe.each([
+    ['shown', 1],
+    ['not shown', 0],
+  ])('with whitespace %s', (_, showWhitespace) => {
+    beforeEach(() => initTagSignature({show_whitespace: showWhitespace}))
+
+    test.each([
+      ['narrow no-break space', '\u202f'],
+      ['thin space', '\u2009'],
+      ['en quad', '\u2000'],
+      ['em quad', '\u2001'],
+      ['ideographic space', '\u3000'],
+      ['zero-width space', '\u200b'],
+      ['right-to-left mark', '\u200f'],
+    ])('a %s finds itself, not the spaces around it', (_, ch) => {
+      expect(searchTarget(`a b${ch}c d${ch}e`, ch)).toEqual([3, 7])
+    })
+
+    test('a space finds the spaces, not the special spaces', () => {
+      expect(searchTarget('a b\u202fc\u2009d e', ' ')).toEqual([1, 7])
+    })
+
+    test('a tab finds the tab of the text', () => {
+      expect(searchTarget('a b##$_09$##c', '\t')).toEqual([3])
+    })
+
+    test('a no-break space finds the no-break space of the text', () => {
+      expect(searchTarget('a b##$_A0$##c', '\u00a0')).toEqual([3])
+    })
   })
 })
 
