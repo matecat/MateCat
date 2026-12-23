@@ -179,20 +179,30 @@ class PluginsLoader
      * Every request registers all of them, whatever its URI: the route cache needs the same routes on every
      * request (see router.php). A plugin with no routes registers nothing.
      *
+     * A plugin whose loadRoutes() throws is logged and skipped, so the core routes and the other plugins still
+     * answer. Jagua writes no route cache after a failed registration: every request registers the routes
+     * again, and the first request after the fix writes the cache.
+     *
      * Example: the aligner registers GET /plugins/aligner/index; second_pass_review registers
      * POST /plugins/second_pass_review/project/[:id_project]/[:password]/reviews.
      *
      * @param Router $router
      * @throws RuntimeException
-     * @throws Throwable
      */
     public static function loadRoutes(Router $router): void
     {
         foreach (array_unique(static::getInstance()->VALID_CODES) as $code) {
             $cls = static::getPluginClass($code);
-            $router->with('/plugins/' . $code, function () use ($cls, $router) {
-                $cls::loadRoutes($router);
-            });
+            try {
+                $router->with('/plugins/' . $code, function () use ($cls, $router) {
+                    $cls::loadRoutes($router);
+                });
+            } catch (Throwable $e) {
+                LoggerFactory::getLogger('exception_handler', 'fatal_errors.txt')->error(
+                    'Routes of plugin ' . $code . ' not loaded: ' . $e->getMessage(),
+                    ['exception' => $e]
+                );
+            }
         }
     }
 

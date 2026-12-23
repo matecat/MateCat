@@ -3,19 +3,25 @@
 
 namespace Matecat\Core\Model\FeaturesBase;
 
+use Matecat\Jagua\Router;
 use Matecat\TestHelpers\AbstractTest;
+use Matecat\TestHelpers\CapturesNamedLogs;
 use Model\FeaturesBase\BasicFeatureStruct;
 use Model\FeaturesBase\FeatureCodes;
 use Model\FeaturesBase\PluginsLoader;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Plugins\Features\BaseFeature;
 use Plugins\Features\ProjectCompletion;
 use Plugins\Features\UnknownFeature;
+use RuntimeException;
 use Utils\Registry\AppConfig;
 
 #[Group('unit')]
 class PluginsLoaderTest extends AbstractTest
 {
+    use CapturesNamedLogs;
+
     private string $originalIncludePath;
     private string $originalAppConfigRoot;
     private ?PluginsLoader $originalInstance;
@@ -282,6 +288,75 @@ class PluginsLoaderTest extends AbstractTest
         PluginsLoader::loadRoutes($router);
     }
 
+    #[Test]
+    public function aPluginWhoseRoutesThrowIsLoggedAndTheOtherRoutesStillAnswer(): void
+    {
+        $this->usePlugins(['broken' => PluginsLoaderTestBrokenPlugin::class, 'working' => PluginsLoaderTestWorkingPlugin::class]);
+        $log    = $this->captureLog('exception_handler');
+        $router = new Router();
+        $router->respond('GET', '/api/v2/ping', [PluginsLoaderTestWorkingPlugin::class, 'answer']);
+
+        PluginsLoader::loadRoutes($router);
+
+        self::assertNotEmpty($router->match('/api/v2/ping', 'GET')->routes, 'a core route');
+        self::assertNotEmpty($router->match('/plugins/working/status', 'GET')->routes, 'the plugin registered after the broken one');
+        self::assertCount(1, $log->getRecords());
+        self::assertSame('Routes of plugin broken not loaded: plugin routes failed', $log->getRecords()[0]->message);
+        self::assertSame('ERROR', $log->getRecords()[0]->level->getName());
+    }
+
+    #[Test]
+    public function aPluginWhoseRoutesThrowLeavesNoRouteCache(): void
+    {
+        $file = sys_get_temp_dir() . '/matecat-plugins-loader-test-' . bin2hex(random_bytes(6)) . '.php';
+        $this->usePlugins(['broken' => PluginsLoaderTestBrokenPlugin::class, 'working' => PluginsLoaderTestWorkingPlugin::class]);
+        $this->captureLog('exception_handler');
+
+        try {
+            $router = new Router();
+            $router->useRouteCache($file);
+            PluginsLoader::loadRoutes($router);
+            $router->match('/plugins/working/status', 'GET');
+
+            // No cache: the next request registers the routes again, and finds the plugin once it is fixed
+            self::assertFileDoesNotExist($file);
+        } finally {
+            Router::clearRouteCache($file);
+        }
+    }
+
+    #[Test]
+    public function pluginRoutesThatLoadAreWrittenToTheRouteCache(): void
+    {
+        $file = sys_get_temp_dir() . '/matecat-plugins-loader-test-' . bin2hex(random_bytes(6)) . '.php';
+        $this->usePlugins(['working' => PluginsLoaderTestWorkingPlugin::class]);
+
+        try {
+            $router = new Router();
+            $router->useRouteCache($file);
+            PluginsLoader::loadRoutes($router);
+            $router->match('/plugins/working/status', 'GET');
+
+            self::assertFileExists($file);
+        } finally {
+            Router::clearRouteCache($file);
+        }
+    }
+
+    /**
+     * Replaces the plugins of a fresh singleton.
+     *
+     * @param array<string, class-string<BaseFeature>> $plugins code => class
+     */
+    private function usePlugins(array $plugins): void
+    {
+        $this->resetSingletonWithFreshInstance();
+        $reflection = new \ReflectionClass(PluginsLoader::class);
+        $instance   = $reflection->getProperty('_INSTANCE')->getValue();
+        $reflection->getProperty('VALID_CODES')->setValue($instance, array_keys($plugins));
+        $reflection->getProperty('PLUGIN_CLASSES')->setValue($instance, $plugins);
+    }
+
     private function invokeProtectedGetInstance(): PluginsLoader
     {
         $reflection = new \ReflectionClass(PluginsLoader::class);
@@ -328,5 +403,32 @@ class PluginsLoaderTest extends AbstractTest
         }
 
         @rmdir($path);
+    }
+}
+
+/**
+ * A plugin whose route registration fails, as one does when its code does not match the core.
+ */
+class PluginsLoaderTestBrokenPlugin extends BaseFeature
+{
+    public static function loadRoutes(Router $router): void
+    {
+        throw new RuntimeException('plugin routes failed');
+    }
+}
+
+/**
+ * A plugin with one route.
+ */
+class PluginsLoaderTestWorkingPlugin extends BaseFeature
+{
+    public static function loadRoutes(Router $router): void
+    {
+        $router->respond('GET', '/status', [self::class, 'answer']);
+    }
+
+    public static function answer(): string
+    {
+        return 'ok';
     }
 }
