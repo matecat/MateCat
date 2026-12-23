@@ -34,6 +34,7 @@ use Utils\Email\SendToTranslatorForDeliveryChangeEmail;
 use Utils\Email\SendToTranslatorForJobSplitEmail;
 use Utils\Email\SendToTranslatorForNewJobEmail;
 use Utils\Tools\Utils;
+use Utils\ActiveMQ\JobRoomRevoker;
 
 class TranslatorsModel
 {
@@ -336,7 +337,8 @@ class TranslatorsModel
                     $jobDao,
                     new ChunkReviewDao($this->database),
                     new ProjectDao($this->database),
-                    new JobsMetadataDao($this->database)
+                    new JobsMetadataDao($this->database),
+                    JobRoomRevoker::onSocketQueue()
                 ))->sweepAfterJobPasswordRotation($this->jStruct, $oldPassword, $newPassword),
                 critical: true
             );

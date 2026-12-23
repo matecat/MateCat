@@ -9,6 +9,7 @@ use Controller\API\V2\SegmentTranslationIssueController;
 use Klein\Request;
 use Klein\Response;
 use Matecat\TestHelpers\AbstractTest;
+use Matecat\TestHelpers\RecordingSegmentIssuesUpdatedPublisher;
 use Model\DataAccess\Database;
 use Model\Exceptions\NotFoundException;
 use Model\Jobs\JobDao;
@@ -23,6 +24,8 @@ use PHPUnit\Framework\MockObject\MockObject;
 use Plugins\Features\ReviewExtended\TranslationIssueModel;
 use ReflectionClass;
 use RuntimeException;
+use Utils\ActiveMQ\SegmentIssuesUpdatedMessage;
+use Utils\ActiveMQ\SegmentIssuesUpdatedPublisher;
 use Utils\Constants\SourcePages;
 use Utils\Logger\MatecatLogger;
 
@@ -33,8 +36,15 @@ class TestableSegmentTranslationIssueController extends SegmentTranslationIssueC
 
     public ?EntryStruct $capturedIssue = null;
 
+    public ?RecordingSegmentIssuesUpdatedPublisher $issuesPublisher = null;
+
     public function __construct()
     {
+    }
+
+    protected function createSegmentIssuesUpdatedPublisher(): SegmentIssuesUpdatedPublisher
+    {
+        return $this->issuesPublisher ?? parent::createSegmentIssuesUpdatedPublisher();
     }
 
     protected function _getSegmentTranslationIssueModel(int $id_job, string $password, EntryStruct $issue): TranslationIssueModel
@@ -104,6 +114,8 @@ class SegmentTranslationIssueControllerTest extends AbstractTest
         $this->reflector->getProperty('response')->setValue($this->controller, $this->responseMock);
         $this->reflector->getProperty('database')->setValue($this->controller, obtainTestDatabase());
         $this->reflector->getProperty('logger')->setValue($this->controller, $loggerMock);
+
+        $this->controller->issuesPublisher = new RecordingSegmentIssuesUpdatedPublisher(obtainTestDatabase(), $loggerMock);
 
         $this->seedFixtures();
         $this->setControllerUser(self::USER_UID);
@@ -429,6 +441,14 @@ class SegmentTranslationIssueControllerTest extends AbstractTest
             ->with(200);
 
         $this->controller->delete();
+
+        $calls = $this->controller->issuesPublisher->calls;
+        $this->assertCount(1, $calls, 'every tab on the chunk hears about the deleted issue');
+        $this->assertSame(SegmentIssuesUpdatedMessage::ACTION_DELETE, $calls[0]['action']);
+        $this->assertSame(1, $calls[0]['id_segment']);
+        $this->assertSame([990030], $calls[0]['id_issues']);
+        $this->assertNull($calls[0]['issue']);
+        $this->assertSame(self::USER_UID, $calls[0]['actor']?->uid);
     }
 
     // ─── update() ────────────────────────────────────────────────
@@ -663,6 +683,12 @@ class SegmentTranslationIssueControllerTest extends AbstractTest
             }));
 
         $this->controller->createComment();
+
+        $calls = $this->controller->issuesPublisher->calls;
+        $this->assertCount(1, $calls);
+        $this->assertSame(SegmentIssuesUpdatedMessage::ACTION_COMMENT, $calls[0]['action']);
+        $this->assertSame([990030], $calls[0]['id_issues']);
+        $this->assertIsArray($calls[0]['issue']);
     }
 
     // ─── getVersionNumber() ──────────────────────────────────────
@@ -716,6 +742,7 @@ class SegmentTranslationIssueControllerTest extends AbstractTest
             'comment' => 'test issue',
             'password' => self::REVIEW_PASSWORD,
             'revision_number' => 1,
+            'client_id' => 'tab-1',
         ]);
 
         $savedStruct = new EntryStruct();
@@ -749,6 +776,15 @@ class SegmentTranslationIssueControllerTest extends AbstractTest
             }));
 
         $this->controller->create();
+
+        $calls = $this->controller->issuesPublisher->calls;
+        $this->assertCount(1, $calls, 'every tab on the chunk hears about the new issue');
+        $this->assertSame(SegmentIssuesUpdatedMessage::ACTION_ADD, $calls[0]['action']);
+        $this->assertSame(1, $calls[0]['id_segment']);
+        $this->assertSame([990099], $calls[0]['id_issues']);
+        $this->assertSame('tab-1', $calls[0]['client_id']);
+        $this->assertSame(self::JOB_PASSWORD, $calls[0]['chunk']->password, 'The room is the chunk, never the review password');
+        $this->assertSame(990099, (int)$calls[0]['issue']['id']);
     }
 
     #[Test]
@@ -816,6 +852,74 @@ class SegmentTranslationIssueControllerTest extends AbstractTest
         $this->expectExceptionMessage('Not authorized');
 
         $this->controller->update();
+    }
+
+    /**
+     * An update is a delete plus a create: every tab on the chunk is told which issue went and which
+     * one replaces it.
+     */
+    #[Test]
+    public function updateTellsTheChunkWhichIssueReplacedWhich(): void
+    {
+        // The new issue is validated against the project's QA model; rolled back in tearDown().
+        $conn = obtainTestDatabase()->getConnection();
+        $conn->exec("INSERT INTO qa_models (id, uid, create_date, label, pass_type, pass_options, hash) VALUES (990040, " . self::OWNER_UID . ", NOW(), 'Issue update model', 'standard', '{}', 'h990040')");
+        $conn->exec("INSERT INTO qa_categories (id, id_model, label, id_parent, severities, options) VALUES (990041, 990040, 'Accuracy', NULL, '[]', NULL)");
+        $conn->exec('UPDATE projects SET id_qa_model = 990040 WHERE id = ' . self::PROJECT_ID);
+        $conn->exec('UPDATE qa_entries SET id_category = 990041 WHERE id = 990030');
+        $conn->exec("DELETE FROM segment_translations WHERE id_segment = 1 AND id_job = " . self::JOB_ID);
+        $conn->exec(
+            "INSERT INTO segment_translations (id_segment, id_job, segment_hash, translation, status, version_number, translation_date)
+             VALUES (1, " . self::JOB_ID . ", 'sti_hash_990010', 'target text', 'DRAFT', 1, NOW())"
+        );
+
+        $this->setValidator();
+        $this->setRequestParams([
+            'id_issue' => 990030,
+            'id_segment' => 1,
+            'id_job' => self::JOB_ID,
+            'id_category' => 990041,
+            'severity' => 'Major',
+            'target_text' => 'new text',
+            'start_node' => 0,
+            'start_offset' => 0,
+            'end_node' => 0,
+            'end_offset' => 5,
+            'comment' => 'updated',
+            'password' => self::REVIEW_PASSWORD,
+            'client_id' => 'tab-1',
+        ]);
+
+        $saved = new EntryStruct();
+        $saved->id = 990098;
+        $saved->id_segment = 1;
+        $saved->id_job = self::JOB_ID;
+        $saved->id_category = 990041;
+        $saved->severity = 'Major';
+        $saved->source_page = 1;
+        $saved->translation_version = 1;
+        $saved->start_node = 0;
+        $saved->start_offset = 0;
+        $saved->end_node = 0;
+        $saved->end_offset = 5;
+        $saved->is_full_segment = false;
+        $saved->penalty_points = 3;
+        $saved->target_text = 'new text';
+
+        $modelMock = $this->createMock(TranslationIssueModel::class);
+        $modelMock->expects($this->once())->method('delete');
+        $modelMock->expects($this->once())->method('save')->willReturn($saved);
+        $this->controller->mockModel = $modelMock;
+
+        $this->controller->update();
+
+        $calls = $this->controller->issuesPublisher->calls;
+        $this->assertCount(1, $calls);
+        $this->assertSame(SegmentIssuesUpdatedMessage::ACTION_UPDATE, $calls[0]['action']);
+        $this->assertSame([990098], $calls[0]['id_issues']);
+        $this->assertSame(990030, $calls[0]['old_id_issue']);
+        $this->assertSame('tab-1', $calls[0]['client_id']);
+        $this->assertSame(990098, (int)$calls[0]['issue']['id']);
     }
 
     // ─── registerValidators() ────────────────────────────────────────

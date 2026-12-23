@@ -889,6 +889,57 @@ class SegmentDaoRealSqlTest extends AbstractTest
         $stmt->execute(['id' => $odId, 'sid' => $this->segIds[0], 'map' => '{"k":"v"}']);
     }
 
+    // =========================================================================================
+    // getForNotification — the committed rows a socket notification carries
+    // =========================================================================================
+
+    #[Test]
+    public function getForNotification_returns_the_rows_get_segments_would_render(): void
+    {
+        $this->seedPaginationTranslations();
+        $this->realSqlDb->getConnection()->exec(
+            "UPDATE segment_translations SET status = 'NEW', locked = 1, version_number = 3 WHERE id_segment = {$this->segIds[1]}"
+        );
+
+        $rows = $this->dao->getForNotification($this->jobStruct, [$this->segIds[1], $this->segIds[0]]);
+
+        $this->assertContainsOnlyInstancesOf(SegmentUIStruct::class, $rows);
+        $this->assertSame([$this->segIds[0], $this->segIds[1]], array_map(static fn(SegmentUIStruct $r): int => (int)$r->sid, $rows), 'ordered by segment id');
+
+        [$first, $second] = $rows;
+        $this->assertSame('translation ' . $this->segIds[0], $first->translation);
+        $this->assertSame('{"k":"v"}', $first->data_ref_map);
+        $this->assertNotNull($first->target_chunk_lengths, 'the split row is joined');
+
+        $this->assertNull($second->translation, 'a NEW segment renders an empty target');
+        $this->assertSame(1, (int)$second->locked);
+        $this->assertSame(3, (int)$second->version_number);
+    }
+
+    /**
+     * A tab must never receive a segment it could not load: one outside the chunk, one hidden from
+     * the editor, or any segment when the password is not the chunk's.
+     */
+    #[Test]
+    public function getForNotification_returns_only_editor_segments_of_the_chunk(): void
+    {
+        $this->seedPaginationTranslations();
+        $sids = static fn(array $rows): array => array_map(static fn(SegmentUIStruct $r): int => (int)$r->sid, $rows);
+
+        $hidden = $this->segIds[4];
+        $this->assertSame([$this->segIds[2]], $sids($this->dao->getForNotification($this->jobStruct, [$this->segIds[2], $hidden])));
+
+        // The chunk bounds are the stored ones: after a split, the other chunk's segments are out.
+        $this->realSqlDb->getConnection()->exec("UPDATE jobs SET job_last_segment = {$this->segIds[2]} WHERE id = {$this->idJob}");
+        $this->assertSame([$this->segIds[2]], $sids($this->dao->getForNotification($this->jobStruct, [$this->segIds[2], $this->segIds[3]])));
+
+        $this->assertSame([], $this->dao->getForNotification(
+            $this->makeJobStruct($this->idJob, 'not-the-password', $this->segIds[0], $this->segIds[3]),
+            [$this->segIds[0]]
+        ));
+        $this->assertSame([], $this->dao->getForNotification($this->jobStruct, []));
+    }
+
     #[Test]
     public function getPaginationSegments_center_returns_ui_structs(): void
     {

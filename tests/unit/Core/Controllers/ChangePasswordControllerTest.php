@@ -25,7 +25,10 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
 use ReflectionClass;
 use ReflectionException;
+use ReflectionMethod;
 use Throwable;
+use Utils\ActiveMQ\JobRoomRevoker;
+use Utils\ActiveMQ\SocketRooms;
 use Utils\Logger\MatecatLogger;
 
 /**
@@ -57,6 +60,16 @@ class TestableChangePasswordController extends ChangePasswordController
 
     protected function registerValidators(): void
     {
+    }
+
+    /** @var list<array<string, mixed>> the job room revocations, as they would reach the socket queue */
+    public array $revocations = [];
+
+    protected function jobRoomRevoker(): JobRoomRevoker
+    {
+        return new JobRoomRevoker(function (array $message): void {
+            $this->revocations[] = $message;
+        }, $this->logger);
     }
 }
 
@@ -284,6 +297,9 @@ class ChangePasswordControllerTest extends AbstractTest
             ->findByIdAndPassword($projectId, $captured['new_pwd']);
         $this->assertInstanceOf(ProjectStruct::class, $reloaded);
         $this->assertSame($projectId, $reloaded->id);
+
+        // The project password lets no socket into a job room: there is nothing to revoke.
+        $this->assertSame([], $this->controller->revocations);
     }
 
     /**
@@ -353,6 +369,8 @@ class ChangePasswordControllerTest extends AbstractTest
             ->getByIdAndPassword($jobId, $captured['new_pwd']);
         $this->assertInstanceOf(\Model\Jobs\JobStruct::class, $reloaded);
         $this->assertSame($jobId, $reloaded->id);
+
+        $this->assertSame([$this->roomRevokedFor($jobId)], $this->revocationsWithoutTheirTime());
     }
 
     /**
@@ -432,11 +450,39 @@ class ChangePasswordControllerTest extends AbstractTest
         $this->assertSame((string) $jobId, $captured['id']);
         $this->assertSame('cp_revpw', $captured['old_pwd']);
         $this->assertNotEmpty($captured['new_pwd']);
+
+        // A review password lets a tab into the same job room as the translate one.
+        $this->assertSame([$this->roomRevokedFor($jobId)], $this->revocationsWithoutTheirTime());
     }
 
     /**
-     * @throws Throwable
+     * The revocations the rotation published, without the time each was stamped with.
+     *
+     * @return list<array<string, mixed>>
      */
+    private function revocationsWithoutTheirTime(): array
+    {
+        return array_map(static fn(array $message): array => [
+            '_type' => $message['_type'],
+            'room' => $message['data']['room'],
+            'payload' => $message['data']['payload'],
+        ], $this->controller->revocations);
+    }
+
+    /**
+     * The message that drops every socket from the job room.
+     *
+     * @return array<string, mixed>
+     */
+    private function roomRevokedFor(int $jobId): array
+    {
+        return [
+            '_type' => 'job_room_revoked',
+            'room' => SocketRooms::job($jobId),
+            'payload' => ['id_job' => $jobId],
+        ];
+    }
+
     #[Test]
     public function changeThePassword_job_throws_when_job_not_found(): void
     {
@@ -752,5 +798,19 @@ class ChangePasswordControllerTest extends AbstractTest
         $this->controller->changePassword();
 
         $this->assertNull($crDao->findByReviewPasswordAndJobId('cp_revpw', $jobId, 3600));
+    }
+
+    /**
+     * The production seam, which the Testable subclass replaces: a password rotation revokes the job
+     * room through the socket queue.
+     *
+     * @throws ReflectionException
+     */
+    #[Test]
+    public function jobRoomRevoker_revokes_through_the_socket_queue(): void
+    {
+        $seam = new ReflectionMethod(ChangePasswordController::class, 'jobRoomRevoker');
+
+        $this->assertEquals(JobRoomRevoker::onSocketQueue(), $seam->invoke($this->controller));
     }
 }

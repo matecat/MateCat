@@ -6,10 +6,12 @@ use Controller\API\App\GetSearchController;
 use Klein\Request;
 use Klein\Response;
 use Matecat\TestHelpers\AbstractTest;
+use Matecat\TestHelpers\FailingFeatureSet;
 use Matecat\TestHelpers\RecordingStatefulStomp;
 use Matecat\TestHelpers\UnreachableStatefulStomp;
 use Model\DataAccess\IDatabase;
 use Model\FeaturesBase\FeatureSet;
+use Model\FeaturesBase\Hook\Event\Run\SetTranslationCommittedEvent;
 use Model\Jobs\JobDao;
 use Model\Projects\MetadataDao;
 use Model\Users\UserStruct;
@@ -18,8 +20,11 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
 use ReflectionClass;
 use ReflectionException;
+use RuntimeException;
 use Utils\ActiveMQ\AMQHandler;
 use Utils\ActiveMQ\BulkActionCompletedMessage;
+use Utils\ActiveMQ\SegmentsUpdatedMessage;
+use Utils\ActiveMQ\SocketRooms;
 use Utils\Constants\SourcePages;
 use Utils\Logger\MatecatLogger;
 use Utils\Registry\AppConfig;
@@ -103,6 +108,7 @@ class GetSearchControllerReplaceUndoIntegrationTest extends AbstractTest
         $user->first_name = 'Test';
         $user->last_name = 'User';
         $this->reflector->getProperty('user')->setValue($this->controller, $user);
+        $this->reflector->getProperty('userIsLogged')->setValue($this->controller, true);
 
         $this->reflector->getProperty('logger')->setValue($this->controller, $this->createMock(MatecatLogger::class));
         $this->reflector->getProperty('featureSet')->setValue($this->controller, new FeatureSet($this->createStub(IDatabase::class)));
@@ -179,6 +185,27 @@ class GetSearchControllerReplaceUndoIntegrationTest extends AbstractTest
     private function fetchAll(string $sql): array
     {
         return obtainTestDatabase()->getConnection()->query($sql)->fetchAll(\PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * The setTranslationCommitted listener fails: by then the segment's scope has committed, so the
+     * request fails with that segment already saved.
+     */
+    private function failTheCommittedListener(): void
+    {
+        $featureSet = new FailingFeatureSet($this->createStub(IDatabase::class));
+        $featureSet->failOn = SetTranslationCommittedEvent::class;
+        $this->reflector->getProperty('featureSet')->setValue($this->controller, $featureSet);
+    }
+
+    private function assertFailsOnTheListener(callable $action): void
+    {
+        try {
+            $action();
+        } catch (RuntimeException $e) {
+        }
+
+        $this->assertSame('Exception in setTranslationCommitted callback', isset($e) ? $e->getMessage() : null, 'The failing listener must fail the request');
     }
 
     private function translationOf(int $segmentId): ?\Model\Translations\SegmentTranslationStruct
@@ -270,7 +297,7 @@ class GetSearchControllerReplaceUndoIntegrationTest extends AbstractTest
         $this->setRequestParams($this->replaceParams());
         $this->controller->undoReplaceAll();
 
-        $messages = $this->stomp->decodedBodies();
+        $messages = $this->stomp->bodiesOfType(BulkActionCompletedMessage::TYPE);
         $this->assertCount(2, $messages);
 
         [$replace, $undo] = $messages;
@@ -290,6 +317,62 @@ class GetSearchControllerReplaceUndoIntegrationTest extends AbstractTest
     }
 
     /**
+     * A replace all is N saves: every other tab on the chunk gets the replaced segments, and the
+     * undo sends them back restored.
+     */
+    #[Test]
+    public function replace_all_and_undo_send_the_committed_segments_to_the_job_room(): void
+    {
+        $this->setRequestParams($this->replaceParams() + ['client_id' => 'tab-1']);
+        $this->controller->replaceAll();
+
+        $this->setRequestParams($this->replaceParams());
+        $this->controller->undoReplaceAll();
+
+        $updates = $this->stomp->bodiesOfType(SegmentsUpdatedMessage::TYPE);
+        $this->assertCount(2, $updates);
+        $this->assertSame(SocketRooms::job(self::TEST_JOB_ID), $updates[0]['data']['room']);
+        [$replace, $undo] = array_column(array_column($updates, 'data'), 'payload');
+        $this->assertArrayNotHasKey('password', $replace);
+        $this->assertSame([self::TEST_SEGMENT_1, self::TEST_SEGMENT_2], [$replace['job_first_segment'], $replace['job_last_segment']]);
+
+        $this->assertSame(SegmentsUpdatedMessage::ACTION_REPLACE_ALL, $replace['action']);
+        $this->assertSame(hash('sha256', 'tab-1'), $replace['origin']);
+        $this->assertSame(1, $replace['actor']['uid']);
+        $this->assertSame([(string)self::TEST_SEGMENT_1], array_column($replace['segments'], 'sid'));
+        $this->assertSame('Ciao universo', $replace['segments'][0]['translation']);
+        // Saved on the translate page: no revision phase.
+        $this->assertNull($replace['segments'][0]['revision_number']);
+
+        $this->assertSame(SegmentsUpdatedMessage::ACTION_UNDO_REPLACE_ALL, $undo['action']);
+        $this->assertNull($undo['origin']);
+        $this->assertSame('Ciao mondo', $undo['segments'][0]['translation']);
+        $this->assertSame('TRANSLATED', $undo['segments'][0]['status']);
+        $this->assertNotSame($replace['action_id'], $undo['action_id']);
+    }
+
+    /**
+     * A replace all on a revise page is saved in that revision phase, and the event says so: the
+     * editor picks the R1 or R2 colour of the segment from it.
+     */
+    #[Test]
+    public function replace_all_on_a_revise_page_sends_the_revision_number(): void
+    {
+        $chunk = (new JobDao(obtainTestDatabase()))->getByIdAndPassword(self::TEST_JOB_ID, self::TEST_JOB_PASSWORD);
+        $chunk->setSourcePage(SourcePages::SOURCE_PAGE_REVISION);
+        $this->reflector->getProperty('chunk')->setValue($this->controller, $chunk);
+
+        $this->setRequestParams($this->replaceParams());
+        $this->controller->replaceAll();
+
+        $updates = $this->stomp->bodiesOfType(SegmentsUpdatedMessage::TYPE);
+        $this->assertCount(1, $updates);
+        $segments = $updates[0]['data']['payload']['segments'];
+        $this->assertSame([(string)self::TEST_SEGMENT_1], array_column($segments, 'sid'));
+        $this->assertSame(1, $segments[0]['revision_number']);
+    }
+
+    /**
      * The replacement is committed before the publish, so an unreachable broker must not fail the
      * request or leave the history half-written.
      */
@@ -305,5 +388,48 @@ class GetSearchControllerReplaceUndoIntegrationTest extends AbstractTest
 
         $this->assertStringContainsString('universo', (string)$this->translationOf(self::TEST_SEGMENT_1)?->translation);
         $this->assertSame(1, $this->cursor());
+    }
+
+    /**
+     * A replace all that fails part way has saved the segments before the failure: the other tabs
+     * are told about those, though the request fails.
+     */
+    #[Test]
+    public function a_replace_all_that_fails_part_way_still_sends_the_segments_it_saved(): void
+    {
+        $this->failTheCommittedListener();
+        $this->setRequestParams($this->replaceParams() + ['client_id' => 'tab-1']);
+
+        $this->assertFailsOnTheListener($this->controller->replaceAll(...));
+
+        $this->assertStringContainsString('universo', (string)$this->translationOf(self::TEST_SEGMENT_1)?->translation, 'The segment is saved');
+
+        $updates = $this->stomp->bodiesOfType(SegmentsUpdatedMessage::TYPE);
+        $this->assertCount(1, $updates);
+        $this->assertSame(SegmentsUpdatedMessage::ACTION_REPLACE_ALL, $updates[0]['data']['payload']['action']);
+        $this->assertSame([(string)self::TEST_SEGMENT_1], array_column($updates[0]['data']['payload']['segments'], 'sid'));
+
+        $completed = $this->stomp->bodiesOfType(BulkActionCompletedMessage::TYPE);
+        $this->assertCount(1, $completed);
+        $this->assertSame([self::TEST_SEGMENT_1], $completed[0]['data']['payload']['segment_ids']);
+    }
+
+    #[Test]
+    public function an_undo_that_fails_part_way_still_sends_the_segments_it_restored(): void
+    {
+        $this->setRequestParams($this->replaceParams());
+        $this->controller->replaceAll();
+
+        $this->failTheCommittedListener();
+        $this->setRequestParams($this->replaceParams());
+
+        $this->assertFailsOnTheListener($this->controller->undoReplaceAll(...));
+
+        $this->assertSame('Ciao mondo', $this->translationOf(self::TEST_SEGMENT_1)?->translation, 'The segment is restored');
+
+        $updates = $this->stomp->bodiesOfType(SegmentsUpdatedMessage::TYPE);
+        $this->assertCount(2, $updates);
+        $this->assertSame(SegmentsUpdatedMessage::ACTION_UNDO_REPLACE_ALL, $updates[1]['data']['payload']['action']);
+        $this->assertSame('Ciao mondo', $updates[1]['data']['payload']['segments'][0]['translation']);
     }
 }

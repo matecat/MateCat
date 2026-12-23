@@ -5,7 +5,7 @@ namespace Controller\API\App;
 use Controller\Abstracts\AbstractStatefulKleinController;
 use Controller\API\Commons\Validators\ChunkPasswordValidator;
 use Controller\API\Commons\Validators\LoginValidator;
-use Controller\Traits\PublishesBulkActionCompletedTrait;
+use Controller\Traits\PublishesSocketNotificationsTrait;
 use DomainException;
 use Exception;
 use InvalidArgumentException;
@@ -41,7 +41,7 @@ use Utils\Tools\Utils;
 
 class GetSearchController extends AbstractStatefulKleinController
 {
-    use PublishesBulkActionCompletedTrait;
+    use PublishesSocketNotificationsTrait;
 
     private JobStruct $chunk;
 
@@ -130,14 +130,6 @@ class GetSearchController extends AbstractStatefulKleinController
             array_filter($committed, static fn(SegmentTranslationStruct $translation): bool => $translation->isLocked())
         ));
 
-        // Every segment's scope has committed by now. `segments` lists every search hit, skipped
-        // ones included, so the message names only the committed ones.
-        $this->publishBulkActionCompleted(
-            $this->chunk,
-            BulkActionCompletedMessage::ACTION_REPLACE_ALL,
-            array_map(static fn(SegmentTranslationStruct $translation): int => $translation->id_segment, $committed)
-        );
-
         $this->response->json([
             "errors" => [],
             "data" => [],
@@ -157,14 +149,10 @@ class GetSearchController extends AbstractStatefulKleinController
         $request = $this->validateTheRequest();
         $shr = $this->getReplaceHistory((int)$this->chunk->id);
         $search_results = $this->getSegmentForUndoReplaceAll($shr);
+        // The validated chunk always has its id; the cast only narrows ?int.
+        // @infection-ignore CastInt
         $this->undoSegments($search_results, (int)$this->chunk->id, $request['queryParams'], true);
         $shr->undo();
-
-        $this->publishBulkActionCompleted(
-            $this->chunk,
-            BulkActionCompletedMessage::ACTION_UNDO_REPLACE_ALL,
-            array_map(static fn(array $row): int => $row['id_segment'], $search_results)
-        );
 
         $this->response->json([
             'success' => true
@@ -427,6 +415,45 @@ class GetSearchController extends AbstractStatefulKleinController
         SearchQueryParamsStruct $queryParams,
         bool $isHistoryReplay = false
     ): array {
+        $committed = [];
+
+        try {
+            $this->writeSegments($search_results, $id_job, $queryParams, $isHistoryReplay, $committed);
+        } finally {
+            // Each segment commits in its own scope, so when one fails the ones before it are saved
+            // all the same: the other tabs hear about whatever committed, whether the write finished
+            // or not. `$search_results` lists every hit, skipped ones included, so the messages name
+            // only the committed ones. Neither publish throws.
+            $this->publishBulkWrite(
+                $this->chunk,
+                $isHistoryReplay ? BulkActionCompletedMessage::ACTION_UNDO_REPLACE_ALL : BulkActionCompletedMessage::ACTION_REPLACE_ALL,
+                array_map(static fn(SegmentTranslationStruct $translation): int => $translation->id_segment, $committed),
+            );
+        }
+
+        return $committed;
+    }
+
+    /**
+     * The write loop of updateSegments(). Each row joins $committed as soon as its scope commits, so
+     * updateSegments() still holds the saved ones when a later segment fails.
+     *
+     * @param array<int, SegmentTranslationStruct> $search_results
+     * @param array<int, SegmentTranslationStruct> $committed the committed rows (subset of $search_results)
+     *
+     * @throws NotFoundException
+     * @throws ReflectionException
+     * @throws TypeError
+     * @throws Exception
+     * @throws Throwable see updateSegments()
+     */
+    private function writeSegments(
+        array $search_results,
+        int $id_job,
+        SearchQueryParamsStruct $queryParams,
+        bool $isHistoryReplay,
+        array &$committed,
+    ): void {
         $db = $this->getDatabase();
 
         $revisionNumber = ReviewUtils::sourcePageToRevisionNumber($this->chunk->getSourcePage());
@@ -445,7 +472,6 @@ class GetSearchController extends AbstractStatefulKleinController
         $segmentDao = new SegmentDao($this->getDatabase());
 
         // loop all segments to replace
-        $committed = [];
         foreach ($search_results as $old_translation) {
             // One scope per segment: replace-all writes each match on its own, so a failure on
             // one leaves the ones already committed alone.
@@ -578,8 +604,6 @@ class GetSearchController extends AbstractStatefulKleinController
                 'logged_user' => $this->user,
             ]));
         }
-
-        return $committed;
     }
 
     /**
@@ -587,17 +611,20 @@ class GetSearchController extends AbstractStatefulKleinController
      * @param int $id_job
      * @param SearchQueryParamsStruct $queryParams
      * @param bool $isHistoryReplay
+     *
+     * @return array<int, SegmentTranslationStruct> the rows the undo committed
      * @throws NotFoundException
      * @throws ReflectionException
      * @throws TypeError
      * @throws Exception
+     * @throws Throwable see updateSegments()
      */
     private function undoSegments(
         array $search_results,
         int $id_job,
         SearchQueryParamsStruct $queryParams,
         bool $isHistoryReplay = false
-    ): void {
+    ): array {
         // One read per job instead of one per row. The rows carry their own id_job — a replace
         // event records the job it was applied to — so they are grouped by job and each group read
         // with its own id list. Indexing on the PAIR keeps a segment id that appears under a
@@ -636,7 +663,7 @@ class GetSearchController extends AbstractStatefulKleinController
                 )
             );
         }
-        $this->updateSegments($result, $id_job, $queryParams, $isHistoryReplay);
+        return $this->updateSegments($result, $id_job, $queryParams, $isHistoryReplay);
     }
 
     /**

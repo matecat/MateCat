@@ -2,6 +2,7 @@
 
 namespace Matecat\Core\TaskRunner\Commons;
 
+use Closure;
 use Matecat\TestHelpers\AbstractTest;
 use Model\DataAccess\Database;
 use Model\DataAccess\IDatabase;
@@ -15,7 +16,10 @@ use PHPUnit\Framework\Attributes\Test;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use ReflectionClass;
+use ReflectionProperty;
+use RuntimeException;
 use Utils\ActiveMQ\AMQHandler;
+use Utils\ActiveMQ\SegmentsUpdatedNotifier;
 use Utils\Logger\MatecatLogger;
 use Utils\TaskRunner\Commons\AbstractElement;
 use Utils\TaskRunner\Commons\AbstractWorker;
@@ -76,9 +80,19 @@ class AbstractWorkerTest extends AbstractTest
             /** AMQHandler stub injected for publishToNodeJsClients tests */
             public ?AMQHandler $amqHandlerStub = null;
 
+            public int $handlersCreated = 0;
+
             protected function _getAmqHandlerForPublish(): AMQHandler
             {
+                $this->handlersCreated++;
+
                 return $this->amqHandlerStub ?? parent::_getAmqHandlerForPublish();
+            }
+
+            /** Expose segmentsUpdatedNotifier for testing */
+            public function notifier(): SegmentsUpdatedNotifier
+            {
+                return $this->segmentsUpdatedNotifier();
             }
         };
     }
@@ -366,5 +380,54 @@ class AbstractWorkerTest extends AbstractTest
         }
 
         $this->assertContains('Utils\\AsyncTasks\\Workers\\Analysis\\TMAnalysisWorker', $workers);
+    }
+
+    // ─── segmentsUpdatedNotifier ────────────────────────────────────────────────
+
+    /**
+     * TM analysis notifies once per pre-translated segment: the worker keeps one notifier, so the
+     * broker connection and the project cache last across messages.
+     */
+    #[Test]
+    public function segmentsUpdatedNotifier_is_built_once_per_worker(): void
+    {
+        $worker = $this->makeWorker();
+
+        $this->assertSame($worker->notifier(), $worker->notifier());
+    }
+
+    /**
+     * One broker connection for every publish, dropped when a publish fails, so the next one
+     * reconnects instead of failing on a dead connection for the rest of the worker's life.
+     */
+    #[Test]
+    public function segmentsUpdatedNotifier_reuses_its_connection_and_reconnects_after_a_failure(): void
+    {
+        $worker = $this->makeWorker();
+        $handler = $this->createMock(AMQHandler::class);
+        $handler->expects($this->exactly(3))->method('publishToNodeJsClients')
+            ->willReturnOnConsecutiveCalls(
+                true,
+                $this->throwException(new RuntimeException('connection lost')),
+                true,
+            );
+        $worker->amqHandlerStub = $handler;
+
+        /** @var Closure(array<string, mixed>): void $publish */
+        $publish = (new ReflectionProperty(SegmentsUpdatedNotifier::class, 'publish'))->getValue($worker->notifier());
+
+        $publish(['_type' => 'segments_updated']);
+        $this->assertSame(1, $worker->handlersCreated);
+
+        try {
+            $publish(['_type' => 'segments_updated']);
+            $this->fail('The publish failure must reach the notifier, which logs it');
+        } catch (RuntimeException $e) {
+            // PHPUnit's own failure is a RuntimeException too: only the broker's error will do.
+            $this->assertSame('connection lost', $e->getMessage());
+        }
+
+        $publish(['_type' => 'segments_updated']);
+        $this->assertSame(2, $worker->handlersCreated, 'A new connection after the failure, none before');
     }
 }

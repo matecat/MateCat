@@ -28,12 +28,25 @@ final class PropagationResult implements JsonSerializable
      * @param array{total?: int, repetitions_count?: int} $totals
      * @param list<string> $propagatedIds
      * @param array<string, mixed> $segmentsForPropagation
+     * @param array<string, mixed>|null $workerTask the PropagationWorker message that writes the
+     *     repetitions, or null when there are none. The DAO that builds it cannot tell whether it runs
+     *     inside a transaction, so the owner of the save enqueues it once the save commits, where a
+     *     broker failure still reaches the caller. Never serialized: it is no part of the response.
      */
     public function __construct(
         public readonly array $totals,
         public readonly array $propagatedIds,
         public readonly array $segmentsForPropagation,
+        public readonly ?array $workerTask = null,
     ) {
+    }
+
+    /**
+     * @param array<string, mixed> $workerTask
+     */
+    public function withWorkerTask(array $workerTask): self
+    {
+        return new self($this->totals, $this->propagatedIds, $this->segmentsForPropagation, $workerTask);
     }
 
     /**

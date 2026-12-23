@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {describe, test, expect, beforeAll, afterAll, beforeEach, afterEach, vi} from 'vitest';
-import {loadConfig, startMaster, startWorker} from '../src/bootstrap.js';
+import {loadConfig, parseAllowUnverifiedRooms, startMaster, startWorker} from '../src/bootstrap.js';
 import {Application} from '../src/Application.js';
 import {notifyUpgrade} from '../src/amq/MessageHandler.js';
 
@@ -38,6 +38,16 @@ vi.mock('@socket.io/sticky', () => ({
 vi.mock('@socket.io/cluster-adapter', () => ({
   setupPrimary: vi.fn(),
 }));
+
+describe('parseAllowUnverifiedRooms', () => {
+  test.each([undefined, null, '', 'true', '1', 'on', '"true"'])('reads %s as on', (value) => {
+    expect(parseAllowUnverifiedRooms(value)).toBe(true);
+  });
+
+  test.each(['false', '0', 'off', 'no', 'FALSE', '"false"'])('reads %s as off', (value) => {
+    expect(parseAllowUnverifiedRooms(value)).toBe(false);
+  });
+});
 
 describe('loadConfig', () => {
   const configPath = path.resolve(import.meta.dirname, '../config.ini');

@@ -10,9 +10,7 @@ use Controller\API\Commons\Validators\LoginValidator;
 use DomainException;
 use Exception;
 use InvalidArgumentException;
-use Matecat\ICU\MessagePatternValidator;
 use Matecat\Locales\Languages;
-use Matecat\SubFiltering\MateCatFilter;
 use Model\Conversion\ZipArchiveHandler;
 use Model\Exceptions\NotFoundException as ModelNotFoundException;
 use Model\Exceptions\ValidationError;
@@ -31,12 +29,13 @@ use Model\Segments\SegmentDao;
 use Model\Segments\SegmentMetadataCollection;
 use Model\Segments\SegmentMetadataDao;
 use Model\Segments\SegmentNoteDao;
+use Model\Segments\SegmentRenderer;
 use Model\Segments\SegmentUIStruct;
 use PDOException;
 use ReflectionException;
 use RuntimeException;
-use Utils\LQA\ICUSourceSegmentDetector;
 use Model\Projects\ProjectDao;
+use Utils\ActiveMQ\DatabaseClock;
 use Utils\TaskRunner\Exceptions\EndQueueException;
 use Utils\TaskRunner\Exceptions\ReQueueException;
 use Utils\Tools\CatUtils;
@@ -50,6 +49,19 @@ class GetSegmentsController extends KleinController
     protected function registerValidators(): void
     {
         $this->appendValidator(new LoginValidator($this));
+    }
+
+    /**
+     * When the rows are read, on the database clock every socket notification stamps its `as_of`
+     * from. Test seam: a unit test has no database to read it from. The tests that override it never
+     * run this body, so they cannot see it turn private.
+     *
+     * @infection-ignore ProtectedVisibility
+     * @throws RuntimeException
+     */
+    protected function readAsOf(): string
+    {
+        return DatabaseClock::now($this->getDatabase());
     }
 
     /**
@@ -92,19 +104,30 @@ class GetSegmentsController extends KleinController
             $parsedIdSegment['id_segment'] = 0;
         }
 
+        // One transaction, so the clock and the rows both come from the primary, which has seen every
+        // commit a published event names: a replica could serve rows older than its own clock. The
+        // clock is read first, so an event committed in between is re-applied (harmless), never
+        // dropped as stale.
         $sDao = $this->createSegmentDao();
-        $data = $sDao->getPaginationSegments(
-            $job,
-            min($step, self::DEFAULT_PER_PAGE),
-            (int) $parsedIdSegment['id_segment'],
-            $where,
-            [
-                'optional_fields' => [
-                    'st.edit_distance',
-                    'st.version_number'
+        /** @var array{0: string, 1: list<SegmentUIStruct>} $page */
+        $page = $this->getDatabase()->transaction(fn(): array => [
+            $this->readAsOf(),
+            $sDao->getPaginationSegments(
+                $job,
+                min($step, self::DEFAULT_PER_PAGE),
+                // The DAO takes an int, and these files coerce scalars: the cast only documents it.
+                // @infection-ignore CastInt
+                (int) $parsedIdSegment['id_segment'],
+                $where,
+                [
+                    'optional_fields' => [
+                        'st.edit_distance',
+                        'st.version_number'
+                    ]
                 ]
-            ]
-        );
+            ),
+        ]);
+        [$asOf, $data] = $page;
 
         $segment_notes = $this->prepareNotes($data);
         $contexts = $this->getContextGroups($data);
@@ -128,6 +151,15 @@ class GetSegmentsController extends KleinController
             $stop = (int)$last['sid'];
             $segmentMetadataMap = $this->createSegmentMetadataDao()->getAllInRange($start, $stop);
         }
+
+        // The renderer takes a bool, and these files coerce scalars: the cast only documents it.
+        // @infection-ignore CastBool
+        $renderer = new SegmentRenderer(
+            $featureSet,
+            $job,
+            (bool)$icu_enabled,
+            $this->createJobMetadataDao()->getSubfilteringCustomHandlers($jobId, $jobPassword)
+        );
 
         foreach ($data as $seg) {
             $id_file = $seg['id_file'];
@@ -158,51 +190,7 @@ class GetSegmentsController extends KleinController
 
             $seg['parsed_time_to_edit'] = CatUtils::parse_time_to_edit($seg['time_to_edit']);
 
-            ($seg['source_chunk_lengths'] === null ? $seg['source_chunk_lengths'] = '[]' : null);
-            ($seg['target_chunk_lengths'] === null ? $seg['target_chunk_lengths'] = '{"len":[0],"statuses":["DRAFT"]}' : null);
-            $seg['source_chunk_lengths'] = json_decode($seg['source_chunk_lengths'], true);
-            $seg['target_chunk_lengths'] = json_decode($seg['target_chunk_lengths'], true);
-
-            // inject original data ref map (FOR XLIFF 2.0)
-            $data_ref_map = json_decode($seg['data_ref_map'] ?? '', true);
-            $seg['data_ref_map'] = $data_ref_map;
-
-            $string_contains_icu = false;
-            if ($icu_enabled) {
-                $analyzer = new MessagePatternValidator(
-                    language: $job->source,
-                    patternString: $seg['segment']
-                );
-                $string_contains_icu = ICUSourceSegmentDetector::sourceContainsIcu($analyzer, $icu_enabled);
-            }
-
-            $jobMetadata = $this->createJobMetadataDao();
-            $Filter = MateCatFilter::getInstance(
-                $featureSet,
-                $job->source,
-                $job->target,
-                $data_ref_map ?? [],
-                $jobMetadata->getSubfilteringCustomHandlers($jobId, $jobPassword),
-                $string_contains_icu
-            );
-
-            if (!$Filter instanceof MateCatFilter) {
-                throw new RuntimeException('Expected MateCatFilter instance');
-            }
-
-            $seg['icu'] = $string_contains_icu;
-
-            $seg['segment'] = $Filter->fromLayer0ToLayer1(
-                CatUtils::reApplySegmentSplit($seg['segment'], $seg['source_chunk_lengths']) ?? ''
-            );
-
-            $seg['translation'] = $Filter->fromLayer0ToLayer1(
-            // When the query for segments is performed, a condition is added to get NULL instead of the translation when the status is NEW
-                CatUtils::reApplySegmentSplit($seg['translation'], $seg['target_chunk_lengths']['len']) ?? ''
-            );
-
-            $seg['translation'] = $Filter->fromLayer1ToLayer2($Filter->realignIDInLayer1($seg['segment'], $seg['translation']));
-            $seg['segment'] = $Filter->fromLayer1ToLayer2($seg['segment']);
+            $renderer->render($seg);
 
             $segmentMetadata = $segmentMetadataMap[(int)$seg['sid']] ?? new SegmentMetadataCollection([]);
             $seg['metadata'] = $segmentMetadata->jsonSerialize();
@@ -224,6 +212,8 @@ class GetSegmentsController extends KleinController
 
         $result['data']['files'] = $res;
         $result['data']['where'] = $where;
+        // The tab drops a live event whose as_of is not newer than this.
+        $result['data']['as_of'] = $asOf;
         $filterGetSegmentsResultEvent = new FilterGetSegmentsResultEvent($result['data'], $job);
         $featureSet->dispatch($filterGetSegmentsResultEvent);
         $result['data'] = $filterGetSegmentsResultEvent->getData();

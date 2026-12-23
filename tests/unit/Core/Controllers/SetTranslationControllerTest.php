@@ -8,8 +8,12 @@ use InvalidArgumentException;
 use Klein\Request;
 use Matecat\SubFiltering\MateCatFilter;
 use Matecat\TestHelpers\AbstractTest;
+use Matecat\TestHelpers\RecordingSegmentsUpdatedNotifier;
+use Matecat\TestHelpers\RecordingStatefulStomp;
+use Matecat\TestHelpers\UnreachableStatefulStomp;
 use Model\Analysis\Constants\InternalMatchesConstants;
 use Model\DataAccess\Database;
+use Model\DataAccess\IDatabase;
 use Model\DataAccess\ShapelessConcreteStruct;
 use Model\FeaturesBase\FeatureSet;
 use Model\FeaturesBase\Hook\Event\Run\PostAddSegmentTranslationEvent;
@@ -22,6 +26,7 @@ use Model\Propagation\PropagationResult;
 use Model\Segments\SegmentStruct;
 use Plugins\Features\TranslationVersions\StoreTranslationEventParams;
 use Model\Translations\SegmentTranslationStruct;
+use PDOException;
 use PHPUnit\Framework\Attributes\Test;
 use Predis\Client;
 use ReflectionClass;
@@ -29,14 +34,21 @@ use ReflectionException;
 use ReflectionMethod;
 use ReflectionProperty;
 use RuntimeException;
+use Stomp\Exception\ConnectionException;
 use Utils\ActiveMQ\AMQHandler;
+use Utils\ActiveMQ\SegmentsUpdatedMessage;
+use Utils\ActiveMQ\SegmentsUpdatedNotifier;
 use Utils\ActiveMQ\WorkerClient;
+use Utils\AsyncTasks\Workers\PropagationWorker;
 use Utils\Constants\EngineConstants;
 use Utils\Constants\SourcePages;
 use Utils\Constants\TranslationStatus;
+use Utils\ActiveMQ\NotificationContext;
 use Utils\Logger\LoggerFactory;
+use Utils\Logger\MatecatLogger;
 use Utils\LQA\QA;
 use Utils\Registry\AppConfig;
+use Utils\TaskRunner\Commons\Context;
 
 class LocalFakeRedisClient extends Client
 {
@@ -81,6 +93,34 @@ class TestableSetTranslationController extends SetTranslationController
 }
 
 /**
+ * Records what the controller asks the notifier to send.
+ */
+class NotifyingSetTranslationController extends SetTranslationController
+{
+    public RecordingSegmentsUpdatedNotifier $notifier;
+
+    protected function createSegmentsUpdatedNotifier(): SegmentsUpdatedNotifier
+    {
+        return $this->notifier;
+    }
+
+    public function publishSaved(int $idSegment): void
+    {
+        $this->publishSavedSegment($idSegment);
+    }
+
+    public function savedAsOf(): ?string
+    {
+        return $this->readSavedAsOf();
+    }
+
+    public function enqueue(PropagationResult $propagation): void
+    {
+        $this->enqueuePropagation($propagation);
+    }
+}
+
+/**
  * Structural regression guard + unit tests for SetTranslationController::translate()
  *
  * Strategy B+C:
@@ -98,6 +138,10 @@ class SetTranslationControllerTest extends AbstractTest
 
     protected function tearDown(): void
     {
+        // A test may point WorkerClient at a recording broker; later tests must not inherit it.
+        disableAmqWorkerClientHelper();
+        unset(WorkerClient::$_QUEUES['PROPAGATION']);
+
         $conn = obtainTestDatabase()->getConnection();
         if ($conn->inTransaction()) {
             obtainTestDatabase()->rollback();
@@ -191,8 +235,10 @@ class SetTranslationControllerTest extends AbstractTest
      * 3. buildNewTranslation()   — Phase 4-6
      * 4. persistTranslation()    — Phase 7-15
      * 5. });                     — Scope closes, and with it the commit
-     * 6. buildResult()           — Phase 16-18
-     * 7. finalizeTranslation()   — Phase 19-20
+     * 6. publishSavedSegment()   — the other tabs
+     * 7. enqueuePropagation()    — the repetitions, now that the save is committed
+     * 8. buildResult()           — Phase 16-18
+     * 9. finalizeTranslation()   — Phase 19-20
      */
     /**
      * XLIFF 2.0: the disp of an inline code must survive the save path of prepareTranslation()
@@ -227,6 +273,244 @@ class SetTranslationControllerTest extends AbstractTest
             'Vas a recibir un crédito de hasta ' . $sourceTag . '*',
             $filter->fromLayer1ToLayer0($check->getTrgNormalized())
         );
+    }
+
+    /**
+     * The other tabs on the chunk get the saved segment, tagged with the tab that saved it.
+     */
+    #[Test]
+    public function publishSavedSegmentTellsTheChunkWhichSegmentWasSaved(): void
+    {
+        $reflection = new ReflectionClass(NotifyingSetTranslationController::class);
+        $controller = $reflection->newInstanceWithoutConstructor();
+        $controller->notifier = new RecordingSegmentsUpdatedNotifier(obtainTestDatabase(), LoggerFactory::getLogger());
+        $this->setNamedProperty($controller, 'request', new Request(['client_id' => 'tab-1']));
+        $this->setNamedProperty($controller, 'userIsLogged', false);
+        $chunk = new \Model\Jobs\JobStruct();
+        $chunk->id = 881002;
+        $this->setNamedProperty($controller, 'chunk', $chunk);
+
+        $controller->publishSaved(1234);
+
+        self::assertSame([[
+            'id_job' => 881002,
+            'action' => SegmentsUpdatedMessage::ACTION_SET_TRANSLATION,
+            'segment_ids' => [1234],
+            'client_id' => 'tab-1',
+            'actor' => null,
+        ]], $controller->notifier->calls);
+    }
+
+    /**
+     * After the commit: the other tabs, the repetitions, then the response, the TM contribution
+     * and the job completion.
+     */
+    #[Test]
+    public function finishCommittedSavePublishesEnqueuesAndBuildsTheResponse(): void
+    {
+        [$handler, $stomp] = RecordingStatefulStomp::handler();
+        $this->pointThePropagationQueueAt($handler);
+        $controller = $this->finishingController($this->expectsOneCommittedEvent());
+        $propagation = PropagationResult::empty()->withWorkerTask(['id_segment' => 42]);
+
+        $result = $this->getAccessibleMethod('finishCommittedSave')
+            ->invoke($controller, $this->savedTranslation(), $this->draftTranslation(), $propagation, $this->cleanCheck());
+
+        self::assertSame([42], $controller->notifier->calls[0]['segment_ids']);
+        self::assertCount(1, $stomp->sentMessages);
+        self::assertSame('OK', $result['data']);
+        self::assertSame($propagation, $result['propagation']);
+    }
+
+    /**
+     * The save is committed when the broker fails: the response, the TM contribution and the job
+     * completion still run before the failure reaches the editor.
+     */
+    #[Test]
+    public function finishCommittedSaveFinishesTheSaveBeforeABrokerFailureReachesTheEditor(): void
+    {
+        $this->pointThePropagationQueueAt(UnreachableStatefulStomp::handler()[0]);
+        $controller = $this->finishingController($this->expectsOneCommittedEvent());
+
+        try {
+            $this->getAccessibleMethod('finishCommittedSave')->invoke(
+                $controller,
+                $this->savedTranslation(),
+                $this->draftTranslation(),
+                PropagationResult::empty()->withWorkerTask(['id_segment' => 42]),
+                $this->cleanCheck(),
+            );
+        } catch (ConnectionException $e) {
+        }
+
+        self::assertInstanceOf(ConnectionException::class, $e ?? null, 'The broker failure must reach the editor');
+        self::assertSame([42], $controller->notifier->calls[0]['segment_ids']);
+    }
+
+    private function cleanCheck(): QA
+    {
+        $check = $this->createStub(QA::class);
+        $check->method('getWarnings')->willReturn([(object)['outcome' => 0]]);
+
+        return $check;
+    }
+
+    private function expectsOneCommittedEvent(): FeatureSet
+    {
+        $featureSet = $this->createMock(FeatureSet::class);
+        $featureSet->expects(self::once())->method('dispatch')
+            ->with(self::isInstanceOf(SetTranslationCommittedEvent::class))
+            ->willReturnArgument(0);
+
+        return $featureSet;
+    }
+
+    /**
+     * A controller holding a committed draft save of segment 42, as translate() leaves it.
+     */
+    private function finishingController(FeatureSet $featureSet): NotifyingSetTranslationController
+    {
+        $reflection = new ReflectionClass(NotifyingSetTranslationController::class);
+        $controller = $reflection->newInstanceWithoutConstructor();
+        $reflection->getProperty('database')->setValue($controller, obtainTestDatabase());
+        $controller->notifier = new RecordingSegmentsUpdatedNotifier(obtainTestDatabase(), LoggerFactory::getLogger());
+
+        $chunk = new \Model\Jobs\JobStruct();
+        $chunk->id = 9001;
+        $chunk->password = 'pw9001';
+        $chunk->new_words = 1;
+        $chunk->draft_words = 2;
+        $chunk->new_raw_words = 1;
+        $chunk->draft_raw_words = 2;
+
+        $this->setNamedProperty($controller, 'chunk', $chunk);
+        $this->setNamedProperty($controller, 'request', new Request(['client_id' => 'tab-1']));
+        $this->setNamedProperty($controller, 'userIsLogged', false);
+        $this->setNamedProperty($controller, 'user', new \Model\Users\UserStruct());
+        $this->setNamedProperty($controller, 'featureSet', $featureSet);
+        $this->setNamedProperty($controller, 'filter', MateCatFilter::getInstance(new FeatureSet(obtainTestDatabase()), 'en-US', 'it-IT', []));
+        $this->setProperty($controller, [
+            'chunk' => $chunk,
+            'project' => ['status_analysis' => 'DONE'],
+            'id_job' => '9001',
+            'password' => 'pw9001',
+            'id_segment' => '42',
+            'segment' => new SegmentStruct(),
+            'status' => TranslationStatus::STATUS_DRAFT,
+            'sourcePage' => SourcePages::SOURCE_PAGE_TRANSLATE,
+            'propagate' => false,
+            'context_before' => '',
+            'context_after' => '',
+        ]);
+
+        return $controller;
+    }
+
+    private function savedTranslation(): SegmentTranslationStruct
+    {
+        $translation = new SegmentTranslationStruct();
+        $translation->id_segment = 42;
+        $translation->status = TranslationStatus::STATUS_DRAFT;
+        $translation->translation = 'ciao';
+        $translation->translation_date = '2025-01-01 00:00:00';
+        $translation->version_number = 1;
+
+        return $translation;
+    }
+
+    private function draftTranslation(): SegmentTranslationStruct
+    {
+        $translation = new SegmentTranslationStruct();
+        $translation->status = TranslationStatus::STATUS_DRAFT;
+
+        return $translation;
+    }
+
+    /**
+     * The repetitions are handed to the worker once the save has committed, by the controller that
+     * owns the save: the DAO that builds the task cannot tell whether it is inside a transaction.
+     */
+    #[Test]
+    public function enqueuePropagationHandsTheTaskToThePropagationQueue(): void
+    {
+        [$handler, $stomp] = RecordingStatefulStomp::handler();
+        $this->pointThePropagationQueueAt($handler);
+
+        $this->propagationController()->enqueue((new PropagationResult([], ['101'], []))->withWorkerTask(['id_segment' => 7, 'execute_update' => true]));
+
+        self::assertCount(1, $stomp->sentMessages);
+        self::assertStringEndsWith('_propagation_test', $stomp->sentMessages[0][0]);
+        $element = json_decode($stomp->sentMessages[0][1]->getBody(), true);
+        self::assertSame(PropagationWorker::class, $element['classLoad']);
+        self::assertSame(['id_segment' => 7, 'execute_update' => true], $element['params']);
+    }
+
+    #[Test]
+    public function enqueuePropagationSendsNothingWithoutRepetitions(): void
+    {
+        [$handler, $stomp] = RecordingStatefulStomp::handler();
+        $this->pointThePropagationQueueAt($handler);
+
+        $this->propagationController()->enqueue(PropagationResult::empty());
+
+        self::assertSame([], $stomp->sentMessages);
+    }
+
+    /**
+     * The save is committed but its repetitions are not: the failure must reach the caller, never be
+     * logged and dropped as a deferred enqueue would.
+     */
+    #[Test]
+    public function enqueuePropagationLetsABrokerFailureReachTheCaller(): void
+    {
+        $this->pointThePropagationQueueAt(UnreachableStatefulStomp::handler()[0]);
+
+        $this->expectException(ConnectionException::class);
+        $this->propagationController()->enqueue(PropagationResult::empty()->withWorkerTask(['id_segment' => 7]));
+    }
+
+    private function propagationController(): NotifyingSetTranslationController
+    {
+        return (new ReflectionClass(NotifyingSetTranslationController::class))->newInstanceWithoutConstructor();
+    }
+
+    /**
+     * Reset in tearDown().
+     */
+    private function pointThePropagationQueueAt(AMQHandler $handler): void
+    {
+        WorkerClient::$_HANDLER = $handler;
+        WorkerClient::$_QUEUES['PROPAGATION'] = Context::buildFromArray(['queue_name' => 'propagation_test', 'max_executors' => 0]);
+    }
+
+    /**
+     * The response carries when the save was committed, on the clock of `as_of` in the socket
+     * events, so the tab can tell an older remote update from a newer one.
+     */
+    #[Test]
+    public function readSavedAsOfReadsTheDatabaseClock(): void
+    {
+        $controller = (new ReflectionClass(NotifyingSetTranslationController::class))->newInstanceWithoutConstructor();
+        $this->setNamedProperty($controller, 'database', obtainTestDatabase());
+
+        self::assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{6}$/', (string)$controller->savedAsOf());
+    }
+
+    /**
+     * The save is already committed: a clock that cannot be read must not fail the response.
+     */
+    #[Test]
+    public function readSavedAsOfGivesNullAndLogsWhenTheClockCannotBeRead(): void
+    {
+        $controller = (new ReflectionClass(NotifyingSetTranslationController::class))->newInstanceWithoutConstructor();
+        $database = $this->createStub(IDatabase::class);
+        $database->method('getConnection')->willThrowException(new PDOException('gone away'));
+        $this->setNamedProperty($controller, 'database', $database);
+        $logger = $this->createMock(MatecatLogger::class);
+        $logger->expects($this->once())->method('error')->with($this->stringContains('gone away'));
+        $this->setNamedProperty($controller, 'logger', $logger);
+
+        self::assertNull($controller->savedAsOf());
     }
 
     #[Test]
@@ -1448,11 +1732,15 @@ class SetTranslationControllerTest extends AbstractTest
         $qa = $this->createStub(QA::class);
         $qa->method('getWarnings')->willReturn([(object)['outcome' => 1]]);
 
+        $this->setNamedProperty($controller, 'savedAsOf', '2026-12-11 10:00:00.000001');
+
         $method = $this->getAccessibleMethod('buildResult');
         $result = $method->invoke($controller, $newTranslation, $oldTranslation, PropagationResult::empty(), $qa);
 
         self::assertSame(1, $result['code']);
         self::assertSame('OK', $result['data']);
+        // The clock persistTranslation() read under the row lock, for ordering the tab's own save.
+        self::assertSame('2026-12-11 10:00:00.000001', $result['as_of']);
         self::assertSame(1, $result['warning']['cod']);
         self::assertSame('42', (string)$result['warning']['id']);
         self::assertSame(42, $result['translation']['sid']);
@@ -2210,7 +2498,7 @@ class SetTranslationControllerTest extends AbstractTest
             {
             }
 
-            public function propagateTranslation(SegmentTranslationStruct $translationStruct): PropagationResult
+            public function propagateTranslation(SegmentTranslationStruct $translationStruct, NotificationContext $notificationContext = new NotificationContext()): PropagationResult
             {
                 return PropagationResult::empty();
             }
@@ -2267,6 +2555,9 @@ class SetTranslationControllerTest extends AbstractTest
         $result = $method->invoke($controller, $new, $old, 'nuova', '', $qa);
 
         self::assertEquals(PropagationResult::empty(), $result);
+        // The clock is read as the last write of the save, for the response's `as_of`.
+        $savedAsOf = (new \ReflectionProperty(SetTranslationController::class, 'savedAsOf'))->getValue($controller);
+        self::assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{6}$/', (string)$savedAsOf);
 
         $stored = (new \Model\Translations\SegmentTranslationDao(obtainTestDatabase()))->findBySegmentAndJob($segmentId, $jobId);
         self::assertInstanceOf(SegmentTranslationStruct::class, $stored);
@@ -2319,12 +2610,14 @@ class SetTranslationControllerTest extends AbstractTest
             {
             }
 
-            public function propagateTranslation(SegmentTranslationStruct $translationStruct): PropagationResult
+            public function propagateTranslation(SegmentTranslationStruct $translationStruct, NotificationContext $notificationContext = new NotificationContext()): PropagationResult
             {
                 return $this->propagation;
             }
         };
         $this->setNamedProperty($controller, 'VersionsHandler', $versionsHandler);
+        $this->setNamedProperty($controller, 'request', new Request([], [], [], [], [], null));
+        $this->setNamedProperty($controller, 'userIsLogged', false);
 
         $featureSet = $this->createStub(FeatureSet::class);
         $this->setNamedProperty($controller, 'featureSet', $featureSet);
@@ -2789,7 +3082,7 @@ class SetTranslationControllerTest extends AbstractTest
             {
             }
 
-            public function propagateTranslation(SegmentTranslationStruct $translationStruct): PropagationResult
+            public function propagateTranslation(SegmentTranslationStruct $translationStruct, NotificationContext $notificationContext = new NotificationContext()): PropagationResult
             {
                 return PropagationResult::empty();
             }
@@ -3039,8 +3332,8 @@ class SetTranslationControllerTest extends AbstractTest
             'persistTranslation',
             // The commit is where the closure returns, so the anchor is the line that closes it.
             '});',
-            'buildResult',
-            'finalizeTranslation',
+            // Everything after the commit, in its own method: see the finishCommittedSave tests.
+            '$this->response->json($this->finishCommittedSave(',
         ];
         $lastPos = 0;
         foreach ($expectedCalls as $call) {

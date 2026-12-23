@@ -15,6 +15,8 @@ use PDOException;
 use Stomp\Transport\Message;
 use Throwable;
 use Utils\ActiveMQ\AMQHandler;
+use Utils\ActiveMQ\SegmentsUpdatedNotifier;
+use Utils\ActiveMQ\SocketQueue;
 use Utils\Logger\LoggerFactory;
 use Utils\Logger\MatecatLogger;
 use Utils\Registry\AppConfig;
@@ -236,6 +238,46 @@ abstract class AbstractWorker
                 'type' => $message['_type'] ?? null,
             ]);
         }
+    }
+
+    private ?SegmentsUpdatedNotifier $segmentsUpdatedNotifier = null;
+
+    /**
+     * The worker's one notifier. A worker lives for many messages, and TM analysis notifies once per
+     * pre-translated segment: a notifier per message would open a broker connection and load the
+     * project's features again for every segment.
+     */
+    protected function segmentsUpdatedNotifier(): SegmentsUpdatedNotifier
+    {
+        return $this->segmentsUpdatedNotifier ??= $this->createSegmentsUpdatedNotifier();
+    }
+
+    /**
+     * The notifier for the segments the worker writes. It never throws, for the reason given on
+     * publishCompletion(). It keeps one broker connection, and drops it when a publish fails, so the
+     * next message reconnects rather than failing on a dead connection for the rest of the worker's
+     * life. Override in tests to record the notifications instead of reading the database: the tests
+     * that override it never run this body, so they cannot see it turn private.
+     *
+     * @infection-ignore ProtectedVisibility
+     */
+    protected function createSegmentsUpdatedNotifier(): SegmentsUpdatedNotifier
+    {
+        $handler = null;
+
+        return new SegmentsUpdatedNotifier(
+            $this->database,
+            function (array $message) use (&$handler): void {
+                try {
+                    SocketQueue::publish($handler ??= $this->_getAmqHandlerForPublish(), $message);
+                } catch (Throwable $e) {
+                    $handler = null;
+
+                    throw $e;
+                }
+            },
+            $this->logger
+        );
     }
 
     /**

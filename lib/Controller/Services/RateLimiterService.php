@@ -53,14 +53,7 @@ class RateLimiterService
         $key   = $this->getKey($identifier, $route);
         $redis = $this->getRedis();
 
-        $weight = max(1, $weight);
-        $current = $redis->incrby($key, $weight);
-
-        // the counter rises monotonically, so only the first call of a window can come back
-        // holding exactly what it just added
-        if ($current === $weight) {
-            $redis->expire($key, $this->getTtl());
-        }
+        $current = $this->increment($identifier, $route, $weight);
 
         if ($current > $maxRetries) {
             $response->code(429);
@@ -72,6 +65,48 @@ class RateLimiterService
         }
 
         return null;
+    }
+
+    /**
+     * Adds $weight to the counter, opening the window on its first hit, and returns the new count.
+     * No verdict: checkAndIncrement() adds the 429; a caller that spends the budget only on failures
+     * pairs this with isLimited().
+     *
+     * @param string $identifier Stable, attacker-invariant identifier. NEVER a secret.
+     * @param string $route      Static route pattern. NEVER include passwords, tokens, or secrets.
+     * @throws Exception
+     */
+    public function increment(string $identifier, string $route, int $weight): int
+    {
+        $key = $this->getKey($identifier, $route);
+        $redis = $this->getRedis();
+
+        $weight = max(1, $weight);
+        $current = $redis->incrby($key, $weight);
+
+        // the counter rises monotonically, so only the first call of a window can come back
+        // holding exactly what it just added
+        if ($current === $weight) {
+            $redis->expire($key, $this->getTtl());
+        }
+
+        return $current;
+    }
+
+    /**
+     * Whether the counter has reached $maxRetries, without adding to it. For a caller that spends
+     * the budget only on failures: it checks first, and calls increment() once one happens.
+     *
+     * @param string $identifier Stable, attacker-invariant identifier. NEVER a secret.
+     * @param string $route      Static route pattern. NEVER include passwords, tokens, or secrets.
+     * @throws Exception
+     */
+    public function isLimited(string $identifier, string $route, int $maxRetries): bool
+    {
+        // Redis returns the counter as a string, or null when there is none; PHP compares either with
+        // an int the same way, so the cast only documents it.
+        // @infection-ignore CastInt
+        return (int)$this->getRedis()->get($this->getKey($identifier, $route)) >= $maxRetries;
     }
 
     /**
