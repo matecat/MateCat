@@ -17,6 +17,7 @@ use Matecat\Jagua\Request;
 use Matecat\Jagua\Response;
 use Matecat\SimpleS3\Client as S3Client;
 use Matecat\TestHelpers\AbstractTest;
+use Matecat\TestHelpers\CapturesNamedLogs;
 use Matecat\TestHelpers\ControllerSeedFragments;
 use Model\ActivityLog\ActivityLogStruct;
 use Model\ConnectedServices\GDrive\RemoteFileService;
@@ -129,6 +130,7 @@ class RecordingFileStream extends JaguaResponseFileStream
 class DownloadControllerTest extends AbstractTest
 {
     use ControllerSeedFragments;
+    use CapturesNamedLogs;
 
     private const int BASE = 9_029_000;
 
@@ -838,6 +840,9 @@ class DownloadControllerTest extends AbstractTest
 
     private ?string $activityBody = null;
 
+    /** When set, publishing the activity throws it, as a broker that is down would. */
+    private ?Throwable $activityFailure = null;
+
     /** @var list<array<int|string, array<string, mixed>>> what each call to the converter received */
     private array $sentToFilters = [];
 
@@ -859,6 +864,9 @@ class DownloadControllerTest extends AbstractTest
 
         $handler = $this->createStub(AMQHandler::class);
         $handler->method('publishToQueues')->willReturnCallback(function (string $queue, Message $message): bool {
+            if ($this->activityFailure !== null) {
+                throw $this->activityFailure;
+            }
             $this->activityBody = (string)$message->getBody();
 
             return true;
@@ -1595,6 +1603,29 @@ class DownloadControllerTest extends AbstractTest
         $this->assertSame('{"urls":[{"localId":9029020,"alternateLink":"https:\/\/drive.example\/translation"}]}', $response->body());
         $this->assertSame('application/json', $response->headers()->get('Content-Type'));
         $this->assertNull($this->stream()->body);
+    }
+
+    /**
+     * @throws Throwable
+     */
+    #[Test]
+    public function indexStillAnswersTheGDriveLinkWhenTheActivityLogFails(): void
+    {
+        $this->seedGDriveFiles();
+        $this->useFiles([$this->fileRow($this->fileId(self::BASE), 'report.docx', $this->writeXliff('report.docx.sdlxliff'))]);
+        $this->useConverter();
+        $service = $this->createStub(RemoteFileService::class);
+        $service->method('updateFile')->willReturn(new Google_Service_Drive_DriveFile(['webViewLink' => 'https://drive.example/translation']));
+        $this->controller->remoteService = $service;
+        $this->activityFailure = new RuntimeException('broker down');
+        $log = $this->captureLog('exception_handler');
+
+        $response = new Response();
+        $this->setProp('response', $response);
+        $this->runDownload([]);
+
+        $this->assertSame('{"urls":[{"localId":9029020,"alternateLink":"https:\/\/drive.example\/translation"}]}', $response->body());
+        $this->assertTrue($log->hasWarningThatContains('Download activity not logged for job ' . $this->jobId(self::BASE) . ': broker down'));
     }
 
     /**

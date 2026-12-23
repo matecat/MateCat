@@ -20,7 +20,8 @@ namespace Controller\Routing;
  *
  * An installation that runs develop with ENV = production gets a new key only when version.ini changes:
  * after a pull that changes the routes, delete the cache directory. Restarting Apache is not enough, since the
- * file stays on disk under the same name.
+ * file stays on disk under the same name. With opcache.validate_timestamps=0, OPcache keeps serving the deleted
+ * file: restart Apache or reset OPcache after deleting the directory.
  *
  * Jagua includes the cache file as PHP code, so it must sit in a directory only the app user can write. The
  * directory is created under the system temp directory with mode 0700; when it belongs to another user or

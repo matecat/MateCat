@@ -326,6 +326,8 @@ class RouterCallbacksTest extends AbstractTest
         $logged = (string)json_encode(array_map(fn(LogRecord $record): array => $record->toArray(), $log->getRecords()));
         $this->assertStringNotContainsString('s3cr3tpw', $logged);
         $this->assertStringNotContainsString('t0ken', $logged);
+        $this->assertStringNotContainsString('ab+key', $logged);
+        $this->assertStringNotContainsString('ab%2Bkey', $logged);
     }
 
     #[Test]

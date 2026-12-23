@@ -179,9 +179,14 @@ class PluginsLoader
      * Every request registers all of them, whatever its URI: the route cache needs the same routes on every
      * request (see router.php). A plugin with no routes registers nothing.
      *
-     * A plugin whose loadRoutes() throws is logged and skipped, so the core routes and the other plugins still
-     * answer. Jagua writes no route cache after a failed registration: every request registers the routes
-     * again, and the first request after the fix writes the cache.
+     * When a plugin throws, while its class loads or while it registers its routes, the error is logged and the
+     * next plugin is registered, so the core routes and the other plugins still answer. The failing plugin
+     * stops where it threw: the routes it registered before the throw stay and answer, the rest are missing.
+     * Jagua writes no route cache after a failed registration: every request registers the routes again, and
+     * the first request after the fix writes the cache.
+     *
+     * The class is resolved inside the with() block, so that a class that does not load (a ParseError in its
+     * file, for example) also marks the registration failed and leaves no cache.
      *
      * Example: the aligner registers GET /plugins/aligner/index; second_pass_review registers
      * POST /plugins/second_pass_review/project/[:id_project]/[:password]/reviews.
@@ -192,14 +197,13 @@ class PluginsLoader
     public static function loadRoutes(Router $router): void
     {
         foreach (array_unique(static::getInstance()->VALID_CODES) as $code) {
-            $cls = static::getPluginClass($code);
             try {
-                $router->with('/plugins/' . $code, function () use ($cls, $router) {
-                    $cls::loadRoutes($router);
+                $router->with('/plugins/' . $code, function () use ($code, $router) {
+                    static::getPluginClass($code)::loadRoutes($router);
                 });
             } catch (Throwable $e) {
                 LoggerFactory::getLogger('exception_handler', 'fatal_errors.txt')->error(
-                    'Routes of plugin ' . $code . ' not loaded: ' . $e->getMessage(),
+                    'Routes of plugin ' . $code . ' failed to load: ' . $e->getMessage(),
                     ['exception' => $e]
                 );
             }

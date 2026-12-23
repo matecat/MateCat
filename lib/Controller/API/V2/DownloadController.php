@@ -38,6 +38,7 @@ use Model\Segments\SegmentDao;
 use PDOException;
 use ReflectionException;
 use RuntimeException;
+use Throwable;
 use TypeError;
 use Utils\Logger\LoggerFactory;
 use Utils\Redis\RedisHandler;
@@ -454,7 +455,26 @@ class DownloadController extends AbstractDownloadController
             }
         }
 
-        $this->_saveActivity();
+        $this->saveActivityOrLog();
+    }
+
+    /**
+     * Logs the download in the activity log, and only logs a warning when that fails.
+     *
+     * By now the response is ready and a Google Drive file may already be updated: an exception here would
+     * replace the file or the links with an error, and a retry would update the remote file again. Example: with
+     * the broker down, the user still gets {"urls":[...]} and fatal_errors.txt gets "Download activity not logged".
+     */
+    private function saveActivityOrLog(): void
+    {
+        try {
+            $this->_saveActivity();
+        } catch (Throwable $e) {
+            LoggerFactory::getLogger('exception_handler', 'fatal_errors.txt')->warning(
+                'Download activity not logged for job ' . $this->id_job . ': ' . $e->getMessage(),
+                ['exception' => $e]
+            );
+        }
     }
 
     /**
