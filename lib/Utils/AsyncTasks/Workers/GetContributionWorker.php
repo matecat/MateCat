@@ -408,8 +408,14 @@ class GetContributionWorker extends AbstractWorker
             $_config['public_tm_penalty'] = $contributionStruct->public_tm_penalty;
         }
 
-        if ($contributionStruct->concordanceSearch && $contributionStruct->fromTarget) {
-            //invert direction
+        $invertDirection = $contributionStruct->concordanceSearch && $contributionStruct->fromTarget;
+
+        // The variants belong to the job's target: they apply only when that is the language searched.
+        if (!$isCrossLang && !$invertDirection) {
+            $_config['dialect_variants'] = $contributionStruct->dialect_variants;
+        }
+
+        if ($invertDirection) {
             $_config['target'] = $jobStruct->source;
             $_config['source'] = $targetLang;
         }

@@ -291,6 +291,13 @@ class MyMemory extends AbstractEngine
             $parameters['dialect_strict'] = $_config['dialect_strict'];
         }
 
+        // Only the listed variants of the target are searched, each with its own penalty.
+        if (empty($_config['dialect_strict']) && !empty($_config['dialect_variants'])) {
+            $parameters['dialect_penalty'] = json_encode(
+                array_map(fn(int $penalty): float|int => $penalty / 100, $_config['dialect_variants'])
+            );
+        }
+
         (!empty($_config['onlyprivate']) ? $parameters['onlyprivate'] = 1 : null);
         (!empty($_config['isConcordance']) ? $parameters['conc'] = 'true' : null);
         (!empty($_config['isConcordance']) ? $parameters['extended'] = '1' : null);

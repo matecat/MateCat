@@ -1,0 +1,17 @@
+{
+  "type": ["null", "object"],
+  "patternProperties": {
+    "^[a-z]{2,3}(-(Cyrl|Latn)-[A-Z]{2}|-([A-Z]{2,3}|[0-9]{3}))$": {
+      "type": "object",
+      "patternProperties": {
+        "^[a-z]{2,3}(-(Cyrl|Latn)-[A-Z]{2}|-([A-Z]{2,3}|[0-9]{3}))$": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

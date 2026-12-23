@@ -217,6 +217,19 @@ class JobCreationService
             }
         }
 
+        $dialectVariants = $projectStructure->dialect_variants[trim($job->target)] ?? null;
+
+        if ($dialectVariants === []) {
+            // No variant listed for this target: only the exact language is searched.
+            $metadata[JobsMetadataMarshaller::DIALECT_STRICT->value] = '1';
+        } elseif (empty($metadata[JobsMetadataMarshaller::DIALECT_STRICT->value])) {
+            $encodedVariants = JobsMetadataMarshaller::DIALECT_VARIANTS->marshall($dialectVariants);
+
+            if ($encodedVariants !== null) {
+                $metadata[JobsMetadataMarshaller::DIALECT_VARIANTS->value] = $encodedVariants;
+            }
+        }
+
         if (!empty($projectStructure->subfiltering_handlers) && $projectStructure->subfiltering_handlers !== '[]') {
             $metadata[JobsMetadataMarshaller::SUBFILTERING_HANDLERS->value] = $projectStructure->subfiltering_handlers;
         }

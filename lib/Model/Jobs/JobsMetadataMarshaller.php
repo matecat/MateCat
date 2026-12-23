@@ -26,6 +26,7 @@ enum JobsMetadataMarshaller: string
     case CHARACTER_COUNTER_COUNT_TAGS = 'character_counter_count_tags';
     case CHARACTER_COUNTER_MODE       = 'character_counter_mode';
     case DIALECT_STRICT               = 'dialect_strict';
+    case DIALECT_VARIANTS             = 'dialect_variants';
     case MANDATORY_ISSUES             = 'mandatory_issues';
     case PUBLIC_TM_PENALTY            = 'public_tm_penalty';
     case SUBFILTERING_HANDLERS        = 'subfiltering_handlers';
@@ -133,6 +134,7 @@ enum JobsMetadataMarshaller: string
             self::DEEPL_ID_GLOSSARY,
             self::INTENTO_ROUTING,
             self::INTENTO_PROVIDER => is_string($value) && mb_strlen($value) <= 255 ? $value : null,
+            self::DIALECT_VARIANTS => self::marshallPenaltyMap($value),
             // An empty list is an answer too: "no glossary here" over a project that has one.
             self::LARA_GLOSSARIES => self::marshallList($value, fn(mixed $id): bool => is_string($id) && $id !== ''),
             self::MANDATORY_ISSUES => self::marshallList($value, fn(mixed $phase): bool => in_array($phase, self::MANDATORY_ISSUES_PHASES, true)),
@@ -199,6 +201,27 @@ enum JobsMetadataMarshaller: string
             self::MT_QUALITY_VALUE_IN_EDITOR => preg_match('/^\d{1,3}$/', $raw) === 1,
             default => true,
         };
+    }
+
+    /**
+     * A non-empty map of language variant => penalty percentage. An empty one is never stored: it is
+     * written as dialect_strict, which says the same thing.
+     */
+    private static function marshallPenaltyMap(mixed $value): ?string
+    {
+        if (!is_array($value) || $value === []) {
+            return null;
+        }
+
+        foreach ($value as $variant => $penalty) {
+            if (!is_string($variant) || !is_int($penalty) || $penalty < 0 || $penalty > 100) {
+                return null;
+            }
+        }
+
+        $encoded = json_encode($value);
+
+        return $encoded === false ? null : $encoded;
     }
 
     /**

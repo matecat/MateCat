@@ -443,6 +443,10 @@ class TMAnalysisWorker extends AbstractWorker
             $_config['dialect_strict'] = $params->dialect_strict;
         }
 
+        if (!empty($params->dialect_variants)) {
+            $_config['dialect_variants'] = $params->dialect_variants->toArray();
+        }
+
         if (!empty($params->public_tm_penalty)) {
             $_config['public_tm_penalty'] = $params->public_tm_penalty;
         }

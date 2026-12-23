@@ -621,4 +621,41 @@ class ProjectTemplateControllerTest extends AbstractTest
         $validators = $validatorsProp->getValue($controller);
         self::assertCount(1, $validators);
     }
+
+    #[Test]
+    public function schemaInlinesTheDialectVariantsSchema(): void
+    {
+        $this->responseMock->expects($this->once())
+            ->method('json')
+            ->with($this->callback(static fn(\stdClass $schema): bool => isset($schema->properties->dialect_variants->patternProperties)));
+
+        $this->controller->schema();
+    }
+
+    #[Test]
+    public function createAcceptsDialectVariantsAndRefusesAWrongPenalty(): void
+    {
+        $body = static fn(int $penalty): string => json_encode(
+            ['dialect_variants' => ['fr-FR' => ['fr-BE' => $penalty], 'es-ES' => new \stdClass()]] + json_decode(self::VALID_JSON, true)
+        );
+        $this->setJsonContentType();
+        $this->requestStub->method('body')->willReturnOnConsecutiveCalls($body(5), $body(101));
+
+        $this->daoMock->expects($this->once())
+            ->method('createFromJSON')
+            ->with($this->callback(static fn(object $decoded): bool => $decoded->dialect_variants->{'fr-FR'}->{'fr-BE'} === 5))
+            ->willReturn(new ProjectTemplateStruct());
+
+        $codes = [];
+        $this->responseMock->method('code')->willReturnCallback(function (int $code) use (&$codes) {
+            $codes[] = $code;
+
+            return $this->responseMock;
+        });
+
+        $this->controller->create();
+        $this->controller->create();
+
+        $this->assertSame([201, 400], $codes);
+    }
 }

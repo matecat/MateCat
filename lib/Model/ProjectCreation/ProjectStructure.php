@@ -72,6 +72,8 @@ class ProjectStructure extends AbstractDaoObjectStruct implements JsonSerializab
     public ?bool $from_api = null;
     /** @var array<string, bool>|null */
     public ?array $dialect_strict = null;
+    /** @var array<string, array<string, int>>|null target => (variant => penalty percentage) */
+    public ?array $dialect_variants = null;
     /** @var list<string>|null */
     public ?array $mandatory_issues = null;
     public ?string $character_counter_mode = null;

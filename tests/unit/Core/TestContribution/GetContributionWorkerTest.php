@@ -630,6 +630,7 @@ class GetContributionWorkerTest extends AbstractTest
         $request = $this->makeBaseRequest([
             'concordanceSearch' => true,
             'fromTarget' => true,
+            'dialect_variants' => ['it-CH' => 5],
         ]);
         $request->setJobStruct(new JobStruct([
             'id' => self::TEST_JOB_ID,
@@ -652,7 +653,9 @@ class GetContributionWorkerTest extends AbstractTest
         $tmEngine->method('getConfigStruct')->willReturn([]);
         $tmEngine->method('setMTPenalty')->willReturnSelf();
         $tmEngine->expects($this->once())->method('get')->with($this->callback(function (array $config): bool {
-            return $config['source'] === 'it-IT' && $config['target'] === 'en-US';
+            return $config['source'] === 'it-IT' && $config['target'] === 'en-US'
+                // the variants of it-IT say nothing about en-US
+                && !isset($config['dialect_variants']);
         }))->willReturn(new GetMemoryResponse(['responseStatus' => 200, 'matches' => []]));
 
         $request->forcedTMEngine = $tmEngine;
@@ -707,7 +710,7 @@ class GetContributionWorkerTest extends AbstractTest
     #[Test]
     public function test_getMatches_forces_dialect_strict_for_cross_language(): void
     {
-        $request = $this->makeBaseRequest(['dialect_strict' => false]);
+        $request = $this->makeBaseRequest(['dialect_strict' => false, 'dialect_variants' => ['it-CH' => 5]]);
 
         $tmEngine = $this->getMockBuilder(MyMemory::class)
             ->disableOriginalConstructor()
@@ -719,6 +722,7 @@ class GetContributionWorkerTest extends AbstractTest
         $tmEngine->expects($this->once())->method('get')->with($this->callback(function (array $config): bool {
             return $config['target'] === 'es-DO'
                 && $config['dialect_strict'] === true
+                && !isset($config['dialect_variants'])
                 && $config['get_mt'] === false;
         }))->willReturn(new GetMemoryResponse(['responseStatus' => 200, 'matches' => []]));
 
@@ -731,7 +735,7 @@ class GetContributionWorkerTest extends AbstractTest
     #[Test]
     public function test_getMatches_keeps_the_job_dialect_strict_for_the_job_target(): void
     {
-        $request = $this->makeBaseRequest(['dialect_strict' => false]);
+        $request = $this->makeBaseRequest(['dialect_strict' => false, 'dialect_variants' => ['it-CH' => 5]]);
 
         $tmEngine = $this->getMockBuilder(MyMemory::class)
             ->disableOriginalConstructor()
@@ -741,7 +745,8 @@ class GetContributionWorkerTest extends AbstractTest
         $tmEngine->method('getConfigStruct')->willReturn([]);
         $tmEngine->method('setMTPenalty')->willReturnSelf();
         $tmEngine->expects($this->once())->method('get')->with($this->callback(function (array $config): bool {
-            return $config['target'] === 'it-IT' && $config['dialect_strict'] === false;
+            return $config['target'] === 'it-IT' && $config['dialect_strict'] === false
+                && $config['dialect_variants'] === ['it-CH' => 5];
         }))->willReturn(new GetMemoryResponse(['responseStatus' => 200, 'matches' => []]));
 
         $request->forcedTMEngine = $tmEngine;
