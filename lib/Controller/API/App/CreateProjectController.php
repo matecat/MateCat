@@ -7,6 +7,7 @@ use Controller\Abstracts\Authentication\CookieManager;
 use Controller\API\Commons\Validators\LoginValidator;
 use Controller\Traits\ScanDirectoryForConvertedFiles;
 use Controller\Traits\ValidatesDialectStrictTrait;
+use Controller\Traits\ValidatesDialectVariantsTrait;
 use Controller\Traits\ValidatesPretranslateMatchTrait;
 use DomainException;
 use Exception;
@@ -58,6 +59,7 @@ class CreateProjectController extends AbstractStatefulKleinController
 
     use ScanDirectoryForConvertedFiles;
     use ValidatesDialectStrictTrait;
+    use ValidatesDialectVariantsTrait;
     use ValidatesPretranslateMatchTrait;
 
     /** @var array<string, mixed> */
@@ -213,6 +215,7 @@ class CreateProjectController extends AbstractStatefulKleinController
         $character_counter_count_tags = filter_var($this->request->param('character_counter_count_tags'), FILTER_VALIDATE_BOOLEAN);
         $character_counter_mode = filter_var($this->request->param('character_counter_mode'), FILTER_SANITIZE_SPECIAL_CHARS, ['flags' => FILTER_FLAG_STRIP_HIGH | FILTER_FLAG_STRIP_LOW]);
         $dialect_strict = filter_var($this->request->param('dialect_strict'), FILTER_SANITIZE_SPECIAL_CHARS);
+        $dialect_variants = filter_var($this->request->param('dialect_variants'), FILTER_SANITIZE_SPECIAL_CHARS);
         $filters_extraction_parameters = filter_var($this->request->param('filters_extraction_parameters'), FILTER_SANITIZE_SPECIAL_CHARS);
         $xliff_parameters = filter_var($this->request->param('xliff_parameters'), FILTER_SANITIZE_SPECIAL_CHARS);
         $xliff_parameters_template_id = filter_var($this->request->param('xliff_parameters_template_id'), FILTER_SANITIZE_NUMBER_INT);
@@ -365,6 +368,7 @@ class CreateProjectController extends AbstractStatefulKleinController
             'character_counter_count_tags' => (!empty($character_counter_count_tags)) ? $character_counter_count_tags : null,
             'character_counter_mode' => (!empty($character_counter_mode)) ? $character_counter_mode : null,
             'dialect_strict' => (!empty($dialect_strict)) ? $dialect_strict : null,
+            'dialect_variants' => (!empty($dialect_variants)) ? $dialect_variants : null,
             'filters_extraction_parameters' => (!empty($filters_extraction_parameters)) ? $filters_extraction_parameters : null,
             'xliff_parameters' => (!empty($xliff_parameters)) ? $xliff_parameters : null,
             'xliff_parameters_template_id' => (!empty($xliff_parameters_template_id)) ? $xliff_parameters_template_id : null,
@@ -433,6 +437,7 @@ class CreateProjectController extends AbstractStatefulKleinController
             $data['payable_rate_template_id']
         );
         $data['dialect_strict'] = $this->validateDialectStrictParam(Languages::getInstance(), $data['dialect_strict']);
+        $data['dialect_variants'] = $this->validateDialectVariantsParam(Languages::getInstance(), $data['dialect_variants']);
         $data['mandatory_issues'] = $this->validateMandatoryIssues($mandatory_issues ?: null);
         $data['filters_extraction_parameters'] = $this->validateFiltersExtractionParameters(
             $data['filters_extraction_parameters']
@@ -882,6 +887,7 @@ class CreateProjectController extends AbstractStatefulKleinController
         $projectStructure->pretranslate_101_status = $data['pretranslate_101_status'];
         $projectStructure->pretranslate_100_status = $data['pretranslate_100_status'];
         $projectStructure->dialect_strict = $data['dialect_strict'];
+        $projectStructure->dialect_variants = $data['dialect_variants'];
         $projectStructure->only_private = $data['only_private'];
         $projectStructure->due_date = $data['due_date'];
         $projectStructure->user_ip = Utils::getRealIpAddr();

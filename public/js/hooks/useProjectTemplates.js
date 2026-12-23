@@ -45,6 +45,7 @@ export const STANDARD_TEMPLATE = {
   character_counter_count_tags: false,
   character_counter_mode: 'google_ads',
   dialect_strict: false,
+  dialect_variants: null,
   mt_quality_value_in_editor: null,
   icu_enabled: true,
 }
@@ -79,6 +80,7 @@ export const SCHEMA_KEYS = {
   characterCounterCountTags: 'character_counter_count_tags',
   characterCounterMode: 'character_counter_mode',
   dialectStrict: 'dialect_strict',
+  dialectVariants: 'dialect_variants',
   mtQualityValueInEditor: 'mt_quality_value_in_editor',
   subfilteringHandlers: 'subfiltering_handlers',
   icuEnabled: 'icu_enabled',

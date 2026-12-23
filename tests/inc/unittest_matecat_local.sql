@@ -613,6 +613,7 @@ CREATE TABLE `project_templates` (
   `pretranslate_100_lock` tinyint(1) NOT NULL DEFAULT '1',
   `pretranslate_101_status` varchar(16) NOT NULL DEFAULT 'APPROVED',
   `pretranslate_100_status` varchar(16) NOT NULL DEFAULT 'APPROVED',
+  `dialect_variants` text,
   PRIMARY KEY (`id`),
   UNIQUE KEY `uid_name_idx` (`uid`,`name`),
   KEY `uid_idx` (`uid`)

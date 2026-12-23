@@ -22,6 +22,8 @@ export default {
         match_101: {enabled: true, status: 'APPROVED', lock: true},
         match_100: {enabled: false, status: 'TRANSLATED', lock: false},
       },
+      dialect_strict: false,
+      dialect_variants: null,
       created_at: 'Fri, 02 Feb 24 16:48:34 +0100',
       modified_at: 'Fri, 02 Feb 24 16:48:34 +0100',
     },
@@ -69,6 +71,8 @@ export default {
         match_101: {enabled: true, status: 'APPROVED', lock: true},
         match_100: {enabled: true, status: 'TRANSLATED', lock: false},
       },
+      dialect_strict: false,
+      dialect_variants: {'fr-FR': {'fr-BE': 5}, 'es-ES': {}},
     },
   ],
 }

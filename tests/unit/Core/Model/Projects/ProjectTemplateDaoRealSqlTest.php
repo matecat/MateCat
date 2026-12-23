@@ -594,4 +594,37 @@ class ProjectTemplateDaoRealSqlTest extends AbstractTest
         self::assertSame('edited', $edited->name);
         self::assertSame('edited', $this->dao->getByIdAndUser($created->id, $this->uid)->name);
     }
+
+    // ---- dialect_variants ------------------------------------------------------------------------
+
+    public function testDialectVariantsAreSavedUpdatedAndCleared(): void
+    {
+        $json = $this->newDecodedJson('variants tpl');
+        $json->dialect_variants = json_decode('{"fr-FR":{"fr-BE":5},"es-ES":{}}');
+        $created = $this->dao->createFromJSON($json, $this->user);
+        $this->trackTemplate($created->id);
+
+        self::assertSame(
+            '{"fr-FR":{"fr-BE":5},"es-ES":{}}',
+            $this->dao->getByIdAndUser($created->id, $this->uid)->dialect_variants
+        );
+
+        $json->dialect_variants = json_decode('{"fr-FR":{"fr-CA":10}}');
+        $this->dao->editFromJSON($created, $json, $created->id, $this->user);
+        self::assertSame('{"fr-FR":{"fr-CA":10}}', $this->dao->getByIdAndUser($created->id, $this->uid)->dialect_variants);
+
+        $json->dialect_variants = null;
+        $this->dao->editFromJSON($created, $json, $created->id, $this->user);
+        self::assertNull($this->dao->getByIdAndUser($created->id, $this->uid)->dialect_variants);
+    }
+
+    public function testDialectVariantsOfAnotherLanguageAreRefused(): void
+    {
+        $json = $this->newDecodedJson('wrong variants tpl');
+        $json->dialect_variants = json_decode('{"fr-FR":{"es-MX":5}}');
+
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('es-MX is not a variant of fr-FR');
+        $this->dao->createFromJSON($json, $this->user);
+    }
 }

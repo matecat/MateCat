@@ -1082,6 +1082,7 @@ class FastAnalysis extends AbstractDaemon
      * @return array{
      *     tm_prioritization: ?MetadataStruct,
      *     dialect_strict: ?MetadataStruct,
+     *     dialect_variants: ?MetadataStruct,
      *     public_tm_penalty: ?MetadataStruct,
      *     mt_quality_value_in_editor: int|false
      * }
@@ -1105,6 +1106,7 @@ class FastAnalysis extends AbstractDaemon
         return [
             'tm_prioritization' => $jobsMetadataDao->get($idJob, $password, JobsMetadataMarshaller::TM_PRIORITIZATION->value, 10 * 60),
             'dialect_strict' => $jobsMetadataDao->get($idJob, $password, JobsMetadataMarshaller::DIALECT_STRICT->value, 10 * 60),
+            'dialect_variants' => $jobsMetadataDao->get($idJob, $password, JobsMetadataMarshaller::DIALECT_VARIANTS->value, 10 * 60),
             'public_tm_penalty' => $jobsMetadataDao->get($idJob, $password, JobsMetadataMarshaller::PUBLIC_TM_PENALTY->value, 10 * 60),
             // `??`, not `?:`: a stored 0 is a real answer the owner chose and has to win over the
             // project value, and `false` is what the queue element carries when nothing is set at all.
@@ -1350,15 +1352,17 @@ class FastAnalysis extends AbstractDaemon
                     //send in queue every element * number of languages
                     foreach ($languages_job as $_language) {
                         [$id_job, $language] = explode(":", $_language, 2);
+                        // One copy per job: a setting of one language must not reach the next one.
+                        $job_element = $queue_element;
                         // R4: resolve the password BY job id, not by array position. `jsid` and
                         // `target` are two DISTINCT GROUP_CONCATs with no guaranteed matching row
                         // order, so positional pairing could assign a job another job's password.
                         $password = $passwordMap[$id_job];
 
-                        $queue_element['password'] = $password;
-                        $queue_element['target'] = $language;
-                        $queue_element['id_job'] = $id_job;
-                        $queue_element['payable_rates'] = $jobs_payable_rates[$id_job]; // assign the right payable rate for the current job
+                        $job_element['password'] = $password;
+                        $job_element['target'] = $language;
+                        $job_element['id_job'] = $id_job;
+                        $job_element['payable_rates'] = $jobs_payable_rates[$id_job]; // assign the right payable rate for the current job
 
                         $cacheKey = "$id_job:$password";
                         if (!isset($metadataCache[$cacheKey])) {
@@ -1366,42 +1370,47 @@ class FastAnalysis extends AbstractDaemon
                         }
                         $tm_prioritization = $metadataCache[$cacheKey]['tm_prioritization'];
                         $dialect_strict = $metadataCache[$cacheKey]['dialect_strict'];
+                        $dialect_variants = $metadataCache[$cacheKey]['dialect_variants'];
                         $public_tm_penalty = $metadataCache[$cacheKey]['public_tm_penalty'];
 
                         if (!empty($public_tm_penalty)) {
-                            $queue_element['public_tm_penalty'] = (int)$public_tm_penalty->value;
+                            $job_element['public_tm_penalty'] = (int)$public_tm_penalty->value;
                         }
 
                         if ($tm_prioritization !== null) {
-                            $queue_element['tm_prioritization'] = $tm_prioritization->value == 1;
+                            $job_element['tm_prioritization'] = $tm_prioritization->value == 1;
                         }
 
                         if ($mt_evaluation) {
-                            $queue_element['mt_evaluation'] = $mt_evaluation;
+                            $job_element['mt_evaluation'] = $mt_evaluation;
                         }
 
                         if ($dialect_strict) {
-                            $queue_element['dialect_strict'] = $dialect_strict->value == 1;
+                            $job_element['dialect_strict'] = $dialect_strict->value == 1;
                         }
 
-                        $queue_element['mt_qe_workflow_enabled'] = $mt_qe_workflow_enabled ?? false;
+                        if ($dialect_variants) {
+                            $job_element['dialect_variants'] = JobsMetadataMarshaller::unMarshall($dialect_variants);
+                        }
+
+                        $job_element['mt_qe_workflow_enabled'] = $mt_qe_workflow_enabled ?? false;
                         if ($mt_qe_workflow_enabled) {
-                            $queue_element['mt_qe_workflow_parameters'] = $mt_qe_workflow_parameters;
+                            $job_element['mt_qe_workflow_parameters'] = $mt_qe_workflow_parameters;
                         }
-                        $queue_element['mt_quality_value_in_editor'] = $metadataCache[$cacheKey]['mt_quality_value_in_editor'];
+                        $job_element['mt_quality_value_in_editor'] = $metadataCache[$cacheKey]['mt_quality_value_in_editor'];
 
-                        $queue_element[JobsMetadataMarshaller::SUBFILTERING_HANDLERS->value] = $subfiltering_handlers;
-                        $queue_element[ProjectsMetadataMarshaller::ICU_ENABLED->value] = $icu_enabled;
+                        $job_element[JobsMetadataMarshaller::SUBFILTERING_HANDLERS->value] = $subfiltering_handlers;
+                        $job_element[ProjectsMetadataMarshaller::ICU_ENABLED->value] = $icu_enabled;
 
                         // Idempotent publish: skip a (segment, job) the TM workers already
                         // analyzed on a previous crashed attempt so it is not re-queued
                         // (empty on the first attempt → publish everything).
-                        if (isset($alreadyAnalyzed[(int)$queue_element['id_segment'] . ':' . (int)$id_job])) {
+                        if (isset($alreadyAnalyzed[(int)$job_element['id_segment'] . ':' . (int)$id_job])) {
                             continue;
                         }
 
                         $element = new QueueElement();
-                        $element->params = new Params($queue_element);
+                        $element->params = new Params($job_element);
                         $element->classLoad = TMAnalysisWorker::class;
 
                         $this->requireQueueHandler()->publishToQueues($queueInfo->queue_name, new Message($element, ['persistent' => $this->requireQueueHandler()->persistent]));

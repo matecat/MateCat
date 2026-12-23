@@ -1093,7 +1093,7 @@ class SplitJobMergeTest extends AbstractTest
      * @throws Exception
      */
     #[Test]
-    public function splitJobPropagatesDialectStrictAndMandatoryIssuesToEveryChunk(): void
+    public function splitJobPropagatesDialectSettingsAndMandatoryIssuesToEveryChunk(): void
     {
         $this->setupSplitJobStubs();
         $chunks = $this->makeThreeChunks();
@@ -1101,6 +1101,7 @@ class SplitJobMergeTest extends AbstractTest
 
         $this->jobsMetadataDaoMock->method('getRawMapByJobIdAndPassword')->willReturn([
             JobsMetadataMarshaller::DIALECT_STRICT->value   => '1',
+            JobsMetadataMarshaller::DIALECT_VARIANTS->value => '{"fr-BE":5}',
             JobsMetadataMarshaller::MANDATORY_ISSUES->value => '["r2"]',
         ]);
 
@@ -1115,6 +1116,7 @@ class SplitJobMergeTest extends AbstractTest
         foreach (['pass_chunk2', 'pass_chunk3'] as $chunkPassword) {
             $this->assertArrayHasKey($chunkPassword, $writtenTo, "chunk $chunkPassword received no metadata");
             $this->assertSame('1', $writtenTo[$chunkPassword][JobsMetadataMarshaller::DIALECT_STRICT->value]);
+            $this->assertSame('{"fr-BE":5}', $writtenTo[$chunkPassword][JobsMetadataMarshaller::DIALECT_VARIANTS->value]);
             $this->assertSame('["r2"]', $writtenTo[$chunkPassword][JobsMetadataMarshaller::MANDATORY_ISSUES->value]);
         }
     }

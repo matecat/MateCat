@@ -27,7 +27,7 @@ class JobsMetadataMarshallerTest extends AbstractTest
     public function enumHasOneCasePerKnownKey(): void
     {
         // Seven job-only keys plus the nine MT settings that moved off the project.
-        $this->assertCount(16, JobsMetadataMarshaller::cases());
+        $this->assertCount(17, JobsMetadataMarshaller::cases());
     }
 
     #[Test]
@@ -43,6 +43,7 @@ class JobsMetadataMarshallerTest extends AbstractTest
             'CHARACTER_COUNTER_COUNT_TAGS' => [JobsMetadataMarshaller::CHARACTER_COUNTER_COUNT_TAGS, 'character_counter_count_tags'],
             'CHARACTER_COUNTER_MODE'       => [JobsMetadataMarshaller::CHARACTER_COUNTER_MODE, 'character_counter_mode'],
             'DIALECT_STRICT'               => [JobsMetadataMarshaller::DIALECT_STRICT, 'dialect_strict'],
+            'DIALECT_VARIANTS'             => [JobsMetadataMarshaller::DIALECT_VARIANTS, 'dialect_variants'],
             'PUBLIC_TM_PENALTY'            => [JobsMetadataMarshaller::PUBLIC_TM_PENALTY, 'public_tm_penalty'],
             'SUBFILTERING_HANDLERS'        => [JobsMetadataMarshaller::SUBFILTERING_HANDLERS, 'subfiltering_handlers'],
             'TM_PRIORITIZATION'            => [JobsMetadataMarshaller::TM_PRIORITIZATION, 'tm_prioritization'],
@@ -419,6 +420,7 @@ class JobsMetadataMarshallerTest extends AbstractTest
         return [
             'count tags true'          => [JobsMetadataMarshaller::CHARACTER_COUNTER_COUNT_TAGS, true, '1'],
             'dialect strict false'     => [JobsMetadataMarshaller::DIALECT_STRICT, false, '0'],
+            'dialect variants bounds'  => [JobsMetadataMarshaller::DIALECT_VARIANTS, ['fr-BE' => 0, 'fr-CA' => 100], '{"fr-BE":0,"fr-CA":100}'],
             'tm prioritization true'   => [JobsMetadataMarshaller::TM_PRIORITIZATION, true, '1'],
             'penalty lower bound'      => [JobsMetadataMarshaller::PUBLIC_TM_PENALTY, 0, '0'],
             'penalty upper bound'      => [JobsMetadataMarshaller::PUBLIC_TM_PENALTY, 100, '100'],
@@ -454,6 +456,12 @@ class JobsMetadataMarshallerTest extends AbstractTest
         return [
             'count tags as string'          => [JobsMetadataMarshaller::CHARACTER_COUNTER_COUNT_TAGS, '1'],
             'dialect strict as int'         => [JobsMetadataMarshaller::DIALECT_STRICT, 1],
+            'dialect variants empty'        => [JobsMetadataMarshaller::DIALECT_VARIANTS, []],
+            'dialect variants as text'      => [JobsMetadataMarshaller::DIALECT_VARIANTS, 'fr-BE'],
+            'dialect variants as list'      => [JobsMetadataMarshaller::DIALECT_VARIANTS, [5]],
+            'dialect penalty as string'     => [JobsMetadataMarshaller::DIALECT_VARIANTS, ['fr-BE' => '5']],
+            'dialect penalty below range'   => [JobsMetadataMarshaller::DIALECT_VARIANTS, ['fr-BE' => -1]],
+            'dialect penalty above range'   => [JobsMetadataMarshaller::DIALECT_VARIANTS, ['fr-CA' => 5, 'fr-BE' => 101]],
             'penalty below range'           => [JobsMetadataMarshaller::PUBLIC_TM_PENALTY, -1],
             'penalty above range'           => [JobsMetadataMarshaller::PUBLIC_TM_PENALTY, 101],
             'penalty as string'             => [JobsMetadataMarshaller::PUBLIC_TM_PENALTY, '25'],
@@ -486,6 +494,7 @@ class JobsMetadataMarshallerTest extends AbstractTest
             JobsMetadataMarshaller::CHARACTER_COUNTER_COUNT_TAGS->value => '1',
             JobsMetadataMarshaller::CHARACTER_COUNTER_MODE->value       => 'google_ads',
             JobsMetadataMarshaller::DIALECT_STRICT->value               => '0',
+            JobsMetadataMarshaller::DIALECT_VARIANTS->value             => '{"fr-BE":5,"fr-CA":0}',
             JobsMetadataMarshaller::MANDATORY_ISSUES->value             => '["r1","r2"]',
             JobsMetadataMarshaller::PUBLIC_TM_PENALTY->value            => '25',
             JobsMetadataMarshaller::SUBFILTERING_HANDLERS->value        => '["markup"]',
