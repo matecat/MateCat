@@ -176,7 +176,7 @@ const whitespaceCompartment = new Compartment()
 
 // Whether spaces are marked, as the compartment holding the special characters was last configured.
 const showWhitespaceFacet = Facet.define({
-  combine: (values) => values.some(Boolean),
+  combine: (values) => values.includes(true),
 })
 
 const specialCharsDisplay = (showWhitespace) => [
@@ -215,27 +215,28 @@ const searchedSpecialChars = EditorView.decorations.compute(
     const search = state.field(layers).get(SEARCH_LAYER)
     if (!search?.set.size) return Decoration.none
     const showWhitespace = state.facet(showWhitespaceFacet)
-    const pattern = new RegExp(
-      specialCharsPattern({showWhitespace, zeroWidthJoiner: false}),
-      'gu',
-    )
-    const builder = new RangeSetBuilder()
+    const hits = []
     search.set.between(0, state.doc.length, (from, to, deco) => {
-      for (const {0: ch, index} of state.doc
-        .sliceString(from, to)
-        .matchAll(pattern)) {
-        const mark = specialCharMark(ch, {showWhitespace})
-        if (!mark) continue
-        const at = from + index
-        builder.add(
-          at,
-          at + ch.length,
-          Decoration.replace({
-            widget: new SearchedSpecialCharWidget(ch, mark, deco.spec.class),
-          }),
-        )
-      }
+      hits.push({from, to, className: deco.spec.class})
     })
+    // the characters are found in the whole text: a joiner inside an emoji is no lone joiner, even at the edge of a hit
+    const pattern = new RegExp(specialCharsPattern({showWhitespace}), 'gu')
+    const builder = new RangeSetBuilder()
+    for (const {0: ch, index: at} of state.doc.toString().matchAll(pattern)) {
+      const hit = hits.find(({from, to}) => from <= at && at < to)
+      if (!hit) continue
+      builder.add(
+        at,
+        at + ch.length,
+        Decoration.replace({
+          widget: new SearchedSpecialCharWidget(
+            ch,
+            specialCharMark(ch, {showWhitespace}),
+            hit.className,
+          ),
+        }),
+      )
+    }
     return builder.finish()
   },
 )

@@ -15,11 +15,14 @@ const replaceTempTags = (text) => {
       r += chars.charAt(Math.floor(Math.random() * chars.length))
     return r
   }
-  text = text.replace(/<(\/)*(g|x|bx|ex|bpt|ept|ph|it|mrk).*?>/gi, (match) => {
-    const id = makeid(5)
-    tags.push({id, match})
-    return '#_' + id + '_#'
-  })
+  text = text.replace(
+    /<(\/)*(g|x|bx|ex|bpt|ept|ph|it|mrk).*?>/gi,
+    (match) => {
+      const id = makeid(5)
+      tags.push({id, match})
+      return '#_' + id + '_#'
+    },
+  )
   return {tags, text}
 }
 const restoreTempTags = (tags, text) => {
@@ -208,10 +211,7 @@ export const excludeSomeTagsTransformToText = (text, excludeTags = []) => {
       }
     }
   } catch (e) {
-    console.error(
-      'Error parsing tag in excludeSomeTagsTransformToText function',
-      e,
-    )
+    console.error('Error parsing tag in excludeSomeTagsTransformToText function', e)
   }
   return text
 }
@@ -486,6 +486,7 @@ export const encodeHtmlEntities = (text) => {
   return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
   // .replace(/'/g, '&apos;')
 }
+
 
 export const removeTagsFromText = (segmentString) => {
   const regExp = getXliffRegExpression()

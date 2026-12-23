@@ -9,6 +9,7 @@ import {
   diffTokens,
   markableText,
   marksFromDelimiters,
+  searchedTagText,
   tokenize,
   visibleText,
 } from './segmentModel'
@@ -366,5 +367,20 @@ describe('decodeHtmlText', () => {
 
   test('keeps encoded brackets as text', () => {
     expect(decodeHtmlText('&lt;script&gt; &amp; x')).toBe('<script> & x')
+  })
+})
+
+describe('searchedTagText', () => {
+  test('with whitespace shown, an ordinary space is the space placeholder, other spaces stay themselves', () => {
+    showWhitespace(true)
+    expect(searchedTagText('a b\u202fc\u2009d')).toBe('a\u00b7b\u202fc\u2009d')
+  })
+
+  test('with whitespace not shown, every space stays itself', () => {
+    expect(searchedTagText('a b\u202fc')).toBe('a b\u202fc')
+  })
+
+  test('a tab and a no-break space are their chip placeholders', () => {
+    expect(searchedTagText('a##$_09$##b##$_A0$##c')).toBe('a\u21e5b\u00b0c')
   })
 })
