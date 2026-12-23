@@ -180,11 +180,6 @@ $mark-color: colors.$blue500;
   font-weight: bold;
   line-height: 1;
   vertical-align: text-bottom;
-  // a shorter arm: the hook drawn at 60% of its width; the room it no longer needs is taken back after it (Firefox
-  // misses the hover of a mark pulled back over the letter before it)
-  transform: scaleX(0.6);
-  transform-origin: left;
-  margin-inline-end: -0.3em;
 }
 
 // the Arabic letter mark: the right-to-left hook, dotted underneath

@@ -45,7 +45,6 @@ test.describe('bidi marks', () => {
           return {
             glyph: before.content,
             color: before.color,
-            // the hook's arm drawn shorter
             transform: style.transform,
             width,
             height,
@@ -54,7 +53,8 @@ test.describe('bidi marks', () => {
       expect(drawn).toEqual({
         glyph: JSON.stringify(arrow),
         color: BLUE,
-        transform: 'matrix(0.6, 0, 0, 1, 0, 0)',
+        // drawn at its own width: nothing to take back from the letters around it
+        transform: 'none',
         width: expect.any(Number),
         height: expect.any(Number),
       })
@@ -128,6 +128,58 @@ test.describe('bidi marks', () => {
       expect(without.editor).toBe(without.browser)
       expect(without.browser).not.toBe(withMark.browser)
       expect(await value(page)).toBe(text.slice(0, -1))
+    }
+  })
+})
+
+test.describe('bidi marks next to letters', () => {
+  // How far the hook reaches over the letter nearest to it, in px (above 0: a letter is drawn over the hook)
+  const overlaps = (page) =>
+    page.evaluate((target) => {
+      const pane = document.querySelector(target)
+      return [...pane.querySelectorAll('.special-char-mark-bidi')].map(
+        (mark) => {
+          const hook = mark
+            .querySelector('.special-char-mark-label')
+            .getBoundingClientRect()
+          let most = -Infinity
+          const walker = document.createTreeWalker(
+            mark.closest('.cm-line'),
+            NodeFilter.SHOW_TEXT,
+          )
+          for (let node; (node = walker.nextNode());) {
+            if (mark.contains(node)) continue
+            for (let i = 0; i < node.length; i++) {
+              if (/\s/.test(node.data[i])) continue
+              const range = document.createRange()
+              range.setStart(node, i)
+              range.setEnd(node, i + 1)
+              const box = range.getBoundingClientRect()
+              if (!box.width) continue
+              most = Math.max(
+                most,
+                Math.min(box.right, hook.right) - Math.max(box.left, hook.left),
+              )
+            }
+          }
+          return most
+        },
+      )
+    }, TARGET)
+
+  test('no letter is drawn over the hook, in a left-to-right or a right-to-left line', async ({
+    page,
+  }) => {
+    for (const [fixture, text] of [
+      ['rtl', '\u05de\u05e7\u05e3 \u200eS-1024 \u05d1\u05dc\u05d4'],
+      ['rtl', 'abc\u200f(1) \u05de\u05e7\u05e3\u200f\u05d1\u05dc\u05d4'],
+      ['basic', 'abc\u200e(0) abc\u200f(1) abc\u061c(2) W\u200eW'],
+    ]) {
+      await open(page, fixture)
+      await call(page, 'setValue', text)
+      const each = await overlaps(page)
+      expect(each.length).toBeGreaterThan(0)
+      for (const px of each) expect(px).toBeLessThanOrEqual(0)
     }
   })
 })
