@@ -579,17 +579,10 @@ class CreateProjectController extends AbstractStatefulKleinController
         }
 
         $targets = explode(',', $target_lang);
-        $targets = array_map('trim', $targets);
-        $targets = array_unique($targets);
-
-        if (empty($targets)) {
-            throw new InvalidArgumentException("Missing target language.", -4);
-        }
 
         try {
-            foreach ($targets as $target) {
-                $lang_handler->validateLanguage($target);
-            }
+            // Keep the normalized code: the settings given per target language are looked up by it.
+            $targets = array_unique(array_map($lang_handler->validateLanguage(...), $targets));
         } catch (Exception $e) {
             throw new InvalidArgumentException($e->getMessage(), -4);
         }

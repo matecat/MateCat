@@ -761,6 +761,17 @@ class CreateProjectControllerTest extends AbstractTest
      * @throws Throwable
      */
     #[Test]
+    public function validateTargetLangs_normalizes_the_codes(): void
+    {
+        $result = $this->invokePrivate('validateTargetLangs', [Languages::getInstance(), 'fr-fr, FR-FR, it-IT']);
+
+        $this->assertSame('fr-FR,it-IT', $result);
+    }
+
+    /**
+     * @throws Throwable
+     */
+    #[Test]
     public function validateTargetLangs_throws_when_empty(): void
     {
         $this->expectException(InvalidArgumentException::class);

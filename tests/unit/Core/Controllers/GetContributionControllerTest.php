@@ -15,6 +15,7 @@ use PHPUnit\Framework\Attributes\Test;
 use ReflectionClass;
 use Utils\Constants\SourcePages;
 use Utils\Contribution\GetContributionRequest;
+use Utils\Registry\AppConfig;
 use Matecat\SubFiltering\Enum\InjectableFiltersTags;
 use Matecat\SubFiltering\MateCatFilter;
 use Model\Jobs\JobStruct;
@@ -583,9 +584,13 @@ class GetContributionControllerTest extends AbstractTest
         $jobsMetadataDao = new MetadataDao(obtainTestDatabase());
         $jobsMetadataDao->set(1886428338, 'a90acf203402', JobsMetadataMarshaller::DIALECT_VARIANTS->value, '{"it-CH":5}');
 
+        // The fixture transaction delays the cache eviction of set(), so a cached copy could be read.
+        AppConfig::$SKIP_SQL_CACHE = true;
+
         try {
             $testable->get();
         } finally {
+            AppConfig::$SKIP_SQL_CACHE = false;
             $jobsMetadataDao->delete(1886428338, 'a90acf203402', JobsMetadataMarshaller::DIALECT_VARIANTS->value);
         }
 
