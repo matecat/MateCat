@@ -112,12 +112,13 @@ test.describe('bidi marks', () => {
   test('a bidi control still orders the text after it as the character does', async ({
     page,
   }) => {
-    // [text, a character, one that the control puts on its right]: with no control the first is the one on the right
+    // [text, a character, one that the control puts on its right]: with no control the first is the one on the right. The
+    // character is a letter: WebKit measures a neutral next to a control wrong, in plain text too.
     for (const [text, mark, ref] of [
       ['ab\u202ecd', 'd', 'c'],
-      ['a\u202bbc!\u202c', '!', 'b'],
-      ['a\u2067bc!\u2069', '!', 'b'],
-      ['a\u2068\u05d0\u05d1!\u2069', '!', '\u05d0'],
+      ['a\u202b\u05d0 b', 'b', '\u05d0'],
+      ['a\u2067\u05d0 b', 'b', '\u05d0'],
+      ['a\u2068\u05d0 b', 'b', '\u05d0'],
     ]) {
       await open(page)
       expect(await order(page, text, 'ltr', mark, ref)).toEqual({
@@ -125,6 +126,11 @@ test.describe('bidi marks', () => {
         browser: false,
       })
       expect(await value(page)).toBe(text)
+      const without = text.replace(/[\u202b\u202e\u2067\u2068]/, '')
+      expect(await order(page, without, 'ltr', mark, ref)).toEqual({
+        editor: true,
+        browser: true,
+      })
     }
   })
 
