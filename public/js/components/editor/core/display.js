@@ -51,16 +51,12 @@ export const renderMark = (mark, ch, className = '') => {
   return el
 }
 
-const renderSpecial = (showWhitespace) => (code, description, placeholder) => {
+// Every character CodeMirror takes as special has a mark in the table. With none (null), CodeMirror draws its own: a red
+// bullet.
+const renderSpecial = (showWhitespace) => (code) => {
   const ch = String.fromCodePoint(code)
   const mark = specialCharMark(ch, {showWhitespace})
-  if (mark) return renderMark(mark, ch, 'cm-specialChar')
-  // the other bidi and control characters: CodeMirror's own mark
-  const el = document.createElement('span')
-  el.className = 'cm-specialChar'
-  el.textContent = placeholder
-  el.setAttribute('aria-label', description)
-  return el
+  return mark && renderMark(mark, ch, 'cm-specialChar')
 }
 
 // The marked characters: the table and the tab always, the space with `showWhitespace`. A space mark is a replace

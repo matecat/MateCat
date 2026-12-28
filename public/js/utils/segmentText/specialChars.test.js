@@ -8,7 +8,7 @@ import {
 } from './specialChars'
 import {tagSignatures} from './tagModel'
 
-// Ordinary text, bidi controls (CodeMirror's own marks in the editor) and the characters of the table.
+// Ordinary text and the characters of the table.
 const CANDIDATES = [
   'a',
   '°',
@@ -16,7 +16,6 @@ const CANDIDATES = [
   '\t',
   '\n',
   '\r',
-  '\u202e',
   '⁦',
   ...Object.keys(SPECIAL_CHARS),
 ]
@@ -26,8 +25,6 @@ describe('specialCharMark', () => {
     expect(specialCharMark('\t')).toBe(TAB)
     expect(specialCharMark('\n')).toBe(LINE_BREAK)
     expect(specialCharMark('a')).toBeNull()
-    // a bidi control with no mark of its own: the editor leaves it to CodeMirror
-    expect(specialCharMark('\u202e')).toBeNull()
     // a typed degree sign is text, not the nbsp mark that shows one
     expect(specialCharMark('°')).toBeNull()
   })
@@ -38,6 +35,31 @@ describe('specialCharMark', () => {
     expect(mark.className).toContain('special-char-space')
     expect(mark.title).toBeNull()
     expect(mark.keepsWidth).toBe(true)
+  })
+})
+
+describe('control characters', () => {
+  test.each([
+    ['\u202a', 'LRE', 'Left-to-right embedding (U+202A)'],
+    ['\u202e', 'RLO', 'Right-to-left override (U+202E)'],
+    ['\u2068', 'FSI', 'First strong isolate (U+2068)'],
+    ['\u0000', 'NUL', 'Null (U+0000)'],
+    ['\u0007', 'BEL', 'Bell (U+0007)'],
+    ['\u007f', 'DEL', 'Delete (U+007F)'],
+    ['\u0080', '0080', 'Control character (U+0080)'],
+    ['\u009f', '009F', 'Control character (U+009F)'],
+    ['\ufffc', 'FFFC', 'Object replacement character (U+FFFC)'],
+  ])(
+    '%j is marked %s, with its name and code as tooltip',
+    (ch, label, title) => {
+      expect(specialCharMark(ch)).toMatchObject({label, title})
+    },
+  )
+
+  test('the first character after the controls is ordinary text', () => {
+    // the non-breaking space follows U+009F, and has the mark of a space
+    expect(specialCharMark('\u00a0').label).toBe('\u00b0')
+    expect(specialCharMark('\u00a1')).toBeNull()
   })
 })
 

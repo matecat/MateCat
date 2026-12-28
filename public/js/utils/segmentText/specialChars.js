@@ -52,6 +52,67 @@ const separator = (title, label) => ({
   title,
   keepsWidth: false,
 })
+// A bidi control (embedding, override, isolate and their ends): its Unicode abbreviation in a box. Like a bidi mark it
+// holds the character, outside the box, so the text around it is ordered as the character says.
+const bidiControl = (title, label) => ({
+  label,
+  shape: '',
+  className: 'special-char-mark special-char-mark-bidi-control',
+  title,
+  keepsWidth: true,
+})
+
+const codeOf = (ch) =>
+  ch.charCodeAt(0).toString(16).toUpperCase().padStart(4, '0')
+const charsBetween = (from, to) =>
+  Array.from({length: to - from + 1}, (_, i) => String.fromCharCode(from + i))
+
+// The control characters that have a usual abbreviation, by code. The tab, the line feed and the carriage return are not
+// here: each has a mark of its own (`TAB`, `LINE_BREAK`, `CARRIAGE_RETURN`).
+const NAMED_CONTROLS = {
+  0x00: ['NUL', 'Null'],
+  0x01: ['SOH', 'Start of heading'],
+  0x02: ['STX', 'Start of text'],
+  0x03: ['ETX', 'End of text'],
+  0x04: ['EOT', 'End of transmission'],
+  0x05: ['ENQ', 'Enquiry'],
+  0x06: ['ACK', 'Acknowledge'],
+  0x07: ['BEL', 'Bell'],
+  0x08: ['BS', 'Backspace'],
+  0x0b: ['VT', 'Vertical tab'],
+  0x0c: ['FF', 'Form feed'],
+  0x0e: ['SO', 'Shift out'],
+  0x0f: ['SI', 'Shift in'],
+  0x10: ['DLE', 'Data link escape'],
+  0x11: ['DC1', 'Device control one'],
+  0x12: ['DC2', 'Device control two'],
+  0x13: ['DC3', 'Device control three'],
+  0x14: ['DC4', 'Device control four'],
+  0x15: ['NAK', 'Negative acknowledge'],
+  0x16: ['SYN', 'Synchronous idle'],
+  0x17: ['ETB', 'End of transmission block'],
+  0x18: ['CAN', 'Cancel'],
+  0x19: ['EM', 'End of medium'],
+  0x1a: ['SUB', 'Substitute'],
+  0x1b: ['ESC', 'Escape'],
+  0x1c: ['FS', 'File separator'],
+  0x1d: ['GS', 'Group separator'],
+  0x1e: ['RS', 'Record separator'],
+  0x1f: ['US', 'Unit separator'],
+  0x7f: ['DEL', 'Delete'],
+}
+
+// Each control character in a box: its abbreviation, or its code when it has none (U+0080 to U+009F).
+const CONTROLS = Object.fromEntries([
+  ...Object.entries(NAMED_CONTROLS).map(([code, [label, name]]) => {
+    const ch = String.fromCharCode(code)
+    return [ch, separator(`${name} (U+${codeOf(ch)})`, label)]
+  }),
+  ...charsBetween(0x80, 0x9f).map((ch) => [
+    ch,
+    separator(`Control character (U+${codeOf(ch)})`, codeOf(ch)),
+  ]),
+])
 
 /**
  * Every special character that is always marked, character -> {label, shape, className, title, keepsWidth}. `label`
@@ -131,6 +192,20 @@ export const SPECIAL_CHARS = {
   '\u061c': bidiMark('Arabic letter mark (U+061C)', 'special-char-alm', '↰'),
   ' ': separator('Line separator (U+2028)', 'LS'),
   ' ': separator('Paragraph separator (U+2029)', 'PS'),
+  '\u202a': bidiControl('Left-to-right embedding (U+202A)', 'LRE'),
+  '\u202b': bidiControl('Right-to-left embedding (U+202B)', 'RLE'),
+  '\u202c': bidiControl('Pop directional formatting (U+202C)', 'PDF'),
+  '\u202d': bidiControl('Left-to-right override (U+202D)', 'LRO'),
+  '\u202e': bidiControl('Right-to-left override (U+202E)', 'RLO'),
+  '\u2066': bidiControl('Left-to-right isolate (U+2066)', 'LRI'),
+  '\u2067': bidiControl('Right-to-left isolate (U+2067)', 'RLI'),
+  '\u2068': bidiControl('First strong isolate (U+2068)', 'FSI'),
+  '\u2069': bidiControl('Pop directional isolate (U+2069)', 'PDI'),
+  '\ufff9': separator('Interlinear annotation anchor (U+FFF9)', 'FFF9'),
+  '\ufffa': separator('Interlinear annotation separator (U+FFFA)', 'FFFA'),
+  '\ufffb': separator('Interlinear annotation terminator (U+FFFB)', 'FFFB'),
+  '\ufffc': separator('Object replacement character (U+FFFC)', 'FFFC'),
+  ...CONTROLS,
 }
 
 /**
