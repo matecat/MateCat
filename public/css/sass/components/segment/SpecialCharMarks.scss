@@ -187,9 +187,8 @@ $mark-color: colors.$blue500;
   text-decoration: underline dotted $mark-color;
 }
 
-// Also inside the carriage return chip, which reverts every span of it (Tag.scss): hence the two classes.
-.special-char-mark.special-char-mark-separator {
-  position: relative;
+// A text label in a box: an abbreviation (LS, CR, RLO) or a code.
+@mixin boxed {
   display: inline-block;
   padding: 0 2px;
   border: 1px solid $mark-color;
@@ -197,6 +196,20 @@ $mark-color: colors.$blue500;
   font-size: 0.65em;
   line-height: 1.2;
   vertical-align: middle;
+}
+
+// A bidi control: the box is its label, not the mark. An inline-block orders its text apart from the line, so the
+// character, which the mark holds, must stay out of the box to order the text around it.
+.special-char-mark-bidi-control > .special-char-mark-label {
+  position: static;
+  margin: 0 1px;
+  @include boxed;
+}
+
+// Also inside the carriage return chip, which reverts every span of it (Tag.scss): hence the two classes.
+.special-char-mark.special-char-mark-separator {
+  position: relative;
+  @include boxed;
 
   & > .special-char-mark-label {
     position: static;

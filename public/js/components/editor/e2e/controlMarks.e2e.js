@@ -109,6 +109,31 @@ test.describe('bidi marks', () => {
       [text, dir, mark, ref],
     )
 
+  test('a bidi control still orders the text after it as the character does', async ({
+    page,
+  }) => {
+    // [text, a character, one that the control puts on its right]: with no control the first is the one on the right. The
+    // character is a letter: WebKit measures a neutral next to a control wrong, in plain text too.
+    for (const [text, mark, ref] of [
+      ['ab\u202ecd', 'd', 'c'],
+      ['a\u202b\u05d0 b', 'b', '\u05d0'],
+      ['a\u2067\u05d0 b', 'b', '\u05d0'],
+      ['a\u2068\u05d0 b', 'b', '\u05d0'],
+    ]) {
+      await open(page)
+      expect(await order(page, text, 'ltr', mark, ref)).toEqual({
+        editor: false,
+        browser: false,
+      })
+      expect(await value(page)).toBe(text)
+      const without = text.replace(/[\u202b\u202e\u2067\u2068]/, '')
+      expect(await order(page, without, 'ltr', mark, ref)).toEqual({
+        editor: true,
+        browser: true,
+      })
+    }
+  })
+
   test('a bidi mark still orders the text around it as the character does', async ({
     page,
   }) => {
@@ -129,6 +154,53 @@ test.describe('bidi marks', () => {
       expect(without.browser).not.toBe(withMark.browser)
       expect(await value(page)).toBe(text.slice(0, -1))
     }
+  })
+})
+
+test.describe('control characters', () => {
+  test('each is a blue box with its abbreviation or code and its tooltip, and none is a red CodeMirror bullet', async ({
+    page,
+  }) => {
+    await open(page)
+    const marks = [
+      ['\u202a', 'LRE', 'Left-to-right embedding (U+202A)'],
+      ['\u2069', 'PDI', 'Pop directional isolate (U+2069)'],
+      ['\u0007', 'BEL', 'Bell (U+0007)'],
+      ['\u0085', '0085', 'Control character (U+0085)'],
+    ]
+    const text = marks.map(([ch], i) => `abc${ch}(${i})`).join(' ')
+    await call(page, 'setValue', text)
+    for (const [, label, title] of marks) {
+      const mark = page.locator(
+        `${TARGET} .cm-specialChar[aria-label="${title}"]`,
+      )
+      await expect(mark).toHaveCount(1)
+      // the box is the mark, or the label of a bidi control
+      const drawn = await mark.evaluate((el) => {
+        const part = el.querySelector('.special-char-mark-label')
+        const box = el.matches('.special-char-mark-bidi-control') ? part : el
+        const style = getComputedStyle(box)
+        const before = getComputedStyle(part, '::before')
+        return {
+          label: before.content,
+          color: before.color,
+          border: `${style.borderTopWidth} ${style.borderTopStyle} ${style.borderTopColor}`,
+        }
+      })
+      expect(drawn).toEqual({
+        label: JSON.stringify(label),
+        color: BLUE,
+        border: `1px solid ${BLUE}`,
+      })
+      await hover(page, mark.locator('.special-char-mark-label'))
+      await expect
+        .poll(() => tooltip(mark))
+        .toEqual({text: JSON.stringify(title), opacity: '1'})
+    }
+    await expect(
+      page.locator(`${TARGET} .cm-specialChar:not(.special-char-mark)`),
+    ).toHaveCount(0)
+    expect(await value(page)).toBe(text)
   })
 })
 

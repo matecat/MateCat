@@ -91,18 +91,48 @@ describe('invisible characters (display only)', () => {
     },
   )
 
-  test('the tab and the bidi controls with no mark of their own keep their CodeMirror marks', () => {
-    const editor = mount('a\u202eb##$_09$##c')
-    const bidi = editor.view.contentDOM.querySelector('.cm-specialChar')
-    expect(bidi.className).toBe('cm-specialChar')
-    expect(bidi).toHaveAttribute(
-      'aria-label',
-      expect.stringMatching(/right-to-left override/),
-    )
-    expect(bidi).not.toHaveAttribute('title')
-    expect(bidi).toHaveTextContent('\u2022')
-    expect(editor.view.contentDOM.querySelectorAll('.cm-tab')).toHaveLength(1)
-    expect(editor.getValue()).toBe('a\u202eb##$_09$##c')
+  test('no character is left to the red bullet of CodeMirror', () => {
+    // what CodeMirror takes as special (its `Specials`), but the line breaks, which never are text of a line
+    const ranges = [
+      [0x00, 0x08],
+      [0x0b, 0x0c],
+      [0x0e, 0x1f],
+      [0x7f, 0x9f],
+      [0xad, 0xad],
+      [0x061c, 0x061c],
+      [0x200b, 0x200b],
+      [0x200e, 0x200f],
+      [0x2028, 0x2029],
+      [0x202d, 0x202e],
+      [0x2066, 0x2067],
+      [0x2069, 0x2069],
+      [0xfeff, 0xfeff],
+      [0xfff9, 0xfffc],
+    ]
+    const text = ranges
+      .flatMap(([from, to]) =>
+        Array.from({length: to - from + 1}, (_, i) =>
+          String.fromCharCode(from + i),
+        ),
+      )
+      .join('')
+    const editor = mount(text)
+    const marks = [
+      ...editor.view.contentDOM.querySelectorAll('.cm-specialChar'),
+    ]
+    expect(marks).toHaveLength(text.length)
+    for (const mark of marks) expect(mark).toHaveClass('special-char-mark')
+    expect(editor.getValue()).toBe(text)
+  })
+
+  test('a bidi control shows its abbreviation and stays in the line, to order the text around it', () => {
+    const editor = mount('ab\u202ecd')
+    const mark = editor.view.contentDOM.querySelector('.cm-specialChar')
+    expect(mark).toHaveClass('special-char-mark-bidi-control')
+    expect(
+      mark.querySelector(':scope > .special-char-mark-label'),
+    ).toHaveAttribute('data-label', 'RLO')
+    expect(mark.lastChild.nodeValue).toBe('\u202e')
   })
 
   test.each([
