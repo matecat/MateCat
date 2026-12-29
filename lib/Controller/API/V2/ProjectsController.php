@@ -188,15 +188,15 @@ class ProjectsController extends JaguaController
         $projectValidator = (new ProjectPasswordValidator($this));
 
         // Define the success callback for the password validator.
-        $projectValidator->onSuccess(function () use ($projectValidator) {
+        $projectValidator->onSuccess(function () use ($projectValidator): void {
             $this->project = $projectValidator->getProject() ?? throw new \RuntimeException('Project not found');
         })
             // Define the failure callback for the password validator.
-            ->onFailure(function (Throwable $exception) {
+            ->onFailure(function (Throwable $exception): void {
                 if ($exception instanceof NotFoundException && !empty($this->request->param('project_access_token'))) {
                     // If the project is not found, attempt validation using an access token.
                     $projectByTokenValidator = new ProjectAccessTokenValidator($this);
-                    $projectByTokenValidator->onSuccess(function () use ($projectByTokenValidator) {
+                    $projectByTokenValidator->onSuccess(function () use ($projectByTokenValidator): void {
                         $this->project = $projectByTokenValidator->getProject() ?? throw new \RuntimeException('Project not found');
                     })->validate();
                 } else {

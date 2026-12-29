@@ -61,14 +61,14 @@ class ContextUrlController extends JaguaController
         $projectPasswordValidator = new ProjectPasswordValidator($this);
         $this->appendValidator(
             $projectPasswordValidator
-                ->onSuccess(function () use ($projectPasswordValidator) {
+                ->onSuccess(function () use ($projectPasswordValidator): void {
                     $project = $projectPasswordValidator->getProject();
                     if ($project === null) {
                         throw new NotFoundException('Project not found', 404);
                     }
                     $this->project = $project;
                 })
-                ->onSuccess(function () {
+                ->onSuccess(function (): void {
                     $project = $this->getValidatedProject();
                     (new ProjectAccessValidator($this, $project, $this->getUser()))->validate();
                 })

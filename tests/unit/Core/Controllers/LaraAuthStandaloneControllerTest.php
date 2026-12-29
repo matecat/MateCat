@@ -266,7 +266,7 @@ class LaraAuthStandaloneControllerTest extends AbstractTest
         $controller->expects($this->once())
             ->method('performLaraAuth')
             ->with(77, '')
-            ->willReturnCallback(function () use ($controller) {
+            ->willReturnCallback(function () use ($controller): void {
                 $controller->getResponse()->code(200);
                 $controller->getResponse()->json(['token' => 'mocked-standalone-token']);
             });

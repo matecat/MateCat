@@ -56,7 +56,7 @@ class FilterController extends JaguaController
         $this->appendValidator(new LoginValidator($this));
 
         $Validator = new ChunkPasswordValidator($this);
-        $Validator->onSuccess(function () use ($Validator) {
+        $Validator->onSuccess(function () use ($Validator): void {
             $this->chunk = $Validator->getChunk();
             $get = $this->getRequest()->paramsGet();
 

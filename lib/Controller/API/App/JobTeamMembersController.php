@@ -32,7 +32,7 @@ class JobTeamMembersController extends JaguaController
         $this->appendValidator(new LoginValidator($this));
 
         $validator = new ChunkPasswordValidator($this);
-        $validator->onSuccess(function () use ($validator) {
+        $validator->onSuccess(function () use ($validator): void {
             $this->project = $validator->getChunk()->getProject(new ProjectDao($this->getDatabase()));
         });
         $this->appendValidator($validator);

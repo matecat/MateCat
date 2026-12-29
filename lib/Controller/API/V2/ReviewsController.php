@@ -83,12 +83,12 @@ class ReviewsController extends JaguaController
     {
         $Validator = new ProjectPasswordValidator($this);
 
-        $Validator->onSuccess(function () use ($Validator) {
+        $Validator->onSuccess(function () use ($Validator): void {
             $this->project = $Validator->getProject() ?? throw new Exception('Project not found');
-        })->onSuccess(function () {
+        })->onSuccess(function (): void {
             //Add more specific validations, it's necessary to append after the first validation run because we need the project struct
             (new TeamProjectValidator($this))->setProject($this->project)->validate();
-        })->onSuccess(function () {
+        })->onSuccess(function (): void {
             (new ProjectAccessValidator($this, $this->project, $this->getUser()))->validate();
         });
 

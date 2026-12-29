@@ -24,7 +24,7 @@ class SegmentVersionController extends JaguaController
         $this->appendValidator(new LoginValidator($this));
         $this->appendValidator(new SegmentValidator($this));
         $validator = new JobPasswordValidator($this);
-        $validator->onSuccess(function () use ($validator) {
+        $validator->onSuccess(function () use ($validator): void {
             $this->chunk = $validator->getJob();
         });
     }

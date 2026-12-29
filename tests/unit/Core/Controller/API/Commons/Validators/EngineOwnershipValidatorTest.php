@@ -172,7 +172,7 @@ class EngineOwnershipValidatorTest extends AbstractTest
     {
         $caught    = null;
         $validator = new EngineOwnershipValidator($this->controller, self::ENGINE_ID3, MyMemory::class);
-        $validator->onFailure(function (\Throwable $e) use (&$caught) {
+        $validator->onFailure(function (\Throwable $e) use (&$caught): void {
             $caught = $e;
         });
 
@@ -189,7 +189,7 @@ class EngineOwnershipValidatorTest extends AbstractTest
     {
         $called    = false;
         $validator = new EngineOwnershipValidator($this->controller, self::ENGINE_ID, MyMemory::class);
-        $validator->onSuccess(function () use (&$called) {
+        $validator->onSuccess(function () use (&$called): void {
             $called = true;
         });
 

@@ -30,7 +30,7 @@ class SetChunkCompletedController extends JaguaController
         // spoofable Referer. ChunkPasswordValidator stamps source_page onto the chunk from whichever
         // password (translate or review) matched.
         $chunkValidator = new ChunkPasswordValidator($this);
-        $chunkValidator->onSuccess(function () use ($chunkValidator) {
+        $chunkValidator->onSuccess(function () use ($chunkValidator): void {
             $this->chunk = $chunkValidator->getChunk();
         });
         $this->appendValidator($chunkValidator);

@@ -35,7 +35,7 @@ class ActivityLogController extends BaseJaguaViewController implements IControll
         // creation time, so $projectValidator must already be assigned before onSuccess() references it.
         $projectValidator = new ProjectPasswordValidator($this);
         $projectValidator
-            ->onSuccess(function () use ($projectValidator, $teamValidator) {
+            ->onSuccess(function () use ($projectValidator, $teamValidator): void {
                 // The password validator has just resolved the project, so the owning team is taken
                 // from it rather than read again.
                 $project = $projectValidator->getProject();
@@ -48,12 +48,12 @@ class ActivityLogController extends BaseJaguaViewController implements IControll
 
                 $teamValidator->setIdTeam($project->id_team);
             })
-            ->onFailure(function () {
+            ->onFailure(function (): void {
                 $this->setView("project_not_found.html", [], 404);
                 $this->render();
             });
 
-        $teamValidator->onFailure(function () {
+        $teamValidator->onFailure(function (): void {
             $this->setView("project_not_found.html", [], 404);
             $this->render();
         });

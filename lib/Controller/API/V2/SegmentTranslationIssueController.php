@@ -338,7 +338,7 @@ class SegmentTranslationIssueController extends AbstractStatefulJaguaController 
     protected function registerValidators(): void {
         $this->appendValidator( new LoginValidator( $this ) );
         $jobValidator = new ChunkPasswordValidator( $this );
-        $jobValidator->onSuccess( function () use ( $jobValidator ) {
+        $jobValidator->onSuccess( function () use ( $jobValidator ): void {
             //enable dynamic loading (Factory) by callback hook on revision features
             $chunkReview = $jobValidator->getChunkReview();
             if ( $chunkReview === null ) {

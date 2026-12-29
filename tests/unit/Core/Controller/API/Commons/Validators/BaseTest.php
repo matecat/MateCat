@@ -107,8 +107,8 @@ class BaseTest extends AbstractTest
         $validator = $this->makeValidator();
 
         $ret = $validator
-            ->onSuccess(function () use (&$calls) { $calls[] = 'one'; })
-            ->onSuccess(function () use (&$calls) { $calls[] = 'two'; });
+            ->onSuccess(function () use (&$calls): void { $calls[] = 'one'; })
+            ->onSuccess(function () use (&$calls): void { $calls[] = 'two'; });
 
         $this->assertSame($validator, $ret, 'onSuccess returns $this for chaining');
 
@@ -125,8 +125,8 @@ class BaseTest extends AbstractTest
     {
         $hit = 0;
         $validator = $this->makeValidator();
-        $validator->onSuccess(function () use (&$hit) { $hit++; });
-        $validator->onSuccess(function () use (&$hit) { $hit++; });
+        $validator->onSuccess(function () use (&$hit): void { $hit++; });
+        $validator->onSuccess(function () use (&$hit): void { $hit++; });
 
         $validator->runCallbacks();
 
@@ -156,7 +156,7 @@ class BaseTest extends AbstractTest
         $validator = $this->makeValidator();
         $validator->shouldThrow = true;
 
-        $ret = $validator->onFailure(function (\Throwable $e) use (&$captured) {
+        $ret = $validator->onFailure(function (\Throwable $e) use (&$captured): void {
             $captured = $e;
         });
         $this->assertSame($validator, $ret, 'onFailure returns $this for chaining');

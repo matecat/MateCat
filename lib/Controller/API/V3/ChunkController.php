@@ -56,7 +56,7 @@ class ChunkController extends JaguaController
         $this->appendValidator(new LoginValidator($this));
 
         $Validator = new ChunkPasswordValidator($this);
-        $Validator->onSuccess(function () use ($Validator) {
+        $Validator->onSuccess(function () use ($Validator): void {
             $this->chunk = $Validator->getChunk();
             $this->project = $Validator->getChunk()->getProject(new ProjectDao($this->getDatabase()));
             $this->featureSet = FeatureSet::forProject($this->project, $this->getDatabase());

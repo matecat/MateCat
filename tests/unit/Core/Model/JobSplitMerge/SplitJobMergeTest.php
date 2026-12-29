@@ -586,7 +586,7 @@ class SplitJobMergeTest extends AbstractTest
 
         $this->cartMock->expects($this->once())
             ->method('emptyCart')
-            ->willReturnCallback(function () {
+            ->willReturnCallback(function (): void {
                 $this->callOrder[] = 'emptyCart';
             });
 
@@ -996,7 +996,7 @@ class SplitJobMergeTest extends AbstractTest
 
         $bulkSetCalls = [];
         $this->jobsMetadataDaoMock->method('bulkSet')
-            ->willReturnCallback(function (int $jobId, string $password, array $metadata) use (&$bulkSetCalls) {
+            ->willReturnCallback(function (int $jobId, string $password, array $metadata) use (&$bulkSetCalls): void {
                 $bulkSetCalls[] = [$jobId, $password, $metadata];
             });
 
@@ -1033,12 +1033,12 @@ class SplitJobMergeTest extends AbstractTest
 
         $bulkSetCalls = [];
         $this->jobsMetadataDaoMock->method('bulkSet')
-            ->willReturnCallback(function (int $jobId, string $password, array $metadata) use (&$bulkSetCalls) {
+            ->willReturnCallback(function (int $jobId, string $password, array $metadata) use (&$bulkSetCalls): void {
                 $bulkSetCalls[$password] = $metadata;
             });
 
         $logged = [];
-        $this->logger->method('debug')->willReturnCallback(function (mixed $message) use (&$logged) {
+        $this->logger->method('debug')->willReturnCallback(function (mixed $message) use (&$logged): void {
             $logged[] = (string)$message;
         });
 
@@ -1076,7 +1076,7 @@ class SplitJobMergeTest extends AbstractTest
 
         $bulkSetCalls = [];
         $this->jobsMetadataDaoMock->method('bulkSet')
-            ->willReturnCallback(function (int $jobId, string $password, array $metadata) use (&$bulkSetCalls) {
+            ->willReturnCallback(function (int $jobId, string $password, array $metadata) use (&$bulkSetCalls): void {
                 $bulkSetCalls[$password] = $metadata;
             });
 
@@ -1106,7 +1106,7 @@ class SplitJobMergeTest extends AbstractTest
 
         $writtenTo = [];
         $this->jobsMetadataDaoMock->method('bulkSet')
-            ->willReturnCallback(function (int $jobId, string $password, array $metadata) use (&$writtenTo) {
+            ->willReturnCallback(function (int $jobId, string $password, array $metadata) use (&$writtenTo): void {
                 $writtenTo[$password] = $metadata;
             });
 
@@ -1162,7 +1162,7 @@ class SplitJobMergeTest extends AbstractTest
 
         $passwords = [];
         $this->jobsMetadataDaoMock->method('bulkSet')
-            ->willReturnCallback(function (int $jobId, string $password) use (&$passwords) {
+            ->willReturnCallback(function (int $jobId, string $password) use (&$passwords): void {
                 $passwords[] = $password;
             });
 
@@ -1188,7 +1188,7 @@ class SplitJobMergeTest extends AbstractTest
 
         $bulkSetCalls = [];
         $this->jobsMetadataDaoMock->method('bulkSet')
-            ->willReturnCallback(function (int $jobId, string $password, array $metadata) use (&$bulkSetCalls) {
+            ->willReturnCallback(function (int $jobId, string $password, array $metadata) use (&$bulkSetCalls): void {
                 $bulkSetCalls[] = $metadata;
             });
 
@@ -1219,7 +1219,7 @@ class SplitJobMergeTest extends AbstractTest
 
         $deleteCalls = [];
         $this->jobsMetadataDaoMock->method('deleteByJobIdAndPassword')
-            ->willReturnCallback(function (int $jobId, string $password) use (&$deleteCalls) {
+            ->willReturnCallback(function (int $jobId, string $password) use (&$deleteCalls): void {
                 $deleteCalls[] = [$jobId, $password];
             });
 
@@ -1247,7 +1247,7 @@ class SplitJobMergeTest extends AbstractTest
 
         $deleteCalls = [];
         $this->jobsMetadataDaoMock->method('deleteByJobIdAndPassword')
-            ->willReturnCallback(function (int $jobId, string $password) use (&$deleteCalls) {
+            ->willReturnCallback(function (int $jobId, string $password) use (&$deleteCalls): void {
                 $deleteCalls[] = [$jobId, $password];
             });
 

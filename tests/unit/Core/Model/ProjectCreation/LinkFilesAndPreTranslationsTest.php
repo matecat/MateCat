@@ -222,7 +222,7 @@ class LinkFilesAndPreTranslationsTest extends AbstractTest
         $callCount = 0;
         $sss = $this->createStub(SegmentStorageService::class);
         $sss->method('insertPreTranslations')
-            ->willReturnCallback(function () use (&$callCount) {
+            ->willReturnCallback(function () use (&$callCount): void {
                 $callCount++;
                 if ($callCount === 1) {
                     throw new Exception('First job failed', 100);

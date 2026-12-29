@@ -99,7 +99,7 @@ class AIAssistantWorkerTest extends AbstractTest
      */
     private function payloadRecorder(array &$published): Closure
     {
-        return function (array $data) use (&$published) {
+        return function (array $data) use (&$published): void {
             $published[] = $data['data']['payload'];
         };
     }
@@ -283,7 +283,7 @@ class AIAssistantWorkerTest extends AbstractTest
         $worker = $this->createWorker(evaluator: $openAi);
         $worker->expects($this->once())
             ->method('publishToNodeJsClients')
-            ->willReturnCallback(function (array $data) use (&$sentMessage) {
+            ->willReturnCallback(function (array $data) use (&$sentMessage): void {
                 $sentMessage = $data['data']['payload']['message'];
             });
 
@@ -384,7 +384,7 @@ class AIAssistantWorkerTest extends AbstractTest
     {
         $openAi = $this->createStub(OpenAIClient::class);
         $openAi->method('findContextForAWord')
-            ->willReturnCallback(function ($word, $phrase, $target, callable $callback) {
+            ->willReturnCallback(function ($word, $phrase, $target, callable $callback): void {
                 $sseChunk = 'data: {"choices":[{"delta":{"content":"Hello"}}]}' . "\n\n";
                 $callback(null, $sseChunk);
 
@@ -417,7 +417,7 @@ class AIAssistantWorkerTest extends AbstractTest
     {
         $openAi = $this->createStub(OpenAIClient::class);
         $openAi->method('findContextForAWord')
-            ->willReturnCallback(function ($word, $phrase, $target, callable $callback) {
+            ->willReturnCallback(function ($word, $phrase, $target, callable $callback): void {
                 $sseChunk = 'data: {"choices":[{"delta":{"content":"Hi"}}]}' . "\n\n";
                 $callback(null, $sseChunk);
             });
@@ -453,7 +453,7 @@ class AIAssistantWorkerTest extends AbstractTest
     {
         $openAi = $this->createStub(OpenAIClient::class);
         $openAi->method('findContextForAWord')
-            ->willReturnCallback(function ($word, $phrase, $target, callable $callback) {
+            ->willReturnCallback(function ($word, $phrase, $target, callable $callback): void {
                 $sseError = 'data: {"error":{"message":"Rate limit exceeded"}}' . "\n\n";
                 $callback(null, $sseError);
             });
@@ -483,7 +483,7 @@ class AIAssistantWorkerTest extends AbstractTest
     {
         $openAi = $this->createStub(OpenAIClient::class);
         $openAi->method('findContextForAWord')
-            ->willReturnCallback(function ($word, $phrase, $target, callable $callback) {
+            ->willReturnCallback(function ($word, $phrase, $target, callable $callback): void {
                 $sseInvalid = "data: {invalid json}\n\n";
                 $callback(null, $sseInvalid);
 
@@ -532,7 +532,7 @@ class AIAssistantWorkerTest extends AbstractTest
     {
         $openAi = $this->createStub(OpenAIClient::class);
         $openAi->method('findContextForAWord')
-            ->willReturnCallback(function ($word, $phrase, $target, callable $callback) use ($chunk) {
+            ->willReturnCallback(function ($word, $phrase, $target, callable $callback) use ($chunk): void {
                 $callback(null, $chunk);
             });
 
@@ -602,7 +602,7 @@ class AIAssistantWorkerTest extends AbstractTest
     {
         $openAi = $this->createStub(OpenAIClient::class);
         $openAi->method('findContextForAWord')
-            ->willReturnCallback(function ($word, $phrase, $target, callable $callback) {
+            ->willReturnCallback(function ($word, $phrase, $target, callable $callback): void {
                 $callback(null, 'data: {"choices":[{"delta":{"content":"Hello"}}]}' . "\n\n");
                 $callback(null, "data: [DONE]\n\n");
             });

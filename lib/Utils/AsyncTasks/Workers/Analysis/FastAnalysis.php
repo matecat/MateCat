@@ -387,7 +387,7 @@ class FastAnalysis extends AbstractDaemon
             // Probe inside a transaction so ProxySQL routes the health check to the master —
             // the same route the lock/BUSY writes actually use. A bare ping() is a plain read a
             // replica can answer while the master is down, giving a false green.
-            $db->transaction(function () use ($db) {
+            $db->transaction(function () use ($db): void {
                 $db->ping();
             });
         } catch (Throwable $e) {

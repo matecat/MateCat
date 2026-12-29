@@ -189,7 +189,7 @@ class ProjectCompletionServiceUnitTest extends AbstractTest
 
         $jobWcCalls = [];
         $repo->method('updateJobStandardWordCount')->willReturnCallback(
-            function (int $jobId, float $stWc) use (&$jobWcCalls) {
+            function (int $jobId, float $stWc) use (&$jobWcCalls): void {
                 $jobWcCalls[] = [$jobId, $stWc];
             }
         );

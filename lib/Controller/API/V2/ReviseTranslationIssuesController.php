@@ -31,7 +31,7 @@ class ReviseTranslationIssuesController extends JaguaController
     {
         $this->appendValidator(new LoginValidator($this));
         $validator = new JobPasswordValidator($this);
-        $validator->onSuccess(function () use ($validator) {
+        $validator->onSuccess(function () use ($validator): void {
             $this->featureSet->loadForProject($validator->getJob()->getProject(new ProjectDao($this->getDatabase())));
             $this->chunk = $validator->getJob();
         });

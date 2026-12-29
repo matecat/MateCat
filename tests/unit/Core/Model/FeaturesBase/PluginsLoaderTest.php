@@ -469,7 +469,7 @@ class PluginsLoaderTestHalfBrokenPlugin extends BaseFeature
     public static function loadRoutes(Router $router): void
     {
         $router->respond('GET', '/first', [PluginsLoaderTestWorkingPlugin::class, 'answer']);
-        $router->with('/inner', function () use ($router) {
+        $router->with('/inner', function () use ($router): void {
             $router->respond('GET', '/second', [PluginsLoaderTestWorkingPlugin::class, 'answer']);
 
             throw new RuntimeException('failed after two routes');
