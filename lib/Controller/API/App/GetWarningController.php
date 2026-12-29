@@ -99,7 +99,6 @@ class GetWarningController extends JaguaController
     }
 
     /**
-     * @return void
      * @throws Exception
      * @throws DomainException
      * @throws \TypeError

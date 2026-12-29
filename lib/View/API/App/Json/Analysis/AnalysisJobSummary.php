@@ -39,9 +39,6 @@ class AnalysisJobSummary implements MatchContainerInterface, JsonSerializable
         return array_values($this->matches);
     }
 
-    /**
-     * @return AnalysisMatch
-     */
     public function getMatch(string $matchName): AnalysisMatch
     {
         return $this->matches[$matchName];

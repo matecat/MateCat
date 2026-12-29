@@ -42,7 +42,6 @@ trait TimeLoggerTrait
     }
 
     /**
-     * @return void
      * @throws InvalidArgumentException
      */
     protected function logPageCall(): void

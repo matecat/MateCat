@@ -45,7 +45,6 @@ class SegmentTranslationIssueValidator extends Base
     }
 
     /**
-     * @return void
      * @throws Throwable
      * @throws ValidationError
      */

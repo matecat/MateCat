@@ -76,9 +76,6 @@ class AnalysisProjectSummary implements JsonSerializable
         ];
     }
 
-    /**
-     * @return float
-     */
     public function getDiscount(): float
     {
         if (empty($this->total_raw)) {
@@ -98,57 +95,36 @@ class AnalysisProjectSummary implements JsonSerializable
         return $this;
     }
 
-    /**
-     * @return int
-     */
     public function getTotalFastAnalysis(): int
     {
         return $this->total_fast_analysis;
     }
 
-    /**
-     * @return void
-     */
     public function incrementAnalyzed(): void
     {
         $this->segments_analyzed++;
     }
 
-    /**
-     * @return void
-     */
     public function incrementEquivalent(float $equivalent): void
     {
         $this->total_equivalent += $equivalent;
     }
 
-    /**
-     * @return void
-     */
     public function incrementRaw(int $raw): void
     {
         $this->total_raw += $raw;
     }
 
-    /**
-     * @return void
-     */
     public function incrementIndustry(float $industry): void
     {
         $this->total_industry += $industry;
     }
 
-    /**
-     * @return int
-     */
     public function getSegmentsAnalyzed(): int
     {
         return $this->segments_analyzed;
     }
 
-    /**
-     * @return int
-     */
     public function getTotalSegments(): int
     {
         return $this->total_segments;

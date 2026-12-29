@@ -122,65 +122,41 @@ class AnalysisJob implements JsonSerializable
         return $this->chunks;
     }
 
-    /**
-     * @return bool
-     */
     public function hasChunk(string $password): bool
     {
         return array_key_exists($password, $this->chunks);
     }
 
-    /**
-     * @return int
-     */
     public function getId(): int
     {
         return $this->id;
     }
 
-    /**
-     * @return void
-     */
     public function incrementRaw(int $raw): void
     {
         $this->total_raw += $raw;
     }
 
-    /**
-     * @return void
-     */
     public function incrementEquivalent(float $equivalent): void
     {
         $this->total_equivalent += $equivalent;
     }
 
-    /**
-     * @return void
-     */
     public function incrementIndustry(float $industry): void
     {
         $this->total_industry += $industry;
     }
 
-    /**
-     * @return string
-     */
     public function getSource(): string
     {
         return $this->source;
     }
 
-    /**
-     * @return string
-     */
     public function getTarget(): string
     {
         return $this->target;
     }
 
-    /**
-     * @return string
-     */
     public function getLangPair(): string
     {
         return $this->source . "|" . $this->target;

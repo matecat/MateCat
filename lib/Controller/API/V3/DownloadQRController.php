@@ -80,9 +80,6 @@ class DownloadQRController extends JaguaController
         $this->downloadFile($this->fileMimeType(), $prefix . date('YmdHis') . '.' . $this->format, $filePath);
     }
 
-    /**
-     * @return string
-     */
     private function fileMimeType(): string
     {
         if ($this->format === 'json') {
@@ -156,7 +153,6 @@ class DownloadQRController extends JaguaController
     /**
      * @param list<list<int>> $ids
      *
-     * @return void
      * @throws Exception
      */
     private function buildArrayOfSegmentIds(QualityReportSegmentModel $qrSegmentModel, int $step, int $refSegment, array &$ids): void
@@ -370,8 +366,6 @@ class DownloadQRController extends JaguaController
     /**
      * @param list<array<int, mixed>> $data
      * @param list<string>            $categoryIssues
-     *
-     * @return false|string
      */
     private function createXMLFile(array $data, array $categoryIssues = []): false|string
     {
@@ -484,8 +478,6 @@ class DownloadQRController extends JaguaController
     /**
      * @param list<array<int, mixed>> $data
      * @param list<string>            $categoryIssues
-     *
-     * @return false|string
      */
     private function createJsonFile(array $data, array $categoryIssues = []): false|string
     {

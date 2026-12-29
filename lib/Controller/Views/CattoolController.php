@@ -493,7 +493,6 @@ class CattoolController extends BaseJaguaViewController
     }
 
     /**
-     * @return string
      * @throws ReflectionException
      */
     protected function buildPageTitle(?int $revisionNumber, JobStruct $jobStruct): string

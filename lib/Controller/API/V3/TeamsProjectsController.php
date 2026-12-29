@@ -142,9 +142,6 @@ class TeamsProjectsController extends JaguaController
         return $links;
     }
 
-    /**
-     * @return int
-     */
     private function getOffset(int $page, int $step): int
     {
         if ($page === 1) {
@@ -155,7 +152,6 @@ class TeamsProjectsController extends JaguaController
     }
 
     /**
-     * @return int
      * @throws \DivisionByZeroError
      */
     private function getTotalPages(int $step, int $totals): int

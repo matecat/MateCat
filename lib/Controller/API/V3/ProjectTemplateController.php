@@ -41,7 +41,6 @@ class ProjectTemplateController extends JaguaController
 
     /**
      * @phpstan-return HydrationInput
-     * @return object
      * @throws JSONValidatorException
      * @throws JsonValidatorGenericException
      * @throws Exception
@@ -95,7 +94,6 @@ class ProjectTemplateController extends JaguaController
     /**
      * Create a new entry
      *
-     * @return Response
      * @throws ValidationError
      * @throws JsonValidatorGenericException
      * @throws ReflectionException
@@ -138,7 +136,6 @@ class ProjectTemplateController extends JaguaController
     /**
      * Update an entry
      *
-     * @return Response
      * @throws Exception
      * @throws TypeError
      */
@@ -205,7 +202,6 @@ class ProjectTemplateController extends JaguaController
     /**
      * This is the Payable Rate Model JSON schema
      *
-     * @return Response
      * @throws RuntimeException
      * @throws InvalidArgumentException
      */
@@ -228,7 +224,6 @@ class ProjectTemplateController extends JaguaController
     }
 
     /**
-     * @return stdClass
      * @throws RuntimeException
      */
     private function getProjectTemplateModelSchema(): stdClass

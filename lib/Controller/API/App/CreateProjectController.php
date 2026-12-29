@@ -522,7 +522,6 @@ class CreateProjectController extends AbstractStatefulJaguaController
     }
 
     /**
-     * @return int|null
      * @throws InvalidArgumentException
      */
     private function validatePublicTMPenalty(?int $public_tm_penalty = null): ?int
@@ -535,7 +534,6 @@ class CreateProjectController extends AbstractStatefulJaguaController
     }
 
     /**
-     * @return string
      * @throws InvalidArgumentException
      */
     private function validateSourceLang(Languages $lang_handler, string|false|null $source_lang): string
@@ -554,7 +552,6 @@ class CreateProjectController extends AbstractStatefulJaguaController
     }
 
     /**
-     * @return string
      * @throws InvalidArgumentException
      */
     private function validateTargetLangs(Languages $lang_handler, string|false|null $target_lang): string
@@ -585,7 +582,6 @@ class CreateProjectController extends AbstractStatefulJaguaController
     /**
      * Validate `lara_glossaries` string
      *
-     * @return string|null
      * @throws InvalidArgumentException
      */
     private function validateLaraGlossaries(string|false|null $lara_glossaries = null): ?string
@@ -613,7 +609,6 @@ class CreateProjectController extends AbstractStatefulJaguaController
      * @param null $qa_model_template
      * @param null $qa_model_template_id
      *
-     * @return QAModelTemplateStruct|null
      * @throws Exception
      * @throws TypeError
      */
@@ -663,7 +658,6 @@ class CreateProjectController extends AbstractStatefulJaguaController
      * @param null $payable_rate_template
      * @param null $payable_rate_template_id
      *
-     * @return CustomPayableRateStruct|null
      * @throws Exception
      * @throws TypeError
      */
@@ -793,7 +787,6 @@ class CreateProjectController extends AbstractStatefulJaguaController
     }
 
     /**
-     * @return TeamStruct
      * @throws Exception
      */
     private function setTeam(string|false|null $id_team = null): TeamStruct
@@ -830,7 +823,6 @@ class CreateProjectController extends AbstractStatefulJaguaController
      * @param AbstractEngine $engine MT engine instance (for getConfigurationParameters())
      * @param array<string, mixed>|null $gdriveSession GDrive session data read through the session store, or null
      *
-     * @return ProjectStructure
      * @throws TypeError
      * @throws DomainException
      */

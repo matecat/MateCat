@@ -20,7 +20,6 @@ class JobPasswordValidator extends Base
     private JobStruct $jStruct;
 
     /**
-     * @return void
      * @throws NotFoundException
      * @throws ReflectionException
      * @throws Exception
@@ -47,9 +46,6 @@ class JobPasswordValidator extends Base
         $this->controller->params['password'] = $postInput->password;
     }
 
-    /**
-     * @return JobStruct
-     */
     public function getJob(): JobStruct
     {
         return $this->jStruct;

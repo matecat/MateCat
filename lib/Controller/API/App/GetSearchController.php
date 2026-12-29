@@ -282,7 +282,6 @@ class GetSearchController extends AbstractStatefulJaguaController
     }
 
     /**
-     * @return SearchModel
      * @throws RuntimeException
      * @throws TypeError
      */
@@ -617,9 +616,6 @@ class GetSearchController extends AbstractStatefulJaguaController
         $this->updateSegments($result, $id_job, $queryParams, $isHistoryReplay);
     }
 
-    /**
-     * @return string
-     */
     private function getNewStatus(SegmentTranslationStruct $translationStruct, ?int $revisionNumber = null): string
     {
         // A replace-all is an automated, unseen change, so the segment must be re-reviewed: it is
@@ -653,9 +649,6 @@ class GetSearchController extends AbstractStatefulJaguaController
         return $statusOfTier[min($currentTier, $ceilingTier)];
     }
 
-    /**
-     * @return string
-     */
     private function getReplacedSegmentTranslation(string $translation, SearchQueryParamsStruct $queryParams): string
     {
         $replacedSegmentTranslation = WholeTextFinder::findAndReplace(

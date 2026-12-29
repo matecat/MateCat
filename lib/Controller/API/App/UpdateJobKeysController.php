@@ -217,9 +217,6 @@ class UpdateJobKeysController extends JaguaController
         ];
     }
 
-    /**
-     * @return bool
-     */
     private function jobOwnerIsMe(?string $owner): bool
     {
         return $this->userIsLogged && $owner == $this->user->email;

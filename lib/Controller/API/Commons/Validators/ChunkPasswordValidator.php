@@ -64,7 +64,6 @@ class ChunkPasswordValidator extends Base
     }
 
     /**
-     * @return void
      * @throws Exception
      * @throws NotFoundException
      * @throws PDOException
@@ -128,9 +127,6 @@ class ChunkPasswordValidator extends Base
         return $this->chunk;
     }
 
-    /**
-     * @return int
-     */
     public function getJobId(): int
     {
         return $this->id_job;

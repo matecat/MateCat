@@ -204,7 +204,6 @@ class NewController extends JaguaController
      * @param UserStruct $user Authenticated user
      * @param AbstractEngine $engine MT engine instance (for getConfigurationParameters())
      *
-     * @return ProjectStructure
      * @throws TypeError
      * @throws DomainException
      */
@@ -655,7 +654,6 @@ class NewController extends JaguaController
     }
 
     /**
-     * @return string|null
      * @throws InvalidArgumentException
      */
     private function validateCharacterCounterMode(?string $character_counter_mode = null): ?string
@@ -735,7 +733,6 @@ class NewController extends JaguaController
     }
 
     /**
-     * @return string
      * @throws InvalidArgumentException
      */
     private function validateSubject(string|false|null $subject): string
@@ -753,7 +750,6 @@ class NewController extends JaguaController
     }
 
     /**
-     * @return int|null
      * @throws InvalidArgumentException
      */
     private function validatePublicTMPenalty(?int $public_tm_penalty = null): ?int
@@ -766,7 +762,6 @@ class NewController extends JaguaController
     }
 
     /**
-     * @return string
      * @throws InvalidArgumentException
      */
     private function validateSourceLang(Languages $lang_handler, string|false|null $source_lang): string
@@ -779,7 +774,6 @@ class NewController extends JaguaController
     }
 
     /**
-     * @return string
      * @throws InvalidArgumentException
      */
     private function validateTargetLangs(Languages $lang_handler, string|false|null $target_lang): string
@@ -987,8 +981,6 @@ class NewController extends JaguaController
     }
 
     /**
-     * @return TeamStruct
-     *
      * @throws Exception
      */
     private function validateTeam(string|false|null $id_team = null): TeamStruct
@@ -1010,7 +1002,6 @@ class NewController extends JaguaController
     /**
      * @param null $id_qa_model_template
      *
-     * @return QAModelTemplateStruct|null
      * @throws Exception
      * @throws TypeError
      */
@@ -1038,7 +1029,6 @@ class NewController extends JaguaController
      * The template is resolved from its id alone, scoped to the calling user. A
      * `payable_rate_template_name` sent by older integrations is ignored.
      *
-     * @return CustomPayableRateStruct|null
      * @throws Exception
      * @throws TypeError
      */
@@ -1063,7 +1053,6 @@ class NewController extends JaguaController
      *
      * @param null $id_qa_model
      *
-     * @return ModelStruct|null
      * @throws Exception
      */
     private function validateQaModel(string|false|null $id_qa_model = null): ?ModelStruct
@@ -1093,7 +1082,6 @@ class NewController extends JaguaController
     /**
      * Validate `lara_glossaries` string
      *
-     * @return string|null
      * @throws InvalidArgumentException
      */
     private function validateLaraGlossaries(string|false|null $lara_glossaries = null): ?string
@@ -1119,7 +1107,6 @@ class NewController extends JaguaController
 
 
     /**
-     * @return FiltersConfigTemplateStruct|null
      * @throws Exception
      * @throws TypeError
      */
@@ -1156,7 +1143,6 @@ class NewController extends JaguaController
     }
 
     /**
-     * @return MTQEWorkflowParams
      * @throws Exception
      * @throws TypeError
      */
@@ -1194,7 +1180,6 @@ class NewController extends JaguaController
     }
 
     /**
-     * @return MTQEPayableRateBreakdowns
      * @throws Exception
      * @throws TypeError
      */
@@ -1218,7 +1203,6 @@ class NewController extends JaguaController
     }
 
     /**
-     * @return mixed
      * @throws Exception
      * @throws TypeError
      */

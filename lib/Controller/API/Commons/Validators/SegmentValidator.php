@@ -19,7 +19,6 @@ class SegmentValidator extends Base
 {
 
     /**
-     * @return void
      * @throws NotFoundException
      * @throws Exception
      * @throws PDOException

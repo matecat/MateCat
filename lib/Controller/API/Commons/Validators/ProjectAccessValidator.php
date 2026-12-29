@@ -61,7 +61,6 @@ class ProjectAccessValidator extends Base
      * match nobody — least of all a caller whose own address is empty. The ?? guards read a struct that
      * was built by hand rather than by the DAO, where a typed property may never have been assigned.
      *
-     * @return void
      * @throws AuthorizationError If a user is not logged-in or if the user does not belong to the team.
      * @throws ReflectionException
      * @throws Exception

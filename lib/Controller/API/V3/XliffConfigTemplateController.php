@@ -113,7 +113,6 @@ class XliffConfigTemplateController extends JaguaController
     /**
      * Create new entry
      *
-     * @return Response
      * @throws \TypeError
      * @throws LockedResponseException
      * @throws ResponseAlreadySentException
@@ -174,7 +173,6 @@ class XliffConfigTemplateController extends JaguaController
     /**
      * Update an entry
      *
-     * @return Response
      * @throws Exception
      * @throws \TypeError
      */
@@ -259,7 +257,6 @@ class XliffConfigTemplateController extends JaguaController
     }
 
     /**
-     * @return Response
      * @throws \RuntimeException
      * @throws InvalidArgumentException
      */
@@ -269,7 +266,6 @@ class XliffConfigTemplateController extends JaguaController
     }
 
     /**
-     * @return object
      * @throws \RuntimeException
      */
     private function getModelSchema(): object

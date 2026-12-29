@@ -129,7 +129,6 @@ class FiltersConfigTemplateController extends JaguaController
     /**
      * Create new entry
      *
-     * @return Response
      * @throws TypeError
      * @throws LockedResponseException
      * @throws ResponseAlreadySentException
@@ -189,7 +188,6 @@ class FiltersConfigTemplateController extends JaguaController
     /**
      * Update an entry
      *
-     * @return Response
      * @throws Exception
      * @throws TypeError
      */
@@ -274,7 +272,6 @@ class FiltersConfigTemplateController extends JaguaController
     }
 
     /**
-     * @return Response
      * @throws RuntimeException
      * @throws InvalidArgumentException
      */
@@ -284,7 +281,6 @@ class FiltersConfigTemplateController extends JaguaController
     }
 
     /**
-     * @return object
      * @throws RuntimeException
      */
     private function getModelSchema(): object

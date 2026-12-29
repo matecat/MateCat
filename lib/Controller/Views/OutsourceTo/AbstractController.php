@@ -85,7 +85,6 @@ abstract class AbstractController extends BaseJaguaViewController
     protected ?string $vendor_name = ConfirmationStruct::VENDOR_NAME;
 
     /**
-     * @return void
      * @throws LogicException
      * @throws TypeError
      */

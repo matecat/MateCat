@@ -51,7 +51,6 @@ class ProjectPasswordValidator extends Base
     }
 
     /**
-     * @return void
      * @throws NotFoundException
      * @throws ReflectionException
      * @throws Exception
@@ -68,25 +67,16 @@ class ProjectPasswordValidator extends Base
         );
     }
 
-    /**
-     * @return ?ProjectStruct
-     */
     public function getProject(): ?ProjectStruct
     {
         return $this->project;
     }
 
-    /**
-     * @return int
-     */
     public function getIdProject(): int
     {
         return $this->id_project;
     }
 
-    /**
-     * @return string
-     */
     public function getPassword(): string
     {
         return $this->password;

@@ -82,33 +82,21 @@ class AnalysisMatch implements JsonSerializable
         return $this;
     }
 
-    /**
-     * @return void
-     */
     public function incrementRaw(int $raw): void
     {
         $this->raw += $raw;
     }
 
-    /**
-     * @return void
-     */
     public function incrementEquivalent(float $equivalent): void
     {
         $this->equivalent += $equivalent;
     }
 
-    /**
-     * @return int
-     */
     public function getRaw(): int
     {
         return $this->raw;
     }
 
-    /**
-     * @return float
-     */
     public function getEquivalent(): float
     {
         return $this->equivalent;

@@ -37,7 +37,6 @@ $router->onError([RouterCallbacks::class, 'onError']);
  *
  * @param array{0: class-string<JaguaController>, 1: string} $callback
  *
- * @return void
  * @throws Throwable
  */
 function route(string $path, string $method, array $callback): void

@@ -16,7 +16,6 @@ class MyMemoryEntryStatusController extends JaguaController
 {
 
     /**
-     * @return void
      * @throws LockedResponseException
      * @throws ResponseAlreadySentException
      * @throws InvalidArgumentException
@@ -42,7 +41,6 @@ class MyMemoryEntryStatusController extends JaguaController
     }
 
     /**
-     * @return MyMemory
      * @throws Exception
      */
     protected function getMMEngine(FeatureSet $featureSet): MyMemory

@@ -155,8 +155,6 @@ class Chunk extends \View\API\V2\Json\Chunk
 
     /**
      * @param ChunkReviewStruct[] $chunk_reviews
-     *
-     * @return Chunk
      */
     public function setChunkReviews(array $chunk_reviews): Chunk
     {

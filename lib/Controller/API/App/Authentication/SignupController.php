@@ -91,9 +91,6 @@ class SignupController extends AbstractStatefulJaguaController
         );
     }
 
-    /**
-     * @return RedeemableProject
-     */
     protected function createRedeemableProject(UserStruct $user, SessionStore $session): RedeemableProject
     {
         return new RedeemableProject(
@@ -119,8 +116,6 @@ class SignupController extends AbstractStatefulJaguaController
 
     /**
      * @param array<string, mixed> $params
-     *
-     * @return SignupModel
      */
     protected function createSignupModel(array $params, SessionStore $session): SignupModel
     {
@@ -243,7 +238,6 @@ class SignupController extends AbstractStatefulJaguaController
     }
 
     /**
-     * @return void
      * @throws Exception
      */
     public function resendConfirmationEmail(): void

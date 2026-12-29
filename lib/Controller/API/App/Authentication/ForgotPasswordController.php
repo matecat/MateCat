@@ -42,7 +42,6 @@ class ForgotPasswordController extends AbstractStatefulJaguaController
      *
      * Sends a password reset email to the provided email address.
      *
-     * @return void
      * @throws PredisException
      * @throws Exception
      */
@@ -167,7 +166,6 @@ class ForgotPasswordController extends AbstractStatefulJaguaController
 
     /**
      * @param array<string, mixed> $params
-     * @return SignupModel
      */
     protected function createSignupModel(array $params, SessionStore $session): SignupModel
     {
@@ -175,7 +173,6 @@ class ForgotPasswordController extends AbstractStatefulJaguaController
     }
 
     /**
-     * @return PasswordResetModel
      * @throws TypeError
      */
     protected function createPasswordResetModel(SessionStore $session, ?string $token = null): PasswordResetModel

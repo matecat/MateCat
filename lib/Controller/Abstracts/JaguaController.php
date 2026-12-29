@@ -66,9 +66,6 @@ abstract class JaguaController implements IController
 
     protected MatecatLogger $logger;
 
-    /**
-     * @return FeatureSet
-     */
     public function getFeatureSet(): FeatureSet
     {
         return $this->featureSet;
@@ -101,8 +98,6 @@ abstract class JaguaController implements IController
      * Every JSON endpoint in this app is namespaced under `/api/`; every page route is not.
      * RouterCallbacks::onHttpError() uses this as a fallback for a URL that matched no route at all,
      * where no controller ever ran to set {@see isView()} from an actual instance.
-     *
-     * @return bool
      */
     public static function isApiPath(string $pathname): bool
     {
@@ -218,7 +213,6 @@ abstract class JaguaController implements IController
 
     /**
      * Override this method to inject dependencies, DB, Dao, etc.
-     * @return void
      */
     protected function initDependencies(): void
     {
@@ -226,7 +220,6 @@ abstract class JaguaController implements IController
 
     /**
      * Override this method to register validators.
-     * @return void
      */
     protected function registerValidators(): void
     {
@@ -244,9 +237,6 @@ abstract class JaguaController implements IController
     {
     }
 
-    /**
-     * @return bool
-     */
     protected function isJsonRequest(): bool
     {
         return str_starts_with($this->request->headers()->get('Content-Type'), 'application/json');

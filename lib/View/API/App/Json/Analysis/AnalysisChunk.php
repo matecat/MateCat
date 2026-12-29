@@ -105,25 +105,16 @@ class AnalysisChunk implements JsonSerializable
         ];
     }
 
-    /**
-     * @return JobStruct
-     */
     public function getChunkStruct(): JobStruct
     {
         return $this->chunkStruct;
     }
 
-    /**
-     * @return string|null
-     */
     public function getPassword(): ?string
     {
         return $this->chunkStruct->password;
     }
 
-    /**
-     * @return bool
-     */
     public function hasFile(int|string $id): bool
     {
         return array_key_exists($id, $this->files);
@@ -184,33 +175,21 @@ class AnalysisChunk implements JsonSerializable
         return $tmKeys;
     }
 
-    /**
-     * @return AnalysisJobSummary
-     */
     public function getSummary(): AnalysisJobSummary
     {
         return $this->summary;
     }
 
-    /**
-     * @return void
-     */
     public function incrementRaw(int $raw): void
     {
         $this->total_raw += $raw;
     }
 
-    /**
-     * @return void
-     */
     public function incrementEquivalent(float $equivalent): void
     {
         $this->total_equivalent += $equivalent;
     }
 
-    /**
-     * @return void
-     */
     public function incrementIndustry(float $industry): void
     {
         $this->total_industry += $industry;

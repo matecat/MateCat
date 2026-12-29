@@ -17,7 +17,6 @@ use Model\FeaturesBase\Hook\Event\Filter\IsAnInternalUserEvent;
 class InternalUserValidator extends LoginValidator
 {
     /**
-     * @return void
      * @throws AuthorizationError
      * @throws AuthenticationError
      * @throws Exception

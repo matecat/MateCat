@@ -30,9 +30,6 @@ class TeamProjectValidator extends Base
         }
     }
 
-    /**
-     * @return TeamProjectValidator
-     */
     public function setProject(ProjectStruct $project): TeamProjectValidator
     {
         $this->project = $project;

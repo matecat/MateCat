@@ -155,7 +155,6 @@ class ConvertFileController extends JaguaController
     }
 
     /**
-     * @return string
      * @throws InvalidLanguageException
      */
     private function validateSourceLang(string $source_lang): string
@@ -166,7 +165,6 @@ class ConvertFileController extends JaguaController
     }
 
     /**
-     * @return string
      * @throws InvalidLanguageException
      */
     private function validateTargetLangs(string $target_lang): string
@@ -177,7 +175,6 @@ class ConvertFileController extends JaguaController
     }
 
     /**
-     * @return FiltersConfigTemplateStruct|null
      * @throws JSONValidatorException
      * @throws JsonValidatorGenericException
      * @throws ReflectionException

@@ -72,7 +72,6 @@ class RateLimiterService
     }
 
     /**
-     * @return Client
      * @throws Exception
      */
     private function getRedis(): Client

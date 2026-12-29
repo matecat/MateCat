@@ -318,7 +318,6 @@ class QualityReportControllerAPI extends JaguaController
     }
 
     /**
-     * @return float|int
      * @throws DivisionByZeroError
      */
     private function getSecsPerWord(QualityReportSegmentStruct $segment): float|int

@@ -30,7 +30,6 @@ class UserController extends AbstractStatefulJaguaController
     use PasswordRules;
 
     /**
-     * @return void
      * @throws LockedResponseException
      * @throws ResponseAlreadySentException
      * @throws EnvironmentIsBrokenException
@@ -115,7 +114,6 @@ class UserController extends AbstractStatefulJaguaController
      *
      * The HTTP response code is set to 200 upon successful password change.
      *
-     * @return void
      * @throws ValidationError
      * @throws ReflectionException
      * @throws ConnectionException
@@ -151,7 +149,6 @@ class UserController extends AbstractStatefulJaguaController
     }
 
     /**
-     * @return void
      * @throws LockedResponseException
      */
     public function redeemProject(): void

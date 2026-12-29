@@ -199,9 +199,6 @@ class UserKeysController extends JaguaController
         ];
     }
 
-    /**
-     * @return MemoryKeyDao
-     */
     private function getMkDao(): MemoryKeyDao
     {
         return new MemoryKeyDao($this->getDatabase());
@@ -211,7 +208,6 @@ class UserKeysController extends JaguaController
      * Testability seam: overridable so tests can inject a stub TMSService
      * and avoid firing a live MyMemory API call from checkCorrectKey().
      *
-     * @return TMSService
      * @throws Exception
      */
     protected function getTmService(): TMSService
@@ -220,7 +216,6 @@ class UserKeysController extends JaguaController
     }
 
     /**
-     * @return MemoryKeyStruct
      * @throws Exception
      * @throws TypeError
      */

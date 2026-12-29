@@ -24,7 +24,6 @@ class StatsController extends JaguaController
     protected ?JobStruct $chunk = null;
 
     /**
-     * @return void
      * @throws Exception
      * @throws TypeError
      * @throws DivisionByZeroError

@@ -60,7 +60,6 @@ class LaraAuthController extends AbstractStatefulJaguaController
      * Exposed as a protected seam so the wiring can be unit-tested without
      * invoking the heavy parent constructor (session, validators, DB).
      *
-     * @return void
      * @throws Exception
      * @throws TypeError
      */
@@ -88,7 +87,6 @@ class LaraAuthController extends AbstractStatefulJaguaController
      *
      * Exposed as a protected seam for unit testing the post-validation callback.
      *
-     * @return void
      * @throws RuntimeException
      */
     protected function onChunkValidated(ChunkPasswordValidator $chunkValidator): void
@@ -102,7 +100,6 @@ class LaraAuthController extends AbstractStatefulJaguaController
      *
      * Exposed as a protected seam for unit testing the post-validation callback.
      *
-     * @return void
      * @throws Exception
      */
     protected function enforceReasoningOwner(ChunkPasswordValidator $chunkValidator): void
@@ -118,8 +115,6 @@ class LaraAuthController extends AbstractStatefulJaguaController
      *
      * Exposed as a protected seam so tests can substitute the validator without
      * touching the DB-backed dependencies pulled in by IsOwnerInternalUserValidator.
-     *
-     * @return IsOwnerInternalUserValidator
      */
     protected function buildOwnerValidator(JobStruct $chunk): IsOwnerInternalUserValidator
     {
@@ -130,7 +125,6 @@ class LaraAuthController extends AbstractStatefulJaguaController
      * Handles authentication by validating rate limits, interacting with the Lara engine,
      * and generating an authentication token for the client.
      *
-     * @return void
      * @throws LaraException
      * @throws Exception
      */

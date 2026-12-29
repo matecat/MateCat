@@ -31,9 +31,6 @@ class ConnectedServicesController extends AbstractStatefulJaguaController
      */
     protected ?ConnectedServiceStruct $connectedServiceStruct = null;
 
-    /**
-     * @return void
-     */
     protected function registerValidators(): void
     {
         $this->appendValidator(new LoginValidator($this));

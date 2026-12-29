@@ -46,7 +46,6 @@ class GetVolumeAnalysisController extends JaguaController
     }
 
     /**
-     * @return void
      * @throws InvalidArgumentException
      */
     private function validateTheRequest(): void

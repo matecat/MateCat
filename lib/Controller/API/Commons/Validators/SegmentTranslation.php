@@ -18,7 +18,6 @@ class SegmentTranslation extends Base
     public ?SegmentTranslationStruct $translation = null;
 
     /**
-     * @return void
      * @throws Exception
      * @throws NotFoundException
      * @throws PDOException

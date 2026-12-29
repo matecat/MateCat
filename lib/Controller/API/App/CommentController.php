@@ -56,7 +56,6 @@ class CommentController extends JaguaController
     }
 
     /**
-     * @return void
      * @throws ReflectionException
      * @throws TypeError
      * @throws PDOException
@@ -88,7 +87,6 @@ class CommentController extends JaguaController
     }
 
     /**
-     * @return void
      * @throws ReflectionException
      * @throws TypeError
      * @throws Exception
@@ -122,7 +120,6 @@ class CommentController extends JaguaController
     }
 
     /**
-     * @return void
      * @throws ReflectionException
      * @throws Exception
      * @throws TypeError
@@ -160,7 +157,6 @@ class CommentController extends JaguaController
     }
 
     /**
-     * @return void
      * @throws ReflectionException
      * @throws InvalidArgumentException
      * @throws Exception
@@ -339,7 +335,6 @@ class CommentController extends JaguaController
     /**
      * @param array<string, mixed> $request
      *
-     * @return CommentStruct
      * @throws TypeError
      */
     private function prepareMentionCommentData(array $request, UserStruct $user): CommentStruct
@@ -456,7 +451,6 @@ class CommentController extends JaguaController
     }
 
     /**
-     * @return void
      * @throws ReflectionException
      * @throws DomainException
      * @throws Exception
@@ -546,7 +540,6 @@ class CommentController extends JaguaController
      * Test seam: allows a Testable subclass to inject a queue handler backed by a
      * stubbed transport, avoiding a real broker connection in unit tests.
      *
-     * @return AMQHandler
      * @throws ConnectionException
      */
     protected function getQueueHandler(): AMQHandler
@@ -563,7 +556,6 @@ class CommentController extends JaguaController
      * @param UserStruct[] $users
      * @param UserStruct[] $users_mentioned
      *
-     * @return void
      * @throws ReflectionException
      * @throws Exception
      */

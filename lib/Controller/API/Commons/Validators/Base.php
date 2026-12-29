@@ -41,7 +41,6 @@ abstract class Base
     }
 
     /**
-     * @return void
      * @throws Exception
      */
     protected abstract function _validate(): void;
@@ -99,9 +98,6 @@ abstract class Base
         }
     }
 
-    /**
-     * @return Request
-     */
     public
     function getRequest(): Request
     {

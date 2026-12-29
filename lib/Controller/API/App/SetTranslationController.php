@@ -368,7 +368,6 @@ class SetTranslationController extends AbstractStatefulJaguaController
      * @param string $errJson Serialized QA warnings (or empty string)
      * @param QA $check The QA checker instance
      *
-     * @return PropagationResult
      * @throws Exception
      * @throws TypeError
      * @throws DivisionByZeroError
@@ -561,7 +560,6 @@ class SetTranslationController extends AbstractStatefulJaguaController
      *
      * @param array<string, mixed> $result Passed by reference — adds 'propagation' key
      *
-     * @return void
      * @throws AuthenticationError
      * @throws EndQueueException
      * @throws NotFoundException
@@ -768,7 +766,6 @@ class SetTranslationController extends AbstractStatefulJaguaController
     /**
      * Throws if the segment is disabled for translation.
      *
-     * @return void
      * @throws RuntimeException If the segment is disabled.
      * @throws ReflectionException
      * @throws Exception
@@ -782,9 +779,6 @@ class SetTranslationController extends AbstractStatefulJaguaController
         }
     }
 
-    /**
-     * @return bool
-     */
     private function isSplittedSegment(): bool
     {
         return !empty($this->data['split_statuses'][0]) && !empty($this->data['split_num']);
@@ -863,7 +857,6 @@ class SetTranslationController extends AbstractStatefulJaguaController
     }
 
     /**
-     * @return QA
      * @throws Exception
      */
     protected function setQaChecks(string $segment, string $translation): QA
@@ -960,7 +953,6 @@ class SetTranslationController extends AbstractStatefulJaguaController
     }
 
     /**
-     * @return SegmentTranslationStruct
      * @throws ReflectionException
      * @throws Exception
      */
@@ -1013,8 +1005,6 @@ class SetTranslationController extends AbstractStatefulJaguaController
      *      - NEW
      *      - DRAFT
      *      - TRANSLATED
-     *
-     * @return bool
      */
     private function canUpdateSuggestion(SegmentTranslationStruct $new_translation, ShapelessConcreteStruct $old_suggestion): bool
     {

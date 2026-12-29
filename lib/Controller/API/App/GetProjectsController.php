@@ -159,7 +159,6 @@ class GetProjectsController extends JaguaController
     }
 
     /**
-     * @return UserStruct|null
      * @throws NotFoundException
      * @throws ReflectionException
      * @throws RuntimeException
@@ -191,7 +190,6 @@ class GetProjectsController extends JaguaController
     }
 
     /**
-     * @return TeamStruct
      * @throws Exception
      */
     private function filterTeam(int|string $id_team): TeamStruct

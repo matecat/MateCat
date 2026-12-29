@@ -435,7 +435,6 @@ class UploadHandler
      *
      * Returns false in case of failure
      *
-     * @return string|false
      * @throws LogicException
      */
     private function getMimeContentType(string $filename): string|false

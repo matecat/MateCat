@@ -82,7 +82,6 @@ class MyMemoryController extends JaguaController
     }
 
     /**
-     * @return mixed
      * @throws Exception
      * @throws TypeError
      */
@@ -97,7 +96,6 @@ class MyMemoryController extends JaguaController
     }
 
     /**
-     * @return string
      * @throws Exception
      * @throws TypeError
      */

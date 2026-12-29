@@ -120,7 +120,6 @@ class ProjectValidator extends Base
     }
 
     /**
-     * @return bool
      * @throws AuthenticationError
      * @throws RuntimeException
      */

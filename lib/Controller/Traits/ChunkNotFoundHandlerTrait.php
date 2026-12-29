@@ -18,7 +18,6 @@ trait ChunkNotFoundHandlerTrait
     protected JobStruct $chunk;
 
     /**
-     * @return ?JobStruct
      * @throws ReflectionException
      * @throws Exception
      */

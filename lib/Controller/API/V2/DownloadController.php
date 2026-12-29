@@ -188,7 +188,6 @@ class DownloadController extends AbstractDownloadController
     /**
      * Process the download of the file
      *
-     * @return void
      * @throws AuthenticationError
      * @throws NotFoundException
      * @throws NotSupportedVersionException
@@ -510,7 +509,6 @@ class DownloadController extends AbstractDownloadController
      *
      * Also, check for encoding and transform utf16 to utf8 and back
      *
-     * @return string
      * @throws Exception
      * @throws NotSupportedVersionException
      * @throws NotValidFileException
@@ -603,7 +601,6 @@ class DownloadController extends AbstractDownloadController
      *
      * Cached result to avoid the query executed more than once
      *
-     * @return bool
      * @throws PDOException
      */
     private function anyRemoteFile(): bool
@@ -621,8 +618,6 @@ class DownloadController extends AbstractDownloadController
      *
      * @param string $filename the file name as uploaded
      * @param string|null $proprietaryShortName from XliffProprietaryDetect::getInfo()
-     *
-     * @return string
      */
     private function outputFilename(string $filename, ?string $proprietaryShortName): string
     {
@@ -654,7 +649,6 @@ class DownloadController extends AbstractDownloadController
      * Download name of a job with a single output file.
      * The .xlf extension of a forced XLIFF is already part of $outputFilename (see outputFilename()).
      *
-     * @return string
      * @throws Exception
      */
     private function singleFileDownloadName(string $outputFilename): string
@@ -671,7 +665,6 @@ class DownloadController extends AbstractDownloadController
     /**
      * @param string|null $target
      *
-     * @return string
      * @throws Exception
      */
     private function generateFilename(string $originalFilename, string $target = null): string
@@ -697,9 +690,6 @@ class DownloadController extends AbstractDownloadController
         return $filename;
     }
 
-    /**
-     * @return bool
-     */
     private function isAnIWorkFile(string $extension): bool
     {
         return in_array($extension, ['pages', 'numbers', 'key']);
@@ -709,8 +699,6 @@ class DownloadController extends AbstractDownloadController
      * We need to convert iWorks file extensions
      * because Matecat filters converts them
      * to the corresponding MS Office format
-     *
-     * @return string
      */
     private function overrideExtensionForIWorkFiles(string $extension): string
     {
@@ -953,7 +941,6 @@ class DownloadController extends AbstractDownloadController
     /**
      * @param ZipContentObject[] $newInternalZipFiles
      *
-     * @return string
      * @throws ReflectionException
      * @throws Exception
      * @throws TypeError

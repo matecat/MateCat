@@ -28,9 +28,6 @@ class ProjectExistsInTeamValidator extends Base
         }
     }
 
-    /**
-     * @return ProjectExistsInTeamValidator
-     */
     public function setProject(ProjectStruct $project): ProjectExistsInTeamValidator
     {
         $this->project = $project;

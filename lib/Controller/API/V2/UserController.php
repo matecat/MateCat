@@ -93,7 +93,6 @@ class UserController extends AbstractStatefulJaguaController
     }
 
     /**
-     * @return void
      * @throws InvalidArgumentException
      * @throws LockedResponseException
      * @throws ResponseAlreadySentException

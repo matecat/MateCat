@@ -60,25 +60,16 @@ class AnalysisProject implements JsonSerializable
         $this->workflow_type = $matchConstantsClass::getWorkflowType();
     }
 
-    /**
-     * @return string
-     */
     public function getStatus(): string
     {
         return $this->status;
     }
 
-    /**
-     * @return void
-     */
     public function setStatus(string $status): void
     {
         $this->status = $status;
     }
 
-    /**
-     * @return string
-     */
     public function getAnalyzeLink(): string
     {
         return $this->analyzeLink;
@@ -99,17 +90,11 @@ class AnalysisProject implements JsonSerializable
         return $this;
     }
 
-    /**
-     * @return bool
-     */
     public function hasJob(int $id): bool
     {
         return array_key_exists($id, $this->jobs);
     }
 
-    /**
-     * @return AnalysisJob
-     */
     public function getJob(int $id): AnalysisJob
     {
         return $this->jobs[$id];
@@ -123,25 +108,16 @@ class AnalysisProject implements JsonSerializable
         return $this->jobs;
     }
 
-    /**
-     * @return AnalysisProjectSummary
-     */
     public function getSummary(): AnalysisProjectSummary
     {
         return $this->summary;
     }
 
-    /**
-     * @return string
-     */
     public function getName(): string
     {
         return $this->name;
     }
 
-    /**
-     * @return string
-     */
     public function getCreateDate(): string
     {
         return $this->createDate;

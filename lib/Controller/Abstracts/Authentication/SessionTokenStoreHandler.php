@@ -86,7 +86,6 @@ class SessionTokenStoreHandler
      * @param mixed $value Unused.
      * @param string $sqlQuery The login cookie value. Never logged.
      *
-     * @return void
      * @throws Exception
      */
     protected function _logCache(string $type, string $key, mixed $value, string $sqlQuery): void
@@ -115,7 +114,6 @@ class SessionTokenStoreHandler
      * @param int $userId The unique identifier of the user.
      * @param string $loginCookieValue The value of the login cookie to activate.
      *
-     * @return void
      * @throws ReflectionException If there is an issue with the cache operation.
      * @throws Exception
      */
@@ -157,7 +155,6 @@ class SessionTokenStoreHandler
      * @param int $userId The unique identifier of the user.
      * @param string $loginCookieValue The value of the login cookie to remove.
      *
-     * @return void
      * @throws ReflectionException If there is an issue with the cache operation.
      * @throws Exception
      */
@@ -186,7 +183,6 @@ class SessionTokenStoreHandler
      *
      * @param int $userId The unique identifier of the user.
      *
-     * @return void
      * @throws ReflectionException If there is an issue with the cache operation.
      * @throws Exception
      */
@@ -240,7 +236,6 @@ class SessionTokenStoreHandler
      * @param int $userId The unique identifier of the user.
      * @param string $fieldName The ring field name (an md5 of the superseded cookie value).
      *
-     * @return void
      * @throws ReflectionException If there is an issue with the cache operation.
      * @throws Exception
      */
@@ -286,7 +281,6 @@ class SessionTokenStoreHandler
      * @param int $userId The unique identifier of the user.
      * @param callable(string): bool $isLegacyCookieExpired Receives a stored cookie value, returns true to drop it.
      *
-     * @return void
      * @throws ReflectionException If there is an issue with the cache operation.
      * @throws Exception
      */

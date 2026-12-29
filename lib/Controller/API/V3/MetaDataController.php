@@ -147,7 +147,6 @@ class MetaDataController extends JaguaController
     }
 
     /**
-     * @return stdClass
      * @throws DomainException
      * @throws Exception
      */

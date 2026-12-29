@@ -12,9 +12,6 @@ namespace View\API\App\Json\Analysis;
 interface MatchContainerInterface
 {
 
-    /**
-     * @return AnalysisMatch
-     */
     public function getMatch(string $matchName): AnalysisMatch;
 
 }

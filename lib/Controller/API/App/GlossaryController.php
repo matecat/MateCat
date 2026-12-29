@@ -427,7 +427,6 @@ class GlossaryController extends JaguaController
     }
 
     /**
-     * @return JSONValidatorObject
      * @throws InvalidValue
      * @throws JSONValidatorException
      * @throws JsonSchemaException

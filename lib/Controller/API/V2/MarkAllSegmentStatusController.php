@@ -48,7 +48,6 @@ class MarkAllSegmentStatusController extends JaguaController
 
     /**
      * Change the status of segments based on the provided parameters.
-     * @return void
      * @throws Exception
      * @see api_v2_routes.php
      */
