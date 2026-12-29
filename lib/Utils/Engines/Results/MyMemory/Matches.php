@@ -41,9 +41,6 @@ class Matches
     public ?array $tm_properties = [];
     public ?string $source_note = null;
 
-    /**
-     * @var FeatureSet|null
-     */
     protected ?FeatureSet $featureSet = null;
 
     public ?string $source = null;

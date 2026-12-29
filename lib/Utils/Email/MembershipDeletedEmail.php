@@ -18,18 +18,9 @@ class MembershipDeletedEmail extends AbstractEmail
 
     protected ?string $title;
 
-    /**
-     * @var UserStruct
-     */
     protected UserStruct $user;
-    /**
-     * @var UserStruct
-     */
     protected UserStruct $sender;
 
-    /**
-     * @var TeamStruct
-     */
     protected TeamStruct $team;
 
     /**

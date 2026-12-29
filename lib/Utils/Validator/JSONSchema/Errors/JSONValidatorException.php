@@ -8,9 +8,6 @@ use Swaggest\JsonSchema\Exception\Error;
 
 class JSONValidatorException extends Exception implements JsonSerializable
 {
-    /**
-     * @var Error
-     */
     private Error $error;
 
     /**

@@ -22,19 +22,10 @@ use Throwable;
 class BaseCommentEmail extends AbstractEmail
 {
 
-    /**
-     * @var UserStruct
-     */
     protected UserStruct $user;
 
-    /**
-     * @var CommentStruct
-     */
     protected CommentStruct $comment;
 
-    /**
-     * @var string
-     */
     protected string $url;
 
     protected ShapelessConcreteStruct $project;

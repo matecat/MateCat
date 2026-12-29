@@ -9,9 +9,6 @@ class ErrorResponse
 
     public int $code = 0;
     public ?string $message = "";
-    /**
-     * @var string|null
-     */
     public ?string $http_code = null;
 
     /**

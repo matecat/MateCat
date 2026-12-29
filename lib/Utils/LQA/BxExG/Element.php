@@ -5,9 +5,6 @@ namespace Utils\LQA\BxExG;
 class Element
 {
 
-    /**
-     * @var ?string
-     */
     public ?string $name = null;
 
     /**

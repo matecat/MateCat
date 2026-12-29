@@ -14,9 +14,6 @@ class ServerCheck
 
     protected static ?ServerCheck $_INSTANCE = null;
 
-    /**
-     * @var UploadParams
-     */
     protected static UploadParams $uploadParams;
 
     protected function __construct()

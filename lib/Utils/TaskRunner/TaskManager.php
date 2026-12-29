@@ -39,8 +39,6 @@ class TaskManager extends AbstractDaemon
 
     /**
      * Number of running processes
-     *
-     * @var int
      */
     protected int $_runningPids = 0;
 

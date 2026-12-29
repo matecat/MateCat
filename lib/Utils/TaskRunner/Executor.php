@@ -57,8 +57,6 @@ class Executor
 
     /**
      * Handler of AMQ connector
-     *
-     * @var AMQHandler
      */
     protected AMQHandler $_queueHandler;
 
@@ -67,55 +65,38 @@ class Executor
      * (executor_worker.php) via {@see self::setDatabase()} and then passed to
      * every worker this Executor spawns. This class never resolves the connection
      * itself — neither Database::obtain() nor Bootstrap::getDatabase().
-     *
-     * @var IDatabase
      */
     protected IDatabase $database;
 
     /**
      * Context of execution
-     *
-     * @var Context
      */
     protected Context $_executionContext;
 
     /**
      * AMQ frames read
-     *
-     * @var int
      */
     protected int $_frameID = 0;
 
     /**
      * Flag for control the instance running status. Setting to false causes the Executor process to stop.
-     *
-     * @var bool
      */
     public bool $RUNNING = true;
 
     /**
      * The process id of the Executor
-     *
-     * @var int
      */
     public int $_executorPID;
 
-    /**
-     * @var string
-     */
     public string $_executor_instance_id;
 
     /**
      * Logger instance
-     *
-     * @var MatecatLogger
      */
     protected MatecatLogger $logger;
 
     /**
      * Concrete worker
-     *
-     * @var ?AbstractWorker
      */
     protected ?AbstractWorker $_worker = null;
 

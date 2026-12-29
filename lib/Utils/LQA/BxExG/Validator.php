@@ -9,8 +9,6 @@ class Validator
 
     /**
      * To get array map of QA
-     *
-     * @var QA
      */
     private QA $qa;
 

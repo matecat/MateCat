@@ -33,8 +33,6 @@ class ContentPreprocessor
      * Only the tag names actually used by MateCat at Layer 1 are recognized
      * (the same set protected by the subfiltering {@see \Matecat\SubFiltering\Filters\PlaceHoldXliffTags}).
      * Any other angle-bracketed sequence is treated as literal text.
-     *
-     * @var string
      */
     private const string XLIFF_TAG_REGEX = '#</?(?:g|bx|ex|x|bpt|ept|sub|it|mrk|sc|ec|pc|ph)(?:\s[^>]*?)?/?>#si';
 

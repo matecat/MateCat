@@ -28,32 +28,24 @@ class Headers implements Iterator
     /**
      * Header name for the LARA pre-shared key.
      * This constant is used to identify the HTTP header for the pre-shared key.
-     *
-     * @var string
      */
     const string LARA_PRE_SHARED_KEY_HEADER = 'X-Lara-Engine-Pre-Shared-Key'; //TODO: to be removed when Lara will read directly from the internal queue
 
     /**
      * Header name for the LARA TUID.
      * This constant is used to identify the HTTP header for the TUID (Translation Unique Identifier).
-     *
-     * @var string
      */
     const string LARA_TUID_HEADER = 'X-Lara-Engine-Tuid';
 
     /**
      * Header name for the LARA translation origin.
      * This constant is used to identify the HTTP header for the translation origin.
-     *
-     * @var string
      */
     const string LARA_TRANSLATION_ORIGIN_HEADER = 'X-Lara-Engine-Translation-Origin';
 
     /**
      * Header name for the LARA draft translation.
      * This constant is used to identify the HTTP header for the draft translation.
-     *
-     * @var string
      *
      */
     const string LARA_DRAFT_TRANSLATION_HEADER = "X-Lara-Engine-Draft-Translation";
@@ -79,8 +71,6 @@ class Headers implements Iterator
 
     /**
      * Tracks the current position for iteration.
-     *
-     * @var int
      */
     private int $position;
 

@@ -31,18 +31,9 @@ use Utils\TaskRunner\Commons\QueueElement;
 class AMQHandler
 {
 
-    /**
-     * @var RedisHandler
-     */
     protected RedisHandler $redisHandler;
 
-    /**
-     * @var StatefulStomp
-     */
     protected StatefulStomp $statefulStomp;
-    /**
-     * @var Connection
-     */
     protected static Connection $staticStompConnection;
     protected ?string $clientType = null;
 
@@ -96,7 +87,6 @@ class AMQHandler
 
     /**
      * Handle a string for the queue name
-     * @var string|null
      *
      */
     protected ?string $queueName = null;

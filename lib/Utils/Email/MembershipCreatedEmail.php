@@ -21,21 +21,12 @@ use Utils\Url\CanonicalRoutes;
 class MembershipCreatedEmail extends AbstractEmail
 {
 
-    /**
-     * @var UserStruct
-     */
     protected UserStruct $user;
 
-    /**
-     * @var MembershipStruct
-     */
     protected MembershipStruct $membership;
 
     protected ?string $title;
 
-    /**
-     * @var  UserStruct
-     */
     protected UserStruct $sender;
 
     protected TeamDao $teamDao;

@@ -14,29 +14,14 @@ class JobUrls
     const string LABEL_R1 = 'r1';
     const string LABEL_R2 = 'r2';
 
-    /**
-     * @var int
-     */
     private int $jid;
 
-    /**
-     * @var string
-     */
     private string $projectName;
 
-    /**
-     * @var string
-     */
     private string $source;
 
-    /**
-     * @var string
-     */
     private string $target;
 
-    /**
-     * @var ?string
-     */
     private ?string $segmentId;
 
     /**

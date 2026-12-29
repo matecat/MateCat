@@ -9,14 +9,8 @@ use Model\FeaturesBase\Hook\Event\Filter\CharacterLengthCountEvent;
 class SizeRestriction
 {
 
-    /**
-     * @var string
-     */
     private string $cleanedString;
 
-    /**
-     * @var FeatureSet
-     */
     private FeatureSet $featureSet;
 
     /**

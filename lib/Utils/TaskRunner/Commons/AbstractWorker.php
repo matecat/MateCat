@@ -40,36 +40,25 @@ abstract class AbstractWorker
 
     /**
      * This process ID
-     *
-     * @var string
      */
     protected string $_workerPid = '0';
 
     /**
      * The context object.
      * It stores the configuration for the worker
-     *
-     * @var Context
      */
     protected Context $_myContext;
 
-    /**
-     * @var AMQHandler
-     */
     protected AMQHandler $_queueHandler;
 
     /**
      * The per-process database handle. One instance per worker process.
      * Defaults to the process-local Database singleton; injectable for tests.
-     *
-     * @var IDatabase
      */
     protected IDatabase $database;
 
     /**
      * Number of times the worker must be retried in case of error
-     *
-     * @var int
      */
     protected int $maxRequeueNum = 100;
 

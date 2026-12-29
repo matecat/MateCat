@@ -30,8 +30,6 @@ class Cart
 
     /**
      * Unique identifier for the cart
-     *
-     * @var string
      */
     protected string $cartName;
 

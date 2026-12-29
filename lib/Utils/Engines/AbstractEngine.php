@@ -34,9 +34,6 @@ use Utils\Registry\AppConfig;
 abstract class AbstractEngine implements EngineInterface
 {
 
-    /**
-     * @var EngineStruct
-     */
     protected EngineStruct $engineRecord;
 
     protected string $className;
@@ -60,9 +57,6 @@ abstract class AbstractEngine implements EngineInterface
      */
     protected bool $_isAdaptiveMT = false;
 
-    /**
-     * @var bool
-     */
     protected bool $logging = true;
     protected string $content_type = 'xml';
 

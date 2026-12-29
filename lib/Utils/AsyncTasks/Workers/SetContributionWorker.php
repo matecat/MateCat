@@ -33,9 +33,6 @@ class SetContributionWorker extends AbstractWorker
     const int ERR_UPDATE_FAILED = 6;
     const int ERR_NO_TM_ENGINE = 5;
 
-    /**
-     * @var ?EngineInterface
-     */
     protected ?EngineInterface $_engine = null;
 
     /**

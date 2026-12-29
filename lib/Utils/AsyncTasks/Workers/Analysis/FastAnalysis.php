@@ -219,9 +219,6 @@ class FastAnalysis extends AbstractDaemon
      */
     private array $processingLockTokens = [];
 
-    /**
-     * @var AbstractFilesStorage
-     */
     protected AbstractFilesStorage $files_storage;
 
     private IDatabase $db;

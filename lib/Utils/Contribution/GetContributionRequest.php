@@ -54,9 +54,6 @@ class GetContributionRequest extends AbstractDaoObjectStruct implements IDaoStru
     /** @var ?list<string> */
     public ?array $context_list_after = null;
 
-    /**
-     * @var string
-     */
     public string $id_client;
 
     /**
@@ -64,29 +61,14 @@ class GetContributionRequest extends AbstractDaoObjectStruct implements IDaoStru
      */
     public ?array $user = [];
 
-    /**
-     * @var string
-     */
     public string $userRole;
 
-    /**
-     * @var int|null
-     */
     public ?int $segmentId = null;
 
-    /**
-     * @var int
-     */
     public int $resultNum = 3;
 
-    /**
-     * @var bool
-     */
     public bool $concordanceSearch = false;
 
-    /**
-     * @var bool
-     */
     public bool $fromTarget = false;
 
     /** @var list<string> */
@@ -114,14 +96,8 @@ class GetContributionRequest extends AbstractDaoObjectStruct implements IDaoStru
 
     ### NOT SERIALIZABLE Private members ###
 
-    /**
-     * @var ?AbstractEngine
-     */
     private ?AbstractEngine $tmEngine = null;
 
-    /**
-     * @var ?AbstractEngine
-     */
     private ?AbstractEngine $mt_engine = null;
 
     /**

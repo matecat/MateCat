@@ -49,9 +49,6 @@ class TmKeyStruct extends stdClass implements JsonSerializable
      */
     public ?string $name = null;
 
-    /**
-     * @var ?string
-     */
     public ?string $key = null;
 
     /**
@@ -107,7 +104,6 @@ class TmKeyStruct extends stdClass implements JsonSerializable
      * Coupled with $in_users
      *  if the key is shared:
      *      $in_users > 1 and $is_shared == true
-     * @var bool
      */
     public bool $is_shared = false;
 
@@ -138,14 +134,9 @@ class TmKeyStruct extends stdClass implements JsonSerializable
 
     /**
      * Used exclusively for JSON rendering
-     *
-     * @var bool
      */
     public bool $complete_format = false;
 
-    /**
-     * @var int
-     */
     public int $penalty = 0;
 
     /**

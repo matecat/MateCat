@@ -8,9 +8,6 @@ use Utils\Registry\AppConfig;
 
 class OpenAIClient implements TranslationEvaluatorClientInterface, ContextExplainerClientInterface
 {
-    /**
-     * @var OpenAi
-     */
     private OpenAi $openAi;
 
     /**

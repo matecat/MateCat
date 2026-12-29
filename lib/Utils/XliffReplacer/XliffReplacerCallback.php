@@ -26,14 +26,8 @@ class XliffReplacerCallback implements XliffReplacerCallbackInterface
     private ?array $subfilteringCustomHandlers;
 
 
-    /**
-     * @var string
-     */
     private string $sourceLang;
 
-    /**
-     * @var string
-     */
     private string $targetLang;
 
     private FeatureSet $featureSet;

@@ -20,8 +20,6 @@ class JSONValidator extends AbstractValidator
 
     /**
      * The JSON schema
-     *
-     * @var SchemaContract
      */
     private SchemaContract $schemaContract;
     private bool $throwExceptions;

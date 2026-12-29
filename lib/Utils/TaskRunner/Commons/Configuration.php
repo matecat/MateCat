@@ -14,9 +14,6 @@ use Exception;
 class Configuration
 {
 
-    /**
-     * @var ContextList
-     */
     protected ContextList $_contextList;
 
     protected string $_loggerName;

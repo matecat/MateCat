@@ -34,9 +34,6 @@ class WorkerClient
 
     /** @var array<string, Context> */
     public static array $_QUEUES = [];
-    /**
-     * @var AMQHandler
-     */
     public static AMQHandler $_HANDLER;
 
 

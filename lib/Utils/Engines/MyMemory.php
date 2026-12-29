@@ -64,7 +64,6 @@ class MyMemory extends AbstractEngine
     /**
      * @inheritdoc
      * @see AbstractEngine::$_isAdaptiveMT
-     * @var bool
      */
     protected bool $_isAdaptiveMT = false;
 
@@ -73,9 +72,6 @@ class MyMemory extends AbstractEngine
         return true;
     }
 
-    /**
-     * @var string
-     */
     protected string $content_type = 'json';
 
     /** @var array<string, mixed> */

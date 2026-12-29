@@ -28,8 +28,6 @@ abstract class AbstractProvider
      * Set them appropriately in the constructor.
      *
      * They can be null if an all-in-one login/review/confirm is implemented on the external provider system
-     *
-     * @var string
      */
     protected string $_outsource_login_url_ok = "";
 
@@ -40,8 +38,6 @@ abstract class AbstractProvider
      * Set them appropriately in the constructor.
      *
      * They can be null if an all-in-one login/review/confirm is implemented on the external provider system
-     *
-     * @var string
      */
     protected string $_outsource_login_url_ko = "";
 

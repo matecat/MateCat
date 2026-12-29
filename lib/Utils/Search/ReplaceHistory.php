@@ -10,19 +10,10 @@ use PDOException;
 class ReplaceHistory
 {
 
-    /**
-     * @var int
-     */
     private int $idJob;
 
-    /**
-     * @var ReplaceEventDAOInterface
-     */
     private ReplaceEventDAOInterface $replaceEventDAO;
 
-    /**
-     * @var ReplaceEventIndexDaoInterface
-     */
     private ReplaceEventIndexDaoInterface $replaceEventIndexDAO;
 
     /**

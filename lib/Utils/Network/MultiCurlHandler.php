@@ -23,8 +23,6 @@ class MultiCurlHandler
 
     /**
      * The multi curl resource
-     *
-     * @var ?CurlMultiHandle
      */
     protected ?CurlMultiHandle $multi_handler = null;
 

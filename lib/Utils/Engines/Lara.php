@@ -63,15 +63,11 @@ class Lara extends AbstractEngine
     /**
      * @inheritdoc
      * @see AbstractEngine::$_isAdaptiveMT
-     * @var bool
      */
     protected bool $_isAdaptiveMT = true;
 
     private ?LaraClient $clientLoaded = null;
 
-    /**
-     * @var bool
-     */
     protected bool $_skipAnalysis = false;
 
     /**

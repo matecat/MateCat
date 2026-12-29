@@ -22,22 +22,13 @@ abstract class TMSAbstractResponse
      */
     public string|array $responseDetails = "";
 
-    /**
-     * @var mixed
-     */
     public mixed $responseData = [];
     public bool $mtLangSupported = true;
 
-    /**
-     * @var ErrorResponse|null
-     */
     public ?ErrorResponse $error = null;
 
     protected string $_rawResponse = "";
 
-    /**
-     * @var ?FeatureSet
-     */
     protected ?FeatureSet $featureSet = null;
 
     /**
