@@ -1,5 +1,5 @@
 import PropTypes from 'prop-types'
-import React, {useCallback, useState} from 'react'
+import React, {useCallback, useRef, useState} from 'react'
 import {EMAIL_PATTERN} from '../../constants/Constants'
 import {shareTmKey} from '../../api/shareTmKey'
 import CatToolActions from '../../actions/CatToolActions'
@@ -23,7 +23,12 @@ const ShareTmModal = ({description, tmKey, user, users, callback, onClose}) => {
   const isShareDisabled =
     !emails.length || emails.some((email) => !EMAIL_PATTERN.test(email))
 
+  // One request at a time: Enter held on Share clicks it at every repeat
+  const sharingRef = useRef(false)
+
   const shareTmKeyByEmail = () => {
+    if (sharingRef.current) return
+    sharingRef.current = true
     shareTmKey({
       key: tmKey,
       description: description,
@@ -41,6 +46,7 @@ const ShareTmModal = ({description, tmKey, user, users, callback, onClose}) => {
         onClose()
       })
       .catch((errors) => {
+        sharingRef.current = false
         if (errors && errors.length > 0) {
           setErrorApiCallMessage(errors[0].message)
         }

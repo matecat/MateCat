@@ -3,6 +3,7 @@ import {render, screen, fireEvent, waitFor} from '@testing-library/react'
 import ShareTmModal from './ShareTmModal'
 import {shareTmKey} from '../../api/shareTmKey'
 import CatToolActions from '../../actions/CatToolActions'
+import userEvent from '@testing-library/user-event'
 
 jest.mock('../../api/shareTmKey')
 jest.mock('../../actions/CatToolActions')
@@ -169,4 +170,44 @@ test('Copy, Cancel and Share are reachable with Tab', () => {
   for (const name of [/copy/i, 'Cancel', 'Share']) {
     expect(screen.getByRole('button', {name})).toHaveAttribute('tabindex', '0')
   }
+})
+
+test('Share sends one request at a time, and again after a failure', async () => {
+  let rejectShare
+  shareTmKey.mockImplementation(
+    () => new Promise((resolve, reject) => (rejectShare = reject)),
+  )
+  renderModal()
+
+  typeEmails('valid@example.com,')
+  const share = screen.getByRole('button', {name: 'Share'})
+  fireEvent.click(share)
+  fireEvent.click(share)
+  expect(shareTmKey).toHaveBeenCalledTimes(1)
+
+  rejectShare([{message: 'Sharing failed'}])
+  expect(await screen.findByText('Sharing failed')).toBeInTheDocument()
+
+  fireEvent.click(share)
+  expect(shareTmKey).toHaveBeenCalledTimes(2)
+})
+
+test('an email typed and left with Tab is shared too', async () => {
+  shareTmKey.mockResolvedValue()
+  const user = userEvent.setup()
+  renderModal()
+
+  const input = screen.getByTestId('email-input')
+  await user.type(input, 'first@example.com,second@example.com')
+  // Keyboard only: a click outside the field would commit the email anyway
+  await user.tab()
+  await user.tab()
+  expect(screen.getByRole('button', {name: 'Share'})).toHaveFocus()
+  await user.keyboard('{Enter}')
+
+  expect(shareTmKey).toHaveBeenCalledWith(
+    expect.objectContaining({
+      emails: 'first@example.com,second@example.com',
+    }),
+  )
 })
