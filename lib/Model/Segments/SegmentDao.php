@@ -69,7 +69,6 @@ class SegmentDao extends AbstractDao
     /**
      * @param int $ttl (default 86400 = 24 hours)
      *
-     * @return SegmentStruct|null
      * @throws Exception
      * @throws PDOException
      * @throws ReflectionException
@@ -132,7 +131,6 @@ class SegmentDao extends AbstractDao
     /**
      * @param array{id_before: int, id_segment: int, id_after: int} $id_list
      *
-     * @return object
      * @throws Exception
      * @throws ReflectionException
      */
@@ -255,8 +253,6 @@ class SegmentDao extends AbstractDao
      *
      * @param list<string> $values
      * @param array<string, mixed> $bindings
-     *
-     * @return string
      */
     private static function bindList(string $prefix, array $values, array &$bindings): string
     {

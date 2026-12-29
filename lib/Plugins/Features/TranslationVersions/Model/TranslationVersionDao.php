@@ -105,7 +105,6 @@ class TranslationVersionDao extends AbstractDao
     }
 
     /**
-     * @return TranslationVersionStruct|false
      * @throws PDOException
      */
     public function getVersionNumberForTranslation(int $id_job, int $id_segment, int $version_number): TranslationVersionStruct|false

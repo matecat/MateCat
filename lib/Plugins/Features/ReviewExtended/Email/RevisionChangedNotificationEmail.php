@@ -78,8 +78,6 @@ class RevisionChangedNotificationEmail extends AbstractEmail
 
     /**
      * @param UserStruct|null $user
-     *
-     * @return bool
      */
     private function isRecipientTheChangeAuthor(string $email, UserStruct $user = null): bool
     {

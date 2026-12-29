@@ -131,8 +131,6 @@ class MemoryKeysControllerTest extends AbstractTest
 
     /**
      * Build a memory_keys query row as produced by MemoryKeyDao::read's SELECT.
-     *
-     * @return ShapelessConcreteStruct
      */
     private function makeKeyRow(string $keyValue, string $keyName, int $ownersTot): ShapelessConcreteStruct
     {

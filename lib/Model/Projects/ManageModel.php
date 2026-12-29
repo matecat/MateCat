@@ -189,8 +189,6 @@ class ManageModel
      *
      * @param int $cap the point at which counting stops; overridable so the boundary is testable
      *
-     * @return ProjectsCount
-     *
      * @throws PDOException
      */
     public static function getProjectsNumber(

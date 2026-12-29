@@ -101,7 +101,6 @@ class TranslationIssueModel
     /**
      * Inserts the struct in database and updates review result
      *
-     * @return EntryStruct
      * @throws ValidationError
      * @throws Exception
      * @throws TypeError

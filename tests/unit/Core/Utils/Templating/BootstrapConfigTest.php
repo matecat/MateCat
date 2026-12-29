@@ -25,9 +25,6 @@ class BootstrapConfigTest extends AbstractTest
         $this->view = new PHPTAL();
     }
 
-    /**
-     * @return BootstrapConfig
-     */
     private function config(): BootstrapConfig
     {
         return new BootstrapConfig($this->view);

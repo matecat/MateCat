@@ -905,7 +905,6 @@ class SplitJobMergeTest extends AbstractTest
     }
 
     /**
-     * @return void
      * @throws Exception
      */
     #[Test]
@@ -931,7 +930,6 @@ class SplitJobMergeTest extends AbstractTest
     }
 
     /**
-     * @return void
      * @throws Exception
      */
     #[Test]

@@ -29,9 +29,6 @@ class RedisReplaceEventIndexDao extends AbstractDao implements ReplaceEventIndex
         $this->redis = $redis ?? (new RedisHandler())->getConnection();
     }
 
-    /**
-     * @return int
-     */
     public function getActualIndex(int $idJob): int
     {
         $index = $this->redis->get($this->getRedisKey($idJob));
@@ -39,9 +36,6 @@ class RedisReplaceEventIndexDao extends AbstractDao implements ReplaceEventIndex
         return (null !== $index and $index > 0) ? (int)$index : 0;
     }
 
-    /**
-     * @return int
-     */
     public function save(int $id_job, int $version): int
     {
         $this->redis->set($this->getRedisKey($id_job), $version);
@@ -50,17 +44,11 @@ class RedisReplaceEventIndexDao extends AbstractDao implements ReplaceEventIndex
         return 1; // Redis doesn't return the number of affected rows, so we return 1 to indicate success
     }
 
-    /**
-     * @return string
-     */
     private function getRedisKey(int $idJob): string
     {
         return md5(self::TABLE . '::' . $idJob);
     }
 
-    /**
-     * @return void
-     */
     public function setTtl(int $ttl): void
     {
         $this->ttl = $ttl;

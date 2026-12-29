@@ -80,8 +80,6 @@ function setupSignalHandler()
  * </code>
  *
  * We have to manually instantiate a MockObject Generator
- *
- * @return void
  */
 function disableAmqWorkerClientHelper(): void
 {
@@ -118,8 +116,6 @@ function route(string $path, string $method, array $callback): void
  * </code>
  *
  * We have to manually instantiate a MockObject Generator
- *
- * @return MockObject
  */
 function mockJaguaFramework(): MockObject
 {

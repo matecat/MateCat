@@ -147,8 +147,6 @@ class SearchModel
 
     /**
      * @param array<int, array<int, int|string>> $matches
-     *
-     * @return bool
      */
     private function hasMatches(array $matches): bool
     {

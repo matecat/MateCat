@@ -24,7 +24,6 @@ class RevisionFactory
     protected FeatureSet $_featureSet;
 
     /**
-     * @return self
      * @throws Exception
      */
     public static function getInstance(?AbstractRevisionFeature $revisionFeature = null): self
@@ -44,9 +43,6 @@ class RevisionFactory
         $this->revision = $revisionFeature;
     }
 
-    /**
-     * @return ReviewExtended\IChunkReviewModel
-     */
     public function getChunkReviewModel(ChunkReviewStruct $chunkReviewStruct): ReviewExtended\IChunkReviewModel
     {
         return $this->revision->getChunkReviewModel($chunkReviewStruct);
@@ -71,7 +67,6 @@ class RevisionFactory
      *
      * This works because revision plugins are by default not forcedly injected on projects ($forceOnProject == false).
      *
-     * @return self
      * @throws Exception
      */
     public static function initFromProject(ProjectStruct $project, IDatabase $database): self
@@ -93,9 +88,6 @@ class RevisionFactory
         )->setFeatureSet($featureSet);
     }
 
-    /**
-     * @return AbstractRevisionFeature
-     */
     public function getRevisionFeature(): AbstractRevisionFeature
     {
         return $this->revision;

@@ -15,9 +15,6 @@ use Utils\Currency\TranslatedChangeRatesFetcher;
 class FetchChangeRatesControllerTest extends AbstractTest
 {
 
-    /**
-     * @return void
-     */
     private function setProp(object $object, string $name, mixed $value): void
     {
         $reflection = new ReflectionClass($object);
@@ -33,7 +30,6 @@ class FetchChangeRatesControllerTest extends AbstractTest
 
     /**
      * @param array<mixed> $args
-     * @return mixed
      * @throws ReflectionException
      */
     private function callMethod(object $object, string $method, array $args = []): mixed

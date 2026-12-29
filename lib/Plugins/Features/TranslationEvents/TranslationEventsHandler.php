@@ -87,9 +87,6 @@ class TranslationEventsHandler
         $this->_events[] = $eventModel;
     }
 
-    /**
-     * @return ProjectStruct
-     */
     public function getProject(): ProjectStruct
     {
         return $this->_project;
@@ -204,9 +201,6 @@ class TranslationEventsHandler
         });
     }
 
-    /**
-     * @return JobStruct
-     */
     public function getChunk(): JobStruct
     {
         return $this->_chunk;

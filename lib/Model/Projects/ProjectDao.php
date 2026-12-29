@@ -81,7 +81,6 @@ class ProjectDao extends AbstractDao
     protected static string $_sql_get_projects_for_team = "SELECT * FROM projects WHERE id_team = :id_team AND status_analysis NOT IN( :status1, :status2 ) ";
 
     /**
-     * @return ProjectStruct
      * @throws DomainException
      * @throws PDOException
      * @throws ReflectionException
@@ -103,7 +102,6 @@ class ProjectDao extends AbstractDao
     }
 
     /**
-     * @return ProjectStruct
      * @throws DomainException
      * @throws PDOException
      * @throws ReflectionException
@@ -126,7 +124,6 @@ class ProjectDao extends AbstractDao
     }
 
     /**
-     * @return ProjectStruct
      * @throws DomainException
      * @throws PDOException
      * @throws ReflectionException
@@ -142,7 +139,6 @@ class ProjectDao extends AbstractDao
      *
      * This update can easily become massive in case of long lived teams.
      *
-     * @return int
      * @throws PDOException
      * @throws ReflectionException
      */
@@ -163,7 +159,6 @@ class ProjectDao extends AbstractDao
     }
 
     /**
-     * @return int
      * @throws PDOException
      * @throws ReflectionException
      */
@@ -216,7 +211,6 @@ class ProjectDao extends AbstractDao
     /**
      * @param int[] $ids
      *
-     * @return void
      * @throws PDOException
      * @throws ReflectionException
      */
@@ -243,7 +237,6 @@ class ProjectDao extends AbstractDao
      *
      * @param string|null $password an additional password whose keys must go, on top of the current one
      *
-     * @return void
      * @throws PDOException
      * @throws ReflectionException
      */
@@ -288,7 +281,6 @@ class ProjectDao extends AbstractDao
      * The reads addressed by the project itself: the row under its own id, and the same row under
      * each of its jobs, which is a second address for the same content.
      *
-     * @return void
      * @throws PDOException
      */
     private function destroyCachesByProjectId(int $id): void
@@ -518,7 +510,6 @@ class ProjectDao extends AbstractDao
      * @param array{search?: array{id?: int, name?: string}} $filter
      * @param int $cap the point at which counting stops; overridable so the boundary is testable
      *
-     * @return ProjectsCount
      * @throws Exception
      * @throws PDOException
      * @throws ReflectionException
@@ -558,7 +549,6 @@ class ProjectDao extends AbstractDao
     }
 
     /**
-     * @return ProjectStruct|null
      * @throws Exception
      * @throws PDOException
      * @throws ReflectionException
@@ -592,7 +582,6 @@ class ProjectDao extends AbstractDao
     }
 
     /**
-     * @return ?ProjectStruct
      * @throws Exception
      * @throws PDOException
      * @throws ReflectionException
@@ -606,7 +595,6 @@ class ProjectDao extends AbstractDao
     }
 
     /**
-     * @return bool
      * @throws PDOException
      */
     public function exists(int $id): bool
@@ -619,7 +607,6 @@ class ProjectDao extends AbstractDao
     }
 
     /**
-     * @return ProjectStruct
      * @throws Exception
      * @throws PDOException
      * @throws NotFoundException|ReflectionException

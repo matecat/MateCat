@@ -157,7 +157,6 @@ abstract class AbstractXliffRule implements XliffRuleInterface, JsonSerializable
      /**
       * Accept null values and keep the default ICE
       *
-      * @return void
       * @throws DomainException
       */
      protected function setMatchCategory(?string $matchCategory = null): void
@@ -174,7 +173,6 @@ abstract class AbstractXliffRule implements XliffRuleInterface, JsonSerializable
      /**
       * @param array{states: string[], analysis: string, editor?: string|null, match_category?: string|null, lock?: bool} $structure
       *
-      * @return AbstractXliffRule
       * @throws DomainException
       */
      public static function fromArray(array $structure): AbstractXliffRule
@@ -233,8 +231,6 @@ abstract class AbstractXliffRule implements XliffRuleInterface, JsonSerializable
     /**
      * Whether this rule applies to segments without state/state-qualifier,
      * and to any state that no other rule matches.
-     *
-     * @return bool
      */
     public function isNoStateRule(): bool
     {
@@ -243,32 +239,23 @@ abstract class AbstractXliffRule implements XliffRuleInterface, JsonSerializable
 
     /**
      * Whether the segments matched by this rule are imported as locked.
-     *
-     * @return bool
      */
     public function isLocked(): bool
     {
         return $this->lock;
     }
 
-    /**
-     * @return string
-     */
     protected function getAnalysis(): string
     {
         return $this->analysis;
     }
 
-    /**
-     * @return string
-     */
     protected function getEditor(): string
     {
         return $this->editor;
     }
 
     /**
-     * @return string
      * @throws void
      */
     public function asEditorStatus(): string
@@ -289,9 +276,6 @@ abstract class AbstractXliffRule implements XliffRuleInterface, JsonSerializable
         return TranslationStatus::STATUS_NEW;
     }
 
-    /**
-     * @return bool
-     */
     public function isTranslated(string $source, string $target): bool
     {
         if ($this->getAnalysis() == AbstractXliffRule::_ANALYSIS_NEW) {
@@ -303,7 +287,6 @@ abstract class AbstractXliffRule implements XliffRuleInterface, JsonSerializable
     }
 
     /**
-     * @return string
      * @throws Exception
      */
     public function asMatchType(): string
@@ -318,7 +301,6 @@ abstract class AbstractXliffRule implements XliffRuleInterface, JsonSerializable
     /**
      * @param array<string, int|float> $payable_rates
      *
-     * @return float
      * @throws Exception
      */
     public function asStandardWordCount(int $raw_word_count, array $payable_rates): float
@@ -333,7 +315,6 @@ abstract class AbstractXliffRule implements XliffRuleInterface, JsonSerializable
     /**
      * @param array<string, int|float> $payable_rates
      *
-     * @return float
      * @throws Exception
      */
     public function asEquivalentWordCount(int $raw_word_count, array $payable_rates): float

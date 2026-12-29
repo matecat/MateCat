@@ -56,8 +56,6 @@ class FakeTMEngine extends MyMemory
 
     /**
      * Return canned matches from static property.
-     *
-     * @return GetMemoryResponse
      */
     public function get(array $_config): GetMemoryResponse
     {
@@ -71,25 +69,16 @@ class FakeTMEngine extends MyMemory
         return $response;
     }
 
-    /**
-     * @return SetContributionResponse|null
-     */
     public function set($_config): ?SetContributionResponse
     {
         return null;
     }
 
-    /**
-     * @return UpdateContributionResponse
-     */
     public function update($_config): UpdateContributionResponse
     {
         return new UpdateContributionResponse([]);
     }
 
-    /**
-     * @return bool
-     */
     public function delete($_config): bool
     {
         return true;

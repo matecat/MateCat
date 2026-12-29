@@ -49,7 +49,6 @@ class UserDao extends AbstractDao
     /**
      * Deletes a user together with the provider accounts linked to it: both go, or neither does.
      *
-     * @return int
      * @throws PDOException
      * @throws Exception
      * @throws Throwable
@@ -225,7 +224,6 @@ class UserDao extends AbstractDao
     }
 
     /**
-     * @return UserStruct|null
      * @throws Exception
      * @throws PDOException
      * @throws ReflectionException
@@ -280,7 +278,6 @@ class UserDao extends AbstractDao
     }
 
     /**
-     * @return UserStruct
      * @throws Exception
      * @throws PDOException
      * @throws ReflectionException
@@ -336,7 +333,6 @@ class UserDao extends AbstractDao
     }
 
     /**
-     * @return ?UserStruct
      * @throws Exception
      * @throws PDOException
      * @throws ReflectionException
@@ -428,7 +424,6 @@ class UserDao extends AbstractDao
     }
 
     /**
-     * @return ?UserStruct
      * @throws Exception
      * @throws PDOException
      * @throws ReflectionException
@@ -454,7 +449,6 @@ class UserDao extends AbstractDao
     }
 
     /**
-     * @return bool
      * @throws PDOException
      * @throws ReflectionException
      * @throws TypeError
@@ -529,7 +523,6 @@ class UserDao extends AbstractDao
     }
 
     /**
-     * @return ?UserStruct
      * @throws Exception
      * @throws PDOException
      * @throws ReflectionException

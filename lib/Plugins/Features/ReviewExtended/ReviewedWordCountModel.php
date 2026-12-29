@@ -107,24 +107,17 @@ class ReviewedWordCountModel implements IReviewedWordCountModel
         }, $this->_finalRevisions);
     }
 
-    /**
-     * @return TranslationEvent
-     */
     public function getEvent(): TranslationEvent
     {
         return $this->_event;
     }
 
-    /**
-     * @return bool
-     */
     private function aFinalRevisionExistsForThisChunk(ChunkReviewStruct $chunkReview): bool
     {
         return in_array($chunkReview->source_page, $this->_sourcePagesWithFinalRevisions);
     }
 
     /**
-     * @return void
      * @throws Exception
      */
     private function decreaseCounters(ChunkReviewStruct $chunkReview): void
@@ -438,8 +431,6 @@ class ReviewedWordCountModel implements IReviewedWordCountModel
      * EntryStruct::$penalty_points is a float, so the sum must be too — an int return type here
      * truncates (two issues of 2.75 subtract 5 instead of 5.50) and the difference is left behind
      * on the chunk review row as drift.
-     *
-     * @return float
      */
     private function getPenaltyPointsForSourcePage(int $source_page): float
     {

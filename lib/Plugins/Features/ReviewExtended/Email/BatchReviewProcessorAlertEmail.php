@@ -49,7 +49,6 @@ class BatchReviewProcessorAlertEmail extends AbstractEmail
     }
 
     /**
-     * @return void
      * @throws Exception
      */
     public function send(): void

@@ -124,8 +124,6 @@ class QualityReportSegmentModel
 
     /**
      * Whether the category filter names specific categories, as opposed to none or "Any".
-     *
-     * @return bool
      */
     private static function selectsSpecificCategories(mixed $issueCategory): bool
     {
@@ -343,8 +341,6 @@ class QualityReportSegmentModel
      * @param bool $isForUI Indicates whether the translation should be processed for UI display purposes.
      *
      * @throws Exception
-     *
-     * @return void
      */
     protected function _populateHistory(
         QualityReportSegmentStruct $seg,
@@ -470,8 +466,6 @@ class QualityReportSegmentModel
 
     /**
      * @param SegmentEventsStruct[] $haystack_events
-     *
-     * @return bool
      */
     protected function isSegmentEventInArray(int $needle_segment_id, array $haystack_events): bool
     {

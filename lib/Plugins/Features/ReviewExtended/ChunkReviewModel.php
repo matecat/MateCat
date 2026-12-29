@@ -38,9 +38,6 @@ class ChunkReviewModel implements IChunkReviewModel
      */
     protected JobStruct $chunk;
 
-    /**
-     * @return JobStruct
-     */
     public function getChunk(): JobStruct
     {
         return $this->chunk;
@@ -106,9 +103,6 @@ class ChunkReviewModel implements IChunkReviewModel
         return $this->chunk_review->penalty_points / $this->chunk_review->reviewed_words_count * 1000;
     }
 
-    /**
-     * @return float|null
-     */
     public function getPenaltyPoints(): ?float
     {
         return $this->chunk_review->penalty_points;
@@ -156,7 +150,6 @@ class ChunkReviewModel implements IChunkReviewModel
     /**
      * Returns the proper limit for the current review stage.
      *
-     * @return int
      * @throws Exception
      */
     public function getQALimit(ModelStruct $lqa_model): int

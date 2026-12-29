@@ -38,7 +38,6 @@ class SegmentSplitStruct extends AbstractDaoObjectStruct implements IDaoStruct
 
     /**
      * An empty struct
-     * @return SegmentSplitStruct
      */
     public static function getStruct(): SegmentSplitStruct
     {

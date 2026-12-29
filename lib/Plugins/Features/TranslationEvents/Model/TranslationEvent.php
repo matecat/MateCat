@@ -124,16 +124,12 @@ class TranslationEvent
     }
 
 
-    /**
-     * @return SegmentTranslationStruct
-     */
     public function getWantedTranslation(): SegmentTranslationStruct
     {
         return $this->wanted_translation;
     }
 
     /**
-     * @return UserStruct|null
      * @throws Exception
      */
     public function getUser(): ?UserStruct
@@ -151,7 +147,6 @@ class TranslationEvent
     }
 
     /**
-     * @return SegmentTranslationStruct
      * @throws Exception
      */
     public function getOldTranslation(): SegmentTranslationStruct
@@ -182,7 +177,6 @@ class TranslationEvent
     }
 
     /**
-     * @return SegmentStruct|null
      * @throws ReflectionException
      * @throws Exception
      */
@@ -195,16 +189,12 @@ class TranslationEvent
         );
     }
 
-    /**
-     * @return JobStruct|null
-     */
     public function getChunk(): ?JobStruct
     {
         return $this->chunk;
     }
 
     /**
-     * @return bool
      * @throws Exception
      */
     public function currentEventIsOnThisChunk(ChunkReviewStruct $chunkReview): bool
@@ -213,7 +203,6 @@ class TranslationEvent
     }
 
     /**
-     * @return bool
      * @throws Exception
      */
     public function isLowerTransition(): bool
@@ -221,9 +210,6 @@ class TranslationEvent
         return $this->statusAsSourcePage($this->old_translation->status) > $this->statusAsSourcePage($this->wanted_translation->status);
     }
 
-    /**
-     * @return bool
-     */
     public function isPrepared(): bool
     {
         return $this->prepared;
@@ -242,7 +228,6 @@ class TranslationEvent
     /**
      * This may return null in some cases because prior event can be missing.
      *
-     * @return TranslationEventStruct|null
      * @throws \PDOException
      */
     private function getLatestEventForSegment(): ?TranslationEventStruct
@@ -258,7 +243,6 @@ class TranslationEvent
     }
 
     /**
-     * @return TranslationEventStruct
      * @throws Exception
      */
     public function getTranslationEventStruct(): TranslationEventStruct
@@ -281,7 +265,6 @@ class TranslationEvent
     }
 
     /**
-     * @return int
      * @throws Exception
      */
     public function getPreviousEventSourcePage(): int
@@ -311,9 +294,6 @@ class TranslationEvent
         }
     }
 
-    /**
-     * @return int
-     */
     private function statusAsSourcePage(string $status): int
     {
         return match ($status) {
@@ -325,7 +305,6 @@ class TranslationEvent
     }
 
     /**
-     * @return int
      * @throws Exception
      */
     public function getCurrentEventSourcePage(): int
@@ -333,9 +312,6 @@ class TranslationEvent
         return $this->getTranslationEventStruct()->source_page;
     }
 
-    /**
-     * @return bool
-     */
     public function shouldIncreaseTte(): bool
     {
         return $this->_shouldIncreaseTte;
@@ -350,8 +326,6 @@ class TranslationEvent
      * Kept separate from {@see self::shouldIncreaseTte()} on purpose. Both are false for a propagated
      * event, but a replace-all must not accrue time to edit — nobody typed it — while still being a change
      * worth notifying about. One flag cannot say both.
-     *
-     * @return bool
      */
     public function isAPropagatedEvent(): bool
     {
@@ -361,8 +335,6 @@ class TranslationEvent
     /**
      * Marks this event as one of a propagation's copies: it accrues no time to edit, and it must not raise
      * a second notification for a change the originating segment already reported.
-     *
-     * @return void
      */
     public function markAsPropagated(): void
     {
@@ -370,9 +342,6 @@ class TranslationEvent
         $this->_shouldIncreaseTte  = false;
     }
 
-    /**
-     * @return void
-     */
     public function setShouldIncreaseTte(bool $value): void
     {
         $this->_shouldIncreaseTte = $value;
@@ -382,8 +351,6 @@ class TranslationEvent
      * This flag is meant to force setting the final_revision flag to 0
      * For events like a "GREEN" acceptance of an unmodified locked segment in the R1 phase.
      * These events by definition should be registered but not set as final_revision (no modification means any revision)
-     *
-     * @return bool
      */
     public function isFinalRevisionFlagAllowed(): bool
     {
@@ -443,9 +410,6 @@ class TranslationEvent
         }
     }
 
-    /**
-     * @return bool
-     */
     public function isAReplaceAllEvent(): bool
     {
         return $this->isAReplaceAllEvent;

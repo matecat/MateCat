@@ -108,7 +108,6 @@ class MembershipDao extends AbstractDao
     /**
      * Cache deletion for @param UserStruct $user
      *
-     * @return bool
      * @throws ReflectionException
      * @throws PDOException
      * @throws Exception
@@ -138,7 +137,6 @@ class MembershipDao extends AbstractDao
     /**
      * Finds a team in user scope.
      *
-     * @return null|TeamStruct
      * @throws ReflectionException
      * @throws Exception
      */
@@ -152,7 +150,6 @@ class MembershipDao extends AbstractDao
     /**
      * Cache deletion for @param int $id
      *
-     * @return bool
      * @throws ReflectionException
      * @throws PDOException
      * @see MembershipDao::findTeamByIdAndUser
@@ -212,7 +209,6 @@ class MembershipDao extends AbstractDao
     /**
      * Destroy cache for
      *
-     * @return bool
      * @throws PDOException
      * @throws ReflectionException  @see MembershipDao::getMemberListByTeamId()
      * @throws Exception
@@ -245,7 +241,6 @@ class MembershipDao extends AbstractDao
     }
 
     /**
-     * @return UserStruct|null
      * @throws ReflectionException
      * @throws Exception
      * @throws PDOException

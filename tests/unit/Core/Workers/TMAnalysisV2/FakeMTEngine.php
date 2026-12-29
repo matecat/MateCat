@@ -46,8 +46,6 @@ class FakeMTEngine extends AbstractEngine
      *
      * Uses FakeGetMemoryResponse to bypass the MyMemory parsing pipeline
      * while satisfying the EngineInterface return type contract.
-     *
-     * @return GetMemoryResponse
      */
     public function get(array $_config): GetMemoryResponse
     {
@@ -59,8 +57,6 @@ class FakeMTEngine extends AbstractEngine
 
     /**
      * No-op set method.
-     *
-     * @return bool
      */
     public function set($_config): bool
     {
@@ -69,8 +65,6 @@ class FakeMTEngine extends AbstractEngine
 
     /**
      * No-op update method.
-     *
-     * @return bool
      */
     public function update($_config): bool
     {
@@ -79,8 +73,6 @@ class FakeMTEngine extends AbstractEngine
 
     /**
      * No-op delete method.
-     *
-     * @return bool
      */
     public function delete($_config): bool
     {

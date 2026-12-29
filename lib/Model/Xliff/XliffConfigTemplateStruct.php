@@ -108,7 +108,6 @@ class XliffConfigTemplateStruct extends AbstractDaoSilentStruct implements JsonS
     }
 
     /**
-     * @return XliffConfigTemplateStruct
      * @throws Exception
      */
     public function hydrateRulesFromJson(string $jsonRules): XliffConfigTemplateStruct

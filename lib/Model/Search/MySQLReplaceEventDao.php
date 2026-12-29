@@ -43,7 +43,6 @@ class MySQLReplaceEventDao extends AbstractDao implements ReplaceEventDAOInterfa
     }
 
     /**
-     * @return int
      * @throws PDOException
      */
     public function save(ReplaceEventStruct $eventStruct): int

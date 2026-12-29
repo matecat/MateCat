@@ -17,7 +17,6 @@ class TranslationVersions extends BaseFeature
     const string FEATURE_CODE = 'translation_versions';
 
     /**
-     * @return VersionHandlerInterface
      * @throws \RuntimeException
      * @throws \Exception
      */

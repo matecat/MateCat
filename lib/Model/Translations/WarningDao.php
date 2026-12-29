@@ -89,7 +89,6 @@ class WarningDao extends AbstractDao
     }
 
     /**
-     * @return int
      * @throws PDOException
      */
     public function getErrorsByChunk(JobStruct $chunk): int

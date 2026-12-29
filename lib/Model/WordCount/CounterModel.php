@@ -95,7 +95,6 @@ class CounterModel
     /**
      * @param float $weighted_words_amount the new status
      *
-     * @return WordCountStruct
      * @throws LogicException
      */
     public function getUpdatedValues(float $weighted_words_amount, int $raw_words_amount): WordCountStruct
@@ -134,7 +133,6 @@ class CounterModel
     /**
      * @param WordCountStruct[] $_wordCount_Struct_Array
      *
-     * @return WordCountStruct
      * @throws Exception
      * @throws LogicException
      */
@@ -179,7 +177,6 @@ class CounterModel
     /**
      * @param WordCountStruct[] $wordCount_Struct
      *
-     * @return WordCountStruct
      * @throws LogicException
      */
     public function sumDifferentials(array $wordCount_Struct): WordCountStruct
@@ -262,9 +259,6 @@ class CounterModel
         return $wStruct;
     }
 
-    /**
-     * @return string
-     */
     private function methodNameForStatusCall(string $name, bool $raw_count = false): string
     {
         return ucfirst(strtolower($name)) . ($raw_count ? "Raw" : "") . 'Words';

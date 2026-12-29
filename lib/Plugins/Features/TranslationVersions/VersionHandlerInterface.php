@@ -19,8 +19,6 @@ interface VersionHandlerInterface
     /**
      * Evaluates the need to save a new translation version to database.
      * If so, sets the new version number on $new_translation.
-     *
-     * @return bool
      */
     public function saveVersionAndIncrement(SegmentTranslationStruct $new_translation, SegmentTranslationStruct $old_translation): bool;
 

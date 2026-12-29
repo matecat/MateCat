@@ -47,9 +47,6 @@ class PasswordResetModel
         }
     }
 
-    /**
-     * @return UserStruct|null
-     */
     public function getUser(): ?UserStruct
     {
         return $this->user;
@@ -119,7 +116,6 @@ class PasswordResetModel
     }
 
     /**
-     * @return void
      * @throws ValidationError
      * @throws Exception
      * @throws TypeError
@@ -177,7 +173,6 @@ class PasswordResetModel
     }
 
     /**
-     * @return string
      * @throws Exception
      */
     public function flushWantedURL(): string

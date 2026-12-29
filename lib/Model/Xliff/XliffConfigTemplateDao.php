@@ -71,9 +71,6 @@ class XliffConfigTemplateDao extends AbstractDao
         return $result;
     }
 
-    /**
-     * @return XliffConfigTemplateStruct
-     */
     public function getDefaultTemplate(int $uid): XliffConfigTemplateStruct
     {
         $default = new XliffConfigTemplateStruct();
@@ -87,7 +84,6 @@ class XliffConfigTemplateDao extends AbstractDao
     }
 
     /**
-     * @return XliffConfigTemplateStruct
      * @throws Exception
      * @throws TypeError
      */
@@ -100,7 +96,6 @@ class XliffConfigTemplateDao extends AbstractDao
     }
 
     /**
-     * @return XliffConfigTemplateStruct
      * @throws Exception
      * @throws TypeError
      */
@@ -114,7 +109,6 @@ class XliffConfigTemplateDao extends AbstractDao
     /**
      * WARNING Use this method only when no user authentication is needed or when it is already performed
      *
-     * @return XliffConfigTemplateStruct|null
      * @throws ReflectionException
      * @throws Exception
      * @throws TypeError
@@ -134,7 +128,6 @@ class XliffConfigTemplateDao extends AbstractDao
     }
 
     /**
-     * @return XliffConfigTemplateStruct|null
      * @throws Exception
      * @throws TypeError
      */
@@ -179,7 +172,6 @@ class XliffConfigTemplateDao extends AbstractDao
     }
 
     /**
-     * @return int
      * @throws PDOException
      * @throws ReflectionException
      * @throws Exception
@@ -248,7 +240,6 @@ class XliffConfigTemplateDao extends AbstractDao
     /**
      * @param array<string, int|string|null> $data
      *
-     * @return XliffConfigTemplateStruct|null
      * @throws Exception
      * @throws TypeError
      */
@@ -277,7 +268,6 @@ class XliffConfigTemplateDao extends AbstractDao
     }
 
     /**
-     * @return XliffConfigTemplateStruct
      * @throws Exception
      * @throws TypeError
      */
@@ -312,7 +302,6 @@ class XliffConfigTemplateDao extends AbstractDao
     }
 
     /**
-     * @return XliffConfigTemplateStruct
      * @throws Exception
      */
     public function update(XliffConfigTemplateStruct $templateStruct): XliffConfigTemplateStruct

@@ -76,7 +76,6 @@ class MetadataDao extends AbstractDao
     }
 
     /**
-     * @return mixed
      * @throws Exception
      * @throws PDOException
      * @throws ReflectionException
@@ -99,7 +98,6 @@ class MetadataDao extends AbstractDao
     }
 
     /**
-     * @return boolean
      * @throws PDOException
      * @throws ReflectionException
      */

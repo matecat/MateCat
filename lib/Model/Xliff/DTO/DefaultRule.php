@@ -32,8 +32,6 @@ class DefaultRule extends AbstractXliffRule
 
     /**
      * The fallback for a segment no rule matched: nobody asked to lock it.
-     *
-     * @return bool
      */
     public function isLocked(): bool
     {
@@ -75,7 +73,6 @@ class DefaultRule extends AbstractXliffRule
     }
 
     /**
-     * @return bool
      * @throws Exception
      */
     public function isTranslated(string $source, string $target): bool

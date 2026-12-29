@@ -81,7 +81,6 @@ class TranslationVersionsHandler implements VersionHandlerInterface
      *
      * If returns true it means that a new version of the parent segment was persisted
      *
-     * @return bool
      * @throws \TypeError
      * @throws \PDOException
      */
@@ -114,7 +113,6 @@ class TranslationVersionsHandler implements VersionHandlerInterface
     /**
      * Evaluates the need to save a new translation version to the database.
      *
-     * @return bool
      * @throws \TypeError
      * @throws \PDOException
      */

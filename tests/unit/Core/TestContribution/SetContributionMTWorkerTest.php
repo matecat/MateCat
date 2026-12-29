@@ -71,7 +71,6 @@ class SetContributionMTWorkerTest extends AbstractTest
     protected $amq;
 
     /**
-     * @return void
      * @throws Exception
      */
     public function setUp(): void

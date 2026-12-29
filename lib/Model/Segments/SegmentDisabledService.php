@@ -26,7 +26,6 @@ class SegmentDisabledService
     /**
      * Check whether a segment is disabled for translation.
      *
-     * @return bool
      * @throws ReflectionException
      * @throws Exception
      */
@@ -43,7 +42,6 @@ class SegmentDisabledService
      * Idempotent — safe to call multiple times. The row is upserted, so disabling a segment that is
      * already disabled cannot fail on the unique key, and the write evicts every address it is read at.
      *
-     * @return void
      * @throws ReflectionException
      * @throws PDOException
      * @throws TypeError
@@ -60,7 +58,6 @@ class SegmentDisabledService
      * Deletes the metadata row, which evicts every address it was read at.
      * Safe to call even if the segment is not currently disabled.
      *
-     * @return void
      * @throws ReflectionException
      * @throws PDOException
      * @throws TypeError

@@ -105,8 +105,6 @@ class TranslationEventDao extends AbstractDao
      * @param int $id_job
      * @param int $id_segment
      *
-     * @return TranslationEventStruct|null
-     *
      * @throws PDOException
      */
     public function getLatestEventForSegment($id_job, $id_segment): ?TranslationEventStruct

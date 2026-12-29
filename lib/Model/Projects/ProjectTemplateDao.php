@@ -57,7 +57,6 @@ class ProjectTemplateDao extends AbstractDao
     }
 
     /**
-     * @return ProjectTemplateStruct
      * @throws Exception
      * @throws TypeError
      */
@@ -118,7 +117,6 @@ class ProjectTemplateDao extends AbstractDao
     /**
      * @phpstan-param HydrationInput $decodedObject
      *
-     * @return ProjectTemplateStruct
      * @throws ReflectionException
      * @throws Exception
      * @throws TypeError
@@ -138,7 +136,6 @@ class ProjectTemplateDao extends AbstractDao
     /**
      * @phpstan-param HydrationInput $json
      *
-     * @return ProjectTemplateStruct
      * @throws Exception
      * @throws TypeError
      */
@@ -329,7 +326,6 @@ class ProjectTemplateDao extends AbstractDao
     }
 
     /**
-     * @return ProjectTemplateStruct|null
      * @throws Exception
      * @throws ReflectionException
      */
@@ -348,7 +344,6 @@ class ProjectTemplateDao extends AbstractDao
     }
 
     /**
-     * @return ProjectTemplateStruct|null
      * @throws Exception
      * @throws ReflectionException
      */
@@ -367,7 +362,6 @@ class ProjectTemplateDao extends AbstractDao
     }
 
     /**
-     * @return ProjectTemplateStruct
      * @throws Exception
      * @throws TypeError
      */
@@ -493,7 +487,6 @@ class ProjectTemplateDao extends AbstractDao
     }
 
     /**
-     * @return ProjectTemplateStruct
      * @throws Exception
      */
     public function update(ProjectTemplateStruct $projectTemplateStruct): ProjectTemplateStruct
@@ -618,7 +611,6 @@ class ProjectTemplateDao extends AbstractDao
     }
 
     /**
-     * @return int
      * @throws PDOException
      * @throws ReflectionException
      * @throws Exception

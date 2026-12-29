@@ -169,7 +169,6 @@ class SegmentTranslationDao extends AbstractDao
     /**
      * @param SegmentTranslationStruct[] $translation_struct
      *
-     * @return int
      * @throws Exception
      */
     public function updateTranslationAndStatusAndDateByList(array $translation_struct): int
@@ -216,7 +215,6 @@ class SegmentTranslationDao extends AbstractDao
     }
 
     /**
-     * @return SegmentTranslationStruct|null
      * @throws Exception
      * @throws PDOException
      * @throws ReflectionException
@@ -263,7 +261,6 @@ class SegmentTranslationDao extends AbstractDao
     /**
      * @param array<string, scalar|null> $data
      *
-     * @return int
      * @throws PDOException
      * @throws Exception
      */
@@ -300,7 +297,6 @@ class SegmentTranslationDao extends AbstractDao
     }
 
     /**
-     * @return bool
      * @throws PDOException
      */
     public function isTranslationSkipped(int $id_segment, int $id_job): bool
@@ -391,7 +387,6 @@ class SegmentTranslationDao extends AbstractDao
     }
 
     /**
-     * @return int
      * @throws PDOException
      * @throws Exception
      */
@@ -486,7 +481,6 @@ class SegmentTranslationDao extends AbstractDao
     }
 
     /**
-     * @return int
      * @throws Exception
      */
     public function updateTranslationAndStatusAndDate(SegmentTranslationStruct $translation_struct): int
@@ -550,7 +544,6 @@ class SegmentTranslationDao extends AbstractDao
     }
 
     /**
-     * @return PropagationResult
      * @throws Exception
      */
     public function propagateTranslation(

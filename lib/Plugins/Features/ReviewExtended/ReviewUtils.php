@@ -17,8 +17,6 @@ class ReviewUtils
 {
     /**
      * @param int|null $number
-     *
-     * @return string|null
      */
     public static function sourcePageToTranslationStatus(int $number = null): ?string
     {
@@ -33,8 +31,6 @@ class ReviewUtils
 
     /**
      * @param ?int $number
-     *
-     * @return ?int
      */
     public static function sourcePageToRevisionNumber(int $number = null): ?int
     {
@@ -42,7 +38,6 @@ class ReviewUtils
     }
 
     /**
-     * @return int
      * @throws Exception
      */
     public static function filterLQAModelLimit(ModelStruct $lqaModel, int $sourcePage): int

@@ -8,7 +8,6 @@ class SegmentOriginalDataDao extends AbstractDao
 {
 
 /**
-     * @return SegmentOriginalDataStruct|null
      * @throws \ReflectionException
      * @throws \PDOException
      * @throws \Exception

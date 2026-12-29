@@ -165,8 +165,6 @@ class TranslatorsModel
     }
 
     /**
-     * @return JobsTranslatorsStruct|null
-     *
      * @throws ReflectionException
      * @throws Exception
      */
@@ -180,8 +178,6 @@ class TranslatorsModel
     }
 
     /**
-     * @return JobsTranslatorsStruct
-     *
      * @throws Exception
      * @throws TypeError
      */

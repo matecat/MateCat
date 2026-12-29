@@ -10,13 +10,7 @@ interface ReplaceEventDAOInterface
      */
     public function getEvents(int $id_job, int $version): array;
 
-    /**
-     * @return int
-     */
     public function save(ReplaceEventStruct $eventStruct): int;
 
-    /**
-     * @return void
-     */
     public function setTtl(int $ttl): void;
 }

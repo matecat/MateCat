@@ -68,7 +68,6 @@ class ProjectModel
     }
 
     /**
-     * @return ProjectStruct
      * @throws AuthorizationError
      * @throws ValidationError
      * @throws Exception

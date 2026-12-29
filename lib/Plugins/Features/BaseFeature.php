@@ -144,7 +144,6 @@ abstract class BaseFeature implements IBaseFeature
     /**
      * gets a feature-specific logger
      *
-     * @return LoggerInterface
      * @throws Exception
      */
     public function getLogger(): LoggerInterface

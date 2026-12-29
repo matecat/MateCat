@@ -275,7 +275,6 @@ class QualityReportModel
     }
 
     /**
-     * @return void
      * @throws Exception
      */
     protected function _attachReviewsData(): void
@@ -301,7 +300,6 @@ class QualityReportModel
     }
 
     /**
-     * @return string
      * @throws Exception
      */
     protected function getReviewerName(): string

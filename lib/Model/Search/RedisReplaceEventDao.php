@@ -55,7 +55,6 @@ class RedisReplaceEventDao extends AbstractDao implements ReplaceEventDAOInterfa
     }
 
     /**
-     * @return int
      * @throws PDOException
      */
     public function save(ReplaceEventStruct $eventStruct): int
@@ -84,17 +83,11 @@ class RedisReplaceEventDao extends AbstractDao implements ReplaceEventDAOInterfa
         return $result ? 1 : 0;
     }
 
-    /**
-     * @return string
-     */
     private function getRedisKey(int $idJob, int $version): string
     {
         return md5(self::TABLE . '::' . $idJob . '::' . $version);
     }
 
-    /**
-     * @return void
-     */
     public function setTtl(int $ttl): void
     {
         $this->ttl = $ttl;

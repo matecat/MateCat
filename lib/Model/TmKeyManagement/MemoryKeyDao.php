@@ -168,7 +168,6 @@ class MemoryKeyDao extends AbstractDao
     }
 
     /**
-     * @return MemoryKeyStruct|null
      * @throws Exception
      */
     public function atomicUpdate(MemoryKeyStruct $obj): ?MemoryKeyStruct

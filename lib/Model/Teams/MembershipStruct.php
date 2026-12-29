@@ -66,7 +66,6 @@ class MembershipStruct extends AbstractDaoSilentStruct implements IDaoStruct
     }
 
      /**
-      * @return UserStruct
       * @throws ReflectionException
       * @throws RuntimeException
       * @throws Exception
@@ -86,7 +85,6 @@ class MembershipStruct extends AbstractDaoSilentStruct implements IDaoStruct
     }
 
      /**
-      * @return TeamStruct
       * @throws ReflectionException
       * @throws Exception
       */
@@ -101,9 +99,6 @@ class MembershipStruct extends AbstractDaoSilentStruct implements IDaoStruct
         return $this->team;
     }
 
-    /**
-     * @return int
-     */
     public function getAssignedProjects(): int
     {
         return $this->projects;

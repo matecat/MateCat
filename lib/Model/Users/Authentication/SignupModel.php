@@ -59,9 +59,6 @@ class SignupModel
         return $this->params;
     }
 
-    /**
-     * @return UserStruct
-     */
     public function getUser(): UserStruct
     {
         return $this->user;
@@ -127,9 +124,6 @@ class SignupModel
         return new SetPasswordRequestEmail($this->user);
     }
 
-    /**
-     * @return string|null
-     */
     public function getError(): ?string
     {
         return $this->error;
@@ -150,7 +144,6 @@ class SignupModel
     }
 
     /**
-     * @return string
      * @throws Exception
      */
     public function flushWantedURL(): string
@@ -179,7 +172,6 @@ class SignupModel
     /**
      * Check if a user already exists
      *
-     * @return bool
      * @throws ReflectionException
      * @throws Exception
      */
@@ -235,7 +227,6 @@ class SignupModel
     }
 
     /**
-     * @return bool
      * @throws Exception
      */
     public function forgotPassword(): bool
@@ -299,7 +290,6 @@ class SignupModel
     }
 
     /**
-     * @return UserStruct
      * @throws Exception
      * @throws TypeError
      */

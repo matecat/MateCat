@@ -40,7 +40,6 @@ class WordCountStruct implements JsonSerializable
     protected float $total = 0;
 
     /**
-     * @return WordCountStruct
      * @throws TypeError
      */
     public static function loadFromJob(JobStruct $jobOrChunk): WordCountStruct
@@ -74,9 +73,6 @@ class WordCountStruct implements JsonSerializable
         return $this;
     }
 
-    /**
-     * @return int|null
-     */
     public function getIdSegment(): ?int
     {
         return $this->id_segment;
@@ -129,9 +125,6 @@ class WordCountStruct implements JsonSerializable
         return $this;
     }
 
-    /**
-     * @return float
-     */
     public function getApprovedWords(): float
     {
         return $this->approved_words;
@@ -147,9 +140,6 @@ class WordCountStruct implements JsonSerializable
         return $this;
     }
 
-    /**
-     * @return float
-     */
     public function getDraftWords(): float
     {
         return $this->draft_words;
@@ -165,9 +155,6 @@ class WordCountStruct implements JsonSerializable
         return $this;
     }
 
-    /**
-     * @return int
-     */
     public function getIdJob(): int
     {
         return $this->id_job;
@@ -183,9 +170,6 @@ class WordCountStruct implements JsonSerializable
         return $this;
     }
 
-    /**
-     * @return string|null
-     */
     public function getJobPassword(): ?string
     {
         return $this->job_password;
@@ -201,9 +185,6 @@ class WordCountStruct implements JsonSerializable
         return $this;
     }
 
-    /**
-     * @return float
-     */
     public function getNewWords(): float
     {
         return $this->new_words;
@@ -219,9 +200,6 @@ class WordCountStruct implements JsonSerializable
         return $this;
     }
 
-    /**
-     * @return float
-     */
     public function getRejectedWords(): float
     {
         return $this->rejected_words;
@@ -237,17 +215,11 @@ class WordCountStruct implements JsonSerializable
         return $this;
     }
 
-    /**
-     * @return float
-     */
     public function getTranslatedWords(): float
     {
         return $this->translated_words;
     }
 
-    /**
-     * @return float
-     */
     public function getApproved2Words(): float
     {
         return $this->approved2_words;
@@ -263,9 +235,6 @@ class WordCountStruct implements JsonSerializable
         return $this;
     }
 
-    /**
-     * @return float
-     */
     public function getNewRawWords(): float
     {
         return $this->new_raw_words;
@@ -281,9 +250,6 @@ class WordCountStruct implements JsonSerializable
         return $this;
     }
 
-    /**
-     * @return float
-     */
     public function getDraftRawWords(): float
     {
         return $this->draft_raw_words;
@@ -299,9 +265,6 @@ class WordCountStruct implements JsonSerializable
         return $this;
     }
 
-    /**
-     * @return float
-     */
     public function getTranslatedRawWords(): float
     {
         return $this->translated_raw_words;
@@ -317,9 +280,6 @@ class WordCountStruct implements JsonSerializable
         return $this;
     }
 
-    /**
-     * @return float
-     */
     public function getApprovedRawWords(): float
     {
         return $this->approved_raw_words;
@@ -335,9 +295,6 @@ class WordCountStruct implements JsonSerializable
         return $this;
     }
 
-    /**
-     * @return float
-     */
     public function getApproved2RawWords(): float
     {
         return $this->approved2_raw_words;
@@ -353,9 +310,6 @@ class WordCountStruct implements JsonSerializable
         return $this;
     }
 
-    /**
-     * @return float
-     */
     public function getRejectedRawWords(): float
     {
         return $this->rejected_raw_words;
@@ -372,9 +326,6 @@ class WordCountStruct implements JsonSerializable
     }
 
 
-    /**
-     * @return float
-     */
     public function getTotal(): float
     {
         $this->total = (

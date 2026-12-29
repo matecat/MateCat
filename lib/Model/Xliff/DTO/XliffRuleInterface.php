@@ -13,29 +13,18 @@ interface XliffRuleInterface
      */
     public function getStates(?string $type = null): array;
 
-    /**
-     * @return bool
-     */
     public function isNoStateRule(): bool;
 
-    /**
-     * @return bool
-     */
     public function isLocked(): bool;
 
     /**
-     * @return string
      * @throws Exception
      */
     public function asEditorStatus(): string;
 
-    /**
-     * @return bool
-     */
     public function isTranslated(string $source, string $target): bool;
 
     /**
-     * @return string
      * @throws Exception
      */
     public function asMatchType(): string;
@@ -43,7 +32,6 @@ interface XliffRuleInterface
     /**
      * @param array<string, int|float> $payable_rates
      *
-     * @return float
      * @throws Exception
      */
     public function asStandardWordCount(int $raw_word_count, array $payable_rates): float;
@@ -51,7 +39,6 @@ interface XliffRuleInterface
     /**
      * @param array<string, int|float> $payable_rates
      *
-     * @return float
      * @throws Exception
      */
     public function asEquivalentWordCount(int $raw_word_count, array $payable_rates): float;

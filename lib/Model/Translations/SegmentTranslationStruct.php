@@ -53,9 +53,6 @@ class SegmentTranslationStruct extends AbstractDaoSilentStruct implements IDaoSt
         return (bool)$this->locked;
     }
 
-    /**
-     * @return bool
-     */
     public function isPreTranslated(): bool
     {
         return $this->tm_analysis_status == 'SKIPPED';
@@ -67,7 +64,6 @@ class SegmentTranslationStruct extends AbstractDaoSilentStruct implements IDaoSt
     }
 
     /**
-     * @return JobStruct|null
      * @throws Throwable
      */
     public function getJob(JobDao $jobDao): ?JobStruct
