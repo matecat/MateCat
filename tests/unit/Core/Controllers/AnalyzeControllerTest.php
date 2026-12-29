@@ -93,7 +93,6 @@ class AnalyzeControllerTest extends AbstractTest
     /** @var ReflectionClass<TestableAnalyzeViewController> */
     private ReflectionClass $reflector;
     private TestableAnalyzeViewController $controller;
-    /** @var Request&MockObject */
     private Request&MockObject $requestStub;
 
     /** @throws ReflectionException */

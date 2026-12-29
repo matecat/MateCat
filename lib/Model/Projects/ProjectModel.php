@@ -31,9 +31,6 @@ use Utils\Validation\UserSuppliedName;
 class ProjectModel
 {
 
-    /**
-     * @var ProjectStruct
-     */
     protected ProjectStruct $project_struct;
 
     /** @var array<string, mixed> */
@@ -44,9 +41,6 @@ class ProjectModel
     /** @var list<int> */
     protected array $cacheTeamsToClean = [];
 
-    /**
-     * @var UserStruct
-     */
     protected UserStruct $user;
 
     protected IDatabase $database;

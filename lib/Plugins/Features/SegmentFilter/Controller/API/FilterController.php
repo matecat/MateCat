@@ -19,9 +19,6 @@ class FilterController extends JaguaController
 {
     use ChunkNotFoundHandlerTrait;
 
-    /**
-     * @var FilterDefinition
-     */
     private FilterDefinition $filter;
 
     /**

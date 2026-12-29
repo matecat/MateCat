@@ -31,19 +31,10 @@ class TranslationEventsHandler
      */
     protected array $_events = [];
 
-    /**
-     * @var FeatureSet
-     */
     protected FeatureSet $_featureSet;
 
-    /**
-     * @var JobStruct
-     */
     protected JobStruct $_chunk;
 
-    /**
-     * @var ProjectStruct
-     */
     protected ProjectStruct $_project;
 
     private TranslationEventDao $translationEventDao;

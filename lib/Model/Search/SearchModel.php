@@ -22,19 +22,10 @@ use Utils\Logger\LoggerFactory;
 class SearchModel
 {
 
-    /**
-     * @var SearchQueryParamsStruct
-     */
     protected SearchQueryParamsStruct $queryParams;
 
-    /**
-     * @var IDatabase
-     */
     protected IDatabase $db;
 
-    /**
-     * @var MateCatFilter
-     */
     private MateCatFilter $filters;
 
     /**

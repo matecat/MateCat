@@ -79,9 +79,7 @@ class SegmentTranslationIssueControllerTest extends AbstractTest
 
     private ReflectionClass $reflector;
     private TestableSegmentTranslationIssueController $controller;
-    /** @var Request&MockObject */
     private Request&MockObject $requestStub;
-    /** @var Response&MockObject */
     private Response&MockObject $responseMock;
 
     protected function setUp(): void

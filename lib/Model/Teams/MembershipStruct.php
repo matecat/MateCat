@@ -26,23 +26,14 @@ class MembershipStruct extends AbstractDaoSilentStruct implements IDaoStruct
     public ?int $uid = null; // this shouldn't be null, but it is in the database (old records)
     public ?bool $is_admin = null; // this shouldn't be null, but this struct is used also for partial records
 
-    /**
-     * @var UserStruct|null
-     */
     private ?UserStruct $user = null;
 
-    /**
-     * @var TeamStruct|null
-     */
     private ?TeamStruct $team = null;
 
 
     /** @var list<MetadataStruct> */
     private array $user_metadata = [];
 
-    /**
-     * @var int
-     */
     private int $projects = 0;
 
     public function setUser(UserStruct $user): void

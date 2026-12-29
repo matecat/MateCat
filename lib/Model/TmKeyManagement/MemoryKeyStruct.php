@@ -24,9 +24,6 @@ class MemoryKeyStruct extends AbstractDaoObjectStruct implements IDaoStruct
      */
     public int $uid;
 
-    /**
-     * @var TmKeyStruct|null
-     */
     public ?TmKeyStruct $tm_key = null;
 
     /**

@@ -25,9 +25,6 @@ class PasswordResetModel
 {
 
     protected ?string $token;
-    /**
-     * @var ?UserStruct
-     */
     protected ?UserStruct $user = null;
     protected SessionStore $session;
     protected UserDao $userDao;

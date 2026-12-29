@@ -28,14 +28,8 @@ use Utils\Logger\LoggerFactory;
 class ChunkReviewModel implements IChunkReviewModel
 {
 
-    /**
-     * @var ChunkReviewStruct
-     */
     protected ChunkReviewStruct $chunk_review;
 
-    /**
-     * @var JobStruct
-     */
     protected JobStruct $chunk;
 
     public function getChunk(): JobStruct

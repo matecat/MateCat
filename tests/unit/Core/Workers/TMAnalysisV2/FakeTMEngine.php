@@ -15,8 +15,6 @@ class FakeTMEngine extends MyMemory
     /**
      * Static canned matches data for testing.
      * Tests set this before EnginesFactory creates instances.
-     *
-     * @var array
      */
     public static array $cannedMatches = [];
 

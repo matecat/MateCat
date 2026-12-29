@@ -23,9 +23,6 @@ abstract class BaseFeature implements IBaseFeature
     /** @var ?array<string, mixed> */
     protected ?array $configCache = null;
 
-    /**
-     * @var ?LoggerInterface
-     */
     protected ?LoggerInterface $log = null;
 
     protected string $logger_name;

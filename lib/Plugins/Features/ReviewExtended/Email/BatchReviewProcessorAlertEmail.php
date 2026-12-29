@@ -11,19 +11,10 @@ use Utils\Registry\AppConfig;
 class BatchReviewProcessorAlertEmail extends AbstractEmail
 {
 
-    /**
-     * @var JobStruct
-     */
     private JobStruct $chunk;
 
-    /**
-     * @var ChunkReviewStruct
-     */
     private ChunkReviewStruct $chunkReview;
 
-    /**
-     * @var string|null
-     */
     protected ?string $title = 'Alert from batch review processor';
 
     /**

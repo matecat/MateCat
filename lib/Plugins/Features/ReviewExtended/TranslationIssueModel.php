@@ -30,27 +30,15 @@ use Utils\Tools\Utils;
 class TranslationIssueModel
 {
 
-    /**
-     * @var ProjectStruct
-     */
     protected ProjectStruct $project;
 
     /** @var array<mixed>|null */
     private ?array $diff = null;
 
-    /**
-     * @var EntryStruct
-     */
     protected EntryStruct $issue;
 
-    /**
-     * @var ChunkReviewStruct
-     */
     protected ChunkReviewStruct $chunk_review;
 
-    /**
-     * @var JobStruct
-     */
     protected JobStruct $chunk;
 
     private ChunkReviewDao $chunkReviewDao;

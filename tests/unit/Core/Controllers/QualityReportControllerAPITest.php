@@ -79,7 +79,6 @@ class QualityReportControllerAPITest extends AbstractTest
     private TestableQualityReportControllerAPI $controller;
     private Request $requestStub;
 
-    /** @var Response&MockObject */
     private Response&MockObject $responseMock;
 
     /** @throws ReflectionException */

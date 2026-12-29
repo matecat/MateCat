@@ -20,34 +20,16 @@ use Utils\Constants\TranslationStatus;
 class TranslationEvent
 {
 
-    /**
-     * @var SegmentTranslationStruct
-     */
     protected SegmentTranslationStruct $old_translation;
 
-    /**
-     * @var SegmentTranslationStruct
-     */
     protected SegmentTranslationStruct $wanted_translation;
 
-    /**
-     * @var UserStruct|null
-     */
     protected ?UserStruct $user;
 
-    /**
-     * @var int
-     */
     protected int $source_page;
 
-    /**
-     * @var TranslationEventStruct|null
-     */
     protected ?TranslationEventStruct $previous_event;
 
-    /**
-     * @var TranslationEventStruct
-     */
     protected TranslationEventStruct $translation_event_struct;
 
     protected bool $_shouldIncreaseTte = true;
@@ -56,19 +38,10 @@ class TranslationEvent
 
     protected bool $isAReplaceAllEvent = false;
 
-    /**
-     * @var JobStruct
-     */
     private JobStruct $chunk;
 
-    /**
-     * @var bool
-     */
     private bool $prepared = false;
 
-    /**
-     * @var bool
-     */
     private bool $revisionFlagAllowed = true;
 
     /**

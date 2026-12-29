@@ -33,9 +33,6 @@ class SetMyMemoryTest extends AbstractTest
      */
     protected $engine_struct_param;
 
-    /**
-     * @var MyMemory
-     */
     protected MyMemory $engine_MyMemory;
 
     protected $reflector;

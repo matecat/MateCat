@@ -22,10 +22,8 @@ use Predis\Client;
 #[CoversClass(UserProfileBuilder::class)]
 class UserProfileBuilderTest extends AbstractTest
 {
-    /** @var MembershipDao&MockObject */
     private MembershipDao&MockObject $membershipDao;
 
-    /** @var ConnectedServiceDao&MockObject */
     private ConnectedServiceDao&MockObject $connectedServiceDao;
 
     private UserProfileBuilder $builder;

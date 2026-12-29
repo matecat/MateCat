@@ -26,9 +26,6 @@ use Utils\Tools\Utils;
 class ProjectCompletionStatusModel
 {
 
-    /**
-     * @var ProjectStruct
-     */
     protected ProjectStruct $project;
 
     /** @var array<string, mixed> */

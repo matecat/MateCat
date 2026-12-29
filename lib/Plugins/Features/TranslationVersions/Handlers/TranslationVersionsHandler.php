@@ -32,19 +32,10 @@ use Utils\Constants\TranslationStatus;
 class TranslationVersionsHandler implements VersionHandlerInterface
 {
 
-    /**
-     * @var TranslationVersionDao
-     */
     private TranslationVersionDao $dao;
 
-    /**
-     * @var JobStruct
-     */
     private JobStruct $chunkStruct;
 
-    /**
-     * @var int
-     */
     private int $id_segment;
 
     private ProjectStruct $projectStruct;

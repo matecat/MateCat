@@ -20,20 +20,8 @@ use Model\DataAccess\IDaoStruct;
  */
 class SegmentEventsStruct extends AbstractDaoObjectStruct implements IDaoStruct
 {
-    /**
-     * @var int
-     */
     protected int $id_segment;
-    /**
-     * @var string|null
-     */
     protected ?string $translation;
-    /**
-     * @var int
-     */
     protected int $version_number;
-    /**
-     * @var int
-     */
     protected int $source_page;
 }

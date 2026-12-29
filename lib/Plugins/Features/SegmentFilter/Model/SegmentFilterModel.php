@@ -17,14 +17,8 @@ use ReflectionException;
 class SegmentFilterModel
 {
 
-    /**
-     * @var JobStruct
-     */
     private JobStruct $chunk;
 
-    /**
-     * @var FilterDefinition
-     */
     private FilterDefinition $filter;
     private SegmentFilterDao $segmentFilterDao;
 

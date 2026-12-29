@@ -52,17 +52,8 @@ abstract class AbstractXliffRule implements XliffRuleInterface, JsonSerializable
         'no-state' => []
     ];
 
-    /**
-     * @var string
-     */
     protected string $analysis;
-    /**
-     * @var string
-     */
     protected string $editor;
-    /**
-     * @var string
-     */
     protected string $matchCategory = 'ice';
     /**
      * Whether the segments matched by this rule are imported as locked

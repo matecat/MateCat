@@ -15,9 +15,6 @@ use stdClass;
 class SearchQueryParamsStruct extends ShapelessConcreteStruct
 {
 
-    /**
-     * @var string|null
-     */
     public ?string $key = null;
 
     /**
@@ -25,50 +22,23 @@ class SearchQueryParamsStruct extends ShapelessConcreteStruct
      */
     public int $job;
 
-    /**
-     * @var string $password
-     */
     public string $password;
 
-    /**
-     * @var string|null
-     */
     public ?string $target = null;
 
-    /**
-     * @var string|null
-     */
     public ?string $source = null;
 
-    /**
-     * @var ?string
-     */
     public ?string $replacement = null;
 
-    /**
-     * @var ?string
-     */
     public ?string $status = null;
 
-    /**
-     * @var bool
-     */
     public bool $isMatchCaseRequested;
 
-    /**
-     * @var bool
-     */
     public bool $isExactMatchRequested;
 
 
-    /**
-     * @var ?stdClass
-     */
     public ?stdClass $matchCase = null;
 
-    /**
-     * @var ?stdClass
-     */
     public ?stdClass $exactMatch = null;
 
     public bool $includeLocked = true;

@@ -23,9 +23,6 @@ use Utils\Url\CanonicalRoutes;
 class SignupModel
 {
 
-    /**
-     * @var UserStruct
-     */
     protected UserStruct $user;
 
     /** @var array<string, mixed> */

@@ -18,9 +18,6 @@ class RevisionFactory
     protected AbstractRevisionFeature $revision;
     protected static ?RevisionFactory $INSTANCE = null;
 
-    /**
-     * @var FeatureSet
-     */
     protected FeatureSet $_featureSet;
 
     /**

@@ -302,7 +302,6 @@ class ExecutorTest extends AbstractTest
         $mockRedis = new class extends \Predis\Client {
             public bool $sremCalled = false;
             public ?string $sremKey = null;
-            /** @var string|null */
             public ?string $sremMember = null;
 
             public function __construct()

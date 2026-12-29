@@ -61,23 +61,14 @@ class ProjectDao extends AbstractDao
 
     protected static string $_sql_get_by_id_and_password = "SELECT * FROM projects WHERE id = :id AND password = :password ";
 
-    /**
-     * @var string
-     */
     protected static string $_sql_for_project_unassignment = "
         UPDATE projects SET id_assignee = NULL WHERE id_assignee = :id_assignee and id_team = :id_team ;
     ";
 
-    /**
-     * @var string
-     */
     protected static string $_sql_massive_self_assignment = "
         UPDATE projects SET id_assignee = :id_assignee , id_team = :personal_team WHERE id_team = :id_team ;
     ";
 
-    /**
-     * @var string
-     */
     protected static string $_sql_get_projects_for_team = "SELECT * FROM projects WHERE id_team = :id_team AND status_analysis NOT IN( :status1, :status2 ) ";
 
     /**

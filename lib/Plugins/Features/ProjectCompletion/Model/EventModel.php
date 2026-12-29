@@ -24,13 +24,7 @@ use TypeError;
 class EventModel
 {
 
-    /**
-     * @var CompletionEventStruct
-     */
     protected CompletionEventStruct $eventStruct;
-    /**
-     * @var JobStruct
-     */
     protected JobStruct $chunk;
     protected ?int $chunkCompletionEventId = null;
 

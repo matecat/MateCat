@@ -22,9 +22,6 @@ use Utils\Registry\AppConfig;
 class PingTest extends AbstractTest
 {
 
-    /**
-     * @var Database|IDatabase
-     */
     protected IDatabase|Database $databaseInstance;
 
     public function setUp(): void

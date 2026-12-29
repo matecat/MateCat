@@ -22,9 +22,6 @@ use PHPUnit\Framework\Attributes\Test;
 class JobStructTest extends AbstractTest
 {
 
-    /**
-     * @var JobStruct
-     */
     public JobStruct $originalJobStruct;
     protected JobDao $dao;
 

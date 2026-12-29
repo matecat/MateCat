@@ -41,9 +41,7 @@ class RevisionFeedbackControllerTest extends AbstractTest
 {
     private ReflectionClass $reflector;
     private TestableRevisionFeedbackController $controller;
-    /** @var Request&MockObject */
     private Request&MockObject $requestStub;
-    /** @var Response&MockObject */
     private Response&MockObject $responseMock;
 
     /** @throws ReflectionException */

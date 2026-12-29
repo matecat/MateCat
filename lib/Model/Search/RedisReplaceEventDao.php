@@ -16,14 +16,8 @@ class RedisReplaceEventDao extends AbstractDao implements ReplaceEventDAOInterfa
 
     const string TABLE = 'replace_events';
 
-    /**
-     * @var ClientInterface
-     */
     private ClientInterface $redis;
 
-    /**
-     * @var int
-     */
     private int $ttl = 10800; // 3 hours
 
     private ?SegmentTranslationDao $segmentTranslationDao;

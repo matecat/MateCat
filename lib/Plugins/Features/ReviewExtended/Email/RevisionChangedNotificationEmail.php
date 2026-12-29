@@ -16,14 +16,8 @@ use Utils\Email\AbstractEmail;
 class RevisionChangedNotificationEmail extends AbstractEmail
 {
 
-    /**
-     * @var UserStruct|null
-     */
     protected ?UserStruct $changeAuthor;
     protected string $segmentUrl;
-    /**
-     * @var UserStruct
-     */
     protected UserStruct $recipientUser;
 
     protected ?string $title = 'Revised segment changed';

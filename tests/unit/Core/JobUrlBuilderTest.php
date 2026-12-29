@@ -18,9 +18,6 @@ use Utils\Url\JobUrls;
 class JobUrlBuilderTest extends AbstractTest
 {
 
-    /**
-     * @var Database|IDatabase
-     */
     protected IDatabase|Database $database_instance;
 
     protected ?ProjectStruct $project = null;

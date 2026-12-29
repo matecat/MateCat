@@ -38,19 +38,10 @@ use Utils\Tools\Utils;
 class TranslatorsModel
 {
 
-    /**
-     * @var ?UserStruct
-     */
     protected ?UserStruct $callingUser = null;
 
-    /**
-     * @var JobStruct
-     */
     protected JobStruct $jStruct;
 
-    /**
-     * @var JaguaController
-     */
     protected JaguaController $controller;
 
     /**
@@ -64,14 +55,8 @@ class TranslatorsModel
     protected string $email;
     protected string $job_password;
 
-    /**
-     * @var ProjectStruct
-     */
     protected ProjectStruct $project;
 
-    /**
-     * @var FeatureSet
-     */
     protected FeatureSet $featureSet;
 
     protected IDatabase $database;
@@ -88,9 +73,6 @@ class TranslatorsModel
         return $this;
     }
 
-    /**
-     * @var JobsTranslatorsStruct|null
-     */
     protected ?JobsTranslatorsStruct $jobTranslator = null;
 
     /**

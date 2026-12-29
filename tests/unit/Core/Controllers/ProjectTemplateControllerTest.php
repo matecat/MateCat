@@ -37,11 +37,8 @@ class ProjectTemplateControllerTest extends AbstractTest
 {
     private ReflectionClass $reflector;
     private TestableProjectTemplateController $controller;
-    /** @var Request&MockObject */
     private Request&MockObject $requestStub;
-    /** @var Response&MockObject */
     private Response&MockObject $responseMock;
-    /** @var ProjectTemplateDao&MockObject */
     private ProjectTemplateDao&MockObject $daoMock;
 
     /** @throws ReflectionException */

@@ -25,9 +25,6 @@ class XliffConfigTemplateStruct extends AbstractDaoSilentStruct implements JsonS
     public ?string $modified_at = null;
     public ?string $deleted_at = null;
 
-    /**
-     * @var XliffRulesModel|null
-     */
     public ?XliffRulesModel $rules = null;
 
     /**

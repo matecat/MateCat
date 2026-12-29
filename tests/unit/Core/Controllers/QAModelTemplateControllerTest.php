@@ -80,13 +80,10 @@ class QAModelTemplateControllerTest extends AbstractTest
     private ReflectionClass $reflector;
     private TestableQAModelTemplateController $controller;
 
-    /** @var Request&MockObject */
     private Request&MockObject $requestStub;
 
-    /** @var Response&MockObject */
     private Response&MockObject $responseMock;
 
-    /** @var QAModelTemplateDao&MockObject */
     private QAModelTemplateDao&MockObject $daoMock;
 
     /**

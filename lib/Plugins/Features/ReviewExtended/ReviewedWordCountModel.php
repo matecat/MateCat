@@ -37,9 +37,6 @@ use Utils\Url\CanonicalRoutes;
 class ReviewedWordCountModel implements IReviewedWordCountModel
 {
 
-    /**
-     * @var TranslationEvent
-     */
     protected TranslationEvent $_event;
 
     protected JobStruct $_chunk;
@@ -62,9 +59,6 @@ class ReviewedWordCountModel implements IReviewedWordCountModel
      * @var TranslationEventStruct[]
      */
     private array $_finalRevisions;
-    /**
-     * @var CounterModel
-     */
     private CounterModel $_jobWordCounter;
 
     private IDatabase $_database;

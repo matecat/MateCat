@@ -13,8 +13,6 @@ class FakeMTEngine extends AbstractEngine
     /**
      * Static canned translation data for testing.
      * Tests set this before EnginesFactory creates instances.
-     *
-     * @var array
      */
     public static array $cannedTranslation = [];
 

@@ -23,9 +23,6 @@ use Utils\Registry\AppConfig;
 class UseDbTest extends AbstractTest
 {
 
-    /**
-     * @var Database|IDatabase
-     */
     protected IDatabase|Database $databaseInstance;
 
     public function setUp(): void
