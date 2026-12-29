@@ -84,9 +84,6 @@ class MimeTypes
         self::$default = $default;
     }
 
-    /**
-     * @return MimeTypes
-     */
     public static function getDefault(): MimeTypes
     {
         return self::$default ??= new self();
@@ -126,9 +123,6 @@ class MimeTypes
         return $mimeTypes ?? MimeTypesMap::REVERSE_MAP[$ext] ?? MimeTypesMap::REVERSE_MAP[$lcExt ?? strtolower($ext)] ?? [];
     }
 
-    /**
-     * @return bool
-     */
     public function isGuesserSupported(): bool
     {
         foreach ($this->guessers as $guesser) {
@@ -145,8 +139,6 @@ class MimeTypes
      * of their registration (last registered is queried first). Once a guesser
      * returns a value that is not null, this method terminates and returns the
      * value.
-     *
-     * @return string|null
      *
      * @throws LogicException
      */

@@ -70,7 +70,6 @@ class CustomPayableRateDao extends AbstractDao
     }
 
     /**
-     * @return CustomPayableRateStruct|null
      * @throws Exception
      * @throws PDOException
      * @throws ReflectionException
@@ -87,7 +86,6 @@ class CustomPayableRateDao extends AbstractDao
     }
 
     /**
-     * @return CustomPayableRateStruct|null
      * @throws Exception
      * @throws PDOException
      * @throws ReflectionException
@@ -105,7 +103,6 @@ class CustomPayableRateDao extends AbstractDao
     }
 
     /**
-     * @return CustomPayableRateStruct
      * @throws Exception
      * @throws TypeError
      */
@@ -141,7 +138,6 @@ class CustomPayableRateDao extends AbstractDao
     }
 
     /**
-     * @return CustomPayableRateStruct
      * @throws Exception
      * @throws TypeError
      */
@@ -171,7 +167,6 @@ class CustomPayableRateDao extends AbstractDao
     }
 
     /**
-     * @return int
      * @throws PDOException
      * @throws ReflectionException
      * @throws Exception
@@ -200,7 +195,6 @@ class CustomPayableRateDao extends AbstractDao
     /**
      * @param int|null $uid
      *
-     * @return CustomPayableRateStruct
      * @throws Exception
      * @throws TypeError
      */
@@ -217,7 +211,6 @@ class CustomPayableRateDao extends AbstractDao
     }
 
     /**
-     * @return CustomPayableRateStruct
      * @throws InvalidValue
      * @throws Exception
      * @throws TypeError
@@ -230,7 +223,6 @@ class CustomPayableRateDao extends AbstractDao
     }
 
     /**
-     * @return string
      * @throws PDOException
      */
     public function assocModelToJob(int $modelId, int $idJob, int $version, string $name): string

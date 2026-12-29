@@ -50,7 +50,6 @@ abstract class AbstractDaoObjectStruct extends stdClass implements IDaoStruct, C
     }
 
     /**
-     * @return mixed
      * @throws UnknownPropertyException
      */
     public function __get(string $name): mixed
@@ -63,7 +62,6 @@ abstract class AbstractDaoObjectStruct extends stdClass implements IDaoStruct, C
     }
 
     /**
-     * @return void
      * @throws UnknownPropertyException
      */
     public function setTimestamp(string $attribute, int $timestamp): void

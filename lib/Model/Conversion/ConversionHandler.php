@@ -96,8 +96,6 @@ class ConversionHandler
      * Checks whether the file requires conversion to XLIFF via Filters.
      * Returns true if conversion is needed, false if not, or an integer error/warning code
      * if the file format is not supported.
-     *
-     * @return bool|int
      */
     public function fileMustBeConverted(): bool|int
     {
@@ -106,8 +104,6 @@ class ConversionHandler
 
     /**
      * Returns the absolute path to the file in the upload directory.
-     *
-     * @return string
      */
     public function getLocalFilePath(): string
     {
@@ -286,9 +282,6 @@ class ConversionHandler
     }
 
 
-    /**
-     * @return IDto|null
-     */
     private function getRightExtractionParameter(string $filePath): ?IDto
     {
         $extension = AbstractFilesStorage::pathinfo_fix($filePath, PATHINFO_EXTENSION);
@@ -349,9 +342,6 @@ class ConversionHandler
         return $params;
     }
 
-    /**
-     * @return string
-     */
     private function formatConversionFailureMessage(string $message): string
     {
         $errorPatterns = [
@@ -495,17 +485,11 @@ class ConversionHandler
     }
 
 
-    /**
-     * @return ConvertedFileModel
-     */
     public function getResult(): ConvertedFileModel
     {
         return $this->result;
     }
 
-    /**
-     * @return string
-     */
     public function getFileName(): string
     {
         return $this->file_name;

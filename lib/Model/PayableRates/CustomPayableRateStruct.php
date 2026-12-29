@@ -31,7 +31,6 @@ class CustomPayableRateStruct extends AbstractDaoSilentStruct implements IDaoStr
     public ?string $deleted_at = null;
 
     /**
-     * @return string
      * @throws TypeError
      */
     public function breakdownsToJson(): string

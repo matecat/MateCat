@@ -52,17 +52,11 @@ class EntryStruct extends AbstractDaoSilentStruct implements IDaoStruct
         $this->_comments = $comments;
     }
 
-    /**
-     * @return mixed
-     */
     public function getComments(): mixed
     {
         return $this->_comments;
     }
 
-    /**
-     * @return mixed
-     */
     public function getDiff(): mixed
     {
         return $this->_diff ?? null;
@@ -133,9 +127,6 @@ class EntryStruct extends AbstractDaoSilentStruct implements IDaoStruct
 
     }
 
-    /**
-     * @return float|null
-     */
     private function getPenaltyPoints(EntryValidator $validator): ?float
     {
         $category = $validator->category;

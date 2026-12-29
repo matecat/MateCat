@@ -139,7 +139,6 @@ class EntryDao extends AbstractDao
     }
 
     /**
-     * @return ?EntryStruct
      * @throws PDOException
      */
     public function findById(int $id): ?EntryStruct
@@ -241,7 +240,6 @@ class EntryDao extends AbstractDao
     }
 
     /**
-     * @return EntryStruct
      * @throws PDOException
      */
     public function modifyEntry(EntryStruct $entryStruct): EntryStruct
@@ -295,7 +293,6 @@ class EntryDao extends AbstractDao
     }
 
     /**
-     * @return EntryStruct
      * @throws PDOException
      */
     public function createEntry(EntryStruct $entryStruct): EntryStruct

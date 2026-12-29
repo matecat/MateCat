@@ -91,7 +91,6 @@ class ChunkCompletionEventDao extends AbstractDao
      * @throws PDOException
      */
     /**
-     * @return string
      * @throws PDOException
      * @throws ReflectionException
      */

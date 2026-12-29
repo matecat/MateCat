@@ -26,7 +26,6 @@ class QAModelTemplateDao extends AbstractDao
     const string paginated_map_key = __CLASS__ . "::getAllPaginated";
 
     /**
-     * @return QAModelTemplateStruct
      * @throws InvalidValue
      * @throws Exception
      * @throws TypeError
@@ -45,7 +44,6 @@ class QAModelTemplateDao extends AbstractDao
     }
 
     /**
-     * @return QAModelTemplateStruct
      * @throws InvalidValue
      * @throws Exception
      * @throws TypeError
@@ -59,7 +57,6 @@ class QAModelTemplateDao extends AbstractDao
     }
 
     /**
-     * @return int
      * @throws PDOException
      * @throws Exception
      * @throws ReflectionException
@@ -267,7 +264,6 @@ class QAModelTemplateDao extends AbstractDao
     /**
      * @param array{id?: int, uid?: int} $meta
      *
-     * @return QAModelTemplateStruct|null
      * @throws Exception
      * @throws TypeError
      */
@@ -324,7 +320,6 @@ class QAModelTemplateDao extends AbstractDao
     }
 
     /**
-     * @return QAModelTemplateStruct
      * @throws Exception
      * @throws TypeError
      * @throws Throwable
@@ -415,7 +410,6 @@ class QAModelTemplateDao extends AbstractDao
     }
 
     /**
-     * @return QAModelTemplateStruct
      * @throws Exception
      * @throws TypeError
      * @throws Throwable

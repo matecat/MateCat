@@ -53,7 +53,6 @@ class FsFilesStorage extends AbstractFilesStorage
      */
 
     /**
-     * @return bool
      * @throws FileSystemException
      * @throws Exception
      */
@@ -145,8 +144,6 @@ class FsFilesStorage extends AbstractFilesStorage
 
     /**
      * Rebuild the filename that will be taken from disk in the cache directory
-     *
-     * @return false|string
      */
     public function getOriginalFromCache(string $hash, string $lang): false|string
     {
@@ -166,9 +163,6 @@ class FsFilesStorage extends AbstractFilesStorage
         return $filePath;
     }
 
-    /**
-     * @return false|string
-     */
     public function getXliffFromCache(string $hash, string $lang): false|string
     {
         $cacheTree = implode(DIRECTORY_SEPARATOR, static::composeCachePath($hash));
@@ -187,7 +181,6 @@ class FsFilesStorage extends AbstractFilesStorage
      */
 
     /**
-     * @return bool
      * @throws UnexpectedValueException
      * @throws Exception
      */
@@ -267,8 +260,6 @@ class FsFilesStorage extends AbstractFilesStorage
 
     /**
      * Rebuild the filename that will be taken from disk in files directory
-     *
-     * @return false|string
      */
     public function getOriginalFromFileDir(string $id, string $dateHashPath): false|string
     {
@@ -288,9 +279,6 @@ class FsFilesStorage extends AbstractFilesStorage
         return $filePath;
     }
 
-    /**
-     * @return false|string
-     */
     public function getXliffFromFileDir(string $id, string $dateHashPath): false|string
     {
         [$datePath,] = explode(DIRECTORY_SEPARATOR, $dateHashPath);
@@ -340,7 +328,6 @@ class FsFilesStorage extends AbstractFilesStorage
      */
 
     /**
-     * @return void
      * @throws UnexpectedValueException
      * @throws Exception
      */
@@ -422,7 +409,6 @@ class FsFilesStorage extends AbstractFilesStorage
     /**
      * @param array<string|int, mixed> $segments_metadata
      *
-     * @return void
      * @throws UnexpectedValueException
      */
     public function storeFastAnalysisFile(string $id_project, array $segments_metadata = []): void
@@ -455,9 +441,6 @@ class FsFilesStorage extends AbstractFilesStorage
         return $analysisData;
     }
 
-    /**
-     * @return bool
-     */
     public function deleteFastAnalysisFile(string $id_project): bool
     {
         return $this->filesystem->unlink(AppConfig::$ANALYSIS_FILES_REPOSITORY . DIRECTORY_SEPARATOR . "waiting_analysis_$id_project.ser");
@@ -472,7 +455,6 @@ class FsFilesStorage extends AbstractFilesStorage
     /**
      * Make a temporary cache copy for the original zip file
      *
-     * @return bool
      * @throws Exception
      */
     public function cacheZipArchive(string $hash, string $zipPath): bool
@@ -511,7 +493,6 @@ class FsFilesStorage extends AbstractFilesStorage
     }
 
     /**
-     * @return bool
      * @throws InvalidArgumentException
      * @throws Exception
      */
@@ -545,7 +526,6 @@ class FsFilesStorage extends AbstractFilesStorage
     }
 
     /**
-     * @return string
      * @throws InvalidArgumentException
      */
     public function getOriginalZipPath(string $projectDate, string $projectID, string $zipName): string
@@ -561,7 +541,6 @@ class FsFilesStorage extends AbstractFilesStorage
     }
 
     /**
-     * @return string
      * @throws InvalidArgumentException
      */
     public function getOriginalZipDir(string $projectDate, string $projectID): string

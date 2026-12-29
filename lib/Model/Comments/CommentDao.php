@@ -129,7 +129,6 @@ class CommentDao extends AbstractDao
     }
 
     /**
-     * @return bool
      * @throws ReflectionException
      * @throws PDOException
      */
@@ -153,7 +152,6 @@ class CommentDao extends AbstractDao
     }
 
     /**
-     * @return bool
      * @throws ReflectionException
      * @throws PDOException
      */
@@ -191,7 +189,6 @@ class CommentDao extends AbstractDao
     }
 
     /**
-     * @return CommentStruct
      * @throws Exception
      */
     public function saveComment(CommentStruct $obj): CommentStruct
@@ -229,7 +226,6 @@ class CommentDao extends AbstractDao
     }
 
     /**
-     * @return CommentStruct
      * @throws PDOException
      * @throws Throwable the write runs inside a transaction scope, which aborts the transaction on
      *                   any throw and re-throws the original, whatever its type
@@ -377,7 +373,6 @@ class CommentDao extends AbstractDao
     }
 
     /**
-     * @return string
      * @throws Exception
      * @throws ReflectionException
      */

@@ -82,7 +82,6 @@ class ConnectedServiceDao extends AbstractDao
     }
 
     /**
-     * @return ConnectedServiceStruct
      * @throws Exception
      * @throws TypeError
      */
@@ -98,7 +97,6 @@ class ConnectedServiceDao extends AbstractDao
     }
 
     /**
-     * @return int
      * @throws Exception
      */
     public function setServiceExpired(int $time, ConnectedServiceStruct $service): int
@@ -140,7 +138,6 @@ class ConnectedServiceDao extends AbstractDao
     }
 
     /**
-     * @return ?ConnectedServiceStruct
      * @throws PDOException
      */
     public function findServiceByUserAndId(UserStruct $user, int $id_service): ?ConnectedServiceStruct
@@ -182,7 +179,6 @@ class ConnectedServiceDao extends AbstractDao
     }
 
     /**
-     * @return ConnectedServiceStruct|null
      * @throws PDOException
      */
 
@@ -205,7 +201,6 @@ class ConnectedServiceDao extends AbstractDao
 
 
     /**
-     * @return ?ConnectedServiceStruct
      * @throws PDOException
      */
     public function findUserServicesByNameAndEmail(UserStruct $user, string $service, string $email): ?ConnectedServiceStruct

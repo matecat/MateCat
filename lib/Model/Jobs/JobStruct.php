@@ -132,7 +132,6 @@ class JobStruct extends AbstractDaoSilentStruct implements IDaoStruct, ArrayAcce
     }
 
     /**
-     * @return ?JobsTranslatorsStruct
      * @throws TypeError
      */
     public function getTranslator(JobsTranslatorsDao $jTranslatorsDao): ?JobsTranslatorsStruct
@@ -145,7 +144,6 @@ class JobStruct extends AbstractDaoSilentStruct implements IDaoStruct, ArrayAcce
     }
 
     /**
-     * @return ConfirmationStruct|null
      * @throws DomainException
      * @throws NotFoundException
      * @throws TypeError
@@ -248,7 +246,6 @@ class JobStruct extends AbstractDaoSilentStruct implements IDaoStruct, ArrayAcce
      * Returns the project struct, caching the result on the instance to avoid
      * unnecessary queries.
      *
-     * @return ProjectStruct
      * @throws ReflectionException
      */
     public function getProject(ProjectDao $dao, int $ttl = 86400): ProjectStruct
@@ -272,7 +269,6 @@ class JobStruct extends AbstractDaoSilentStruct implements IDaoStruct, ArrayAcce
     }
 
     /**
-     * @return bool
      * @throws Exception
      */
     public function isSplit(JobDao $dao): bool
@@ -293,7 +289,6 @@ class JobStruct extends AbstractDaoSilentStruct implements IDaoStruct, ArrayAcce
     }
 
     /**
-     * @return float|null
      * @throws ReflectionException
      * @throws DomainException
      * @throws PDOException
@@ -313,7 +308,6 @@ class JobStruct extends AbstractDaoSilentStruct implements IDaoStruct, ArrayAcce
 
     /**
      *
-     * @return float
      * @throws TypeError
      */
     public function totalWordsCount(): float
@@ -321,17 +315,11 @@ class JobStruct extends AbstractDaoSilentStruct implements IDaoStruct, ArrayAcce
         return WordCountStruct::loadFromJob($this)->getRawTotal();
     }
 
-    /**
-     * @return bool
-     */
     public function isCanceled(): bool
     {
         return $this->status_owner == JobStatus::STATUS_CANCELLED;
     }
 
-    /**
-     * @return bool
-     */
     public function isArchived(): bool
     {
         return $this->status_owner == JobStatus::STATUS_ARCHIVED;
@@ -352,33 +340,21 @@ class JobStruct extends AbstractDaoSilentStruct implements IDaoStruct, ArrayAcce
         $this->_sourcePage = $_revisionNumber;
     }
 
-    /**
-     * @return int
-     */
     public function getSourcePage(): int
     {
         return $this->_sourcePage;
     }
 
-    /**
-     * @return bool
-     */
     public function isReview(): bool
     {
         return $this->is_review;
     }
 
-    /**
-     * @return bool
-     */
     public function isSecondPassReview(): bool
     {
         return $this->is_review && $this->_sourcePage == 3;
     }
 
-    /**
-     * @return bool
-     */
     public function isDeleted(): bool
     {
         return $this->status_owner === JobStatus::STATUS_DELETED;

@@ -84,7 +84,6 @@ class EngineDAO extends AbstractDao
     }
 
     /**
-     * @return EngineStruct
      * @throws Exception
      * @throws TypeError
      */
@@ -164,7 +163,6 @@ class EngineDAO extends AbstractDao
     /**
      * Destroy a cached object
      *
-     * @return bool
      * @throws Exception
      */
     public function destroyCache(EngineStruct $obj): bool
@@ -369,7 +367,6 @@ class EngineDAO extends AbstractDao
     }
 
     /**
-     * @return void
      * @throws Exception
      */
     protected function _validateNotNullFields(IDaoStruct $obj): void
@@ -387,7 +384,6 @@ class EngineDAO extends AbstractDao
     /**
      * @param EngineStruct $obj
      *
-     * @return void
      * @throws Exception
      */
     protected function _validatePrimaryKey(IDaoStruct $obj): void

@@ -41,17 +41,11 @@ class FileinfoMimeTypeGuesser implements MimeTypeGuesserInterface
         $this->magicFile = $magicFile;
     }
 
-    /**
-     * @return bool
-     */
     public function isGuesserSupported(): bool
     {
         return function_exists('finfo_open');
     }
 
-    /**
-     * @return string|null
-     */
     public function guessMimeType(string $path): ?string
     {
         if (!is_file($path) || !is_readable($path)) {

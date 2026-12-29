@@ -8,7 +8,6 @@ use Utils\Registry\AppConfig;
 class FilesStorageFactory
 {
     /**
-     * @return AbstractFilesStorage
      * @throws Exception
      * @throws \TypeError
      */

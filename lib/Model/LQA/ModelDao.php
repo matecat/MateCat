@@ -36,7 +36,6 @@ class ModelDao extends AbstractDao
      *     severities?: list<array{penalty: int|string}>
      * } $data
      *
-     * @return ModelStruct
      * @throws PDOException
      * @throws TypeError
      */
@@ -74,8 +73,6 @@ class ModelDao extends AbstractDao
      * Return ALWAYS a structure like this: {"limit":[15,10]}
      *
      * @param array{limit?: list<int|string>} $options
-     *
-     * @return false|string
      */
     private function decodePassOptions(array $options): false|string
     {
@@ -139,7 +136,6 @@ class ModelDao extends AbstractDao
      *     id_template?: int|null
      * }} $json
      *
-     * @return ModelStruct
      * @throws DomainException
      * @throws PDOException
      * @throws TypeError

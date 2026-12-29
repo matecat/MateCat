@@ -18,7 +18,6 @@ trait MemoizeTrait
     protected array $cached_results = [];
 
     /**
-     * @return mixed
      * @throws Throwable
      */
     protected function memoize(string $cache_key_name, callable $function): mixed

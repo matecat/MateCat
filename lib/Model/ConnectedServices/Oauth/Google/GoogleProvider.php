@@ -35,7 +35,6 @@ class GoogleProvider extends AbstractProvider
     protected static string $LOGGER_NAME = 'google_client_logger';
 
     /**
-     * @return Google_Client
      * @throws Exception
      * @throws RuntimeException
      */
@@ -58,7 +57,6 @@ class GoogleProvider extends AbstractProvider
     }
 
     /**
-     * @return Logger
      * @throws Exception
      */
     protected static function getLogger(): Logger
@@ -71,9 +69,6 @@ class GoogleProvider extends AbstractProvider
         return $log;
     }
 
-    /**
-     * @return string
-     */
     protected static function logFilePath(): string
     {
         return AppConfig::$LOG_REPOSITORY . '/' . self::$LOGGER_NAME . '.log';
@@ -93,7 +88,6 @@ class GoogleProvider extends AbstractProvider
     }
 
     /**
-     * @return AccessToken
      * @throws Exception
      */
     public function getAccessTokenFromAuthCode(string $code): AccessToken
@@ -106,7 +100,6 @@ class GoogleProvider extends AbstractProvider
     /**
      * @param AccessToken $token
      *
-     * @return ProviderUser
      * @throws \Google\Service\Exception
      * @throws Exception
      * @throws TypeError

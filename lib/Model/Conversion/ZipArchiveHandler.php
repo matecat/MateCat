@@ -40,8 +40,6 @@ class ZipArchiveHandler extends ZipArchive
      * Returns a human-readable error message for a given ZipArchive error code.
      *
      * @param int $code A ZipArchive error code.
-     *
-     * @return string
      */
     public function message(int $code): string
     {
@@ -78,8 +76,6 @@ class ZipArchiveHandler extends ZipArchive
      * Returns true if the given ZIP entry path represents a directory (ends with a separator).
      *
      * @param string $path A ZIP entry path.
-     *
-     * @return bool
      */
     public function isDir(string $path): bool
     {
@@ -316,9 +312,6 @@ class ZipArchiveHandler extends ZipArchive
         ];
     }
 
-    /**
-     * @return string
-     */
     public static function getFileName(string $internalFileName): string
     {
         $path = explode(self::INTERNAL_SEPARATOR, $internalFileName);

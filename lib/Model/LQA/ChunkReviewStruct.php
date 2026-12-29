@@ -40,7 +40,6 @@ class ChunkReviewStruct extends AbstractDaoSilentStruct implements IDaoStruct
     }
 
     /**
-     * @return JobStruct
      * @throws NotFoundException
      * @throws ReflectionException
      * @throws Throwable

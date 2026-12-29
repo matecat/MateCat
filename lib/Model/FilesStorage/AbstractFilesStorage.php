@@ -56,9 +56,6 @@ abstract class AbstractFilesStorage implements IFilesStorage
      **********************************************************************************************
      */
 
-    /**
-     * @return string
-     */
     public static function basename_fix(string $path): string
     {
         $rawPath = explode(DIRECTORY_SEPARATOR, $path);
@@ -123,9 +120,6 @@ abstract class AbstractFilesStorage implements IFilesStorage
         return $return_array;
     }
 
-    /**
-     * @return false|string
-     */
     public function getSingleFileInPath(string $path): false|string
     {
         //check if it actually exists
@@ -152,9 +146,6 @@ abstract class AbstractFilesStorage implements IFilesStorage
         return $filePath;
     }
 
-    /**
-     * @return string
-     */
     public static function getStorageCachePath(): string
     {
         if (AbstractFilesStorage::isOnS3()) {
@@ -167,7 +158,6 @@ abstract class AbstractFilesStorage implements IFilesStorage
     /**
      * Delete a hash from the upload directory if the hash is changed
      *
-     * @return bool
      * @throws RuntimeException
      */
     public function deleteHashFromUploadDir(string $uploadDirPath, string $linkFile): bool
@@ -197,7 +187,6 @@ abstract class AbstractFilesStorage implements IFilesStorage
     }
 
     /**
-     * @return string
      * @throws InvalidArgumentException
      */
     public function getDatePath(?string $create_date = null): string
@@ -230,9 +219,6 @@ abstract class AbstractFilesStorage implements IFilesStorage
         ];
     }
 
-    /**
-     * @return int
-     */
     public function linkSessionToCacheForAlreadyConvertedFiles(string $hash, string $uid, string $realFileName): int
     {
         //get upload dir
@@ -242,9 +228,6 @@ abstract class AbstractFilesStorage implements IFilesStorage
         return $this->_linkToCache($dir, $hash, $realFileName);
     }
 
-    /**
-     * @return int
-     */
     public function linkSessionToCacheForOriginalFiles(string $hash, string $uid, string $realFileName): int
     {
         //get upload dir
@@ -257,8 +240,6 @@ abstract class AbstractFilesStorage implements IFilesStorage
     /**
      * Appends a string like `$dir.DIRECTORY_SEPARATOR.$hash."|".$lang` (the path in the cache package of a file in the file storage system)
      * on $realFileName file
-     *
-     * @return int
      */
     protected function _linkToCache(string $dir, string $hash, string $realFileName): int
     {
@@ -377,9 +358,6 @@ abstract class AbstractFilesStorage implements IFilesStorage
      **********************************************************************************************
      */
 
-    /**
-     * @return bool
-     */
     public static function isOnS3(): bool
     {
         return (AppConfig::$FILE_STORAGE_METHOD === 's3');

@@ -18,7 +18,6 @@ class GDriveTokenHandler
      *
      * @param string|array<string, mixed> $raw_token
      *
-     * @return false|string
      * @throws Exception
      */
     public static function getNewToken(Google_Client $client, string|array $raw_token): false|string
@@ -57,8 +56,6 @@ class GDriveTokenHandler
      * Prevent slash escape, see: http://stackoverflow.com/a/14419483/1297909
      *
      * @param string|array<string, mixed> $token
-     *
-     * @return string
      */
     public static function accessTokenToJsonString(string|array $token): string
     {

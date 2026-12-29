@@ -48,7 +48,6 @@ class RemoteFileService
     /**
      * @param array<string, mixed>|string $token
      *
-     * @return Google_Service_Drive
      * @throws InvalidArgumentException
      */
     public static function getService(array|string $token, Google_Client $client): Google_Service_Drive
@@ -63,7 +62,6 @@ class RemoteFileService
     }
 
     /**
-     * @return Google_Service_Drive_DriveFile
      * @throws Exception
      */
     public function updateFile(RemoteFileStruct $remoteFile, string $content): Google_Service_Drive_DriveFile
@@ -88,7 +86,6 @@ class RemoteFileService
     }
 
     /**
-     * @return Google_Service_Drive_DriveFile
      * @throws \Google\Service\Exception
      */
     public function getFileLink(string $remote_id): Google_Service_Drive_DriveFile
@@ -113,7 +110,6 @@ class RemoteFileService
     /**
      * @param array<string, mixed>|null $parents
      *
-     * @return void
      * @throws \Google\Service\Exception
      */
     private function updateFileOnGDrive(string $remoteId, Google_Service_Drive_DriveFile $gdriveFile, string $content, bool $canAddMyDriveParent, ?array $parents = []): void
@@ -147,7 +143,6 @@ class RemoteFileService
     }
 
     /**
-     * @return Google_Service_Drive_DriveFile|null
      * @throws Exception
      */
     public function copyFile(string $originFileId, string $copyTitle): ?Google_Service_Drive_DriveFile
@@ -169,9 +164,6 @@ class RemoteFileService
         }
     }
 
-    /**
-     * @return ?string
-     */
     public static function officeMimeFromGoogle(string $googleMime): ?string
     {
         return match ($googleMime) {
@@ -182,9 +174,6 @@ class RemoteFileService
         };
     }
 
-    /**
-     * @return string|null
-     */
     public static function officeExtensionFromMime(string $googleMime): ?string
     {
         return match ($googleMime) {

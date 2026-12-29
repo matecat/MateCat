@@ -24,7 +24,6 @@ class FiltersConfigTemplateDao extends AbstractDao
     const string paginated_map_key = __CLASS__ . "::getAllPaginated";
 
     /**
-     * @return FiltersConfigTemplateStruct
      * @throws Exception
      * @throws TypeError
      */
@@ -37,7 +36,6 @@ class FiltersConfigTemplateDao extends AbstractDao
     }
 
     /**
-     * @return FiltersConfigTemplateStruct
      * @throws Exception
      * @throws TypeError
      */
@@ -84,7 +82,6 @@ class FiltersConfigTemplateDao extends AbstractDao
     }
 
     /**
-     * @return FiltersConfigTemplateStruct|null
      * @throws Exception
      * @throws TypeError
      * @throws ReflectionException
@@ -104,7 +101,6 @@ class FiltersConfigTemplateDao extends AbstractDao
     }
 
     /**
-     * @return FiltersConfigTemplateStruct|null
      * @throws Exception
      * @throws TypeError
      * @throws ReflectionException
@@ -125,7 +121,6 @@ class FiltersConfigTemplateDao extends AbstractDao
     }
 
     /**
-     * @return int
      * @throws PDOException
      * @throws ReflectionException
      * @throws Exception
@@ -151,7 +146,6 @@ class FiltersConfigTemplateDao extends AbstractDao
     }
 
     /**
-     * @return FiltersConfigTemplateStruct
      * @throws Exception
      * @throws TypeError
      */
@@ -194,7 +188,6 @@ class FiltersConfigTemplateDao extends AbstractDao
     }
 
     /**
-     * @return FiltersConfigTemplateStruct
      * @throws Exception
      */
     public function update(FiltersConfigTemplateStruct $templateStruct): FiltersConfigTemplateStruct
@@ -273,7 +266,6 @@ class FiltersConfigTemplateDao extends AbstractDao
     /**
      * @param array<string, mixed> $data
      *
-     * @return FiltersConfigTemplateStruct|null
      * @throws TypeError
      */
     private function hydrateTemplateStruct(array $data): ?FiltersConfigTemplateStruct

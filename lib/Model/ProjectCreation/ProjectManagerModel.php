@@ -251,9 +251,6 @@ class ProjectManagerModel
         }
     }
 
-    /**
-     * @return bool
-     */
     private static function isAMetadata(string $metaKey): bool
     {
         return SegmentMetadataMarshaller::isAllowed($metaKey);

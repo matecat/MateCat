@@ -99,7 +99,6 @@ abstract class AbstractDao
      *
      * @param class-string<T> $fetchClass
      *
-     * @return bool
      * @throws PDOException
      */
     public function destroyFetchByIdCache(int $id, string $fetchClass): bool
@@ -113,7 +112,6 @@ abstract class AbstractDao
     /**
      * @param array<string, mixed> $data
      * @param array<string, mixed> $where
-     * @return int
      * @throws PDOException
      */
     public function updateFields(array $data = [], array $where = []): int
@@ -127,7 +125,6 @@ abstract class AbstractDao
      *
      * @param array{fields?: list<string>} $options
      *
-     * @return int
      * @throws Exception
      */
     public function updateStruct(IDaoStruct $struct, array $options = []): int
@@ -190,7 +187,6 @@ abstract class AbstractDao
      *
      * @param array{ignore?: bool, no_nulls?: bool, on_duplicate_update?: array<string, string>}|null $options
      *
-     * @return int|false
      * @throws Exception
      */
     public function insertStruct(IDaoStruct $struct, ?array $options = []): int|false
@@ -222,9 +218,6 @@ abstract class AbstractDao
         }
     }
 
-    /**
-     * @return Database|IDatabase
-     */
     public function getDatabaseHandler(): Database|IDatabase
     {
         return $this->database;
@@ -307,8 +300,6 @@ abstract class AbstractDao
      * This method validates the primary key of a single object to be used in persistency.
      *
      * @param $obj IDaoStruct The input object
-     *
-     * @return void
      */
     protected function _validatePrimaryKey(IDaoStruct $obj): void
     {
@@ -319,8 +310,6 @@ abstract class AbstractDao
      * This method validates the fields of a single object that have to be not null.
      *
      * @param $obj IDaoStruct The input object
-     *
-     * @return void
      */
     protected function _validateNotNullFields(IDaoStruct $obj): void
     {
@@ -330,7 +319,6 @@ abstract class AbstractDao
     /**
      * Get a statement object by query string
      *
-     * @return PDOStatement
      * @throws PDOException
      */
     protected function _getStatementForQuery(string $query): PDOStatement
@@ -559,8 +547,6 @@ abstract class AbstractDao
      *
      * @param array<string, scalar|null> $attrs array of full attributes to update
      * @param list<string>|null $mask array of attributes to include in the update
-     *
-     * @return string
      */
 
     protected function buildUpdateSet(array $attrs, ?array $mask = []): string
@@ -588,8 +574,6 @@ abstract class AbstractDao
      * WARNING: only AND conditions are supported
      *
      * @param array<string, scalar|null> $attrs array of attributes of the struct
-     *
-     * @return string
      *
      */
 

@@ -21,7 +21,6 @@ class OwnerFeatureDao extends AbstractDao
     /**
      * @param OwnerFeatureStruct $obj
      *
-     * @return ?OwnerFeatureStruct
      * @throws PDOException
      * @throws ReflectionException
      * @throws Exception

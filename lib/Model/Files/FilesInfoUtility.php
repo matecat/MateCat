@@ -136,7 +136,6 @@ class FilesInfoUtility
     }
 
     /**
-     * @return bool
      * @throws ReflectionException
      * @throws PDOException
      * @throws Exception

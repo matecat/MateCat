@@ -37,7 +37,6 @@ class EntryCommentDao extends AbstractDao
      *     source_page: int
      * } $data
      *
-     * @return EntryCommentStruct
      * @throws PDOException
      * @throws TypeError
      * @throws Throwable

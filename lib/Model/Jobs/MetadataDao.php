@@ -56,7 +56,6 @@ class MetadataDao extends AbstractDao
      *                 eviction it issued is still queued for the commit. Give this parameter a
      *                 non-zero default and set() starts returning the pre-write value.
      *
-     * @return MetadataStruct|null
      * @throws Exception
      * @throws PDOException
      *
@@ -136,7 +135,6 @@ class MetadataDao extends AbstractDao
     }
 
     /**
-     * @return ?MetadataStruct
      * @throws Exception
      * @throws PDOException
      * @throws ReflectionException

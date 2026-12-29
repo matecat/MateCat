@@ -32,7 +32,6 @@ class ConnectedServiceStruct extends AbstractDaoSilentStruct implements IDaoStru
     public int $is_default = 1;
 
     /**
-     * @return string|null
      * @throws EnvironmentIsBrokenException
      * @throws Exception
      * @throws \TypeError

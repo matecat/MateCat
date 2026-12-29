@@ -68,7 +68,6 @@ final class MTQEPayableRateTemplateDao extends AbstractDao
     }
 
     /**
-     * @return MTQEPayableRateStruct|null
      * @throws Exception
      * @throws TypeError
      * @throws ReflectionException
@@ -117,7 +116,6 @@ final class MTQEPayableRateTemplateDao extends AbstractDao
     /**
      * WARNING Use this method only when no user authentication is needed or when it is already performed
      *
-     * @return MTQEPayableRateStruct|null
      * @throws Exception
      * @throws TypeError
      * @throws ReflectionException
@@ -137,7 +135,6 @@ final class MTQEPayableRateTemplateDao extends AbstractDao
     }
 
     /**
-     * @return int
      * @throws PDOException
      * @throws ReflectionException
      * @throws Exception
@@ -161,9 +158,6 @@ final class MTQEPayableRateTemplateDao extends AbstractDao
         return $stmt->rowCount();
     }
 
-    /**
-     * @return MTQEPayableRateStruct
-     */
     public function getDefaultTemplate(int $uid): MTQEPayableRateStruct
     {
         return new MTQEPayableRateStruct([
@@ -217,7 +211,6 @@ final class MTQEPayableRateTemplateDao extends AbstractDao
     /**
      * @param array<string, mixed> $data
      *
-     * @return MTQEPayableRateStruct|null
      * @throws TypeError
      */
     private function hydrateTemplateStruct(array $data): ?MTQEPayableRateStruct

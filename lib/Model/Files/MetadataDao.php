@@ -90,7 +90,6 @@ class MetadataDao extends AbstractDao
     }
 
     /**
-     * @return MetadataStruct|null
      * @throws ReflectionException
      * @throws Exception
      */
@@ -174,7 +173,6 @@ class MetadataDao extends AbstractDao
     }
 
     /**
-     * @return MetadataStruct|null
      * @throws ReflectionException
      * @throws Exception
      * @throws TypeError
@@ -207,7 +205,6 @@ class MetadataDao extends AbstractDao
     }
 
     /**
-     * @return MetadataStruct|null
      * @throws ReflectionException
      * @throws Exception
      * @throws TypeError
@@ -247,7 +244,6 @@ class MetadataDao extends AbstractDao
     /**
      * @param array<string, string|null> $metadata
      *
-     * @return bool|null
      * @throws ReflectionException
      * @throws PDOException
      * @throws TypeError

@@ -87,9 +87,6 @@ class MTQEWorkflowTemplateStruct extends AbstractDaoSilentStruct implements Json
         return $this;
     }
 
-    /**
-     * @return MTQEWorkflowTemplateStruct
-     */
     public function hydrateParamsFromJson(string $jsonParams): MTQEWorkflowTemplateStruct
     {
         $rules = json_decode($jsonParams, true);

@@ -26,8 +26,6 @@ trait ArrayAccessTrait
      * This method uses both property_exists() and isset() to ensure correct detection:
      * - property_exists() checks if the property is declared in the class, returning true even if it is null.
      * - isset() checks if the property is set and not null, which is necessary to detect magic properties via __isset().
-     *
-     * @return bool
      */
     public function offsetExists(mixed $offset): bool
     {
@@ -37,7 +35,6 @@ trait ArrayAccessTrait
     /**
      * Retrieves the value at the given offset.
      *
-     * @return mixed
      * @throws DomainException
      */
     public function offsetGet(mixed $offset): mixed

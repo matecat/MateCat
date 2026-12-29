@@ -45,17 +45,11 @@ class ConvertedFileList
         $this->erroredFiles[] = $erroredFile->asError();
     }
 
-    /**
-     * @return bool
-     */
     public function hasErrors(): bool
     {
         return !empty($this->erroredFiles);
     }
 
-    /**
-     * @return bool
-     */
     public function hasWarnings(): bool
     {
         return !empty($this->warnedFiles);

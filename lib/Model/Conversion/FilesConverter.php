@@ -118,7 +118,6 @@ class FilesConverter
     }
 
     /**
-     * @return ConvertedFileList
      * @throws Exception
      * @throws \TypeError
      */
@@ -160,7 +159,6 @@ class FilesConverter
     }
 
     /**
-     * @return ConversionHandler
      * @throws Exception
      * @throws \TypeError
      */
@@ -183,7 +181,6 @@ class FilesConverter
     }
 
     /**
-     * @return ConvertedFileModel
      * @throws ReflectionException
      * @throws Exception
      * @throws \TypeError
@@ -233,8 +230,6 @@ class FilesConverter
 
     /**
      * Returns the accumulated conversion result list after processing.
-     *
-     * @return ConvertedFileList
      */
     public function getResult(): ConvertedFileList
     {

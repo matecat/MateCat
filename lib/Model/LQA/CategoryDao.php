@@ -30,7 +30,6 @@ class CategoryDao extends AbstractDao
     /**
      * @param array<string, mixed> $data
      *
-     * @return CategoryStruct
      * @throws PDOException
      * @throws TypeError
      */

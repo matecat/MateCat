@@ -48,7 +48,6 @@ class OauthClient
     ];
 
     /**
-     * @return OauthClient
      * @throws TypeError
      */
     public static function getInstance(?string $provider = null, ?string $redirectUrl = null): OauthClient
@@ -77,9 +76,6 @@ class OauthClient
         $this->provider = $instance;
     }
 
-    /**
-     * @return AbstractProvider
-     */
     public function getProvider(): AbstractProvider
     {
         return $this->provider;

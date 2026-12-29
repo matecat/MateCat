@@ -60,8 +60,6 @@ class UploadElement extends stdClass implements ArrayAccess, IteratorAggregate
      * Dynamically retrieves a property, returning null if it does not exist.
      *
      * @param string $name Property name.
-     *
-     * @return mixed
      */
     public function __get(string $name): mixed
     {
@@ -83,9 +81,6 @@ class UploadElement extends stdClass implements ArrayAccess, IteratorAggregate
     }
 
 
-    /**
-     * @return bool
-     */
     public function __isset(string $name): bool
     {
         return property_exists($this, $name);

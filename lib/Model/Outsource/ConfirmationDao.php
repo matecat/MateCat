@@ -45,7 +45,6 @@ class ConfirmationDao extends AbstractDao
     }
 
     /**
-     * @return ?TranslatedConfirmationStruct
      * @throws ReflectionException
      * @throws Exception
      */

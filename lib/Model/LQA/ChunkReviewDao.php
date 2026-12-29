@@ -98,7 +98,6 @@ class ChunkReviewDao extends AbstractDao
     }
 
     /**
-     * @return ChunkReviewStruct|null
      * @throws PDOException
      */
     public function findByIdJobAndPasswordAndSourcePage(int $id_job, string $password, ?int $source_page): ?ChunkReviewStruct
@@ -122,7 +121,6 @@ class ChunkReviewDao extends AbstractDao
     }
 
     /**
-     * @return ?ChunkReviewStruct
      * @throws PDOException
      * @throws ReflectionException
      * @throws \Exception
@@ -136,7 +134,6 @@ class ChunkReviewDao extends AbstractDao
     }
 
     /**
-     * @return float
      * @throws PDOException
      */
     public function getPenaltyPointsForChunk(JobStruct $chunk, ?int $source_page = null): float
@@ -363,7 +360,6 @@ class ChunkReviewDao extends AbstractDao
     }
 
     /**
-     * @return int
      * @throws PDOException
      */
     public function getReviewedWordsCountForSecondPass(JobStruct $chunk, ?int $source_page = null): int
@@ -477,7 +473,6 @@ class ChunkReviewDao extends AbstractDao
      * Public for {@see \Model\Jobs\JobCredentialCacheInvalidator}; see
      * {@see destroyCachesByJobAndPassword()} for why that caller cannot go through the door.
      *
-     * @return bool
      * @throws PDOException
      * @throws ReflectionException
      */
@@ -498,7 +493,6 @@ class ChunkReviewDao extends AbstractDao
      * Public for {@see \Model\Jobs\JobCredentialCacheInvalidator}; see
      * {@see destroyCachesByJobAndPassword()} for why that caller cannot go through the door.
      *
-     * @return bool
      * @throws PDOException
      * @throws ReflectionException
      */
@@ -562,7 +556,6 @@ class ChunkReviewDao extends AbstractDao
      * - r1
      * - r2
      *
-     * @return IDaoStruct|null
      * @throws Exception
      * @throws PDOException
      * @throws ReflectionException
@@ -581,7 +574,6 @@ class ChunkReviewDao extends AbstractDao
      * Public for {@see \Model\Jobs\JobCredentialCacheInvalidator}; see
      * {@see destroyCachesByJobAndPassword()} for why that caller cannot go through the door.
      *
-     * @return bool
      * @throws PDOException
      * @throws ReflectionException
      */
@@ -629,7 +621,6 @@ class ChunkReviewDao extends AbstractDao
     }
 
     /**
-     * @return ?ChunkReviewStruct
      * @throws Exception
      * @throws PDOException
      * @throws ReflectionException
@@ -656,7 +647,6 @@ class ChunkReviewDao extends AbstractDao
      * Public for {@see \Model\Jobs\JobCredentialCacheInvalidator}; see
      * {@see destroyCachesByJobAndPassword()} for why that caller cannot go through the door.
      *
-     * @return bool
      * @throws PDOException
      * @throws ReflectionException
      */
@@ -703,7 +693,6 @@ class ChunkReviewDao extends AbstractDao
     }
 
     /**
-     * @return ?ChunkReviewStruct
      * @throws PDOException
      */
     public function findLastReviewByJobIdPasswordAndSourcePage(int $id_job, string $password, int $source_page): ?ChunkReviewStruct
@@ -752,7 +741,6 @@ class ChunkReviewDao extends AbstractDao
 
 
     /**
-     * @return bool
      * @throws PDOException
      */
     public function exists(int $id_job, string $password, ?int $source_page = null): bool
@@ -787,7 +775,6 @@ class ChunkReviewDao extends AbstractDao
     /**
      * @param array<string, mixed> $data array of data to use
      *
-     * @return ChunkReviewStruct
      * @throws PDOException
      * @throws ReflectionException
      * @throws RuntimeException if the row cannot be read back after the write

@@ -68,7 +68,6 @@ final class MTQEWorkflowTemplateDao extends AbstractDao
     }
 
     /**
-     * @return MTQEWorkflowTemplateStruct|null
      * @throws Exception
      * @throws TypeError
      * @throws ReflectionException
@@ -114,7 +113,6 @@ final class MTQEWorkflowTemplateDao extends AbstractDao
     }
 
     /**
-     * @return MTQEWorkflowTemplateStruct|null
      * @throws Exception
      * @throws TypeError
      */
@@ -133,7 +131,6 @@ final class MTQEWorkflowTemplateDao extends AbstractDao
     }
 
     /**
-     * @return int
      * @throws PDOException
      * @throws ReflectionException
      * @throws Exception
@@ -157,9 +154,6 @@ final class MTQEWorkflowTemplateDao extends AbstractDao
         return $stmt->rowCount();
     }
 
-    /**
-     * @return MTQEWorkflowTemplateStruct
-     */
     public function getDefaultTemplate(int $uid): MTQEWorkflowTemplateStruct
     {
         return new MTQEWorkflowTemplateStruct([
@@ -213,7 +207,6 @@ final class MTQEWorkflowTemplateDao extends AbstractDao
     /**
      * @param array<string, mixed> $data
      *
-     * @return MTQEWorkflowTemplateStruct|null
      * @throws TypeError
      */
     private function hydrateTemplateStruct(array $data): ?MTQEWorkflowTemplateStruct

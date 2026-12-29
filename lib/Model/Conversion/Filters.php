@@ -126,9 +126,6 @@ class Filters
         return $responses;
     }
 
-    /**
-     * @return string
-     */
     protected function formatErrorMessage(string $error): string
     {
         // Error from Excel files
@@ -161,8 +158,6 @@ class Filters
      * Convert the source file to XLIFF
      *
      * @param IDto|null $extractionParams
-     *
-     * @return mixed
      *
      * @throws RuntimeException
      */
@@ -378,8 +373,6 @@ class Filters
     /**
      * Creates a PDO connection to the conversions log database.
      *
-     * @return PDO
-     *
      * @throws Exception
      */
     protected function createLogConnection(): PDO
@@ -395,9 +388,6 @@ class Filters
         );
     }
 
-    /**
-     * @return MultiCurlHandler
-     */
     protected function createMultiCurlHandler(): MultiCurlHandler
     {
         return new MultiCurlHandler();

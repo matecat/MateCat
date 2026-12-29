@@ -16,7 +16,6 @@ class FileDao extends AbstractDao
     /**
      * @param array<int, int> $idFiles
      *
-     * @return int
      * @throws PDOException
      */
     public function deleteFailedProjectFiles(array $idFiles = []): int

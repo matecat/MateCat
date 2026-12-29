@@ -144,7 +144,6 @@ class JobDao extends AbstractDao
      * project rather than about one job - a status change, a deletion, an analysis that reopened all
      * of them. It stays public because no JobStruct expresses that decision.
      *
-     * @return bool
      * @throws PDOException
      * @throws ReflectionException
      */
@@ -228,7 +227,6 @@ class JobDao extends AbstractDao
     }
 
     /**
-     * @return JobStruct
      * @throws ReflectionException
      * @throws ConflictError when no chunk carries the old password any more
      * @throws Exception
@@ -370,7 +368,6 @@ class JobDao extends AbstractDao
     }
 
     /**
-     * @return ShapelessConcreteStruct
      * @throws Exception
      * @throws PDOException
      * @throws ReflectionException
@@ -405,7 +402,6 @@ class JobDao extends AbstractDao
     }
 
     /**
-     * @return PDOStatement
      * @throws PDOException
      */
     public function getSplitJobPreparedStatement(JobStruct $jobStruct): PDOStatement
@@ -445,7 +441,6 @@ class JobDao extends AbstractDao
     }
 
     /**
-     * @return ShapelessConcreteStruct
      * @throws Exception
      * @throws PDOException
      * @throws ReflectionException
@@ -477,7 +472,6 @@ class JobDao extends AbstractDao
      * every project created meanwhile waits on it to insert its own jobs, for as long as the split or
      * merge transaction calling this stays open.
      *
-     * @return int
      * @throws PDOException
      */
     public function updateStdWcAndTotalWc(int $jobId, string $password, int $standard_analysis_wc, int $total_raw_wc): int
@@ -511,7 +505,6 @@ class JobDao extends AbstractDao
     // =========================================================================
 
     /**
-     * @return JobStruct
      * @throws Exception
      * @throws PDOException
      * @throws ReflectionException
@@ -531,7 +524,6 @@ class JobDao extends AbstractDao
     }
 
     /**
-     * @return int
      * @throws Exception
      * @throws PDOException
      * @throws ReflectionException
@@ -562,7 +554,6 @@ class JobDao extends AbstractDao
     /**
      * Get the job's owner uid
      *
-     * @return null|int
      * @throws Exception
      * @throws PDOException
      * @throws ReflectionException
@@ -592,7 +583,6 @@ class JobDao extends AbstractDao
     }
 
     /**
-     * @return JobStruct|null
      * @throws Exception
      * @throws PDOException
      * @throws ReflectionException
@@ -609,7 +599,6 @@ class JobDao extends AbstractDao
     }
 
     /**
-     * @return JobStruct
      * @throws Exception
      * @throws NotFoundException
      * @throws PDOException
@@ -752,7 +741,6 @@ class JobDao extends AbstractDao
     /**
      * @param array<int, int> $idJobs
      *
-     * @return int|null
      * @throws Exception
      * @throws PDOException
      * @throws ReflectionException
@@ -784,7 +772,6 @@ class JobDao extends AbstractDao
     }
 
     /**
-     * @return bool
      * @throws Exception
      * @throws PDOException
      * @throws ReflectionException
@@ -826,7 +813,6 @@ class JobDao extends AbstractDao
     }
 
     /**
-     * @return int
      * @throws PDOException
      */
     public function setJobComplete(JobStruct $jStruct): int
@@ -879,7 +865,6 @@ class JobDao extends AbstractDao
     }
 
     /**
-     * @return JobStruct
      * @throws Exception
      * @throws PDOException
      * @throws ReflectionException
@@ -921,7 +906,6 @@ class JobDao extends AbstractDao
     }
 
     /**
-     * @return JobStruct
      * @throws ReflectionException
      * @throws ValidationError
      * @throws Exception

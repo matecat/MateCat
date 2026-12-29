@@ -94,7 +94,6 @@ trait DaoCacheTrait
     /**
      * Cache Initialization
      *
-     * @return void
      * @throws ReflectionException
      * @throws Exception
      */
@@ -115,7 +114,6 @@ trait DaoCacheTrait
      * Sets the cache connection instance.
      *
      * @param Client|null $connection The cache connection instance to set, or null to unset.
-     * @return void
      */
     public static function setCacheConnection(?Client $connection): void
     {
@@ -508,9 +506,6 @@ trait DaoCacheTrait
         );
     }
 
-    /**
-     * @return static
-     */
     public function setCacheTTL(?int $cacheSecondsTTL): static
     {
         if (!AppConfig::$SKIP_SQL_CACHE) {
@@ -552,8 +547,6 @@ trait DaoCacheTrait
      * Serialize params, ensuring values are always treated as strings.
      *
      * @param array<int|string, scalar|null> $params
-     *
-     * @return string
      */
     protected function _serializeForCacheKey(array $params): string
     {

@@ -14,7 +14,6 @@ class FilesPartsDao extends AbstractDao
     const string TABLE = 'files_parts';
 
     /**
-     * @return int
      * @throws PDOException
      */
     public function insert(FilesPartsStruct $filesPartsStruct): int
@@ -44,7 +43,6 @@ class FilesPartsDao extends AbstractDao
      * DO NOT USE THIS METHOD IN A LOOP FUNCTION
      * **********************************
      *
-     * @return ShapelessConcreteStruct|null
      * @throws PDOException
      * @throws Exception
      * @throws ReflectionException
@@ -87,7 +85,6 @@ class FilesPartsDao extends AbstractDao
     }
 
     /**
-     * @return FilesPartsStruct|null
      * @throws PDOException
      * @throws Exception
      * @throws ReflectionException

@@ -46,9 +46,6 @@ class ConvertedFileModel
         }
     }
 
-    /**
-     * @return bool
-     */
     private function validateCode(int $code): bool
     {
         $allowed = array_merge(ConversionHandlerStatus::errorCodes, ConversionHandlerStatus::warningCodes, [ConversionHandlerStatus::OK]);
@@ -68,25 +65,16 @@ class ConvertedFileModel
         $this->code = $code;
     }
 
-    /**
-     * @return int
-     */
     public function getCode(): int
     {
         return $this->code;
     }
 
-    /**
-     * @return bool
-     */
     public function isError(): bool
     {
         return in_array($this->code, ConversionHandlerStatus::errorCodes, true);
     }
 
-    /**
-     * @return bool
-     */
     public function isWarning(): bool
     {
         return in_array($this->code, ConversionHandlerStatus::warningCodes, true);
@@ -97,17 +85,11 @@ class ConvertedFileModel
         $this->message = $messageError;
     }
 
-    /**
-     * @return string|null
-     */
     public function getMessage(): ?string
     {
         return $this->message;
     }
 
-    /**
-     * @return string
-     */
     public function getName(): string
     {
         return $this->name;
@@ -119,17 +101,11 @@ class ConvertedFileModel
         $this->zipContent($isZipContent);
     }
 
-    /**
-     * @return int
-     */
     public function getSize(): int
     {
         return $this->size;
     }
 
-    /**
-     * @return bool
-     */
     public function isZipContent(): bool
     {
         return $this->isZipContent;
@@ -161,16 +137,12 @@ class ConvertedFileModel
         $this->pdfAnalysis = $pdfAnalysis;
     }
 
-    /**
-     * @return void
-     */
     public function addConversionHashes(InternalHashPaths $data): void
     {
         $this->_internal_conversion_hashes = $data;
     }
 
     /**
-     * @return InternalHashPaths
      * @throws \DomainException
      */
     public function getConversionHashes(): InternalHashPaths
@@ -178,9 +150,6 @@ class ConvertedFileModel
         return $this->_internal_conversion_hashes ?? new InternalHashPaths([]);
     }
 
-    /**
-     * @return bool
-     */
     public function hasConversionHashes(): bool
     {
         return !empty($this->_internal_conversion_hashes) && !$this->_internal_conversion_hashes->isEmpty();

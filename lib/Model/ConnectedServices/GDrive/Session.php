@@ -163,7 +163,6 @@ class Session
      * @param array<string, mixed> $session
      * @param UserStruct|null $user The acting user; see the constructor's `$user` parameter.
      *
-     * @return Session
      * @throws RuntimeException
      * @throws Exception
      * @throws \TypeError
@@ -179,7 +178,6 @@ class Session
     }
 
     /**
-     * @return bool
      * @throws \TypeError
      */
     public function reConvert(string $newSourceLang, ?string $newSegmentationRule = null, ?FiltersConfigTemplateStruct $filtersExtractionParameters = null): bool
@@ -262,7 +260,6 @@ class Session
     /**
      * Clears the current session by removing specific file list data.
      *
-     * @return void
      * @throws RuntimeException If the method is called from a daemon instance (CLI context).
      *
      */
@@ -326,17 +323,11 @@ class Session
         $this->persistGDriveSession();
     }
 
-    /**
-     * @return bool
-     */
     public function hasFiles(): bool
     {
         return (isset($this->gDriveSession[self::FILE_LIST]) and count($this->gDriveSession[self::FILE_LIST]) > 0);
     }
 
-    /**
-     * @return string|null
-     */
     public function findFileIdByName(string $fileName): ?string
     {
         if ($this->hasFiles()) {
@@ -358,7 +349,6 @@ class Session
      *
      * The Returned token may still be expired.
      *
-     * @return Google_Service_Drive|null
      * @throws Exception
      * @throws TypeError
      */
@@ -378,7 +368,6 @@ class Session
     }
 
     /**
-     * @return RemoteFileService
      * @throws Exception
      * @throws TypeError
      */
@@ -399,7 +388,6 @@ class Session
     }
 
     /**
-     * @return bool
      * @throws ReflectionException
      * @throws Exception
      * @throws UnexpectedValueException
@@ -488,8 +476,6 @@ class Session
 
     /**
      * @param array<string, mixed> $file
-     *
-     * @return string
      */
     private function getCacheFileDir(array $file): string
     {
@@ -507,8 +493,6 @@ class Session
 
     /**
      * @param array<string, mixed> $file
-     *
-     * @return string
      */
     private function getGDriveFilePath(array $file): string
     {
@@ -520,8 +504,6 @@ class Session
 
     /**
      * @param array<string, mixed> $file
-     *
-     * @return string
      */
     private function getGDriveFilePathForS3(array $file): string
     {
@@ -587,7 +569,6 @@ class Session
     }
 
     /**
-     * @return Google_Service_Drive_Permission
      * @throws Exception
      * @throws TypeError
      */
@@ -674,7 +655,6 @@ class Session
     }
 
     /**
-     * @return string
      * @throws InvalidArgumentException
      */
     private function sanitizeFileName(string $fileName): string

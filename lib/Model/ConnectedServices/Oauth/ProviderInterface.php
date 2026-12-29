@@ -20,7 +20,6 @@ interface ProviderInterface
      * Return the authorization URL to call
      * to get the Auth Token
      *
-     * @return string
      * @throws InvalidArgumentException
      * @throws Exception
      */
@@ -30,7 +29,6 @@ interface ProviderInterface
      * Generate the Auth Token from the code
      * obtained from the authorization URL
      *
-     * @return AccessToken
      * @throws Exception
      */
     public function getAccessTokenFromAuthCode(string $code): AccessToken;
@@ -39,7 +37,6 @@ interface ProviderInterface
      * Return the user from the OAuth2 provider as
      * ProviderUser instance
      *
-     * @return ProviderUser
      * @throws TypeError
      */
     public function getResourceOwner(AccessToken $token): ProviderUser;

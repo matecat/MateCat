@@ -91,7 +91,6 @@ class GDriveUserAuthorizationModel
     }
 
     /**
-     * @return ConnectedServiceStruct
      * @throws Exception
      * @throws \TypeError
      */

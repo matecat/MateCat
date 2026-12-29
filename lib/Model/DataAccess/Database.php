@@ -92,8 +92,6 @@ class Database implements IDatabase
     }
 
     /**
-     * @return PDO
-     *
      * @throws PDOException
      */
     public function getConnection(): PDO
@@ -123,7 +121,6 @@ class Database implements IDatabase
     }
 
     /**
-     * @return bool
      * @throws PDOException
      */
     public function ping(): bool
@@ -441,8 +438,6 @@ class Database implements IDatabase
      * @param array<string, mixed> $data
      * @param array<int|string, mixed> $where
      *
-     * @return int
-     *
      * @throws PDOException
      */
     public function update(string $table, array $data, array $where = ['1' => '0']): int
@@ -496,8 +491,6 @@ class Database implements IDatabase
      * @param array<string, mixed> $data
      * @param array<string> $mask
      * @param array<string, string> $onDuplicateKey
-     *
-     * @return string
      *
      * @throws Exception
      * @throws PDOException

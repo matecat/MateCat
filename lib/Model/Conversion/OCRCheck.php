@@ -49,7 +49,6 @@ class OCRCheck
     }
 
     /**
-     * @return bool
      * @throws \LogicException
      */
     public function thereIsWarning(string $filePath): bool
@@ -75,7 +74,6 @@ class OCRCheck
     }
 
     /**
-     * @return bool
      * @throws \LogicException
      */
     public function thereIsError(string $filePath): bool

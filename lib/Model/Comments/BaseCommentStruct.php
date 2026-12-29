@@ -64,9 +64,6 @@ class BaseCommentStruct extends AbstractDaoSilentStruct implements IDaoStruct, J
         ];
     }
 
-    /**
-     * @return string
-     */
     public function getFullName(bool $article = false): string
     {
         if ($this->is_anonymous) {

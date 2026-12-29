@@ -29,7 +29,6 @@ class MicrosoftProvider extends AbstractProvider
     private const string PERSONAL_ACCOUNTS_TENANT = '9188040d-6c67-4c5b-b112-36a304b66dad';
 
     /**
-     * @return MicProvider
      * @throws InvalidArgumentException
      */
     public function getClient(?string $redirectUrl = null): MicProvider
@@ -44,7 +43,6 @@ class MicrosoftProvider extends AbstractProvider
     /**
      * @param string $csrfTokenState *
      *
-     * @return string
      * @throws InvalidArgumentException
      */
     public function getAuthorizationUrl(string $csrfTokenState): string
@@ -63,7 +61,6 @@ class MicrosoftProvider extends AbstractProvider
     }
 
     /**
-     * @return AccessToken
      * @throws IdentityProviderException
      * @throws GuzzleException
      * @throws InvalidArgumentException
@@ -82,7 +79,6 @@ class MicrosoftProvider extends AbstractProvider
     }
 
     /**
-     * @return ProviderUser
      * @throws GuzzleException
      * @throws IdentityProviderException
      * @throws UnexpectedValueException

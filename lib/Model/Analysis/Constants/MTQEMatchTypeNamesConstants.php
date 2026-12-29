@@ -45,8 +45,6 @@ class MTQEMatchTypeNamesConstants extends AbstractConstants
 
     /**
      * Convert API value constants to the internal values
-     *
-     * @return string
      */
     public static function toInternalMatchTypeName(string $match_type): string
     {

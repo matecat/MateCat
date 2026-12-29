@@ -39,21 +39,15 @@ interface IFilesStorage
      *          |_work
      *          |_xliff file
      *
-     * @return bool
      * @throws FileSystemException
      */
     public function makeCachePackage(string $hash, string $lang, ?string $originalPath, string $xliffPath): bool;
 
     /**
      * Rebuild the filename that will be taken from disk in the cache directory
-     *
-     * @return false|string
      */
     public function getOriginalFromCache(string $hash, string $lang): false|string;
 
-    /**
-     * @return false|string
-     */
     public function getXliffFromCache(string $hash, string $lang): false|string;
 
     /**
@@ -77,21 +71,14 @@ interface IFilesStorage
      *          |_orig
      *          |_package
      *          |_work
-     *
-     * @return bool
      */
     public function moveFromCacheToFileDir(string $dateHashPath, string $lang, string $idFile, ?string $newFileName = null): bool;
 
     /**
      * Rebuild the filename that will be taken from disk in files directory
-     *
-     * @return false|string
      */
     public function getOriginalFromFileDir(string $id, string $dateHashPath): false|string;
 
-    /**
-     * @return false|string
-     */
     public function getXliffFromFileDir(string $id, string $dateHashPath): false|string;
 
     /**
@@ -102,15 +89,11 @@ interface IFilesStorage
 
     /**
      * Moves the files from upload session folder to queue path
-     *
-     * @return void
      */
     public function moveFileFromUploadSessionToQueuePath(string $uploadSession): void;
 
     /**
      * Deletes the queue directory (and any associated converted-files directory).
-     *
-     * @return void
      *
      * @throws Exception
      */
@@ -127,7 +110,6 @@ interface IFilesStorage
      *
      * @param array<string|int, mixed> $segments_metadata
      *
-     * @return void
      * @throws \UnexpectedValueException
      * @throws \ReflectionException
      */
@@ -144,8 +126,6 @@ interface IFilesStorage
 
     /**
      * Deletes a serialized file from fast analysis storage
-     *
-     * @return bool
      */
     public function deleteFastAnalysisFile(string $id_project): bool;
 
@@ -157,24 +137,13 @@ interface IFilesStorage
 
     /**
      * Make a temporary cache copy for the original zip file
-     *
-     * @return bool
      */
     public function cacheZipArchive(string $hash, string $zipPath): bool;
 
-    /**
-     * @return bool
-     */
     public function linkZipToProject(string $create_date, string $zipHash, string $projectID): bool;
 
-    /**
-     * @return string
-     */
     public function getOriginalZipPath(string $projectDate, string $projectID, string $zipName): string;
 
-    /**
-     * @return string
-     */
     public function getOriginalZipDir(string $projectDate, string $projectID): string;
 
     /**
@@ -184,7 +153,6 @@ interface IFilesStorage
      */
 
     /**
-     * @return bool
      * @throws Exception
      */
     public function transferFiles(string $source, string $destination): bool;

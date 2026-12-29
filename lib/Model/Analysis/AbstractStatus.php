@@ -112,7 +112,6 @@ abstract class AbstractStatus
     }
 
     /**
-     * @return AnalysisProject
      * @throws Exception
      */
     public function getResult(): AnalysisProject
@@ -169,7 +168,6 @@ abstract class AbstractStatus
     }
 
     /**
-     * @return bool
      * @throws AuthenticationError
      * @throws EndQueueException
      * @throws NotFoundException
@@ -337,7 +335,6 @@ abstract class AbstractStatus
     }
 
     /**
-     * @return string
      * @throws Exception
      */
     private function getAnalyzeLink(): string

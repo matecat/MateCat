@@ -137,8 +137,6 @@ class ActivityLogStruct extends AbstractDaoSilentStruct implements IDaoStruct
 
     /**
      * @param $actionID int
-     *
-     * @return string
      */
     public static function getAction(int $actionID): string
     {

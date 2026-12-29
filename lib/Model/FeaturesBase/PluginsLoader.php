@@ -96,7 +96,6 @@ class PluginsLoader
     /**
      * @param $code string
      *
-     * @return string
      * @throws RuntimeException
      */
     public static function getPluginDirectoryName(string $code): string
@@ -130,7 +129,6 @@ class PluginsLoader
     }
 
     /**
-     * @return bool|string
      * @throws RuntimeException
      */
     public static function getFeatureClassDecorator(BasicFeatureStruct $feature, string $decoratorName): bool|string

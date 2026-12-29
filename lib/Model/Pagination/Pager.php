@@ -97,7 +97,6 @@ class Pager
     /**
      * @param array<int|string, mixed>|null $parameters
      *
-     * @return int
      * @throws PDOException
      */
     public function count(string $query, ?array $parameters = []): int
