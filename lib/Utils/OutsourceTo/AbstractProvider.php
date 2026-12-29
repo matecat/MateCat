@@ -119,8 +119,6 @@ abstract class AbstractProvider
 
     /**
      * Perform Quotes to the selected Provider
-     *
-     * @return void
      */
     abstract public function performQuote(): void;
 
@@ -236,8 +234,6 @@ abstract class AbstractProvider
 
     /**
      * Get the url for the return callback on failed login
-     *
-     * @return string
      */
     public function getOutsourceLoginUrlKo(): string
     {
@@ -246,8 +242,6 @@ abstract class AbstractProvider
 
     /**
      * Get the url for the return callback on success login
-     *
-     * @return string
      */
     public function getOutsourceLoginUrlOk(): string
     {

@@ -38,9 +38,6 @@ class Apertium extends AbstractEngine
         }
     }
 
-    /**
-     * @return string
-     */
     protected function _fixLangCode(string $lang): string
     {
         return $lang;

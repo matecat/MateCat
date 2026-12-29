@@ -88,8 +88,6 @@ class Validator
 
     /**
      * @param array<Element> $map
-     *
-     * @return bool
      */
     private function doesAMapHaveOneBxOrEx(array $map = []): bool
     {

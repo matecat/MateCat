@@ -12,7 +12,6 @@ abstract class AbstractValidator
     protected array $errors = [];
 
     /**
-     * @return ValidatorObjectInterface|null
      * @throws Exception
      */
     abstract public function validate(ValidatorObjectInterface $object): ?ValidatorObjectInterface;
@@ -30,9 +29,6 @@ abstract class AbstractValidator
         $this->errors[] = $error;
     }
 
-    /**
-     * @return bool
-     */
     public function isValid(): bool
     {
         return empty($this->errors);

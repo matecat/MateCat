@@ -12,7 +12,6 @@ use RuntimeException;
 class CSV
 {
     /**
-     * @return false|string
      * @throws Exception
      * @throws WriterException
      * @throws RuntimeException

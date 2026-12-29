@@ -36,10 +36,6 @@ class Health
         return (bool)$redisHandler->get(RedisKeys::VOLUME_ANALYSIS_PID);
     }
 
-    /**
-     *
-     * @return bool
-     */
     public static function thereIsAMisconfiguration(?Client $redisClient = null): bool
     {
         try {

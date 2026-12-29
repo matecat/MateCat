@@ -28,41 +28,26 @@ class TMSFile extends stdClass
         $this->position = $position;
     }
 
-    /**
-     * @return string
-     */
     public function getFilePath(): string
     {
         return $this->file_path;
     }
 
-    /**
-     * @return string
-     */
     public function getTmKey(): string
     {
         return $this->tm_key;
     }
 
-    /**
-     * @return string
-     */
     public function getName(): string
     {
         return $this->name;
     }
 
-    /**
-     * @return int
-     */
     public function getPosition(): int
     {
         return $this->position;
     }
 
-    /**
-     * @return string|null
-     */
     public function getUuid(): ?string
     {
         return $this->uuid;

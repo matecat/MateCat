@@ -104,8 +104,6 @@ class Cart
 
     /**
      * Check if an item exists in cart by check it's unique id
-     *
-     * @return bool
      */
     public function itemExists(string $item_id): bool
     {
@@ -114,8 +112,6 @@ class Cart
 
     /**
      * Count items in cart
-     *
-     * @return int
      */
     public function countItems(): int
     {
@@ -125,7 +121,6 @@ class Cart
     /**
      * Gat an item from cart bay it's unique id
      *
-     * @return ?AbstractItem
      * @throws RuntimeException
      * @throws LogicException
      */

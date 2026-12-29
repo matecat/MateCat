@@ -138,8 +138,6 @@ abstract class AbstractEngine implements EngineInterface
 
     /**
      * Override when some string languages are different
-     *
-     * @return string
      */
     protected function _fixLangCode(string $lang): string
     {
@@ -148,9 +146,6 @@ abstract class AbstractEngine implements EngineInterface
         return $l[0];
     }
 
-    /**
-     * @return EngineStruct
-     */
     public function getEngineRecord(): EngineStruct
     {
         return $this->engineRecord;
@@ -211,7 +206,6 @@ abstract class AbstractEngine implements EngineInterface
     /**
      * @param array<int, mixed> $curl_options
      *
-     * @return string|bool|null
      * @throws RuntimeException
      */
     public function _call(string $url, array $curl_options = []): string|bool|null
@@ -268,7 +262,6 @@ abstract class AbstractEngine implements EngineInterface
     /**
      * @param array<string, mixed> $parameters
      *
-     * @return void
      * @throws RuntimeException
      */
     public function call(string $function, array $parameters = [], bool $isPostRequest = false, bool $isJsonRequest = false): void
@@ -353,9 +346,6 @@ abstract class AbstractEngine implements EngineInterface
         return $this->mt_penalty ?? ($this->engineRecord->penalty ?: 14);
     }
 
-    /**
-     * @return string
-     */
     public function getStandardMtPenaltyString(): string
     {
         return 100 - $this->getMtPenalty() . "%";
@@ -385,8 +375,6 @@ abstract class AbstractEngine implements EngineInterface
     }
 
     /**
-     * @return CURLFile
-     *
      * @throws RuntimeException
      */
     protected function getCurlFile(string $file): CURLFile
@@ -402,7 +390,6 @@ abstract class AbstractEngine implements EngineInterface
     /**
      * @param array<string, mixed> $_config
      *
-     * @return GetMemoryResponse
      * @throws Exception
      * @throws TypeError
      */
@@ -512,7 +499,6 @@ abstract class AbstractEngine implements EngineInterface
     /**
      * @param array<string, mixed> $decoded
      *
-     * @return GetMemoryResponse
      * @throws Exception
      * @throws TypeError
      */
@@ -574,8 +560,6 @@ abstract class AbstractEngine implements EngineInterface
 
     /**
      * Validate extra params
-     *
-     * @return bool
      */
     public function validateConfigurationParams(stdClass $extra): bool
     {

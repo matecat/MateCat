@@ -13,9 +13,6 @@ class ValidatorObject implements ValidatorObjectInterface
     /** @var array<string, mixed> */
     protected array $store = [];
 
-    /**
-     * @return self
-     */
     public static function fromObject(stdClass $object): self
     {
         $that = new self();
@@ -28,8 +25,6 @@ class ValidatorObject implements ValidatorObjectInterface
 
     /**
      * @param array<string, mixed> $array
-     *
-     * @return self
      */
     public static function fromArray(array $array): self
     {
@@ -51,8 +46,6 @@ class ValidatorObject implements ValidatorObjectInterface
 
     /**
      * Magic getter
-     *
-     * @return mixed
      */
     public function __get(string $name): mixed
     {
@@ -63,9 +56,6 @@ class ValidatorObject implements ValidatorObjectInterface
         return $this->store[$name];
     }
 
-    /**
-     * @return bool
-     */
     public function __isset(string $name): bool
     {
         return array_key_exists($name, $this->store);

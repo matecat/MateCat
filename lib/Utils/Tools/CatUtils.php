@@ -74,17 +74,11 @@ class CatUtils
         $this->featureSet = new FeatureSet($database);
     }
 
-    /**
-     * @return bool
-     */
     public static function isCJK(string $langCode): bool
     {
         return array_key_exists(explode('-', $langCode)[0], self::$cjk);
     }
 
-    /**
-     * @return bool
-     */
     public static function isCJ(?string $langCode): bool
     {
         if ($langCode === null) {
@@ -194,8 +188,6 @@ class CatUtils
      * Create a string with placeholders in the right position based on the struct
      *
      * @param array<int, int>|null $chunk_positions
-     *
-     * @return ?string
      */
     public static function reApplySegmentSplit(?string $segment, ?array $chunk_positions = []): ?string
     {
@@ -220,7 +212,6 @@ class CatUtils
     }
 
     /**
-     * @return void
      * @throws Exception
      */
     public function addSegmentTranslation(SegmentTranslationStruct $translation, bool $is_revision): void
@@ -285,7 +276,6 @@ class CatUtils
     /**
      * Remove Tags and treat numbers as one word
      *
-     * @return string
      * @throws Exception
      */
     public function clean_raw_string_4_word_count(string $string, string $source_lang = 'en-US', ?MateCatFilter $Filter = null): string
@@ -403,9 +393,6 @@ class CatUtils
         return !array_key_exists($source_lang_two_letter, self::$cjk) ? $string : $no_spaces_string;
     }
 
-    /**
-     * @return string
-     */
     private static function replacePlaceholders(string $string, string $variables_placeholder): string
     {
 
@@ -476,7 +463,6 @@ class CatUtils
     /**
      * Count words in a string (instance implementation)
      *
-     * @return int
      * @throws Exception
      */
     public function countSegmentRawWords(?string $string = null, string $source_lang = 'en-US', ?MateCatFilter $filter = null): int
@@ -555,8 +541,6 @@ class CatUtils
      *
      * @param $mb_char string Unicode Multibyte Char String
      *
-     * @return int
-     *
      */
     public static function fastUnicode2ord(string $mb_char): int
     {
@@ -579,8 +563,6 @@ class CatUtils
 
     /**
      * @param array<int, string> $str Matches array from preg_replace_callback
-     *
-     * @return string
      */
     public static function htmlentitiesFromUnicode(array $str): string
     {
@@ -603,8 +585,6 @@ class CatUtils
     /**
      * This function converts Unicode entites with no corresponding HTML entity
      * to their original value
-     *
-     * @return string
      */
     public static function restoreUnicodeEntitiesToOriginalValues(string $str): string
     {
@@ -622,8 +602,6 @@ class CatUtils
 
     /**
      * This function trims, strips tags from a html entity decoded string
-     *
-     * @return string
      */
     public static function trimAndStripFromAnHtmlEntityDecoded(string $str): string
     {
@@ -642,7 +620,6 @@ class CatUtils
     }
 
     /**
-     * @return WordCountStruct
      * @throws Exception
      * @throws TypeError
      */
@@ -665,7 +642,6 @@ class CatUtils
      *
      * @param array<ChunkReviewStruct> $chunkReviews
      *
-     * @return string|null
      * @throws ReflectionException
      * @throws Exception
      */
@@ -693,7 +669,6 @@ class CatUtils
     /**
      * @param array<ChunkReviewStruct> $chunkReviews
      *
-     * @return ChunkReviewStruct|null
      * @throws ReflectionException
      * @throws Exception
      */
@@ -704,8 +679,6 @@ class CatUtils
 
     /**
      * @param array<int, array<string, mixed>> $results The resultset from previous getNextSegment()
-     *
-     * @return null|int
      */
     public static function fetchStatus(int $sid, array $results, string $status = TranslationStatus::STATUS_NEW): ?int
     {
@@ -749,8 +722,6 @@ class CatUtils
     /**
      * Check if a job is revision from a jid/password combination
      * (password could refer to a T, R1 or R2 job)
-     *
-     * @return bool
      */
     public function isRevisionFromIdJobAndPassword(int $jid, string $password, ?IsJobRevisionValidator $validator = null): bool
     {
@@ -773,7 +744,6 @@ class CatUtils
     /**
      * Get a job from a combination of ID and ANY password (t,r1 or r2)
      *
-     * @return null|JobStruct
      * @throws ReflectionException
      * @throws Exception
      */
@@ -797,7 +767,6 @@ class CatUtils
      * Otherwise the function try to return the corresponding review_password
      *      *
      *
-     * @return string|null
      * @throws PDOException
      */
     public function getJobPassword(JobStruct $job, int $sourcePage = 1): ?string
@@ -818,8 +787,6 @@ class CatUtils
     /**
      * get last character from a string
      * (excluding html tags)
-     *
-     * @return string
      */
     public static function getLastCharacter(string $string): string
     {
@@ -827,7 +794,6 @@ class CatUtils
     }
 
     /**
-     * @return int|null
      * @throws ReflectionException
      * @throws Exception
      */
@@ -863,8 +829,6 @@ class CatUtils
      * made. `users`.`first_name` is a varchar(50), and all three callers — the profile edit, signup,
      * and the OAuth callback where the name comes from the identity provider — are places where a
      * 400 costs more than a trim does. Everywhere else a name that does not fit is refused.
-     *
-     * @return string
      */
     public static function stripMaliciousContentFromAName(string $string): string
     {
@@ -978,9 +942,6 @@ class CatUtils
         }
     }
 
-    /**
-     * @return IDto|null
-     */
     private static function getRightExtractionParameter(string $filePath, FiltersConfigTemplateStruct $filters_extraction_parameters): ?IDto
     {
         $extension = AbstractFilesStorage::pathinfo_fix($filePath, PATHINFO_EXTENSION);
@@ -1054,8 +1015,6 @@ class CatUtils
      * Cuts to fit rather than refusing, because the two project-creation callers fall back to a
      * generated name when this returns empty and must not throw. The rename endpoints check the
      * length themselves, before this runs.
-     *
-     * @return string
      */
     public static function sanitizeProjectName(string $name): string
     {

@@ -45,9 +45,6 @@ class Intento extends AbstractEngine
         $this->apiKey = $extra['apikey'] ?? null;
     }
 
-    /**
-     * @return string
-     */
     protected function _fixLangCode(string $lang): string
     {
         $r = explode("-", strtolower(trim($lang)));
@@ -211,7 +208,6 @@ class Intento extends AbstractEngine
      * @param array<string, mixed> $config
      * @param array<string, mixed> $parameters
      *
-     * @return GetMemoryResponse
      * @throws Exception
      * @throws \TypeError
      */

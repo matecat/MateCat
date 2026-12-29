@@ -185,8 +185,6 @@ class Headers implements Iterator
 
     /**
      * Moves the iterator to the next header field.
-     *
-     * @return void
      */
     public function next(): void
     {
@@ -195,8 +193,6 @@ class Headers implements Iterator
 
     /**
      * Rewinds the iterator to the first header field.
-     *
-     * @return void
      */
     public function rewind(): void
     {

@@ -249,7 +249,6 @@ class MyMemory extends AbstractEngine
      /**
       * @param array<string, mixed> $_config
       *
-      * @return GetMemoryResponse
       * @throws RuntimeException
       * @throws AuthenticationError
       * @throws NotFoundException
@@ -326,7 +325,6 @@ class MyMemory extends AbstractEngine
      /**
       * @param array<string, mixed> $_config
       *
-      * @return SetContributionResponse|null
       * @throws RuntimeException
       */
      public function set($_config): ?SetContributionResponse
@@ -462,7 +460,6 @@ class MyMemory extends AbstractEngine
      /**
       * @param array<string, mixed> $_config
       *
-      * @return bool
       * @throws RuntimeException
       */
      public function delete($_config): bool
@@ -502,7 +499,6 @@ class MyMemory extends AbstractEngine
      /**
       * Check the entry status on myMemory
       *
-      * @return TMSAbstractResponse
       * @throws RuntimeException
       * @throws Exception
       */
@@ -530,7 +526,6 @@ class MyMemory extends AbstractEngine
       * Remove the first line from csv (source and target)
       * and rewrite the csv because MyMemory doesn't want the header line
       *
-      * @return FileImportAndStatusResponse
       * @throws RuntimeException
       */
      public function glossaryImport(string $file, string $key, string $name = ''): FileImportAndStatusResponse
@@ -554,7 +549,6 @@ class MyMemory extends AbstractEngine
     }
 
      /**
-      * @return ExportResponse
       * @throws RuntimeException
       */
      public function glossaryExport(string $key, string $keyName, string $userEmail, string $userName): ExportResponse
@@ -572,7 +566,6 @@ class MyMemory extends AbstractEngine
      /**
       * @param array<string>|null $keys
       *
-      * @return CheckGlossaryResponse
       * @throws RuntimeException
       */
      public function glossaryCheck(string $source, string $target, string $sourceLanguage, string $targetLanguage, ?array $keys = []): CheckGlossaryResponse
@@ -593,7 +586,6 @@ class MyMemory extends AbstractEngine
      /**
       * @param array<string>|null $keys
       *
-      * @return DomainsResponse
       * @throws RuntimeException
       */
      public function glossaryDomains(?array $keys = []): DomainsResponse
@@ -610,7 +602,6 @@ class MyMemory extends AbstractEngine
      /**
       * @param array<string, mixed> $term
       *
-      * @return DeleteGlossaryResponse
       * @throws RuntimeException
       */
      public function glossaryDelete(string $idSegment, string $idJob, string $password, array $term): DeleteGlossaryResponse
@@ -630,7 +621,6 @@ class MyMemory extends AbstractEngine
      /**
       * @param array<string>|null $keys
       *
-      * @return GetGlossaryResponse
       * @throws RuntimeException
       */
      public function glossaryGet(string $id_job, string $id_segment, string $source, string $sourceLanguage, string $targetLanguage, ?array $keys = []): GetGlossaryResponse
@@ -653,7 +643,6 @@ class MyMemory extends AbstractEngine
      /**
       * @param array<string>|null $keys
       *
-      * @return SearchGlossaryResponse
       * @throws RuntimeException
       */
      public function glossarySearch(string $source, string $sourceLanguage, string $targetLanguage, ?array $keys = []): SearchGlossaryResponse
@@ -674,7 +663,6 @@ class MyMemory extends AbstractEngine
      /**
       * @param array<string>|null $keys
       *
-      * @return KeysGlossaryResponse
       * @throws RuntimeException
       */
      public function glossaryKeys(string $sourceLanguage, string $targetLanguage, ?array $keys = []): KeysGlossaryResponse
@@ -693,7 +681,6 @@ class MyMemory extends AbstractEngine
      /**
       * @param array<string, mixed> $term
       *
-      * @return SetGlossaryResponse
       * @throws RuntimeException
       */
      public function glossarySet(string $idSegment, string $idJob, string $password, array $term): SetGlossaryResponse
@@ -714,7 +701,6 @@ class MyMemory extends AbstractEngine
      /**
       * @param array<string, mixed> $term
       *
-      * @return UpdateGlossaryResponse
       * @throws RuntimeException
       */
      public function glossaryUpdate(string $idSegment, string $idJob, string $password, array $term): UpdateGlossaryResponse
@@ -755,7 +741,6 @@ class MyMemory extends AbstractEngine
     }
 
      /**
-      * @return FileImportAndStatusResponse
       * @throws RuntimeException
       */
      public function getImportStatus(string $uuid): FileImportAndStatusResponse
@@ -769,7 +754,6 @@ class MyMemory extends AbstractEngine
     /**
      * Calls the MyMemory endpoint to send the TMX download URL to the user e-mail
      *
-     * @return ExportResponse
      * @throws Exception
      */
     public function emailExport(string $key, string $name, string $userEmail, string $userName, string $userSurname, ?bool $strip_tags = false): ExportResponse
@@ -826,7 +810,6 @@ class MyMemory extends AbstractEngine
      *
      * Filter Validate returns true/false for correct/not correct key and NULL is returned for all non-boolean values. ( 404, html, etc. )
      *
-     * @return bool|null
      * @throws Exception
      */
     public function checkCorrectKey(string $apiKey): ?bool
@@ -858,7 +841,6 @@ class MyMemory extends AbstractEngine
       *
       * @param array<int, array<string, mixed>> $segs_array
       *
-      * @return AnalyzeResponse
       * @throws Exception
       * @throws TypeError
       */
@@ -907,7 +889,6 @@ class MyMemory extends AbstractEngine
       *
       * @param array<string, mixed> $config
       *
-      * @return TagProjectionResponse
       * @throws RuntimeException
       */
      public function getTagProjection(array $config): TagProjectionResponse

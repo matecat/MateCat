@@ -111,9 +111,6 @@ abstract class AbstractWorker
         $this->_myContext = $context;
     }
 
-    /**
-     * @return Context
-     */
     public function getContext(): Context
     {
         return $this->_myContext;
@@ -124,7 +121,6 @@ abstract class AbstractWorker
      *
      * @param $queueElement AbstractElement
      *
-     * @return void
      * @throws EndQueueException
      * @throws ReQueueException
      * @throws EmptyElementException
@@ -147,7 +143,6 @@ abstract class AbstractWorker
     /**
      * Check how many times the element was re-queued and raise an Exception when the limit is reached (100 times)
      *
-     * @return void
      * @throws EndQueueException
      */
     protected function _checkForReQueueEnd(QueueElement $queueElement): void

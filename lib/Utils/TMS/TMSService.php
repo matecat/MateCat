@@ -107,7 +107,6 @@ class TMSService
     /**
      * Create a new MyMemory Key
      *
-     * @return CreateUserResponse
      * @throws Exception
      */
     public function createMyMemoryKey(): CreateUserResponse
@@ -323,7 +322,6 @@ class TMSService
     }
 
     /**
-     * @return ExportResponse
      * @throws RuntimeException
      */
     public function glossaryExport(string $key, string $keyName, string $userEmail, string $userName): ExportResponse
@@ -342,8 +340,6 @@ class TMSService
 
     /**
      * @param string|array<string, mixed> $message
-     *
-     * @return string
      */
     private function formatErrorMessage(string|array $message): string
     {
@@ -371,7 +367,6 @@ class TMSService
     /**
      * Send mail with a link for direct prepared download
      *
-     * @return ExportResponse
      * @throws Exception
      */
     public function requestTMXEmailDownload(string $userMail, string $userName, string $userSurname, string $tm_key, bool $strip_tags = false): ExportResponse
@@ -388,8 +383,6 @@ class TMSService
 
     /**
      * Export Job as Tmx File
-     *
-     * @return SplTempFileObject
      *
      * @throws ReflectionException
      * @throws Exception
@@ -556,8 +549,6 @@ class TMSService
 
     /**
      * Export Job as CSV File
-     *
-     * @return SplTempFileObject
      *
      * @throws RuntimeException
      * @throws PDOException

@@ -44,7 +44,6 @@ class BulkSegmentStatusChangeWorker extends AbstractWorker
     }
 
     /**
-     * @return void
      * @throws ReflectionException
      * @throws EndQueueException
      * @throws Exception

@@ -25,9 +25,6 @@ use Utils\Validator\Contracts\ValidatorObject;
 class EngineValidatorObject extends ValidatorObject
 {
 
-    /**
-     * @return self
-     */
     public static function fromObject(stdClass $object): self
     {
         $that = new self();
@@ -40,8 +37,6 @@ class EngineValidatorObject extends ValidatorObject
 
     /**
      * @param array<string, mixed> $array
-     *
-     * @return self
      */
     public static function fromArray(array $array): self
     {

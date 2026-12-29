@@ -24,8 +24,5 @@ interface ProviderInterface
      */
     public function getHandlerParams(string $name, array $configurationParams): array;
 
-    /**
-     * @return void
-     */
     public function setFormatter(AbstractProcessingHandler $handler): void;
 }

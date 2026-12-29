@@ -191,7 +191,6 @@ class Executor
     /**
      * Instance loader
      *
-     * @return self
      * @throws Exception
      * @throws RuntimeException
      */
@@ -423,7 +422,6 @@ class Executor
     /**
      * Check on redis Set for this process ID
      *
-     * @return int
      * @throws ReflectionException
      * @throws Exception
      */

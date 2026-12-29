@@ -26,8 +26,6 @@ class ClientTmKeyStruct extends TmKeyStruct
      * This function obfuscates the key before to send it to the client.<br />
      * A key is obfuscated by replacing all the characters except the last 4 ones with "*" characters.<br /><br />
      *
-     * @return ClientTmKeyStruct
-     *
      * <b>Example</b><br />
      * 1234abcd1a2b  -->  *******d1a2b
      */

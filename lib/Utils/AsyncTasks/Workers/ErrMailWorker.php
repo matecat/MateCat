@@ -34,7 +34,6 @@ class ErrMailWorker extends AbstractWorker
     /**
      * Concrete Method to start the activity of the worker
      *
-     * @return void
      * @throws EmptyElementException
      * @throws EndQueueException
      * @throws Exception
@@ -52,7 +51,6 @@ class ErrMailWorker extends AbstractWorker
     }
 
     /**
-     * @return bool
      * @throws EmptyElementException
      * @throws ReQueueException
      * @throws Exception

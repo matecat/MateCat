@@ -251,8 +251,6 @@ class Utils
      * @param int $length Output length in characters; must be >= 16 unless $insecure is true
      * @param bool $insecure Explicitly allow a length below 16 (weak entropy) — use only for
      *                       non-security values (e.g. display/name suffixes)
-     *
-     * @return string
      */
     public static function randomString(int $length = 16, bool $insecure = false): string
     {
@@ -308,9 +306,6 @@ class Utils
         return str_replace(' ', '', ucwords(str_replace('_', ' ', $string)));
     }
 
-    /**
-     * @return string
-     */
     public static function trimAndLowerCase(string $string): string
     {
         return trim(strtolower($string));
@@ -363,8 +358,6 @@ class Utils
      *
      * Behind AWS ALB, X-Forwarded-For contains: "client-supplied, ..., ALB-appended".
      * The LAST valid IP is the one appended by the load balancer and is trustworthy.
-     *
-     * @return string|null
      */
     public static function getRealIpAddr(): ?string
     {
@@ -488,9 +481,6 @@ class Utils
         return vsprintf('%s%s-%s-%s-%s-%s%s%s', str_split(bin2hex($data), 4));
     }
 
-    /**
-     * @return bool
-     */
     public static function isTokenValid(?string $token = null): bool
     {
         if (empty($token) || !preg_match('|^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$|D', $token)) {
@@ -736,7 +726,6 @@ class Utils
      *
      * @param $file_name string|null optional file name to append to the upload path
      *
-     * @return string
      * @throws InvalidArgumentException when the guid is not a valid upload token
      */
     public static function uploadDirFromSessionCookie(string $guid, string $file_name = null): string
@@ -753,7 +742,6 @@ class Utils
     /**
      * @param array<string, mixed> $match
      *
-     * @return string
      * @throws Exception
      */
     public static function changeMemorySuggestionSource(array $match, string $job_tm_keys, IDatabase $database, ?int $uid = null): string
@@ -818,7 +806,6 @@ class Utils
     /**
      * Returns description for a key. If not found, then default to "Private TM".
      *
-     * @return string
      * @throws Exception
      */
     public static function getDefaultKeyDescription(string $key, string $job_tm_keys): string
@@ -845,17 +832,12 @@ class Utils
     /**
      * shortcut to htmlentities (UTF-8 charset)
      * avoiding double-encoding
-     *
-     * @return string
      */
     public static function htmlentitiesToUft8WithoutDoubleEncoding(string $string): string
     {
         return htmlentities($string, ENT_QUOTES, 'UTF-8', false);
     }
 
-    /**
-     * @return string
-     */
     public static function truncatePhrase(string $phrase, int $max_words): string
     {
         $phrase_array = explode(' ', $phrase);
@@ -872,8 +854,6 @@ class Utils
      * Example:
      *
      * This is the link: <a href="https://matecat.com">click here</a> -----> This is the link: click here(https://matecat.com)
-     *
-     * @return string
      */
     public static function stripTagsPreservingHrefs(string $html): string
     {

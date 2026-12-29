@@ -152,7 +152,6 @@ class Matches
      * @param array<string, mixed> $dataRefMap
      * @param array<string, mixed>|null $subfiltering_handlers
      *
-     * @return string
      * @throws Exception
      */
     protected function getLayer(string $string, int $layerNum, array $dataRefMap = [], ?array $subfiltering_handlers = []): string

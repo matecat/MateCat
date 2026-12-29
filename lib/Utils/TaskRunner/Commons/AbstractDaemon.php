@@ -126,20 +126,16 @@ abstract class AbstractDaemon
      * The starting method
      *
      * @param array<mixed>|null $args
-     *
-     * @return void
      */
     abstract public function main(array $args = null): void;
 
     /**
      * Needed to be abstract and static despite the strict standards because it will be called from signal handler
-     * @return void
      */
     abstract public function cleanShutDown(): void;
 
     /**
      * Every cycle reloads and updates Daemon configuration.
-     * @return void
      * @throws Exception
      */
     abstract protected function _updateConfiguration(): void;

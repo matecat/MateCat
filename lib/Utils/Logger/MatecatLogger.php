@@ -89,8 +89,6 @@ class MatecatLogger implements LoggerInterface
      * Adds a handler to the logger's handler stack.
      *
      * @param HandlerInterface $handler The handler to be added to the logger.
-     *
-     * @return void
      */
     public function pushHandler(HandlerInterface $handler): void
     {

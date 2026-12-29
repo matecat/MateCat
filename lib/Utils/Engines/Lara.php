@@ -117,7 +117,6 @@ class Lara extends AbstractEngine
     /**
      * Get the Lara client
      *
-     * @return LaraClient
      * @throws LaraException
      * @throws Exception
      */
@@ -227,7 +226,6 @@ class Lara extends AbstractEngine
      *
      * @param array<string, mixed> $_config
      *
-     * @return GetMemoryResponse
      * @throws ReflectionException
      * @throws LaraException
      * @throws Exception
@@ -597,8 +595,6 @@ class Lara extends AbstractEngine
     /**
      * @param array<string, mixed> $projectRow
      * @param array<int, array<string, mixed>>|null $segments
-     *
-     * @return void
      */
     public function syncMemories(array $projectRow, ?array $segments = []): void
     {
@@ -690,7 +686,6 @@ class Lara extends AbstractEngine
     }
 
     /**
-     * @return string
      * @throws InvalidArgumentException
      */
     public static function validateLaraStyle(string $lara_style): string

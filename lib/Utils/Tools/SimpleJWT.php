@@ -320,9 +320,6 @@ class SimpleJWT implements ArrayAccess, JsonSerializable, Stringable
         ];
     }
 
-    /**
-     * @return SimpleJWT
-     */
     public function setSecretKey(string $secretKey): SimpleJWT
     {
         $this->secretKey = $secretKey;
@@ -345,9 +342,6 @@ class SimpleJWT implements ArrayAccess, JsonSerializable, Stringable
         return $this;
     }
 
-    /**
-     * @return int
-     */
     public function getExpireDate(): int
     {
         return $this->now + $this->timeToLive;
@@ -395,7 +389,6 @@ class SimpleJWT implements ArrayAccess, JsonSerializable, Stringable
      *
      * @param mixed $offset The key or offset where the value should be stored.
      * @param mixed $value The value to set at the specified offset.
-     * @return void
      * @throws TypeError
      */
     public function offsetSet(mixed $offset, mixed $value): void
@@ -467,7 +460,6 @@ class SimpleJWT implements ArrayAccess, JsonSerializable, Stringable
     }
 
     /**
-     * @return string
      * @throws UnexpectedValueException
      */
     private static function base64url_decode(string $data): string
@@ -483,7 +475,6 @@ class SimpleJWT implements ArrayAccess, JsonSerializable, Stringable
 
     /**
      * @param array<string, mixed> $payload
-     * @return string
      * @throws UnexpectedValueException
      */
     private static function jsonEncode(array $payload): string

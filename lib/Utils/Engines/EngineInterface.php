@@ -47,24 +47,12 @@ interface EngineInterface
      */
     public function getConfigStruct();
 
-    /**
-     * @return EngineInterface
-     */
     public function setAnalysis(): EngineInterface;
 
-    /**
-     * @return EngineInterface
-     */
     public function setMTPenalty(int $mt_penalty): EngineInterface;
 
-    /**
-     * @return EngineStruct
-     */
     public function getEngineRecord(): EngineStruct;
 
-    /**
-     * @return bool
-     */
     public function isAdaptiveMT(): bool;
 
     public function isTMS(): bool;

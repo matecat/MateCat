@@ -51,8 +51,6 @@ class PHPTalString implements Stringable, JsonSerializable
      * Handed back unwrapped, so the value can go into a whole-payload json_encode() without the
      * quotes this class supplies when it stands alone. Without this the encoder would serialise the
      * object, and a private property serialises to {}, silently dropping the value.
-     *
-     * @return string
      */
     public function jsonSerialize(): string
     {

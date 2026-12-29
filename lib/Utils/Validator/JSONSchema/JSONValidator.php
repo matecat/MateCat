@@ -64,7 +64,6 @@ class JSONValidator extends AbstractValidator
     }
 
     /**
-     * @return JSONValidatorObject|null
      * @throws JSONValidatorException
      * @throws JsonValidatorGenericException
      */

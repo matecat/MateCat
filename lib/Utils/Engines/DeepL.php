@@ -23,7 +23,6 @@ class DeepL extends AbstractEngine
     }
 
     /**
-     * @return DeepLApiClient
      * @throws Exception
      * @throws TypeError
      */

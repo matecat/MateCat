@@ -21,7 +21,6 @@ class MailWorker extends AbstractWorker
 {
 
     /**
-     * @return void
      * @throws EndQueueException
      * @throws Exception
      * @throws ReQueueException

@@ -13,7 +13,6 @@ class DeepLApiClient
     private Translator $translator;
 
     /**
-     * @return DeepLApiClient
      * @throws DeepLApiException
      */
     public static function newInstance(string $apiKey): DeepLApiClient
@@ -46,7 +45,6 @@ class DeepLApiClient
     /**
      * Create an instance with a custom Translator (for testing purposes).
      *
-     * @return DeepLApiClient
      * @throws DeepLApiException
      */
     public static function newInstanceWithTranslator(Translator $translator): DeepLApiClient

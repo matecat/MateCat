@@ -49,7 +49,6 @@ class SymbolChecker
      *
      * @param string $sourceSeg The source segment
      * @param string $targetSeg The target segment
-     * @return void
      */
     public function setSegments(string $sourceSeg, string $targetSeg): void
     {
@@ -62,8 +61,6 @@ class SymbolChecker
      *
      * Counts occurrences of each tracked symbol in both segments and
      * reports an error for each difference in count.
-     *
-     * @return void
      */
     public function checkSymbolConsistency(): void
     {

@@ -32,9 +32,6 @@ class YandexTranslate extends AbstractEngine
         }
     }
 
-    /**
-     * @return string
-     */
     protected function _fixLangCode(string $lang): string
     {
         $l = explode("-", strtolower(trim($lang)));

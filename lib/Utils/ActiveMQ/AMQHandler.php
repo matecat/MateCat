@@ -146,9 +146,6 @@ class AMQHandler
         return new self(null, false, false);
     }
 
-    /**
-     * @return Client
-     */
     public function getClient(): Client
     {
         return $this->statefulStomp->getClient();
@@ -164,9 +161,6 @@ class AMQHandler
         $this->statefulStomp->nack($frame);
     }
 
-    /**
-     * @return false|Frame
-     */
     public function read(): Frame|false
     {
         return $this->statefulStomp->read();
@@ -177,7 +171,6 @@ class AMQHandler
      *
      * Get the connection to Redis server and return it
      *
-     * @return Predis\Client
      * @throws ReflectionException
      * @throws Exception
      */
@@ -193,8 +186,6 @@ class AMQHandler
     /**
      *
      * @param array<string, mixed> $header
-     *
-     * @return int
      */
     public function subscribe(string $destination, ?string $selector = null, string $ack = 'client-individual', array $header = []): int
     {
@@ -204,9 +195,6 @@ class AMQHandler
         return $this->statefulStomp->subscribe('/queue/' . AppConfig::$INSTANCE_ID . "_" . $destination, $selector, $ack, $header);
     }
 
-    /**
-     * @return bool
-     */
     public function publishToQueues(string $destination, Message $message): bool
     {
         $this->clientType = self::CLIENT_TYPE_PUBLISHER;
@@ -230,9 +218,6 @@ class AMQHandler
         $this->statefulStomp->getClient()->disconnect();
     }
 
-    /**
-     * @return bool
-     */
     public function publishToNodeJsClients(string $destination, Message $message): bool
     {
         $this->clientType = self::CLIENT_TYPE_PUBLISHER;
@@ -243,7 +228,6 @@ class AMQHandler
     /**
      * Get the queue Length
      *
-     * @return int
      * @throws Exception
      */
     public function getQueueLength(?string $queueName = null): int
@@ -301,7 +285,6 @@ class AMQHandler
     /**
      * Get the number of consumers for this queue
      *
-     * @return int
      * @throws Exception
      */
     public function getConsumerCount(?string $queueName = null): int
@@ -320,7 +303,6 @@ class AMQHandler
     /**
      * Called from web interface, manage the Exception
      *
-     * @return string|null
      * @throws Exception
      */
     public function getActualForQID(?int $qid = null): ?string
@@ -399,7 +381,6 @@ class AMQHandler
     }
 
     /**
-     * @return mixed
      * @throws JsonException
      * @throws RuntimeException
      * @throws Exception

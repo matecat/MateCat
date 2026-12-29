@@ -23,7 +23,6 @@ class DeepLEngineOptionsValidator extends AbstractValidator
      * Validate DeepL params
      *
      * @param EngineValidatorObject $object
-     * @return ValidatorObjectInterface|null
      */
     public function validate(ValidatorObjectInterface $object): ?ValidatorObjectInterface
     {

@@ -202,8 +202,6 @@ class Context implements Stringable
      *
      * @param array<string, mixed> $context
      *
-     * @return self
-     *
      * @throws TypeError
      */
     public static function buildFromArray(array $context): Context
@@ -213,8 +211,6 @@ class Context implements Stringable
 
     /**
      * Magic to string method
-     *
-     * @return string
      */
     public function __toString(): string
     {

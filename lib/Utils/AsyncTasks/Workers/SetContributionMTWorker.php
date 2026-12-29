@@ -23,7 +23,6 @@ class SetContributionMTWorker extends SetContributionWorker
 {
 
     /**
-     * @return AbstractEngine
      * @throws EndQueueException
      * @see SetContributionWorker::_loadEngine
      */

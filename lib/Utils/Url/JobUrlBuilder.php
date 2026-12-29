@@ -24,7 +24,6 @@ class JobUrlBuilder
      *
      * @param array<string, mixed> $options
      *
-     * @return JobUrls
      * @throws \PDOException
      * @throws Exception
      */
@@ -78,7 +77,6 @@ class JobUrlBuilder
      * @param array<string, mixed> $options
      * @param ProjectStruct|null $project
      *
-     * @return JobUrls|null
      * @throws ReflectionException
      * @throws \Exception
      */

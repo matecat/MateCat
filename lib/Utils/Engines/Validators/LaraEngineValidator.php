@@ -32,7 +32,6 @@ class LaraEngineValidator extends AbstractValidator
 
     /**
      * @param EngineValidatorObject $object
-     * @return ValidatorObjectInterface|null
      * @throws ReflectionException
      * @throws Exception
      * @throws TypeError

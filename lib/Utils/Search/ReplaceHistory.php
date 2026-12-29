@@ -48,17 +48,11 @@ class ReplaceHistory
         return $this->replaceEventDAO->getEvents($this->idJob, $version);
     }
 
-    /**
-     * @return int
-     */
     public function getCursor(): int
     {
         return $this->replaceEventIndexDAO->getActualIndex($this->idJob);
     }
 
-    /**
-     * @return int
-     */
     public function save(ReplaceEventStruct $eventStruct): int
     {
         return $this->replaceEventDAO->save($eventStruct);

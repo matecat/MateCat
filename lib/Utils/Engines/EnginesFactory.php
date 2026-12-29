@@ -57,7 +57,6 @@ class EnginesFactory
     }
 
     /**
-     * @return EngineInterface
      * @throws Exception
      */
     public static function createTempInstance(EngineStruct $engineRecord, IDatabase $database): EngineInterface

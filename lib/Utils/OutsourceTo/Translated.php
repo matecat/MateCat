@@ -465,7 +465,6 @@ class Translated extends AbstractProvider
      * @param array<string, mixed>  $volAnalysis
      * @param array<string, mixed>  $apiCallResult
      *
-     * @return ItemHTSQuoteJob|null
      * @throws LogicException
      */
     private function __prepareOutsourcedJobCart(string $jpid, array $volAnalysis, string $subject, array $apiCallResult): ?ItemHTSQuoteJob
@@ -523,7 +522,6 @@ class Translated extends AbstractProvider
      * @param array<string, mixed>  $volAnalysis
      * @param array<string, mixed>  $apiCallResult
      *
-     * @return ItemHTSQuoteJob
      * @throws LogicException
      */
     private function __prepareQuotedJobCart(string $jpid, array $volAnalysis, string $subject, array $apiCallResult): ItemHTSQuoteJob
@@ -769,8 +767,6 @@ class Translated extends AbstractProvider
 
     /**
      * @param array<string, mixed> $volAnalysis
-     *
-     * @return int
      */
     private function getTotalPayableWords(array $volAnalysis): int
     {

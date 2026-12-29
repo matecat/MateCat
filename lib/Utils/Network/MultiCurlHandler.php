@@ -288,7 +288,6 @@ class MultiCurlHandler
     /**
      * Add an already existent curl resource to the pool indexing it with a unique identifier
      *
-     * @return string
      * @throws RuntimeException
      */
     public function addResource(CurlHandle $curl_resource, ?string $tokenHash = null): string
@@ -309,8 +308,6 @@ class MultiCurlHandler
 
     /**
      * Return all server responses
-     *
-     * @return mixed
      */
     public function getAllContents(?callable $function = null): mixed
     {
@@ -329,8 +326,6 @@ class MultiCurlHandler
 
     /**
      * Get single result content from responses array by it's unique Index
-     *
-     * @return string|bool|null
      */
     public function getSingleContent(string $tokenHash, ?callable $function = null): bool|string|null
     {
@@ -390,8 +385,6 @@ class MultiCurlHandler
 
     /**
      * Check for error in curl resource by passing its unique index
-     *
-     * @return bool
      */
     public function hasError(string $tokenHash): bool
     {

@@ -31,8 +31,6 @@ class PHPTalBoolean implements Stringable, JsonSerializable
     /**
      * Handed back as a real boolean, so that a whole-payload json_encode() emits true/false rather
      * than the object, and the page receives a boolean instead of the string "true".
-     *
-     * @return bool
      */
     public function jsonSerialize(): bool
     {

@@ -67,9 +67,6 @@ class Mapper
         return $map;
     }
 
-    /**
-     * @return Element
-     */
     private static function appendBxExGTagMapElement(DOMNode $node): Element
     {
         $element = new Element();

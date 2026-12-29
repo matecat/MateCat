@@ -438,7 +438,6 @@ class FastAnalysis extends AbstractDaemon
     /**
      * @param array<int, string>|null $args
      *
-     * @return void
      * @throws Throwable
      */
     public function main(array $args = null): void
@@ -706,7 +705,6 @@ class FastAnalysis extends AbstractDaemon
     }
 
     /**
-     * @return AnalyzeResponse
      * @throws Exception
      * @throws TypeError
      */
@@ -788,7 +786,6 @@ class FastAnalysis extends AbstractDaemon
      * @param int             $responseStatus HTTP status (0 when the transport failed before a response)
      * @param int|string|null $errorCode      curl error code (negated errno), if any
      *
-     * @return void
      * @throws Exception ERR_TOO_LARGE | ERR_500 | ERR_ANALYSIS_TRANSIENT | ERR_ANALYSIS_FAILED
      */
     protected function _assertFastAnalysisSucceeded(int $responseStatus, int|string|null $errorCode, int $pid): void
@@ -914,7 +911,6 @@ class FastAnalysis extends AbstractDaemon
      * @param string $reason The reason for the failure.
      * @param bool $countTowardCap Whether to increment the failure attempts counter for the project. Default is true.
      *
-     * @return void
      * @throws ReflectionException
      * @throws Throwable
      */
@@ -1112,7 +1108,6 @@ class FastAnalysis extends AbstractDaemon
     /**
      * @param array<string, int|float> $equivalentWordMapping
      * @param array<int, string>|null $subfiltering_handlers
-     * @return int
      * @throws Throwable
      */
     protected function _insertFastAnalysis(

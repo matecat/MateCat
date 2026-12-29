@@ -83,7 +83,6 @@ class DomHandler
      * Sets the feature set for plugin customizations.
      *
      * @param FeatureSet|null $featureSet The feature set instance
-     * @return void
      */
     public function setFeatureSet(?FeatureSet $featureSet): void
     {
@@ -114,7 +113,6 @@ class DomHandler
      * Sets the target segment DOM.
      *
      * @param DOMDocument $dom The target DOM
-     * @return void
      */
     public function setTrgDom(DOMDocument $dom): void
     {

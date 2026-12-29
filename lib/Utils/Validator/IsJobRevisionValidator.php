@@ -25,7 +25,6 @@ class IsJobRevisionValidator extends AbstractValidator
      * Validates the provided ValidatorObject for specific criteria, ensuring required parameters are present
      * and verifying against the data obtained from the ChunkReviewDao.
      *
-     * @return ValidatorObjectInterface|null
      * @throws ValidationError
      * @throws DomainException
      * @throws ReflectionException

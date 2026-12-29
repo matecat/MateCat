@@ -41,7 +41,6 @@ class ProjectCreationWorker extends AbstractWorker
     protected ProjectStructure $projectStructure;
 
     /**
-     * @return void
      * @throws AuthenticationError
      * @throws EndQueueException
      * @throws NotFoundException

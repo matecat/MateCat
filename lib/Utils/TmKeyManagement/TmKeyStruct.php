@@ -164,8 +164,6 @@ class TmKeyStruct extends stdClass implements JsonSerializable
 
     /**
      * When a key return back from the client we have to know if it is hashed
-     *
-     * @return bool
      */
     public function isEncryptedKey(): bool
     {
@@ -237,9 +235,6 @@ class TmKeyStruct extends stdClass implements JsonSerializable
         return $this->jsonSerialize();
     }
 
-    /**
-     * @return bool
-     */
     public function equals(TmKeyStruct $obj): bool
     {
         return $this->key == $obj->key;

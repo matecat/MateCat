@@ -175,8 +175,6 @@ class AIAssistantWorker extends AbstractWorker
      *                       - id_client: The client identifier.
      *                       - id_segment: The segment identifier.
      *
-     * @return void
-     *
      * @throws Exception
      */
     private function feedback(array $payload): void
@@ -379,25 +377,18 @@ class AIAssistantWorker extends AbstractWorker
         $this->redis->del([$key]);
     }
 
-    /**
-     * @return string|null
-     */
     private function getLockValue(string $idSegment, int $idJob, string $password): ?string
     {
         $key = $this->getLockKey($idSegment, $idJob, $password);
         return $this->redis->get($key);
     }
 
-    /**
-     * @return string
-     */
     private function getLockKey(string $idSegment, int $idJob, string $password): string
     {
         return $idSegment . '-' . $idJob . '-' . $password;
     }
 
     /**
-     * @return string
      * @throws Exception
      */
     private function generateLockValue(): string

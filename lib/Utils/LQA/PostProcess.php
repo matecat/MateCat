@@ -90,7 +90,6 @@ class PostProcess
      * Delegates to the internal QA instance for language-specific processing.
      *
      * @param string|null $lang Language code (e.g., 'en-US', 'ja-JP')
-     * @return void
      */
     public function setSourceSegLang(?string $lang): void
     {
@@ -103,7 +102,6 @@ class PostProcess
      * Delegates to the internal QA instance for language-specific processing.
      *
      * @param string|null $lang Language code (e.g., 'it-IT', 'zh-CN')
-     * @return void
      */
     public function setTargetSegLang(?string $lang): void
     {
@@ -124,7 +122,6 @@ class PostProcess
      * If the realignment fails (e.g., produces invalid XML), an ERR_TAG_MISMATCH
      * error is added and the original target is preserved.
      *
-     * @return void
      * @throws Exception If feature set operations fail
      */
     public function realignMTSpaces(): void

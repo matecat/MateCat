@@ -31,9 +31,6 @@ class SizeRestriction
         $this->featureSet = $featureSet;
     }
 
-    /**
-     * @return string
-     */
     private function clearStringFromTags(string $string): string
     {
         $cleanedText = preg_replace('#&lt;ph(?:(?!id).)*?id="[^"].*?"(?:(?!equiv-text).)*?equiv-text="base64:((?:(?!&gt;).)*?)"/&gt;#iu', '', $string) ?? $string;
@@ -54,8 +51,6 @@ class SizeRestriction
 
     /**
      * Remove every hidden character like word joiner or half-spaces
-     *
-     * @return string
      */
     private function removeHiddenCharacters(string $string): string
     {
@@ -66,17 +61,11 @@ class SizeRestriction
         return str_replace("⁠", "", $cleanedText);
     }
 
-    /**
-     * @return bool
-     */
     public function checkLimit(int $limit): bool
     {
         return $this->getCleanedStringLength() <= $limit;
     }
 
-    /**
-     * @return int
-     */
     public function getCharactersRemaining(int $limit): int
     {
         return $limit - $this->getCleanedStringLength();
@@ -87,8 +76,6 @@ class SizeRestriction
      *
      * CJK characters should be counted as raw UTF-8 bytes.
      * The rest should be counted as UTF-8 characters.
-     *
-     * @return int
      */
     public function getCleanedStringLength(): int
     {

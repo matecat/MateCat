@@ -279,8 +279,6 @@ class TmKeyManager
     /**
      * This method sanitize fields received with struct
      *
-     * @return TmKeyStruct
-     *
      * @throws TypeError
      * @throws DomainException
      */
@@ -627,8 +625,6 @@ class TmKeyManager
 
     /**
      * Exclude keys if r/w are null (which will be deleted)
-     *
-     * @return bool
      */
     private static function excludeJobKeyFromMerge(TmKeyStruct $_job_Key, ?int $uid = null): bool
     {
@@ -721,7 +717,6 @@ class TmKeyManager
     }
 
     /**
-     * @return MemoryKeyStruct|null
      * @throws Exception
      */
     protected function _addToUserKeyRing(MemoryKeyStruct $memoryKeyToUpdate, MemoryKeyDao $mkDao): ?MemoryKeyStruct

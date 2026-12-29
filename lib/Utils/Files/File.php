@@ -28,9 +28,6 @@ class File
         }
     }
 
-    /**
-     * @return bool
-     */
     public static function exists(string $resource): bool
     {
         return file_exists($resource);

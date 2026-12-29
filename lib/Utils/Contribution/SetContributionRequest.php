@@ -163,17 +163,11 @@ class SetContributionRequest extends AbstractDaoObjectStruct implements IDaoStru
         return array_merge($jobStruct->getTMProps($projectDao), $props);
     }
 
-    /**
-     * @return string
-     */
     public function getSessionId(): string
     {
         return md5($this->id_file . '-' . $this->id_job . '-' . $this->job_password);
     }
 
-    /**
-     * @return string
-     */
     public function __toString(): string
     {
         return json_encode($this->toArray()) ?: '{}';

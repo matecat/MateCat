@@ -44,7 +44,6 @@ abstract class TMSAbstractResponse
      * @param array<string, mixed>|int|null $result
      * @param array<string, mixed>|null $dataRefMap
      *
-     * @return static
      * @throws \TypeError
      */
     public static function getInstance(mixed $result, FeatureSet $featureSet, ?array $dataRefMap = [], ?int $id_project = null): static

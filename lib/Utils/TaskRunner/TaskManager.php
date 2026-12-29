@@ -94,7 +94,6 @@ class TaskManager extends AbstractDaemon
      *
      * @param array<mixed>|null $args
      *
-     * @return void
      * @throws Exception
      * @throws TypeError
      */

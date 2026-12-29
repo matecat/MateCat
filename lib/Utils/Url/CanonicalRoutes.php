@@ -15,7 +15,6 @@ class CanonicalRoutes
      * @param array<string, mixed> $requestInfo
      * @param array<string, mixed> $options
      *
-     * @return string
      * @throws Exception
      * @throws \TypeError
      */
@@ -40,7 +39,6 @@ class CanonicalRoutes
     /**
      * @param array<string, mixed> $options
      *
-     * @return string
      * @throws Exception
      */
     public static function passwordReset(string $confirmation_token, array $options = []): string
@@ -53,7 +51,6 @@ class CanonicalRoutes
     /**
      * @param array<string, mixed> $options
      *
-     * @return string
      * @throws Exception
      */
     public static function signupConfirmation(string $confirmation_token, array $options = []): string
@@ -66,7 +63,6 @@ class CanonicalRoutes
     /**
      * @param array<string, mixed> $options
      *
-     * @return string
      * @throws Exception
      */
     public static function oauthLinkConfirmation(string $token, array $options = []): string
@@ -79,7 +75,6 @@ class CanonicalRoutes
     /**
      * @param array<string, mixed> $options
      *
-     * @return string
      * @throws Exception
      */
     public static function downloadXliff(int $id_job, string $password, array $options = []): string
@@ -92,7 +87,6 @@ class CanonicalRoutes
     /**
      * @param array<string, mixed> $options
      *
-     * @return string
      * @throws Exception
      */
     public static function downloadOriginal(int $id_job, string $password, ?string $filename = null, string $download_type = 'all', array $options = []): string
@@ -113,7 +107,6 @@ class CanonicalRoutes
     /**
      * @param array<string, mixed> $options
      *
-     * @return string
      * @throws Exception
      */
     public static function downloadTranslation(int $id_job, string $password, ?string $filename = null, string $download_type = 'all', array $options = []): string
@@ -134,7 +127,6 @@ class CanonicalRoutes
     /**
      * @param array<string, mixed> $options
      *
-     * @return string
      * @throws Exception
      */
     public static function revise(string $project_name, int $id_job, string $password, string $source, string $target, array $options = []): string
@@ -158,7 +150,6 @@ class CanonicalRoutes
     /**
      * @param array<string, mixed> $options
      *
-     * @return string
      * @throws Exception
      */
     public static function translate(string $project_name, int $id_job, string $password, string $source, string $target, array $options = []): string
@@ -172,7 +163,6 @@ class CanonicalRoutes
      * @param array<string, mixed> $params
      * @param array<string, mixed> $options
      *
-     * @return string
      * @throws Exception
      */
     public static function analyze(array $params, array $options = []): string
@@ -203,7 +193,6 @@ class CanonicalRoutes
     }
 
     /**
-     * @return string
      * @throws Exception
      */
     public static function manage(): string
@@ -216,7 +205,6 @@ class CanonicalRoutes
     /**
      * @param array<string, mixed> $options
      *
-     * @return string
      * @throws Exception
      */
     public static function appRoot(array $options = []): string
@@ -235,7 +223,6 @@ class CanonicalRoutes
     /**
      * @param array<string, mixed> $options
      *
-     * @return string
      * @throws Exception
      */
     public static function pluginsBase(array $options = []): string
@@ -246,7 +233,6 @@ class CanonicalRoutes
     /**
      * @param array<string, mixed> $params
      *
-     * @return string
      * @throws Exception
      */
     public static function httpHost(array $params = []): string

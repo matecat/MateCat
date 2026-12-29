@@ -88,9 +88,6 @@ class InstructionsSanitizer
      */
     private const ATTRIBUTE_VALUE = '/[=\'"]/';
 
-    /**
-     * @return string
-     */
     public static function sanitize(string $raw): string
     {
         if (trim($raw) === '') {
@@ -123,8 +120,6 @@ class InstructionsSanitizer
 
     /**
      * One decode-and-strip pass.
-     *
-     * @return string
      */
     private static function stripOnce(string $html): string
     {
@@ -170,8 +165,6 @@ class InstructionsSanitizer
      *    brackets, so that its URL stays readable but is no longer tag shaped
      *  - comments an HTML5 parser closes early (`<!-->`, `<!--->`, `--!>`) are closed early here
      *    too, so that what follows them is parsed, and stripped, as markup
-     *
-     * @return string
      */
     private static function alignWithHtml5(string $html): string
     {
@@ -192,8 +185,6 @@ class InstructionsSanitizer
      * Emit the subtree keeping only what the contract allows: text verbatim, anchors as anchors,
      * `<img>` as its bare src, `<script>`/`<style>` bodies dropped whole, and every other element
      * unwrapped to its children.
-     *
-     * @return string
      */
     private static function serialize(DOMNode $node): string
     {
@@ -240,8 +231,6 @@ class InstructionsSanitizer
      *
      * Nested anchors cannot survive as nested: the HTML parser has already hoisted them into
      * siblings, which is what keeps the output re-parseable to the same tree.
-     *
-     * @return string
      */
     private static function serializeAnchor(DOMElement $anchor): string
     {
@@ -274,9 +263,6 @@ class InstructionsSanitizer
         return '<a' . $attributes . '>' . $label . '</a>';
     }
 
-    /**
-     * @return string
-     */
     private static function escapeAttribute(string $value): string
     {
         return htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
@@ -286,8 +272,6 @@ class InstructionsSanitizer
      * Remove the quotes and backslashes glued to an attribute value by payloads that deliver
      * their attributes JSON escaped (`href=\"…\"`), see StripTagsPreservingHrefsTest. A URL and a
      * target never need either.
-     *
-     * @return string
      */
     private static function removeQuoting(string $value): string
     {
@@ -297,8 +281,6 @@ class InstructionsSanitizer
     /**
      * Normalize to UTF-8 declaring the source encoding, so that accented characters are converted
      * instead of being replaced by `?`.
-     *
-     * @return string
      */
     private static function toUtf8(string $raw): string
     {

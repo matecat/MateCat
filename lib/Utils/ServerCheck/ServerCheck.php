@@ -63,9 +63,6 @@ class ServerCheck
         return (int)$matches[1];
     }
 
-    /**
-     * @return UploadParams
-     */
     public function getUploadParams(): UploadParams
     {
         return clone self::$uploadParams;

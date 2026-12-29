@@ -57,8 +57,6 @@ abstract class AbstractElement extends stdClass implements ArrayAccess, Stringab
 
     /**
      * ArrayAccess interface implementation
-     *
-     * @return bool
      */
     public function offsetExists(mixed $offset): bool
     {
@@ -126,8 +124,6 @@ abstract class AbstractElement extends stdClass implements ArrayAccess, Stringab
 
     /**
      * Magic to string method
-     *
-     * @return string
      */
     public function __toString(): string
     {

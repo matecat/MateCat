@@ -114,7 +114,6 @@ class SetContributionWorker extends AbstractWorker
      * !Important Refresh the engine ID for each queueElement received
      * to avoid set contributions to the wrong engine ID
      *
-     * @return AbstractEngine
      * @throws Exception
      */
     protected function _loadEngine(JobStruct $jobStruct): AbstractEngine
