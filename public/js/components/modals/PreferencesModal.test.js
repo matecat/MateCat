@@ -228,11 +228,11 @@ test('canceling the name edit restores the original values without calling the A
 
 test('Reset password and Log out are hidden while the name is edited', async () => {
   renderModal()
-  await waitFor(() => screen.getByText('John Doe'))
+  expect(await screen.findByText('John Doe')).toBeInTheDocument()
   expect(screen.getByText('Reset password')).toBeInTheDocument()
   expect(screen.getByText('Log out')).toBeInTheDocument()
 
-  fireEvent.click(screen.getByText('John Doe').nextSibling)
+  fireEvent.click(screen.getByRole('button', {name: 'Edit name'}))
   expect(screen.queryByText('Reset password')).not.toBeInTheDocument()
   expect(screen.queryByText('Log out')).not.toBeInTheDocument()
 
