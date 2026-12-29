@@ -493,9 +493,6 @@ class CattoolController extends BaseJaguaViewController
     }
 
     /**
-     * @param ?int $revisionNumber
-     * @param JobStruct $jobStruct
-     *
      * @return string
      * @throws ReflectionException
      */

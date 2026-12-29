@@ -52,8 +52,6 @@ class CopyAllSourceToTargetController extends JaguaController
     }
 
     /**
-     * @param JobStruct $chunk
-     *
      * @return array<string, mixed>
      * @throws ReflectionException
      * @throws TypeError

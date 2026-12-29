@@ -30,7 +30,6 @@ class ProjectAccessValidator extends Base
      * @param JaguaController $controller The JaguaController object.
      * @param ProjectStruct $project The ProjectStruct object.
      * @param UserStruct $user The user whose standing over the project is being decided.
-     * @param int $ttl
      */
     public function __construct(JaguaController $controller, ProjectStruct $project, UserStruct $user, int $ttl = 60 * 10)
     {

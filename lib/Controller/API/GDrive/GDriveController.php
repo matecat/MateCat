@@ -196,8 +196,6 @@ class GDriveController extends AbstractStatefulJaguaController
     }
 
     /**
-     * @param Exception $e
-     *
      * @return string
      */
     private function getExceptionMessage(Exception $e): string
@@ -310,8 +308,6 @@ class GDriveController extends AbstractStatefulJaguaController
     }
 
     /**
-     * @param $message
-     *
      * @return string
      */
     private function formatErrorMessage(string $message): string

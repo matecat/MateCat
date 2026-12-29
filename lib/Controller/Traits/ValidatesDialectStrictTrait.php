@@ -21,7 +21,6 @@ trait ValidatesDialectStrictTrait
      * is delegated to JSON schema. Language code validation against the
      * supported-languages registry is performed in PHP.
      *
-     * @param Languages $lang_handler
      * @param mixed $dialect_strict Raw input (typically a string from the HTTP request)
      *
      * @return array<string, bool>|null Decoded associative array, or null if input is empty

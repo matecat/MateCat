@@ -21,8 +21,6 @@ class Error implements JsonSerializable
 
     /**
      * Error constructor.
-     *
-     * @param Throwable $exceptions
      */
     public function __construct(Throwable $exceptions)
     {

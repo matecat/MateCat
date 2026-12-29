@@ -159,8 +159,6 @@ class TmKeyManagementController extends AbstractStatefulJaguaController
     }
 
     /**
-     * @param MemoryKeyStruct $memoryKey
-     *
      * @return list<string>
      * @throws Exception
      * @throws TypeError

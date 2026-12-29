@@ -119,8 +119,6 @@ class DownloadController extends AbstractDownloadController
     }
 
     /**
-     * @param bool $forceXliff
-     *
      * @throws AuthenticationError
      * @throws EndQueueException
      * @throws Exception
@@ -512,9 +510,6 @@ class DownloadController extends AbstractDownloadController
      *
      * Also, check for encoding and transform utf16 to utf8 and back
      *
-     * @param string $documentContent
-     * @param string $path
-     *
      * @return string
      * @throws Exception
      * @throws NotSupportedVersionException
@@ -659,8 +654,6 @@ class DownloadController extends AbstractDownloadController
      * Download name of a job with a single output file.
      * The .xlf extension of a forced XLIFF is already part of $outputFilename (see outputFilename()).
      *
-     * @param string $outputFilename
-     *
      * @return string
      * @throws Exception
      */
@@ -676,7 +669,6 @@ class DownloadController extends AbstractDownloadController
     }
 
     /**
-     * @param string $originalFilename
      * @param string|null $target
      *
      * @return string
@@ -706,8 +698,6 @@ class DownloadController extends AbstractDownloadController
     }
 
     /**
-     * @param string $extension
-     *
      * @return bool
      */
     private function isAnIWorkFile(string $extension): bool
@@ -719,8 +709,6 @@ class DownloadController extends AbstractDownloadController
      * We need to convert iWorks file extensions
      * because Matecat filters converts them
      * to the corresponding MS Office format
-     *
-     * @param string $extension
      *
      * @return string
      */
@@ -963,7 +951,6 @@ class DownloadController extends AbstractDownloadController
     }
 
     /**
-     * @param string $zipFileName
      * @param ZipContentObject[] $newInternalZipFiles
      *
      * @return string

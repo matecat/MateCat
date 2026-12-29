@@ -42,8 +42,6 @@ class MyMemoryEntryStatusController extends JaguaController
     }
 
     /**
-     * @param FeatureSet $featureSet
-     *
      * @return MyMemory
      * @throws Exception
      */

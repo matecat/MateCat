@@ -20,7 +20,6 @@ trait ScanDirectoryForConvertedFiles
 {
 
     /**
-     * @param AbstractFilesStorage $fs
      * @param string[]             $arFiles
      * @param string               $uploadDir
      *
@@ -68,8 +67,6 @@ trait ScanDirectoryForConvertedFiles
     }
 
     /**
-     * @param string $filename
-     *
      * @return array<string, mixed>
      * @throws Exception
      */

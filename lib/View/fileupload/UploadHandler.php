@@ -139,8 +139,6 @@ class UploadHandler
     }
 
     /**
-     * @param string $fileName
-     *
      * @throws Exception
      */
     protected static function _validateFileName(string $fileName): void
@@ -151,8 +149,6 @@ class UploadHandler
     }
 
     /**
-     * @param string $token
-     *
      * @throws Exception
      */
     protected static function _validateToken(string $token): void
@@ -438,8 +434,6 @@ class UploadHandler
      * https://stackoverflow.com/questions/16190929/detecting-a-mime-type-fails-in-php
      *
      * Returns false in case of failure
-     *
-     * @param string $filename
      *
      * @return string|false
      * @throws LogicException

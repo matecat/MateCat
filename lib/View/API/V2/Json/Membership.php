@@ -27,7 +27,6 @@ class Membership
 
     /**
      * @param MembershipStruct[] $data
-     * @param UserDao $userDao
      *
      * @throws \TypeError
      */

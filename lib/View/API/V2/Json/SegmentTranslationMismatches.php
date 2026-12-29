@@ -32,10 +32,6 @@ class SegmentTranslationMismatches
      * from query: getWarning(id_job, password)
      *
      * @param array<int, ShapelessConcreteStruct|array<string, mixed>> $Translation_mismatches
-     * @param JobStruct $jobStruct
-     * @param int $thereArePropagations
-     * @param FeatureSet $featureSet
-     * @param MetadataDao|null $metadataDao
      */
     public function __construct(array $Translation_mismatches, JobStruct $jobStruct, int $thereArePropagations, FeatureSet $featureSet, ?MetadataDao $metadataDao = null)
     {

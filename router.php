@@ -35,8 +35,6 @@ $router->onError([RouterCallbacks::class, 'onError']);
  * Example: route('/api/v2/ping', 'GET', [PingController::class, 'ping']). Jagua runs only the first
  * route, in registration order, whose path and method match.
  *
- * @param string $path
- * @param string $method
  * @param array{0: class-string<JaguaController>, 1: string} $callback
  *
  * @return void

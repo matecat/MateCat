@@ -77,8 +77,6 @@ class QualityReportControllerAPI extends JaguaController
     }
 
     /**
-     * @param bool $isForUI
-     *
      * @throws Exception
      * @throws DivisionByZeroError
      * @throws TypeError
@@ -153,7 +151,6 @@ class QualityReportControllerAPI extends JaguaController
 
     /**
      * @param list<int> $segments_id
-     * @param int $step
      * @param array<string, mixed>|null $filter
      *
      * @return array<string, float|int|string|null>
@@ -204,7 +201,6 @@ class QualityReportControllerAPI extends JaguaController
      * @param QualityReportSegmentStruct[] $segments
      * @param array<int, mixed> $ttlArray
      * @param array<string, mixed> $filesInfo
-     * @param bool $mt_qe_workflow_enabled
      *
      * @return array<int, array<string, mixed>>
      * @throws DivisionByZeroError
@@ -276,7 +272,6 @@ class QualityReportControllerAPI extends JaguaController
 
     /**
      * @param array<int, mixed> $tteArray
-     * @param int $sid
      *
      * @return array<string, int>
      */
@@ -323,8 +318,6 @@ class QualityReportControllerAPI extends JaguaController
     }
 
     /**
-     * @param QualityReportSegmentStruct $segment
-     *
      * @return float|int
      * @throws DivisionByZeroError
      */

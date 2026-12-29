@@ -655,8 +655,6 @@ class NewController extends JaguaController
     }
 
     /**
-     * @param string|null $character_counter_mode
-     *
      * @return string|null
      * @throws InvalidArgumentException
      */
@@ -682,9 +680,6 @@ class NewController extends JaguaController
     }
 
     /**
-     * @param int $tms_engine
-     * @param int $mt_engine
-     *
      * @return array<int, mixed>
      * @throws Exception
      * @throws TypeError
@@ -740,8 +735,6 @@ class NewController extends JaguaController
     }
 
     /**
-     * @param string|false|null $subject
-     *
      * @return string
      * @throws InvalidArgumentException
      */
@@ -760,8 +753,6 @@ class NewController extends JaguaController
     }
 
     /**
-     * @param int|null $public_tm_penalty
-     *
      * @return int|null
      * @throws InvalidArgumentException
      */
@@ -775,9 +766,6 @@ class NewController extends JaguaController
     }
 
     /**
-     * @param Languages $lang_handler
-     * @param string|false|null $source_lang
-     *
      * @return string
      * @throws InvalidArgumentException
      */
@@ -791,9 +779,6 @@ class NewController extends JaguaController
     }
 
     /**
-     * @param Languages $lang_handler
-     * @param string|false|null $target_lang
-     *
      * @return string
      * @throws InvalidArgumentException
      */
@@ -822,9 +807,6 @@ class NewController extends JaguaController
     }
 
     /**
-     * @param bool $project_completion
-     * @param int $mt_engine
-     *
      * @return array<int|string, mixed>
      * @throws Exception
      */
@@ -845,9 +827,6 @@ class NewController extends JaguaController
     }
 
     /**
-     * @param string $private_tm_key
-     * @param string $private_tm_key_json
-     *
      * @return array<int, mixed>
      * @throws Exception
      * @throws TypeError
@@ -1008,8 +987,6 @@ class NewController extends JaguaController
     }
 
     /**
-     * @param string|false|null $id_team
-     *
      * @return TeamStruct
      *
      * @throws Exception
@@ -1060,8 +1037,6 @@ class NewController extends JaguaController
     /**
      * The template is resolved from its id alone, scoped to the calling user. A
      * `payable_rate_template_name` sent by older integrations is ignored.
-     *
-     * @param string|false|null $payable_rate_template_id
      *
      * @return CustomPayableRateStruct|null
      * @throws Exception
@@ -1118,8 +1093,6 @@ class NewController extends JaguaController
     /**
      * Validate `lara_glossaries` string
      *
-     * @param string|false|null $lara_glossaries
-     *
      * @return string|null
      * @throws InvalidArgumentException
      */
@@ -1146,9 +1119,6 @@ class NewController extends JaguaController
 
 
     /**
-     * @param string|false|null $filters_extraction_parameters
-     * @param string|false|null $filters_extraction_parameters_template_id
-     *
      * @return FiltersConfigTemplateStruct|null
      * @throws Exception
      * @throws TypeError
@@ -1186,9 +1156,6 @@ class NewController extends JaguaController
     }
 
     /**
-     * @param int|null $mt_qe_workflow_template_id
-     * @param string|null $mt_qe_workflow_template_raw_parameters
-     *
      * @return MTQEWorkflowParams
      * @throws Exception
      * @throws TypeError
@@ -1227,8 +1194,6 @@ class NewController extends JaguaController
     }
 
     /**
-     * @param int|null $mt_qe_workflow_payable_rate_template_id
-     *
      * @return MTQEPayableRateBreakdowns
      * @throws Exception
      * @throws TypeError
@@ -1253,9 +1218,6 @@ class NewController extends JaguaController
     }
 
     /**
-     * @param string|false|null $xliff_parameters
-     * @param string|false|null $xliff_parameters_template_id
-     *
      * @return mixed
      * @throws Exception
      * @throws TypeError
@@ -1303,8 +1265,6 @@ class NewController extends JaguaController
     }
 
     /**
-     * @param string|null $mandatory_issues
-     *
      * @return array<string>|null
      * @throws InvalidArgumentException
      */
@@ -1332,8 +1292,6 @@ class NewController extends JaguaController
     }
 
     /**
-     * @param string $tmKeyString
-     *
      * @return array<string, mixed>|null
      * @throws Exception
      */

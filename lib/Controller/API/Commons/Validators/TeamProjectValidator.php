@@ -31,8 +31,6 @@ class TeamProjectValidator extends Base
     }
 
     /**
-     * @param ProjectStruct $project
-     *
      * @return TeamProjectValidator
      */
     public function setProject(ProjectStruct $project): TeamProjectValidator

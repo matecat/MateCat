@@ -69,8 +69,6 @@ class AnalysisProject implements JsonSerializable
     }
 
     /**
-     * @param string $status
-     *
      * @return void
      */
     public function setStatus(string $status): void
@@ -86,17 +84,12 @@ class AnalysisProject implements JsonSerializable
         return $this->analyzeLink;
     }
 
-    /**
-     * @param string $analyzeLink
-     */
     public function setAnalyzeLink(string $analyzeLink): void
     {
         $this->analyzeLink = $analyzeLink;
     }
 
     /**
-     * @param AnalysisJob $job
-     *
      * @return $this
      */
     public function setJob(AnalysisJob $job): AnalysisProject
@@ -107,8 +100,6 @@ class AnalysisProject implements JsonSerializable
     }
 
     /**
-     * @param int $id
-     *
      * @return bool
      */
     public function hasJob(int $id): bool
@@ -117,8 +108,6 @@ class AnalysisProject implements JsonSerializable
     }
 
     /**
-     * @param int $id
-     *
      * @return AnalysisJob
      */
     public function getJob(int $id): AnalysisJob

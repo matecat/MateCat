@@ -108,10 +108,6 @@ class TeamsProjectsController extends JaguaController
      * fetched one row past the page rather than from comparing against `total_pages`, which would
      * hide every page beyond the cap.
      *
-     * @param int $page
-     * @param ProjectsCount $totals
-     * @param bool $hasNextPage
-     * @param int $step
      * @param array<string, mixed>|null $search
      *
      * @return array<string, mixed>
@@ -147,9 +143,6 @@ class TeamsProjectsController extends JaguaController
     }
 
     /**
-     * @param int $page
-     * @param int $step
-     *
      * @return int
      */
     private function getOffset(int $page, int $step): int
@@ -162,9 +155,6 @@ class TeamsProjectsController extends JaguaController
     }
 
     /**
-     * @param int $step
-     * @param int $totals
-     *
      * @return int
      * @throws \DivisionByZeroError
      */

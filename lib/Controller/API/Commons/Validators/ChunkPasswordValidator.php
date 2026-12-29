@@ -42,10 +42,6 @@ class ChunkPasswordValidator extends Base
     protected string $password;
     private int $ttl;
 
-    /**
-     * @param JaguaController $controller
-     * @param int             $ttl
-     */
     public function __construct(JaguaController $controller, int $ttl = 0)
     {
         parent::__construct($controller);

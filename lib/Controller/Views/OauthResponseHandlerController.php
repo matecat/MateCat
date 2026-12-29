@@ -80,9 +80,6 @@ class OauthResponseHandlerController extends BaseJaguaViewController
     /**
      * Successful OAuth2 authentication handling
      *
-     * @param string   $code
-     * @param string|null $provider
-     *
      * @throws Exception
      * @throws EnvironmentIsBrokenException
      * @throws ReflectionException
@@ -151,9 +148,6 @@ class OauthResponseHandlerController extends BaseJaguaViewController
     /**
      * This method fetches the remote user
      * from the OAuth2 provider
-     *
-     * @param string      $code
-     * @param string|null $provider
      *
      * @throws InvalidArgumentException
      * @throws RenderTerminatedException

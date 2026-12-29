@@ -16,9 +16,6 @@ use Controller\API\Commons\Validators\Base;
 class ViewLoginRedirectValidator extends Base
 {
 
-    /**
-     * @param BaseJaguaViewController $controller
-     */
     public function __construct(BaseJaguaViewController $controller)
     {
         parent::__construct($controller);

@@ -180,8 +180,6 @@ class DeepLGlossaryController extends JaguaController
     /**
      * Resolve the DeepL engine for the current user and configure its API key.
      *
-     * @param int $engineId
-     *
      * @return DeepL
      * @throws Exception
      */

@@ -175,8 +175,6 @@ class ForgotPasswordController extends AbstractStatefulJaguaController
     }
 
     /**
-     * @param string|null $token
-     *
      * @return PasswordResetModel
      * @throws TypeError
      */
@@ -186,8 +184,6 @@ class ForgotPasswordController extends AbstractStatefulJaguaController
     }
 
     /**
-     * @param SignupModel $signupModel
-     *
      * @return array{errors: list<string>, code: int}
      * @throws Exception
      */

@@ -57,7 +57,6 @@ class AnalysisFile implements MatchContainerInterface, JsonSerializable
      * @param string|null          $id_file_part
      * @param string               $name
      * @param string               $original_name
-     * @param ConstantsInterface   $matchConstantsClass
      * @param array<\Model\Files\MetadataStruct|object> $metadata
      *
      * @throws \TypeError
@@ -114,8 +113,6 @@ class AnalysisFile implements MatchContainerInterface, JsonSerializable
     }
 
     /**
-     * @param string $matchName
-     *
      * @return AnalysisMatch
      */
     public function getMatch(string $matchName): AnalysisMatch
@@ -132,8 +129,6 @@ class AnalysisFile implements MatchContainerInterface, JsonSerializable
     }
 
     /**
-     * @param int $raw
-     *
      * @return void
      */
     public function incrementRaw(int $raw): void
@@ -142,8 +137,6 @@ class AnalysisFile implements MatchContainerInterface, JsonSerializable
     }
 
     /**
-     * @param float $equivalent
-     *
      * @return void
      */
     public function incrementEquivalent(float $equivalent): void

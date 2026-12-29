@@ -147,8 +147,6 @@ class MetaDataController extends JaguaController
     }
 
     /**
-     * @param ProjectStruct $project
-     *
      * @return stdClass
      * @throws DomainException
      * @throws Exception
@@ -199,8 +197,6 @@ class MetaDataController extends JaguaController
     }
 
     /**
-     * @param JobStruct $job
-     *
      * @return stdClass
      * @throws ReflectionException
      * @throws DomainException
@@ -243,8 +239,6 @@ class MetaDataController extends JaguaController
     }
 
     /**
-     * @param JobStruct $job
-     *
      * @return array<int, stdClass>
      * @throws ReflectionException
      * @throws RuntimeException

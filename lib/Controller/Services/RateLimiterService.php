@@ -24,7 +24,6 @@ class RateLimiterService
     private ?Client $redis = null;
 
     /**
-     * @param Client|null $redis
      * @throws Exception
      */
     public function __construct(?Client $redis = null)
@@ -36,10 +35,8 @@ class RateLimiterService
      * Atomically increment the rate limit counter and check whether the limit has been exceeded.
      * Uses Redis INCR (atomic) to avoid TOCTOU race conditions.
      *
-     * @param Response $response
      * @param string   $identifier  Stable, attacker-invariant identifier (email, IP). NEVER a secret.
      * @param string   $route       Static route pattern. NEVER include passwords, tokens, or secrets.
-     * @param int      $maxRetries
      * @param int $weight What this call costs the window. Defaults to one, so a caller
      *                              that limits requests needs no change; a caller whose single
      *                              request does a variable amount of the thing being limited —

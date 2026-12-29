@@ -116,8 +116,6 @@ trait LaraAuthTrait
      * Exposed as a protected seam so tests can override engine resolution
      * without touching the global EnginesFactory static dependency.
      *
-     * @param int $engineId
-     *
      * @return Lara
      * @throws Exception
      */

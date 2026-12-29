@@ -90,11 +90,6 @@ abstract class BaseJaguaViewController extends AbstractStatefulJaguaController i
     }
 
     /**
-     * @param Request $request
-     * @param Response $response
-     * @param ServiceProvider|null $service
-     * @param App|null $app
-     *
      * @throws Exception
      * @throws TypeError
      */
@@ -106,9 +101,7 @@ abstract class BaseJaguaViewController extends AbstractStatefulJaguaController i
     }
 
     /**
-     * @param string $template_name
      * @param array<string, mixed> $params
-     * @param int $code
      *
      * @return void
      * @throws Exception
@@ -217,8 +210,6 @@ abstract class BaseJaguaViewController extends AbstractStatefulJaguaController i
     }
 
     /**
-     * @param int|null $code
-     *
      * @return never
      *
      * @throws LockedResponseException

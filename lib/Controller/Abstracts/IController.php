@@ -26,8 +26,6 @@ interface IController
     public function getFeatureSet(): FeatureSet;
 
     /**
-     * @param FeatureSet $featureSet
-     *
      * @return JaguaController
      */
     public function setFeatureSet(FeatureSet $featureSet): JaguaController;

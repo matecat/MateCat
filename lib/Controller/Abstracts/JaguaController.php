@@ -75,8 +75,6 @@ abstract class JaguaController implements IController
     }
 
     /**
-     * @param FeatureSet $featureSet
-     *
      * @return $this
      */
     public function setFeatureSet(FeatureSet $featureSet): JaguaController
@@ -104,8 +102,6 @@ abstract class JaguaController implements IController
      * RouterCallbacks::onHttpError() uses this as a fallback for a URL that matched no route at all,
      * where no controller ever ran to set {@see isView()} from an actual instance.
      *
-     * @param string $pathname
-     *
      * @return bool
      */
     public static function isApiPath(string $pathname): bool
@@ -114,10 +110,6 @@ abstract class JaguaController implements IController
     }
 
     /**
-     * @param Request $request
-     * @param Response $response
-     * @param ?ServiceProvider $service
-     * @param ?App $app
      * @throws ReflectionException
      * @throws Exception
      * @throws TypeError
@@ -173,8 +165,6 @@ abstract class JaguaController implements IController
     }
 
     /**
-     * @param string $method
-     *
      * @throws Exception|Throwable
      */
     public function respond(string $method): void

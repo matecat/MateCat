@@ -456,8 +456,6 @@ class CreateProjectController extends AbstractStatefulJaguaController
     /**
      * Check if MT engine (except MyMemory) belongs to the user
      *
-     * @param int|null $mt_engine
-     *
      * @return array{mt_engine: int, engine: AbstractEngine|null}
      * @throws InvalidArgumentException
      * @throws TypeError
@@ -524,8 +522,6 @@ class CreateProjectController extends AbstractStatefulJaguaController
     }
 
     /**
-     * @param int|null $public_tm_penalty
-     *
      * @return int|null
      * @throws InvalidArgumentException
      */
@@ -539,9 +535,6 @@ class CreateProjectController extends AbstractStatefulJaguaController
     }
 
     /**
-     * @param Languages $lang_handler
-     * @param string|false|null $source_lang
-     *
      * @return string
      * @throws InvalidArgumentException
      */
@@ -561,9 +554,6 @@ class CreateProjectController extends AbstractStatefulJaguaController
     }
 
     /**
-     * @param Languages $lang_handler
-     * @param string|false|null $target_lang
-     *
      * @return string
      * @throws InvalidArgumentException
      */
@@ -594,8 +584,6 @@ class CreateProjectController extends AbstractStatefulJaguaController
 
     /**
      * Validate `lara_glossaries` string
-     *
-     * @param string|false|null $lara_glossaries
      *
      * @return string|null
      * @throws InvalidArgumentException
@@ -764,8 +752,6 @@ class CreateProjectController extends AbstractStatefulJaguaController
     }
 
     /**
-     * @param string|null $mandatory_issues
-     *
      * @return array<string>|null
      * @throws InvalidArgumentException
      */
@@ -793,8 +779,6 @@ class CreateProjectController extends AbstractStatefulJaguaController
     }
 
     /**
-     * @param int $mt_engine
-     *
      * @return array<int|string, mixed>
      * @throws Exception
      */
@@ -809,8 +793,6 @@ class CreateProjectController extends AbstractStatefulJaguaController
     }
 
     /**
-     * @param string|false|null $id_team
-     *
      * @return TeamStruct
      * @throws Exception
      */

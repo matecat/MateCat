@@ -65,8 +65,6 @@ abstract class AbstractDownloadController extends AbstractStatefulJaguaControlle
     }
 
     /**
-     * @param int $ttl
-     *
      * @return JobStruct
      * @throws ReflectionException
      * @throws Exception
@@ -248,8 +246,6 @@ abstract class AbstractDownloadController extends AbstractStatefulJaguaControlle
     }
 
     /**
-     * @param string $filename
-     *
      * @return $this
      */
     public function setFilename(string $filename): AbstractDownloadController
@@ -368,8 +364,6 @@ abstract class AbstractDownloadController extends AbstractStatefulJaguaControlle
     }
 
     /**
-     * @param ProjectStruct $project
-     *
      * @return string
      * @throws ReflectionException
      * @throws Exception
@@ -458,8 +452,6 @@ abstract class AbstractDownloadController extends AbstractStatefulJaguaControlle
      * filename value (double quote, backslash, CR, LF, NUL) — prevents header
      * injection / disposition-parameter smuggling via user-controlled filenames.
      *
-     * @param string $filename
-     *
      * @return string
      */
     public static function sanitizeContentDispositionFilename(string $filename): string
@@ -468,8 +460,6 @@ abstract class AbstractDownloadController extends AbstractStatefulJaguaControlle
     }
 
     /**
-     * @param string $filename
-     *
      * @return string
      */
     public static function forceOcrExtension(string $filename): string

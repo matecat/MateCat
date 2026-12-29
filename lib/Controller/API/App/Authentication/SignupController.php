@@ -92,8 +92,6 @@ class SignupController extends AbstractStatefulJaguaController
     }
 
     /**
-     * @param UserStruct $user
-     *
      * @return RedeemableProject
      */
     protected function createRedeemableProject(UserStruct $user, SessionStore $session): RedeemableProject

@@ -101,8 +101,6 @@ class DownloadQRController extends JaguaController
     }
 
     /**
-     * @param JobStruct $chunk
-     *
      * @return string|false
      * @throws Exception
      * @throws DivisionByZeroError
@@ -156,9 +154,6 @@ class DownloadQRController extends JaguaController
     }
 
     /**
-     * @param QualityReportSegmentModel $qrSegmentModel
-     * @param int $step
-     * @param int $refSegment
      * @param list<list<int>> $ids
      *
      * @return void
@@ -180,7 +175,6 @@ class DownloadQRController extends JaguaController
     }
 
     /**
-     * @param QualityReportSegmentModel $qrSegmentModel
      * @param list<int>                 $segments_ids
      *
      * @return list<array<int, mixed>>
@@ -555,10 +549,6 @@ class DownloadQRController extends JaguaController
 
     /**
      * Download a file
-     *
-     * @param string $mimeType
-     * @param string $filename
-     * @param string $filePath
      *
      * @throws RenderTerminatedException
      */

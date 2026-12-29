@@ -29,8 +29,6 @@ class ProjectExistsInTeamValidator extends Base
     }
 
     /**
-     * @param ProjectStruct $project
-     *
      * @return ProjectExistsInTeamValidator
      */
     public function setProject(ProjectStruct $project): ProjectExistsInTeamValidator

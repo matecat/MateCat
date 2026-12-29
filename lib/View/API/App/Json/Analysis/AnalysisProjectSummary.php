@@ -52,11 +52,6 @@ class AnalysisProjectSummary implements JsonSerializable
      */
     protected int $total_fast_analysis = 0;
 
-    /**
-     * @param int $in_queue_before
-     * @param int $total_segments
-     * @param string $analysis_status
-     */
     public function __construct(int $in_queue_before, int $total_segments, string $analysis_status)
     {
         $this->in_queue_before = $in_queue_before;
@@ -94,8 +89,6 @@ class AnalysisProjectSummary implements JsonSerializable
     }
 
     /**
-     * @param int $total_fast_analysis
-     *
      * @return $this
      */
     public function setTotalFastAnalysis(int $total_fast_analysis): AnalysisProjectSummary
@@ -122,8 +115,6 @@ class AnalysisProjectSummary implements JsonSerializable
     }
 
     /**
-     * @param float $equivalent
-     *
      * @return void
      */
     public function incrementEquivalent(float $equivalent): void
@@ -132,8 +123,6 @@ class AnalysisProjectSummary implements JsonSerializable
     }
 
     /**
-     * @param int $raw
-     *
      * @return void
      */
     public function incrementRaw(int $raw): void
@@ -142,8 +131,6 @@ class AnalysisProjectSummary implements JsonSerializable
     }
 
     /**
-     * @param float $industry
-     *
      * @return void
      */
     public function incrementIndustry(float $industry): void

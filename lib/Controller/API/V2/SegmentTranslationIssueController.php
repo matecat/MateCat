@@ -314,10 +314,6 @@ class SegmentTranslationIssueController extends AbstractStatefulJaguaController 
     }
 
     /**
-     * @param int $id_job
-     * @param string $password
-     * @param EntryStruct $issue
-     *
      * @return TranslationIssueModel
      * @throws Exception
      * @throws \TypeError

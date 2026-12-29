@@ -37,8 +37,6 @@ class QAModelTemplateController extends JaguaController
     }
 
     /**
-     * @param ?string $json
-     *
      * @throws JSONValidatorException
      * @throws JsonValidatorGenericException
      * @throws Exception

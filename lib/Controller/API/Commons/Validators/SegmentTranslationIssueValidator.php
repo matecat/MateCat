@@ -35,8 +35,6 @@ class SegmentTranslationIssueValidator extends Base
     protected ChunkReviewStruct $chunkReview;
 
     /**
-     * @param ChunkReviewStruct $chunkReviewStruct
-     *
      * @return $this
      */
     public function setChunkReview(ChunkReviewStruct $chunkReviewStruct): SegmentTranslationIssueValidator

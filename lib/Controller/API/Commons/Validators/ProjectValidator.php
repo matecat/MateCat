@@ -33,8 +33,6 @@ class ProjectValidator extends Base
     private int $id_project;
 
     /**
-     * @param UserStruct $user
-     *
      * @return $this
      */
     public function setUser(UserStruct $user): ProjectValidator
@@ -63,9 +61,6 @@ class ProjectValidator extends Base
     private ?ProjectStruct $project = null;
     private ?string $feature = null;
 
-    /**
-     * @param ProjectStruct $project
-     */
     public function setProject(ProjectStruct $project): void
     {
         $this->project = $project;

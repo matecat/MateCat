@@ -40,8 +40,6 @@ class AnalysisJobSummary implements MatchContainerInterface, JsonSerializable
     }
 
     /**
-     * @param string $matchName
-     *
      * @return AnalysisMatch
      */
     public function getMatch(string $matchName): AnalysisMatch

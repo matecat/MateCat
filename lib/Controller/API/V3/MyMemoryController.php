@@ -82,8 +82,6 @@ class MyMemoryController extends JaguaController
     }
 
     /**
-     * @param string $name
-     *
      * @return mixed
      * @throws Exception
      * @throws TypeError
@@ -99,9 +97,6 @@ class MyMemoryController extends JaguaController
     }
 
     /**
-     * @param string $key
-     * @param string $name
-     *
      * @return string
      * @throws Exception
      * @throws TypeError
@@ -121,9 +116,6 @@ class MyMemoryController extends JaguaController
     }
 
     /**
-     * @param string $key
-     * @param string $name
-     *
      * @throws Exception
      * @throws TypeError
      */

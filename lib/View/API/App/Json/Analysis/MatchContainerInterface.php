@@ -13,8 +13,6 @@ interface MatchContainerInterface
 {
 
     /**
-     * @param string $matchName
-     *
      * @return AnalysisMatch
      */
     public function getMatch(string $matchName): AnalysisMatch;

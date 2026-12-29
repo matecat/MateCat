@@ -38,9 +38,6 @@ class AnalysisMatch implements JsonSerializable
     }
 
     /**
-     * @param string $name
-     * @param ConstantsInterface $matchConstantsClass
-     *
      * @throws \RuntimeException
      */
     protected function __construct(string $name, ConstantsInterface $matchConstantsClass)
@@ -66,8 +63,6 @@ class AnalysisMatch implements JsonSerializable
     }
 
     /**
-     * @param int $raw
-     *
      * @return $this
      */
     public function setRaw(int $raw): AnalysisMatch
@@ -78,8 +73,6 @@ class AnalysisMatch implements JsonSerializable
     }
 
     /**
-     * @param float $equivalent
-     *
      * @return $this
      */
     public function setEquivalent(float $equivalent): AnalysisMatch
@@ -90,8 +83,6 @@ class AnalysisMatch implements JsonSerializable
     }
 
     /**
-     * @param int $raw
-     *
      * @return void
      */
     public function incrementRaw(int $raw): void
@@ -100,8 +91,6 @@ class AnalysisMatch implements JsonSerializable
     }
 
     /**
-     * @param float $equivalent
-     *
      * @return void
      */
     public function incrementEquivalent(float $equivalent): void

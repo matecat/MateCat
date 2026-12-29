@@ -338,7 +338,6 @@ class CommentController extends JaguaController
 
     /**
      * @param array<string, mixed> $request
-     * @param UserStruct $user
      *
      * @return CommentStruct
      * @throws TypeError
@@ -360,8 +359,6 @@ class CommentController extends JaguaController
     }
 
     /**
-     * @param string $message
-     *
      * @return list<int>
      */
     private function resolveUserMentions(string $message): array
@@ -370,9 +367,6 @@ class CommentController extends JaguaController
     }
 
     /**
-     * @param JobStruct $job
-     * @param string $message
-     *
      * @return list<int>
      * @throws ReflectionException
      * @throws Exception
@@ -428,8 +422,6 @@ class CommentController extends JaguaController
     }
 
     /**
-     * @param CommentStruct $comment
-     * @param JobStruct $job
      * @param list<int|null> $users_mentioned_id
      *
      * @return UserStruct[]
@@ -464,11 +456,6 @@ class CommentController extends JaguaController
     }
 
     /**
-     * @param CommentStruct $comment
-     * @param int $id_project
-     * @param string $id_job
-     * @param string $id_client
-     *
      * @return void
      * @throws ReflectionException
      * @throws DomainException
@@ -492,8 +479,6 @@ class CommentController extends JaguaController
     }
 
     /**
-     * @param int $id_project
-     *
      * @return ShapelessConcreteStruct[]
      * @throws ReflectionException
      * @throws Exception
@@ -504,8 +489,6 @@ class CommentController extends JaguaController
     }
 
     /**
-     * @param int $id_project
-     *
      * @return list<string>
      * @throws ReflectionException
      * @throws DomainException
@@ -527,13 +510,6 @@ class CommentController extends JaguaController
     }
 
     /**
-     * @param string $id_job
-     * @param string $id_client
-     * @param int $id_project
-     * @param int $id
-     * @param int $idSegment
-     * @param int $sourcePage
-     *
      * @throws ReflectionException
      * @throws DomainException
      * @throws Exception
@@ -584,8 +560,6 @@ class CommentController extends JaguaController
      * The comment is already saved, so a missing link only skips the e-mails and logs it: the request still
      * succeeds. Example: a comment written on the second revision of a job that has no second revision URL.
      *
-     * @param CommentStruct $comment
-     * @param JobStruct $job
      * @param UserStruct[] $users
      * @param UserStruct[] $users_mentioned
      *

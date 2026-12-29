@@ -220,9 +220,6 @@ class UserKeysController extends JaguaController
     }
 
     /**
-     * @param string $key
-     * @param string|null $description
-     *
      * @return MemoryKeyStruct
      * @throws Exception
      * @throws TypeError

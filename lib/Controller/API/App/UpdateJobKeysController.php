@@ -218,8 +218,6 @@ class UpdateJobKeysController extends JaguaController
     }
 
     /**
-     * @param string|null $owner
-     *
      * @return bool
      */
     private function jobOwnerIsMe(?string $owner): bool
@@ -269,8 +267,6 @@ class UpdateJobKeysController extends JaguaController
     }
 
     /**
-     * @param string $tm_keys
-     *
      * @throws JSONValidatorException
      * @throws JsonValidatorGenericException
      * @throws Exception

@@ -91,10 +91,6 @@ class AnalysisJob implements JsonSerializable
     }
 
     /**
-     * @param int $id
-     * @param string $source
-     * @param string $target
-     *
      * @throws Exception
      */
     public function __construct(int $id, string $source, string $target)
@@ -109,8 +105,6 @@ class AnalysisJob implements JsonSerializable
     }
 
     /**
-     * @param AnalysisChunk $chunk
-     *
      * @return $this
      */
     public function setChunk(AnalysisChunk $chunk): AnalysisJob
@@ -129,8 +123,6 @@ class AnalysisJob implements JsonSerializable
     }
 
     /**
-     * @param string $password
-     *
      * @return bool
      */
     public function hasChunk(string $password): bool
@@ -147,8 +139,6 @@ class AnalysisJob implements JsonSerializable
     }
 
     /**
-     * @param int $raw
-     *
      * @return void
      */
     public function incrementRaw(int $raw): void
@@ -157,8 +147,6 @@ class AnalysisJob implements JsonSerializable
     }
 
     /**
-     * @param float $equivalent
-     *
      * @return void
      */
     public function incrementEquivalent(float $equivalent): void
@@ -167,8 +155,6 @@ class AnalysisJob implements JsonSerializable
     }
 
     /**
-     * @param float $industry
-     *
      * @return void
      */
     public function incrementIndustry(float $industry): void
@@ -201,8 +187,6 @@ class AnalysisJob implements JsonSerializable
     }
 
     /**
-     * @param bool $outsourceAvailable
-     *
      * @return $this
      */
     public function setOutsourceAvailable(bool $outsourceAvailable): AnalysisJob
@@ -213,8 +197,6 @@ class AnalysisJob implements JsonSerializable
     }
 
     /**
-     * @param object $payable_rates
-     *
      * @return $this
      */
     public function setPayableRates(object $payable_rates): AnalysisJob

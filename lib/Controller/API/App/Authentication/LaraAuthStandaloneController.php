@@ -24,11 +24,6 @@ class LaraAuthStandaloneController extends AbstractStatefulJaguaController
     use LaraAuthTrait;
 
     /**
-     * @param Request              $request
-     * @param Response             $response
-     * @param ServiceProvider|null $service
-     * @param App|null             $app
-     *
      * @throws Exception
      * @throws \TypeError
      */

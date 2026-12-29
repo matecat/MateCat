@@ -16,9 +16,6 @@ use Utils\Registry\AppConfig;
 class MandatoryKeysValidator extends Base
 {
 
-    /**
-     * @param BaseJaguaViewController $controller
-     */
     public function __construct(BaseJaguaViewController $controller)
     {
         parent::__construct($controller);

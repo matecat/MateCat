@@ -43,8 +43,6 @@ class QualityFrameworkController extends JaguaController
     }
 
     /**
-     * @param ProjectStruct $projectStruct
-     *
      * @return array<string, mixed>
      * @throws NotFoundException
      * @throws ReflectionException

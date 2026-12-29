@@ -75,8 +75,6 @@ class AnalysisChunk implements JsonSerializable
     }
 
     /**
-     * @param AnalysisFile $file
-     *
      * @return $this
      */
     public function setFile(AnalysisFile $file): AnalysisChunk
@@ -124,8 +122,6 @@ class AnalysisChunk implements JsonSerializable
     }
 
     /**
-     * @param int|string $id
-     *
      * @return bool
      */
     public function hasFile(int|string $id): bool
@@ -197,8 +193,6 @@ class AnalysisChunk implements JsonSerializable
     }
 
     /**
-     * @param int $raw
-     *
      * @return void
      */
     public function incrementRaw(int $raw): void
@@ -207,8 +201,6 @@ class AnalysisChunk implements JsonSerializable
     }
 
     /**
-     * @param float $equivalent
-     *
      * @return void
      */
     public function incrementEquivalent(float $equivalent): void
@@ -217,8 +209,6 @@ class AnalysisChunk implements JsonSerializable
     }
 
     /**
-     * @param float $industry
-     *
      * @return void
      */
     public function incrementIndustry(float $industry): void

@@ -41,11 +41,6 @@ class LaraAuthController extends AbstractStatefulJaguaController
     private JobStruct $chunk;
 
     /**
-     * @param Request $request
-     * @param Response $response
-     * @param ServiceProvider|null $service
-     * @param App|null $app
-     *
      * @throws Exception
      * @throws \TypeError
      */
@@ -93,8 +88,6 @@ class LaraAuthController extends AbstractStatefulJaguaController
      *
      * Exposed as a protected seam for unit testing the post-validation callback.
      *
-     * @param ChunkPasswordValidator $chunkValidator
-     *
      * @return void
      * @throws RuntimeException
      */
@@ -108,8 +101,6 @@ class LaraAuthController extends AbstractStatefulJaguaController
      * internal owner of the chunk by running IsOwnerInternalUserValidator.
      *
      * Exposed as a protected seam for unit testing the post-validation callback.
-     *
-     * @param ChunkPasswordValidator $chunkValidator
      *
      * @return void
      * @throws Exception
@@ -127,8 +118,6 @@ class LaraAuthController extends AbstractStatefulJaguaController
      *
      * Exposed as a protected seam so tests can substitute the validator without
      * touching the DB-backed dependencies pulled in by IsOwnerInternalUserValidator.
-     *
-     * @param JobStruct $chunk
      *
      * @return IsOwnerInternalUserValidator
      */

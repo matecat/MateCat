@@ -270,7 +270,6 @@ class GetSegmentsController extends JaguaController
     }
 
     /**
-     * @param SegmentUIStruct $segment
      * @param array<int, list<array<string, int|string>>> $segment_notes
      *
      * @throws AuthenticationError
@@ -296,7 +295,6 @@ class GetSegmentsController extends JaguaController
     }
 
     /**
-     * @param SegmentUIStruct $segment
      * @param array<int, ContextStruct> $contexts
      *
      * @throws DomainException

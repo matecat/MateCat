@@ -282,8 +282,6 @@ class GetSearchController extends AbstractStatefulJaguaController
     }
 
     /**
-     * @param SearchQueryParamsStruct $queryParams
-     * @param JobStruct $jobStruct
      * @return SearchModel
      * @throws RuntimeException
      * @throws TypeError
@@ -567,9 +565,6 @@ class GetSearchController extends AbstractStatefulJaguaController
 
     /**
      * @param array<int, array<string, mixed>> $search_results
-     * @param int $id_job
-     * @param SearchQueryParamsStruct $queryParams
-     * @param bool $isHistoryReplay
      * @throws NotFoundException
      * @throws ReflectionException
      * @throws TypeError
@@ -623,8 +618,6 @@ class GetSearchController extends AbstractStatefulJaguaController
     }
 
     /**
-     * @param SegmentTranslationStruct $translationStruct
-     * @param int|null $revisionNumber
      * @return string
      */
     private function getNewStatus(SegmentTranslationStruct $translationStruct, ?int $revisionNumber = null): string
@@ -661,8 +654,6 @@ class GetSearchController extends AbstractStatefulJaguaController
     }
 
     /**
-     * @param string $translation
-     * @param SearchQueryParamsStruct $queryParams
      * @return string
      */
     private function getReplacedSegmentTranslation(string $translation, SearchQueryParamsStruct $queryParams): string
@@ -681,8 +672,6 @@ class GetSearchController extends AbstractStatefulJaguaController
     }
 
     /**
-     * @param SegmentTranslationStruct $old_translation
-     *
      * @throws DomainException
      * @throws TypeError
      * @throws Exception

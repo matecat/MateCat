@@ -276,8 +276,6 @@ class GlossaryController extends JaguaController
      * This function validates the payload
      * and returns an object ready for GlossaryWorker
      *
-     * @param string $jsonSchemaPath
-     *
      * @return array<string, mixed>
      * @throws InvalidValue
      * @throws ReflectionException
@@ -429,9 +427,6 @@ class GlossaryController extends JaguaController
     }
 
     /**
-     * @param string|null $json
-     * @param string $jsonSchema
-     *
      * @return JSONValidatorObject
      * @throws InvalidValue
      * @throws JSONValidatorException
@@ -453,8 +448,6 @@ class GlossaryController extends JaguaController
     }
 
     /**
-     * @param string $language
-     *
      * @throws ValidationError
      */
     private function validateLanguage(string $language): void
@@ -468,7 +461,6 @@ class GlossaryController extends JaguaController
     /**
      * Enqueue a Worker
      *
-     * @param string $queue
      * @param array<string, mixed> $params
      *
      * @throws Exception

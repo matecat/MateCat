@@ -159,9 +159,6 @@ class GetProjectsController extends JaguaController
     }
 
     /**
-     * @param TeamStruct $team
-     * @param int|null $id_assignee
-     *
      * @return UserStruct|null
      * @throws NotFoundException
      * @throws ReflectionException
@@ -194,8 +191,6 @@ class GetProjectsController extends JaguaController
     }
 
     /**
-     * @param int|string $id_team
-     *
      * @return TeamStruct
      * @throws Exception
      */
