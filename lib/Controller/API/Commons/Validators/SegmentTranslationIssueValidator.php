@@ -20,18 +20,9 @@ use Throwable;
 class SegmentTranslationIssueValidator extends Base
 {
 
-    /**
-     * @var ?EntryStruct
-     */
     public ?EntryStruct $issue = null;
-    /**
-     * @var SegmentTranslationStruct
-     */
     public SegmentTranslationStruct $translation;
 
-    /**
-     * @var ChunkReviewStruct
-     */
     protected ChunkReviewStruct $chunkReview;
 
     /**

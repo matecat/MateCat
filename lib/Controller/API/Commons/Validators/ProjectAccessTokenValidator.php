@@ -23,9 +23,6 @@ use ReflectionException;
  */
 class ProjectAccessTokenValidator extends Base
 {
-    /**
-     * @var ?ProjectStruct
-     */
     private ?ProjectStruct $project = null;
 
     private int $id_project;

@@ -55,8 +55,6 @@ class AnalyzeController extends BaseJaguaViewController implements IController
      *
      *
      * Values from the quote result will be posted there anyway.
-     *
-     * @var string
      */
     protected string $_outsource_login_API = '//signin.translated.net/';
 

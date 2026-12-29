@@ -41,9 +41,6 @@ class QualityReportControllerAPI extends JaguaController
     const int DEFAULT_PER_PAGE = 20;
     const int MAX_PER_PAGE = 200;
 
-    /**
-     * @var ProjectStruct
-     */
     protected ProjectStruct $project;
 
     protected function createQualityReportModel(): QualityReportModel

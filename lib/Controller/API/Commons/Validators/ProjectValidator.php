@@ -22,14 +22,8 @@ use TypeError;
 class ProjectValidator extends Base
 {
 
-    /**
-     * @var ?UserStruct
-     */
     private ?UserStruct $user = null;
 
-    /**
-     * @var int
-     */
     private int $id_project;
 
     /**
@@ -55,9 +49,6 @@ class ProjectValidator extends Base
         return $this;
     }
 
-    /**
-     * @var ?ProjectStruct
-     */
     private ?ProjectStruct $project = null;
     private ?string $feature = null;
 

@@ -35,9 +35,6 @@ class FileInfoController extends JaguaController
 {
     use ChunkNotFoundHandlerTrait;
 
-    /**
-     * @var ProjectStruct
-     */
     protected ProjectStruct $project;
 
     protected function registerValidators(): void

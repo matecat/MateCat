@@ -15,36 +15,18 @@ use Model\Analysis\Constants\ConstantsInterface;
 class AnalysisFile implements MatchContainerInterface, JsonSerializable
 {
 
-    /**
-     * @var int
-     */
     protected int $id;
-    /**
-     * @var string
-     */
     protected string $name = "";
 
     /**
      * @var AnalysisMatch[]
      */
     protected array $matches = [];
-    /**
-     * @var string
-     */
     protected string $original_name;
-    /**
-     * @var string|null
-     */
     protected ?string $id_file_part;
 
-    /**
-     * @var int
-     */
     protected int $total_raw = 0;
 
-    /**
-     * @var float
-     */
     protected float $total_equivalent = 0;
 
     /**

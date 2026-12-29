@@ -15,18 +15,9 @@ use Model\Analysis\Constants\ConstantsInterface;
 class AnalysisMatch implements JsonSerializable
 {
 
-    /**
-     * @var int
-     */
     protected int $raw = 0;
-    /**
-     * @var float
-     */
     protected float $equivalent = 0;
 
-    /**
-     * @var string
-     */
     protected string $type;
 
     /**

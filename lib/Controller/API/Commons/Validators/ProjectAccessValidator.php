@@ -13,9 +13,6 @@ use ReflectionException;
 class ProjectAccessValidator extends Base
 {
 
-    /**
-     * @var ProjectStruct
-     */
     private ProjectStruct $project;
     private UserStruct $user;
     private int $ttl;

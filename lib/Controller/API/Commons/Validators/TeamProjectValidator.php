@@ -15,9 +15,6 @@ use Model\Projects\ProjectStruct;
 class TeamProjectValidator extends Base
 {
 
-    /**
-     * @var ProjectStruct
-     */
     protected ProjectStruct $project;
 
     /**

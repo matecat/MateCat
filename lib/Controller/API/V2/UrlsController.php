@@ -23,9 +23,6 @@ use View\API\V2\Json\ProjectUrls;
 class UrlsController extends JaguaController
 {
 
-    /**
-     * @var ProjectPasswordValidator
-     */
     private ProjectPasswordValidator $validator;
 
     /**

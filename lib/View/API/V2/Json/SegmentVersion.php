@@ -22,9 +22,6 @@ class SegmentVersion
     private array $data;
     private bool $with_issues;
 
-    /**
-     * @var JobStruct
-     */
     private JobStruct $chunk;
 
     private ?MetadataDao $metadataDao;

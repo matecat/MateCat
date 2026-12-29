@@ -34,9 +34,6 @@ class GDriveController extends AbstractStatefulJaguaController
     private bool $isAsyncReq = true;
     private bool $isImportingSuccessful = true;
 
-    /**
-     * @var Session
-     */
     private Session $gdriveUserSession;
 
     /**

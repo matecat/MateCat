@@ -32,13 +32,7 @@ use RuntimeException;
 class QualitySummary
 {
 
-    /**
-     * @var JobStruct
-     */
     protected JobStruct $chunk;
-    /**
-     * @var ProjectStruct
-     */
     protected ProjectStruct $project;
     protected IDatabase $database;
 

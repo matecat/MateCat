@@ -15,41 +15,14 @@ use Utils\Constants\ProjectStatus;
 class AnalysisProjectSummary implements JsonSerializable
 {
 
-    /**
-     * @var int
-     */
     protected int $in_queue_before = 0;
-    /**
-     * @var int
-     */
     protected int $segments_analyzed = 0;
-    /**
-     * @var int
-     */
     protected int $total_segments = 0;
-    /**
-     * @var string
-     */
     protected string $analysis_status = ProjectStatus::STATUS_NEW;
-    /**
-     * @var float
-     */
     protected float $total_equivalent = 0;
-    /**
-     * @var int
-     */
     protected int $total_raw = 0;
-    /**
-     * @var float
-     */
     protected float $total_industry = 0;
-    /**
-     * @var int
-     */
     protected int $discount = 0;
-    /**
-     * @var int
-     */
     protected int $total_fast_analysis = 0;
 
     public function __construct(int $in_queue_before, int $total_segments, string $analysis_status)

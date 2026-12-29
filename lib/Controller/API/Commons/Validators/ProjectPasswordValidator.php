@@ -18,9 +18,6 @@ use ReflectionException;
 
 class ProjectPasswordValidator extends Base
 {
-    /**
-     * @var ?ProjectStruct
-     */
     private ?ProjectStruct $project = null;
 
     private int $id_project;

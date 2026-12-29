@@ -12,9 +12,6 @@ use ReflectionException;
 class SegmentTranslation extends Base
 {
 
-    /**
-     * @var SegmentTranslationStruct|null
-     */
     public ?SegmentTranslationStruct $translation = null;
 
     /**

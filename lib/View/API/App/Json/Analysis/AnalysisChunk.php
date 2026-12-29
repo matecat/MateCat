@@ -24,41 +24,20 @@ use Utils\Url\JobUrlBuilder;
 class AnalysisChunk implements JsonSerializable
 {
 
-    /**
-     * @var AnalysisJobSummary
-     */
     protected AnalysisJobSummary $summary;
 
     /**
      * @var AnalysisFile[]
      */
     protected array $files = [];
-    /**
-     * @var JobStruct
-     */
     protected JobStruct $chunkStruct;
-    /**
-     * @var string
-     */
     protected string $projectName;
-    /**
-     * @var UserStruct
-     */
     protected UserStruct $user;
 
     protected IDatabase $database;
 
-    /**
-     * @var int
-     */
     protected int $total_raw = 0;
-    /**
-     * @var float
-     */
     protected float $total_equivalent = 0;
-    /**
-     * @var float
-     */
     protected float $total_industry = 0;
 
     /**

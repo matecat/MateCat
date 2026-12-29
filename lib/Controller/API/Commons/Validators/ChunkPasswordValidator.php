@@ -28,14 +28,8 @@ use Utils\Constants\SourcePages;
 
 class ChunkPasswordValidator extends Base
 {
-    /**
-     * @var ?JobStruct
-     */
     protected ?JobStruct $chunk = null;
 
-    /**
-     * @var ?ChunkReviewStruct
-     */
     protected ?ChunkReviewStruct $chunkReview = null;
 
     protected int $id_job;

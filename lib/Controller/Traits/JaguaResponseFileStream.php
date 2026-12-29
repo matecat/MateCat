@@ -15,9 +15,6 @@ use Matecat\Jagua\Response;
 class JaguaResponseFileStream
 {
 
-    /**
-     * @var Response
-     */
     protected Response $response;
 
     /**

@@ -20,21 +20,12 @@ use TypeError;
 
 class ReviewsController extends JaguaController
 {
-    /**
-     * @var ProjectStruct $project
-     */
     protected ProjectStruct $project;
 
-    /**
-     * @var JobStruct
-     */
     protected JobStruct $chunk;
 
     protected int $nextSourcePage;
 
-    /**
-     * @var ChunkReviewStruct|null
-     */
     protected ?ChunkReviewStruct $latestChunkReview = null;
 
     /**

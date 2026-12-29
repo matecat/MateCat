@@ -59,9 +59,6 @@ class DownloadController extends AbstractDownloadController
     protected bool $forceXliff = false;
     protected ?string $downloadToken = null;
 
-    /**
-     * @var RemoteFileService
-     */
     protected RemoteFileService $remoteFileService;
 
     protected bool $openOriginalFiles = false;

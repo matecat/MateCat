@@ -32,19 +32,10 @@ class Project
      */
     protected array $data = [];
 
-    /**
-     * @var string|null
-     */
     protected ?string $status = null;
 
-    /**
-     * @var bool
-     */
     protected bool $called_from_api = false;
 
-    /**
-     * @var ?UserStruct
-     */
     protected ?UserStruct $user = null;
 
     /**

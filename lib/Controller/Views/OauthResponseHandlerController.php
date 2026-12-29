@@ -34,9 +34,6 @@ class OauthResponseHandlerController extends BaseJaguaViewController
 
     use RateLimiterTrait;
 
-    /**
-     * @var ProviderUser
-     */
     private ProviderUser $remoteUser;
 
     /**

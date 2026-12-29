@@ -35,13 +35,7 @@ trait AuthenticationTrait
     protected bool $userIsLogged;
     protected UserStruct $user;
 
-    /**
-     * @var ?string
-     */
     protected ?string $api_key = null;
-    /**
-     * @var ?string
-     */
     protected ?string $api_secret = null;
 
 

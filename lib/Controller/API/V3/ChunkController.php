@@ -25,9 +25,6 @@ class ChunkController extends JaguaController
 {
     use ChunkNotFoundHandlerTrait;
 
-    /**
-     * @var ProjectStruct
-     */
     protected ProjectStruct $project;
     /**
      * @var ChunkReviewStruct[]

@@ -49,24 +49,12 @@ use View\API\App\Json\OutsourceConfirmation;
 class Job
 {
 
-    /**
-     * @var ?string
-     */
     protected ?string $status = null;
 
-    /**
-     * @var ChunkReviewDao|null
-     */
     protected ?ChunkReviewDao $chunkReviewDao = null;
 
-    /**
-     * @var UserStruct
-     */
     protected UserStruct $user;
 
-    /**
-     * @var bool
-     */
     protected bool $called_from_api = false;
 
     protected IDatabase $database;

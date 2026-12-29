@@ -26,9 +26,6 @@ use View\API\App\Json\ConnectedService;
 class ConnectedServicesController extends AbstractStatefulJaguaController
 {
 
-    /**
-     * @var ?ConnectedServiceStruct
-     */
     protected ?ConnectedServiceStruct $connectedServiceStruct = null;
 
     protected function registerValidators(): void

@@ -14,14 +14,8 @@ use JsonSerializable;
 class AnalysisFileMetadata implements JsonSerializable
 {
 
-    /**
-     * @var string
-     */
     protected string $key = "";
 
-    /**
-     * @var string
-     */
     protected string $value = "";
 
     /**

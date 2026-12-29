@@ -12,9 +12,6 @@ use ReflectionException;
 trait ChunkNotFoundHandlerTrait
 {
 
-    /**
-     * @var JobStruct
-     */
     protected JobStruct $chunk;
 
     /**

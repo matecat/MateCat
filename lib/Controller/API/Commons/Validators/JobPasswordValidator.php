@@ -14,9 +14,6 @@ use ReflectionException;
 
 class JobPasswordValidator extends Base
 {
-    /**
-     * @var JobStruct
-     */
     private JobStruct $jStruct;
 
     /**

@@ -16,9 +16,6 @@ use ReflectionException;
 class FilesController extends AbstractStatefulJaguaController
 {
 
-    /**
-     * @var JobStruct
-     */
     protected JobStruct $chunk;
 
     /**

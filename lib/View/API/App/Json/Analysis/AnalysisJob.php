@@ -18,55 +18,22 @@ use Utils\Tools\CatUtils;
 class AnalysisJob implements JsonSerializable
 {
 
-    /**
-     * @var int
-     */
     protected int $id;
     /**
      * @var AnalysisChunk[]
      */
     protected array $chunks = [];
 
-    /**
-     * @var int
-     */
     protected int $total_raw = 0;
-    /**
-     * @var float
-     */
     protected float $total_equivalent = 0;
-    /**
-     * @var float
-     */
     protected float $total_industry = 0;
-    /**
-     * @var string
-     */
     protected string $projectName;
-    /**
-     * @var string
-     */
     protected string $source;
-    /**
-     * @var string
-     */
     protected string $target;
-    /**
-     * @var string
-     */
     protected string $sourceName;
-    /**
-     * @var string
-     */
     protected string $targetName;
-    /**
-     * @var bool
-     */
     protected bool $outsourceAvailable = true;
 
-    /**
-     * @var object
-     */
     protected object $payable_rates;
 
     /**

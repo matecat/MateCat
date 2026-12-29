@@ -28,9 +28,6 @@ use View\API\V2\Json\Project;
 class ProjectsController extends JaguaController
 {
 
-    /**
-     * @var ProjectStruct
-     */
     private ProjectStruct $project;
 
     /**

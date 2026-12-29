@@ -37,15 +37,10 @@ class SegmentTranslationIssueController extends AbstractStatefulJaguaController 
 
     use ChunkNotFoundHandlerTrait;
 
-    /**
-     * @var SegmentTranslationIssueValidator
-     */
     private SegmentTranslationIssueValidator $validator;
 
     /**
      * The chunk review resolved from the password this request authenticated with.
-     *
-     * @var ChunkReviewStruct
      */
     private ChunkReviewStruct $chunkReview;
 

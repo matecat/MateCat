@@ -16,9 +16,6 @@ use Model\Projects\ProjectStruct;
 class ProjectExistsInTeamValidator extends Base
 {
 
-    /**
-     * @var ProjectStruct
-     */
     protected ProjectStruct $project;
 
     public function _validate(): void

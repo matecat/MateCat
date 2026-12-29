@@ -24,7 +24,6 @@ use View\API\V2\Json\Project;
 class TeamsProjectsController extends JaguaController
 {
 
-    /** @var TeamStruct */
     protected TeamStruct $team;
 
     private ?ProjectDao $projectDao = null;

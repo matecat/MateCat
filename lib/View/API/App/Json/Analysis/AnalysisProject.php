@@ -15,39 +15,18 @@ use Model\Analysis\Constants\ConstantsInterface;
 class AnalysisProject implements JsonSerializable
 {
 
-    /**
-     * @var string
-     */
     protected string $name;
 
-    /**
-     * @var string
-     */
     protected string $status;
 
     /**
      * @var AnalysisJob[]
      */
     protected array $jobs = [];
-    /**
-     * @var AnalysisProjectSummary
-     */
     protected AnalysisProjectSummary $summary;
-    /**
-     * @var string
-     */
     private string $analyzeLink;
-    /**
-     * @var string
-     */
     private string $createDate;
-    /**
-     * @var string
-     */
     protected string $subject;
-    /**
-     * @var string
-     */
     protected string $workflow_type;
 
     public function __construct(string $name, string $status, string $create_date, string $subject, AnalysisProjectSummary $summary, ConstantsInterface $matchConstantsClass)

@@ -18,9 +18,6 @@ use Utils\Tools\CatUtils;
 class StatsController extends JaguaController
 {
 
-    /**
-     * @var ?JobStruct
-     */
     protected ?JobStruct $chunk = null;
 
     /**

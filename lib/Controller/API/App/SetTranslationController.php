@@ -121,24 +121,12 @@ class SetTranslationController extends AbstractStatefulJaguaController
 
     protected int $id_job = 0;
 
-    /**
-     * @var JobStruct
-     */
     protected JobStruct $chunk;
 
-    /**
-     * @var SegmentStruct|null
-     */
     protected ?SegmentStruct $segment = null;  // this comes from DAO
 
-    /**
-     * @var MateCatFilter
-     */
     protected MateCatFilter $filter;
 
-    /**
-     * @var ?VersionHandlerInterface
-     */
     protected ?VersionHandlerInterface $VersionsHandler = null;
 
     protected function registerValidators(): void

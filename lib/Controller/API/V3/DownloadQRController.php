@@ -23,14 +23,8 @@ use Utils\Registry\AppConfig;
 class DownloadQRController extends JaguaController
 {
 
-    /**
-     * @var string
-     */
     private string $format;
 
-    /**
-     * @var int
-     */
     private int $segmentsPerFile;
 
     /**

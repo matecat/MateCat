@@ -31,14 +31,8 @@ abstract class JaguaController implements IController
     protected bool $useSession = false;
     protected bool $isView = false;
 
-    /**
-     * @var Request
-     */
     protected Request $request;
 
-    /**
-     * @var Response
-     */
     protected Response $response;
     protected ?ServiceProvider $service = null;
     protected ?App $app = null;
@@ -49,9 +43,6 @@ abstract class JaguaController implements IController
      */
     protected array $validators = [];
 
-    /**
-     * @var ApiKeyStruct|null
-     */
     protected ?ApiKeyStruct $api_record = null;
 
     /**
@@ -59,9 +50,6 @@ abstract class JaguaController implements IController
      */
     public array $params = [];
 
-    /**
-     * @var FeatureSet
-     */
     protected FeatureSet $featureSet;
 
     protected MatecatLogger $logger;
