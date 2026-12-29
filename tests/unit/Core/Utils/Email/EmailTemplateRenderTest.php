@@ -6,6 +6,7 @@ namespace Matecat\Core\Utils\Email;
 
 use Closure;
 use Matecat\TestHelpers\AbstractTest;
+use Model\ConnectedServices\Oauth\ProviderUser;
 use Model\Comments\CommentStruct;
 use Model\DataAccess\ShapelessConcreteStruct;
 use Model\Jobs\JobStruct;
@@ -33,6 +34,7 @@ use Utils\Email\MembershipCreatedEmail;
 use Utils\Email\MembershipDeletedEmail;
 use Utils\Email\ProjectAssignedEmail;
 use Utils\Email\SendToTranslatorForDeliveryChangeEmail;
+use Utils\Email\OauthLinkEmail;
 use Utils\Email\SendToTranslatorForJobSplitEmail;
 use Utils\Email\SendToTranslatorForNewJobEmail;
 use Utils\Email\SetPasswordRequestEmail;
@@ -210,6 +212,12 @@ class EmailTemplateRenderTest extends AbstractTest
                 ['Hi Bob,', 'https://dev.matecat.com/reset/t0k'],
                 ['https[:]'],
             ],
+            'Signup/oauth_link_content.html' => [
+                'Signup/oauth_link_content.html',
+                ['provider' => 'Microsoft', 'confirmation_url' => 'https://dev.matecat.com/oauth_link/t0k'],
+                ['with a Microsoft account', 'https://dev.matecat.com/oauth_link/t0k'],
+                ['https[:]'],
+            ],
             'Signup/set_password_request_content.html' => [
                 'Signup/set_password_request_content.html',
                 ['user' => $user, 'password_reset_url' => 'https://dev.matecat.com/reset/t0k'],
@@ -351,6 +359,19 @@ class EmailTemplateRenderTest extends AbstractTest
                     use RecordsDelivery;
                 },
                 'To complete your registration',
+            ],
+            'OauthLinkEmail' => [
+                static function (): AbstractEmail {
+                    $remoteUser = new ProviderUser();
+                    $remoteUser->provider = 'github';
+                    $remoteUser->email = 'bob@example.com';
+                    $remoteUser->name = 'Not in the message';
+
+                    return new class($remoteUser, 'link-token') extends OauthLinkEmail {
+                        use RecordsDelivery;
+                    };
+                },
+                'with a GitHub account that uses this email address',
             ],
             'WelcomeEmail' => [
                 static fn(self $t): AbstractEmail => new class($t->user()) extends WelcomeEmail {

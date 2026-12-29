@@ -98,6 +98,9 @@ class LinkedInProvider extends AbstractProvider
         $user->picture = $response->getAttribute('picture') ?: null;
         $user->authToken = (string)$token;
         $user->provider = self::PROVIDER_NAME;
+        $user->subject = $response->getAttribute('sub') ?? throw new TypeError('LinkedIn OAuth: sub is required');
+        // The OpenID userinfo endpoint documents a boolean, but providers are known to send a string.
+        $user->emailVerified = filter_var($response->getAttribute('email_verified'), FILTER_VALIDATE_BOOLEAN);
 
         return $user;
     }
