@@ -101,8 +101,6 @@ class XliffTranslationStatus
     /**
      * Those state-qualifiers (xliff 1.2) must force the translation to status NEW
      *
-     * @param $status
-     *
      * @return bool
      */
     public static function isStateQualifierNew(?string $status): bool
@@ -117,8 +115,6 @@ class XliffTranslationStatus
     }
 
     /**
-     * @param $status
-     *
      * @return bool
      */
     public static function isStatusNew(?string $status): bool
@@ -133,8 +129,6 @@ class XliffTranslationStatus
     }
 
     /**
-     * @param $status
-     *
      * @return bool
      */
     public static function isTranslated(?string $status): bool
@@ -148,8 +142,6 @@ class XliffTranslationStatus
     }
 
     /**
-     * @param $status
-     *
      * @return bool
      */
     public static function isRevision(?string $status): bool
@@ -158,8 +150,6 @@ class XliffTranslationStatus
     }
 
     /**
-     * @param $status
-     *
      * @return bool
      */
     public static function isR1(?string $status): bool
@@ -171,8 +161,6 @@ class XliffTranslationStatus
     }
 
     /**
-     * @param $status
-     *
      * @return bool
      */
     public static function isFinalState(?string $status): bool

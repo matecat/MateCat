@@ -12,8 +12,6 @@ class Mapper
     /**
      * Extract a string into a map of <g>, <bx> and <ex> tag(s) (including nested tags)
      *
-     * @param string $string
-     *
      * @return Element[]
      */
     public static function extract(string $string): array
@@ -70,8 +68,6 @@ class Mapper
     }
 
     /**
-     * @param DOMNode $node
-     *
      * @return Element
      */
     private static function appendBxExGTagMapElement(DOMNode $node): Element

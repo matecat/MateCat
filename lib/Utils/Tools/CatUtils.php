@@ -63,8 +63,6 @@ class CatUtils
     protected FeatureSet $featureSet;
 
     /**
-     * @param IDatabase $database
-     *
      * @throws Exception
      */
     public function __construct(IDatabase $database)
@@ -77,8 +75,6 @@ class CatUtils
     }
 
     /**
-     * @param string $langCode
-     *
      * @return bool
      */
     public static function isCJK(string $langCode): bool
@@ -87,8 +83,6 @@ class CatUtils
     }
 
     /**
-     * @param string|null $langCode
-     *
      * @return bool
      */
     public static function isCJ(?string $langCode): bool
@@ -125,8 +119,6 @@ class CatUtils
     }
 
     /**
-     * @param int $ms
-     *
      * @return array{string, string, string, int}
      */
     public static function parse_time_to_edit(int $ms): array
@@ -152,11 +144,6 @@ class CatUtils
 
     /**
      * Perform a computation on the string to find the length of the strings separated by the placeholder
-     *
-     * @param string $segment
-     * @param string $separateWithChar
-     *
-     * @param MateCatFilter $Filter
      *
      * @return array{string, list<int>} Returns [$reconstructed_segment, $chunk_positions] where chunk_positions is an array of cumulative character lengths
      * @throws Exception
@@ -206,7 +193,6 @@ class CatUtils
     /**
      * Create a string with placeholders in the right position based on the struct
      *
-     * @param string|null $segment
      * @param array<int, int>|null $chunk_positions
      *
      * @return ?string
@@ -234,9 +220,6 @@ class CatUtils
     }
 
     /**
-     * @param SegmentTranslationStruct $translation
-     * @param bool $is_revision
-     *
      * @return void
      * @throws Exception
      */
@@ -249,7 +232,6 @@ class CatUtils
      * Make an estimation on performance
      *
      * @param array<string, mixed> $job_stats
-     * @param int $id_job
      *
      * @return array<string, mixed>
      * @throws PDOException
@@ -286,9 +268,6 @@ class CatUtils
      *
      * This function exposes stats supporting new and old version counter
      *
-     * @param WordCountStruct $wCount
-     * @param bool $performanceEstimation
-     *
      * @return array<string, mixed>
      * @throws PDOException
      * @throws DivisionByZeroError
@@ -305,10 +284,6 @@ class CatUtils
 
     /**
      * Remove Tags and treat numbers as one word
-     *
-     * @param string $string
-     * @param string $source_lang
-     * @param MateCatFilter|null $Filter
      *
      * @return string
      * @throws Exception
@@ -429,9 +404,6 @@ class CatUtils
     }
 
     /**
-     * @param string $string
-     * @param string $variables_placeholder
-     *
      * @return string
      */
     private static function replacePlaceholders(string $string, string $variables_placeholder): string
@@ -504,10 +476,6 @@ class CatUtils
     /**
      * Count words in a string (instance implementation)
      *
-     * @param string|null $string
-     * @param string $source_lang
-     * @param MateCatFilter|null $filter
-     *
      * @return int
      * @throws Exception
      */
@@ -543,7 +511,6 @@ class CatUtils
      *      shell_exec( "file -I $tmpOrigFName" );
      * </pre>
      *
-     * @param string $toEncoding
      * @param string $documentContent Reference to the string document
      *
      * @return array{string, string|false}
@@ -637,8 +604,6 @@ class CatUtils
      * This function converts Unicode entites with no corresponding HTML entity
      * to their original value
      *
-     * @param string $str
-     *
      * @return string
      */
     public static function restoreUnicodeEntitiesToOriginalValues(string $str): string
@@ -657,8 +622,6 @@ class CatUtils
 
     /**
      * This function trims, strips tags from a html entity decoded string
-     *
-     * @param string $str
      *
      * @return string
      */
@@ -679,10 +642,6 @@ class CatUtils
     }
 
     /**
-     * @param JobStruct $job
-     *
-     * @param ProjectStruct $projectStruct
-     *
      * @return WordCountStruct
      * @throws Exception
      * @throws TypeError
@@ -703,8 +662,6 @@ class CatUtils
 
     /**
      * Returns the string representing the overall quality for a job,
-     *
-     * @param JobStruct $job
      *
      * @param array<ChunkReviewStruct> $chunkReviews
      *
@@ -734,7 +691,6 @@ class CatUtils
     }
 
     /**
-     * @param JobStruct $job
      * @param array<ChunkReviewStruct> $chunkReviews
      *
      * @return ChunkReviewStruct|null
@@ -747,9 +703,7 @@ class CatUtils
     }
 
     /**
-     * @param int $sid
      * @param array<int, array<string, mixed>> $results The resultset from previous getNextSegment()
-     * @param string $status
      *
      * @return null|int
      */
@@ -796,9 +750,6 @@ class CatUtils
      * Check if a job is revision from a jid/password combination
      * (password could refer to a T, R1 or R2 job)
      *
-     * @param int $jid
-     * @param string $password
-     *
      * @return bool
      */
     public function isRevisionFromIdJobAndPassword(int $jid, string $password, ?IsJobRevisionValidator $validator = null): bool
@@ -821,9 +772,6 @@ class CatUtils
 
     /**
      * Get a job from a combination of ID and ANY password (t,r1 or r2)
-     *
-     * @param int $jobId
-     * @param string $jobPassword
      *
      * @return null|JobStruct
      * @throws ReflectionException
@@ -849,9 +797,6 @@ class CatUtils
      * Otherwise the function try to return the corresponding review_password
      *      *
      *
-     * @param JobStruct $job
-     * @param int $sourcePage
-     *
      * @return string|null
      * @throws PDOException
      */
@@ -874,8 +819,6 @@ class CatUtils
      * get last character from a string
      * (excluding html tags)
      *
-     * @param string $string
-     *
      * @return string
      */
     public static function getLastCharacter(string $string): string
@@ -884,8 +827,6 @@ class CatUtils
     }
 
     /**
-     * @param ProjectStruct $projectStruct
-     *
      * @return int|null
      * @throws ReflectionException
      * @throws Exception
@@ -923,8 +864,6 @@ class CatUtils
      * and the OAuth callback where the name comes from the identity provider — are places where a
      * 400 costs more than a trim does. Everywhere else a name that does not fit is refused.
      *
-     * @param string $string
-     *
      * @return string
      */
     public static function stripMaliciousContentFromAName(string $string): string
@@ -934,11 +873,6 @@ class CatUtils
 
     /**
      * Avoid race conditions by javascript multiple calls
-     *
-     * @param string $file_path
-     * @param string $source
-     * @param string|null $segmentationRule
-     * @param int|null $filtersTemplateId
      *
      * @throws ReflectionException
      * @throws Exception
@@ -1045,9 +979,6 @@ class CatUtils
     }
 
     /**
-     * @param string $filePath
-     * @param FiltersConfigTemplateStruct $filters_extraction_parameters
-     *
      * @return IDto|null
      */
     private static function getRightExtractionParameter(string $filePath, FiltersConfigTemplateStruct $filters_extraction_parameters): ?IDto
@@ -1123,8 +1054,6 @@ class CatUtils
      * Cuts to fit rather than refusing, because the two project-creation callers fall back to a
      * generated name when this returns empty and must not throw. The rename endpoints check the
      * length themselves, before this runs.
-     *
-     * @param string $name
      *
      * @return string
      */

@@ -33,8 +33,6 @@ class ProjectQueue
      * Publishes a pending payload that carries the project password, then enqueues the creation.
      * The status endpoint answers only to the holder of that password, from the first poll on.
      *
-     * @param ProjectStructure $projectStructure
-     *
      * @throws ReflectionException
      * @throws Exception
      */

@@ -265,7 +265,6 @@ class TMAnalysisWorker extends AbstractWorker
     }
 
     /**
-     * @param QueueElement $queueElement
      * @throws EmptyElementException
      * @throws EndQueueException
      * @throws Exception
@@ -289,7 +288,6 @@ class TMAnalysisWorker extends AbstractWorker
     }
 
     /**
-     * @param QueueElement $queueElement
      * @throws Exception
      */
     protected function _forceSetSegmentAnalyzed(QueueElement $queueElement): void

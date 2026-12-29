@@ -46,9 +46,6 @@ class AnalysisRedisService
     private LoggerInterface $logger;
 
     /**
-     * @param AMQHandler $queueHandler
-     * @param LoggerInterface $logger
-     *
      * @throws ReflectionException
      * @throws Exception
      */

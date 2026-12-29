@@ -15,8 +15,6 @@ class OpenAIClient implements TranslationEvaluatorClientInterface, ContextExplai
 
     /**
      * Client constructor.
-     *
-     * @param OpenAi $openAi
      */
     public function __construct(OpenAi $openAi)
     {

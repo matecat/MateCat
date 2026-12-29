@@ -76,7 +76,6 @@ abstract class AbstractWorker
     /**
      * AbstractWorker constructor.
      *
-     * @param AMQHandler         $queueHandler
      * @param IDatabase          $database Per-process DB handle, supplied by the composition root (Executor/daemon).
      * @param MatecatLogger|null $logger   The queue logger, supplied by the Executor.
      *
@@ -101,17 +100,12 @@ abstract class AbstractWorker
 
     /**
      * Set the caller pid. Needed to log the process ID.
-     *
-     * @param string $_myPid
      */
     public function setPid(string $_myPid): void
     {
         $this->_workerPid = $_myPid;
     }
 
-    /**
-     * @param Context $context
-     */
     public function setContext(Context $context): void
     {
         $this->_myContext = $context;
@@ -153,8 +147,6 @@ abstract class AbstractWorker
     /**
      * Check how many times the element was re-queued and raise an Exception when the limit is reached (100 times)
      *
-     * @param QueueElement $queueElement
-     *
      * @return void
      * @throws EndQueueException
      */
@@ -167,8 +159,6 @@ abstract class AbstractWorker
     }
 
     /**
-     * @param QueueElement $queueElement
-     *
      * @throws EndQueueException
      */
     protected function _endQueueCallback(QueueElement $queueElement): void
@@ -203,8 +193,6 @@ abstract class AbstractWorker
     }
 
     /**
-     * @param mixed $_object
-     *
      * @throws Exception
      */
     protected function publishToNodeJsClients(mixed $_object): void

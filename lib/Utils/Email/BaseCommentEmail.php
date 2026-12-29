@@ -45,13 +45,6 @@ class BaseCommentEmail extends AbstractEmail
 
     /**
      * BaseCommentEmail constructor.
-     *
-     * @param UserStruct $user
-     * @param CommentStruct $comment
-     * @param string $url
-     * @param ShapelessConcreteStruct $project
-     * @param JobStruct $job
-     * @param IDatabase $database
      */
     public function __construct(UserStruct $user, CommentStruct $comment, string $url, ShapelessConcreteStruct $project, JobStruct $job, IDatabase $database)
     {

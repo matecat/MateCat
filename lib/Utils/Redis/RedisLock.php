@@ -30,8 +30,6 @@ class RedisLock
     }
 
     /**
-     * @param string $key
-     * @param int $ttlSeconds
      * @return string|null the token that releases the lock, or null while another holder has it
      *
      * @throws RandomException when no random source is available for the token
@@ -48,8 +46,6 @@ class RedisLock
     }
 
     /**
-     * @param string $key
-     * @param string $token
      * @return bool true when the key still held $token and is gone; false when it had expired, or
      *              expired and was taken by another holder, whose lock stays in place
      *

@@ -25,8 +25,6 @@ class Set
 {
 
     /**
-     * @param SetContributionRequest $contribution
-     *
      * @throws Exception
      */
     public static function contribution(SetContributionRequest $contribution): void

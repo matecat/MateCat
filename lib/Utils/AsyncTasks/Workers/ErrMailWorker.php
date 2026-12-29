@@ -34,8 +34,6 @@ class ErrMailWorker extends AbstractWorker
     /**
      * Concrete Method to start the activity of the worker
      *
-     * @param AbstractElement $queueElement
-     *
      * @return void
      * @throws EmptyElementException
      * @throws EndQueueException
@@ -54,8 +52,6 @@ class ErrMailWorker extends AbstractWorker
     }
 
     /**
-     * @param Params $mailConf
-     *
      * @return bool
      * @throws EmptyElementException
      * @throws ReQueueException

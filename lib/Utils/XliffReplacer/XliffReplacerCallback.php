@@ -40,13 +40,6 @@ class XliffReplacerCallback implements XliffReplacerCallbackInterface
     private JobStruct $jobStruct;
     private IDatabase $database;
 
-    /**
-     * @param FeatureSet $featureSet
-     * @param string $sourceLang
-     * @param string $targetLang
-     * @param JobStruct $jobStruct
-     * @param IDatabase $database
-     */
     public function __construct(FeatureSet $featureSet, string $sourceLang, string $targetLang, JobStruct $jobStruct, IDatabase $database)
     {
         $this->featureSet = $featureSet;

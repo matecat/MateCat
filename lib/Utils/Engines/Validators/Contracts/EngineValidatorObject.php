@@ -26,8 +26,6 @@ class EngineValidatorObject extends ValidatorObject
 {
 
     /**
-     * @param stdClass $object
-     *
      * @return self
      */
     public static function fromObject(stdClass $object): self

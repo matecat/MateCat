@@ -148,8 +148,6 @@ class SetContributionRequest extends AbstractDaoObjectStruct implements IDaoStru
     }
 
     /**
-     * @param ProjectDao $projectDao
-     *
      * @return array<string, mixed>
      * @throws ReflectionException
      */

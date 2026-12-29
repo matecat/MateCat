@@ -238,8 +238,6 @@ class TmKeyStruct extends stdClass implements JsonSerializable
     }
 
     /**
-     * @param TmKeyStruct $obj
-     *
      * @return bool
      */
     public function equals(TmKeyStruct $obj): bool

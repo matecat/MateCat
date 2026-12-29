@@ -16,8 +16,6 @@ class Validator
 
     /**
      * Validator constructor.
-     *
-     * @param QA $qa
      */
     public function __construct(QA $qa)
     {

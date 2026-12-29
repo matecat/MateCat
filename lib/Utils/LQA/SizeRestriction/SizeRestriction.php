@@ -21,9 +21,6 @@ class SizeRestriction
 
     /**
      * SizeRestriction constructor.
-     *
-     * @param string $string
-     * @param FeatureSet $featureSet
      */
     public function __construct(string $string, FeatureSet $featureSet)
     {
@@ -35,8 +32,6 @@ class SizeRestriction
     }
 
     /**
-     * @param string $string
-     *
      * @return string
      */
     private function clearStringFromTags(string $string): string
@@ -60,8 +55,6 @@ class SizeRestriction
     /**
      * Remove every hidden character like word joiner or half-spaces
      *
-     * @param string $string
-     *
      * @return string
      */
     private function removeHiddenCharacters(string $string): string
@@ -74,8 +67,6 @@ class SizeRestriction
     }
 
     /**
-     * @param int $limit
-     *
      * @return bool
      */
     public function checkLimit(int $limit): bool
@@ -84,8 +75,6 @@ class SizeRestriction
     }
 
     /**
-     * @param int $limit
-     *
      * @return int
      */
     public function getCharactersRemaining(int $limit): int

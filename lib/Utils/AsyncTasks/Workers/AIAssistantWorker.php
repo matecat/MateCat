@@ -330,10 +330,7 @@ class AIAssistantWorker extends AbstractWorker
     }
 
     /**
-     * @param string $type
-     * @param string $message
      * @param array<string, mixed> $payload
-     * @param int|null $errorCode
      *
      * @throws Exception
      */
@@ -344,13 +341,7 @@ class AIAssistantWorker extends AbstractWorker
     }
 
     /**
-     * @param string $type
-     * @param string $idClient
-     * @param string $idSegment
      * @param null|array<mixed>|string $message
-     * @param bool $hasError
-     * @param bool $completed
-     * @param int|null $errorCode
      *
      * @throws Exception
      */
@@ -376,23 +367,12 @@ class AIAssistantWorker extends AbstractWorker
         ]);
     }
 
-    /**
-     * @param string $idSegment
-     * @param int $idJob
-     * @param string $password
-     * @param string $value
-     */
     private function generateLock(string $idSegment, int $idJob, string $password, string $value): void
     {
         $key = $this->getLockKey($idSegment, $idJob, $password);
         $this->redis->set($key, $value);
     }
 
-    /**
-     * @param string $idSegment
-     * @param int $idJob
-     * @param string $password
-     */
     private function destroyLock(string $idSegment, int $idJob, string $password): void
     {
         $key = $this->getLockKey($idSegment, $idJob, $password);
@@ -400,10 +380,6 @@ class AIAssistantWorker extends AbstractWorker
     }
 
     /**
-     * @param string $idSegment
-     * @param int $idJob
-     * @param string $password
-     *
      * @return string|null
      */
     private function getLockValue(string $idSegment, int $idJob, string $password): ?string
@@ -413,10 +389,6 @@ class AIAssistantWorker extends AbstractWorker
     }
 
     /**
-     * @param string $idSegment
-     * @param int $idJob
-     * @param string $password
-     *
      * @return string
      */
     private function getLockKey(string $idSegment, int $idJob, string $password): string

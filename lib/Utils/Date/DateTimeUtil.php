@@ -10,8 +10,6 @@ class DateTimeUtil
 {
 
     /**
-     * @param ?string $date
-     *
      * @return ?string
      * @throws Exception
      */

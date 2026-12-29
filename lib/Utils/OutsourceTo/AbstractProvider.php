@@ -161,8 +161,6 @@ abstract class AbstractProvider
     /**
      * Set the right project ID for the outsource request
      *
-     * @param int $pid
-     *
      * @return $this
      */
     public function setPid(int $pid): AbstractProvider
@@ -175,8 +173,6 @@ abstract class AbstractProvider
     /**
      * Set the Password for the project
      *
-     * @param string $ppassword
-     *
      * @return $this
      */
     public function setPpassword(string $ppassword): AbstractProvider
@@ -187,8 +183,6 @@ abstract class AbstractProvider
     }
 
     /**
-     * @param FeatureSet|null $features
-     *
      * @return $this
      */
     public function setFeatures(?FeatureSet $features): AbstractProvider
@@ -201,8 +195,6 @@ abstract class AbstractProvider
     }
 
     /**
-     * @param UserStruct|null $user
-     *
      * @return $this
      */
     public function setUser(?UserStruct $user): AbstractProvider
@@ -217,8 +209,6 @@ abstract class AbstractProvider
     /**
      * Set the currency for the project
      *
-     * @param string $currency
-     *
      * @return $this
      */
     public function setCurrency(string $currency): AbstractProvider
@@ -232,8 +222,6 @@ abstract class AbstractProvider
 
     /**
      * Set the timezone for the project
-     *
-     * @param string $timezone
      *
      * @return $this
      */

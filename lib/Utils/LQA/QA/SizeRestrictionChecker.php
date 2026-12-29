@@ -40,7 +40,6 @@ class SizeRestrictionChecker
      * Sets the character count of the target segment.
      *
      * @param int $charactersCount The number of characters
-     * @param SegmentMetadataStruct|null $limit
      * @return void
      */
     public function setCharactersCount(int $charactersCount, ?SegmentMetadataStruct $limit = null): void

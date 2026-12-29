@@ -17,9 +17,6 @@ class PHPTalBoolean implements Stringable, JsonSerializable
 
     private bool $value;
 
-    /**
-     * @param bool $value
-     */
     public function __construct(bool $value)
     {
         $this->value = $value;

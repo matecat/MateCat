@@ -706,8 +706,6 @@ class FastAnalysis extends AbstractDaemon
     }
 
     /**
-     * @param int $pid
-     *
      * @return AnalyzeResponse
      * @throws Exception
      * @throws TypeError
@@ -789,7 +787,6 @@ class FastAnalysis extends AbstractDaemon
      *
      * @param int             $responseStatus HTTP status (0 when the transport failed before a response)
      * @param int|string|null $errorCode      curl error code (negated errno), if any
-     * @param int             $pid
      *
      * @return void
      * @throws Exception ERR_TOO_LARGE | ERR_500 | ERR_ANALYSIS_TRANSIENT | ERR_ANALYSIS_FAILED
@@ -1113,22 +1110,8 @@ class FastAnalysis extends AbstractDaemon
     }
 
     /**
-     * @param ProjectStruct $projectStruct
-     * @param string $projectFeaturesString
      * @param array<string, int|float> $equivalentWordMapping
-     * @param FeatureSet $featureSet
-     * @param bool $perform_Tms_Analysis
-     * @param bool|null $mt_evaluation
-     * @param bool|null $mt_qe_workflow_enabled
-     * @param MTQEWorkflowParams|null $mt_qe_workflow_parameters
-     * @param int|null $mt_quality_value_in_editor
      * @param array<int, string>|null $subfiltering_handlers
-     * @param bool $icu_enabled
-     * @param bool|null $pretranslate_101
-     * @param string|null $pretranslate_101_status
-     * @param bool|null $pretranslate_101_lock
-     * @param string|null $pretranslate_100_status
-     * @param bool|null $pretranslate_100_lock
      * @return int
      * @throws Throwable
      */
@@ -1478,8 +1461,6 @@ class FastAnalysis extends AbstractDaemon
     }
 
     /**
-     * @param int $pid
-     *
      * @return array<int, array<string, mixed>>
      * @throws Exception
      */
@@ -1818,8 +1799,6 @@ HD;
      *
      * Example: pid 11 published to P4 becomes a field of 'analysis_queue_P4_live_pids'; on P1 nothing happens.
      *
-     * @param int $pid
-     * @param Context $queueInfo
      * @param MtQueueLoadReader::PUBLISHING|MtQueueLoadReader::PUBLISHED $state
      *
      * @throws RuntimeException

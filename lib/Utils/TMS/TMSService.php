@@ -58,9 +58,6 @@ class TMSService
 
     /**
      *
-     * @param IDatabase $database
-     * @param FeatureSet|null $featureSet
-     *
      * @throws Exception
      */
     public function __construct(IDatabase $database, ?FeatureSet $featureSet = null)
@@ -82,9 +79,6 @@ class TMSService
         $this->logger = LoggerFactory::getLogger('engines');
     }
 
-    /**
-     * @param string $output_type
-     */
     public function setOutputType(string $output_type): void
     {
         $this->output_type = $output_type;
@@ -189,7 +183,6 @@ class TMSService
     }
 
     /**
-     * @param UserStruct $user
      * @return EngineInterface[]
      */
     protected function getUserAdaptiveMTEngines(UserStruct $user): array
@@ -237,8 +230,6 @@ class TMSService
 
     /**
      * Import TMX file in MyMemory
-     *
-     * @param TMSFile $file
      *
      * @throws Exception
      */
@@ -323,8 +314,6 @@ class TMSService
     }
 
     /**
-     * @param string $uuid
-     *
      * @return array{data: array<string, mixed>, completed: bool}
      * @throws Exception
      */
@@ -334,11 +323,6 @@ class TMSService
     }
 
     /**
-     * @param string $key
-     * @param string $keyName
-     * @param string $userEmail
-     * @param string $userName
-     *
      * @return ExportResponse
      * @throws RuntimeException
      */
@@ -348,8 +332,6 @@ class TMSService
     }
 
     /**
-     * @param string $uuid
-     *
      * @return array{data: array<string, mixed>, completed: bool}
      * @throws Exception
      */
@@ -377,8 +359,6 @@ class TMSService
     }
 
     /**
-     * @param string $name
-     *
      * @return $this
      */
     public function setName(string $name): TMSService
@@ -390,12 +370,6 @@ class TMSService
 
     /**
      * Send mail with a link for direct prepared download
-     *
-     * @param string $userMail
-     * @param string $userName
-     * @param string $userSurname
-     * @param string $tm_key
-     * @param bool $strip_tags
      *
      * @return ExportResponse
      * @throws Exception
@@ -414,13 +388,6 @@ class TMSService
 
     /**
      * Export Job as Tmx File
-     *
-     * @param int $jid
-     * @param string $jPassword
-     * @param string $sourceLang
-     * @param string $targetLang
-     *
-     * @param int|null $uid
      *
      * @return SplTempFileObject
      *
@@ -589,11 +556,6 @@ class TMSService
 
     /**
      * Export Job as CSV File
-     *
-     * @param int $jid
-     * @param string $jPassword
-     * @param string $sourceLang
-     * @param string $targetLang
      *
      * @return SplTempFileObject
      *

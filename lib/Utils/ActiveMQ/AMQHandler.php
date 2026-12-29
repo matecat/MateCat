@@ -104,9 +104,6 @@ class AMQHandler
     /**
      * Singleton implementation of StatefulStomp in a not static constructor
      *
-     * @param string|null $brokerUri
-     * @param bool $usePersistentConnection
-     * @param bool $sync
      * @param StatefulStomp|null $preconfiguredStomp Test-only injection: bypasses all connection setup
      *
      * @throws ConnectionException
@@ -195,9 +192,6 @@ class AMQHandler
 
     /**
      *
-     * @param string $destination
-     * @param ?string $selector
-     * @param string $ack
      * @param array<string, mixed> $header
      *
      * @return int
@@ -211,9 +205,6 @@ class AMQHandler
     }
 
     /**
-     * @param string $destination
-     * @param Message $message
-     *
      * @return bool
      */
     public function publishToQueues(string $destination, Message $message): bool
@@ -240,9 +231,6 @@ class AMQHandler
     }
 
     /**
-     * @param string $destination
-     * @param Message $message
-     *
      * @return bool
      */
     public function publishToNodeJsClients(string $destination, Message $message): bool
@@ -254,8 +242,6 @@ class AMQHandler
 
     /**
      * Get the queue Length
-     *
-     * @param string|null $queueName
      *
      * @return int
      * @throws Exception
@@ -315,8 +301,6 @@ class AMQHandler
     /**
      * Get the number of consumers for this queue
      *
-     * @param string|null $queueName
-     *
      * @return int
      * @throws Exception
      */
@@ -335,8 +319,6 @@ class AMQHandler
 
     /**
      * Called from web interface, manage the Exception
-     *
-     * @param ?int $qid
      *
      * @return string|null
      * @throws Exception
@@ -417,8 +399,6 @@ class AMQHandler
     }
 
     /**
-     * @param string $queue_interface_url
-     *
      * @return mixed
      * @throws JsonException
      * @throws RuntimeException

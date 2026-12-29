@@ -38,7 +38,6 @@ class CanonicalRoutes
     }
 
     /**
-     * @param string $confirmation_token
      * @param array<string, mixed> $options
      *
      * @return string
@@ -52,7 +51,6 @@ class CanonicalRoutes
     }
 
     /**
-     * @param string $confirmation_token
      * @param array<string, mixed> $options
      *
      * @return string
@@ -66,7 +64,6 @@ class CanonicalRoutes
     }
 
     /**
-     * @param string $token
      * @param array<string, mixed> $options
      *
      * @return string
@@ -80,8 +77,6 @@ class CanonicalRoutes
     }
 
     /**
-     * @param int $id_job
-     * @param string $password
      * @param array<string, mixed> $options
      *
      * @return string
@@ -95,10 +90,6 @@ class CanonicalRoutes
     }
 
     /**
-     * @param int $id_job
-     * @param string $password
-     * @param string|null $filename
-     * @param string $download_type
      * @param array<string, mixed> $options
      *
      * @return string
@@ -120,10 +111,6 @@ class CanonicalRoutes
     }
 
     /**
-     * @param int $id_job
-     * @param string $password
-     * @param string|null $filename
-     * @param string $download_type
      * @param array<string, mixed> $options
      *
      * @return string
@@ -145,11 +132,6 @@ class CanonicalRoutes
     }
 
     /**
-     * @param string $project_name
-     * @param int $id_job
-     * @param string $password
-     * @param string $source
-     * @param string $target
      * @param array<string, mixed> $options
      *
      * @return string
@@ -174,11 +156,6 @@ class CanonicalRoutes
     }
 
     /**
-     * @param string $project_name
-     * @param int $id_job
-     * @param string $password
-     * @param string $source
-     * @param string $target
      * @param array<string, mixed> $options
      *
      * @return string

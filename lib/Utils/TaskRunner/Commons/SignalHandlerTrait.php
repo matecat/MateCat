@@ -49,9 +49,6 @@ trait SignalHandlerTrait
 
     /**
      * Posix Signal handling method
-     *
-     * @param int $sig_no
-     * @param mixed $siginfo
      */
     public function sigSwitch(int $sig_no, mixed $siginfo): void
     {

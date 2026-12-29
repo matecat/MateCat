@@ -509,8 +509,6 @@ class Lara extends AbstractEngine
     }
 
     /**
-     * @param MemoryKeyStruct $memoryKey
-     *
      * @return array<string, mixed>|null
      * @throws LaraException
      * @throws Exception
@@ -692,7 +690,6 @@ class Lara extends AbstractEngine
     }
 
     /**
-     * @param string $lara_style
      * @return string
      * @throws InvalidArgumentException
      */

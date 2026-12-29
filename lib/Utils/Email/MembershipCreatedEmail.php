@@ -43,11 +43,6 @@ class MembershipCreatedEmail extends AbstractEmail
     /**
      * MembershipCreatedEmail constructor.
      *
-     * @param UserStruct $sender
-     * @param MembershipStruct $membership
-     * @param UserDao $userDao
-     * @param TeamDao $teamDao
-     *
      * @throws Exception
      * @throws ReflectionException
      * @throws RuntimeException

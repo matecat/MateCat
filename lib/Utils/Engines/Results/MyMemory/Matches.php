@@ -127,10 +127,7 @@ class Matches
     }
 
     /**
-     * @param int $layerNum
      * @param array<string, mixed> $dataRefMap
-     * @param string|null $source
-     * @param string|null $target
      * @param array<string, mixed>|null $subfiltering_handlers
      *
      * @return array<string, mixed>
@@ -152,8 +149,6 @@ class Matches
     }
 
     /**
-     * @param string $string
-     * @param int $layerNum
      * @param array<string, mixed> $dataRefMap
      * @param array<string, mixed>|null $subfiltering_handlers
      *

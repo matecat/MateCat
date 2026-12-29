@@ -13,8 +13,6 @@ class DeepLApiClient
     private Translator $translator;
 
     /**
-     * @param string $apiKey
-     *
      * @return DeepLApiClient
      * @throws DeepLApiException
      */
@@ -26,7 +24,6 @@ class DeepLApiClient
     /**
      * DeepLApiClient constructor.
      *
-     * @param string $apiKey
      * @param Translator|null $translator Optional translator instance (for testing)
      * @throws DeepLApiException
      */
@@ -49,7 +46,6 @@ class DeepLApiClient
     /**
      * Create an instance with a custom Translator (for testing purposes).
      *
-     * @param Translator $translator
      * @return DeepLApiClient
      * @throws DeepLApiException
      */
@@ -59,12 +55,6 @@ class DeepLApiClient
     }
 
     /**
-     * @param string $text
-     * @param string $sourceLang
-     * @param string $targetLang
-     * @param string|null $formality
-     * @param string|null $idGlossary
-     *
      * @return array<string, array<int, array<string, string|null>>>
      * @throws DeepLApiException
      */
@@ -150,8 +140,6 @@ class DeepLApiClient
     }
 
     /**
-     * @param string $id
-     *
      * @return array<string, string>
      * @throws DeepLApiException
      */
@@ -167,8 +155,6 @@ class DeepLApiClient
     }
 
     /**
-     * @param string $id
-     *
      * @return array<string, mixed>
      * @throws DeepLApiException
      */
@@ -182,8 +168,6 @@ class DeepLApiClient
     }
 
     /**
-     * @param string $id
-     *
      * @return array<string, string>
      * @throws DeepLApiException
      */

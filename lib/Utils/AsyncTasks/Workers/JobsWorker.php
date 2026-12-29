@@ -21,11 +21,6 @@ class JobsWorker extends AbstractWorker
 {
     private JobDao $jobDao;
 
-    /**
-     * @param AMQHandler $queueHandler
-     * @param IDatabase $database
-     * @param JobDao|null $jobDao
-     */
     public function __construct(AMQHandler $queueHandler, IDatabase $database, ?JobDao $jobDao = null, ?MatecatLogger $logger = null)
     {
         parent::__construct($queueHandler, $database, $logger);
@@ -54,8 +49,6 @@ class JobsWorker extends AbstractWorker
     }
 
     /**
-     * @param QueueElement $queueElement
-     *
      * @throws EndQueueException
      * @throws Exception
      */

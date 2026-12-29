@@ -24,8 +24,6 @@ class Get
 {
 
     /**
-     * @param GetContributionRequest $contribution
-     *
      * @throws Exception
      */
     public static function contribution(GetContributionRequest $contribution): void

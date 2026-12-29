@@ -40,8 +40,6 @@ class SetContributionWorker extends AbstractWorker
 
     /**
      * This method is for testing purpose. Set a dependency injection
-     *
-     * @param EngineInterface $_tms
      */
     public function setEngine(EngineInterface $_tms): void
     {
@@ -56,8 +54,6 @@ class SetContributionWorker extends AbstractWorker
     }
 
     /**
-     * @param AbstractElement $queueElement
-     *
      * @throws EndQueueException
      * @throws ReQueueException
      * @throws Exception
@@ -82,8 +78,6 @@ class SetContributionWorker extends AbstractWorker
     }
 
     /**
-     * @param SetContributionRequest $contributionStruct
-     *
      * @throws EndQueueException
      * @throws ReQueueException
      * @throws Exception
@@ -120,8 +114,6 @@ class SetContributionWorker extends AbstractWorker
      * !Important Refresh the engine ID for each queueElement received
      * to avoid set contributions to the wrong engine ID
      *
-     * @param JobStruct $jobStruct
-     *
      * @return AbstractEngine
      * @throws Exception
      */
@@ -138,7 +130,6 @@ class SetContributionWorker extends AbstractWorker
 
     /**
      * @param array<string, mixed> $config
-     * @param SetContributionRequest $contributionStruct
      *
      * @throws EndQueueException
      * @throws ReQueueException
@@ -175,8 +166,6 @@ class SetContributionWorker extends AbstractWorker
 
     /**
      * @param array<string, mixed> $config
-     * @param SetContributionRequest $contributionStruct
-     * @param int $id_mt_engine
      *
      * @throws EndQueueException
      * @throws ReQueueException
@@ -219,9 +208,6 @@ class SetContributionWorker extends AbstractWorker
     }
 
     /**
-     * @param SetContributionRequest $contributionStruct
-     * @param JobStruct $jobStruct
-     *
      * @return array<string, mixed>
      * @throws Exception
      */
@@ -249,7 +235,6 @@ class SetContributionWorker extends AbstractWorker
     }
 
     /**
-     * @param string $type
      * @param array<string, mixed> $config
      *
      * @throws ReQueueException
@@ -274,7 +259,6 @@ class SetContributionWorker extends AbstractWorker
     }
 
     /**
-     * @param string $type
      * @param array<string, mixed> $config
      *
      * @throws EndQueueException

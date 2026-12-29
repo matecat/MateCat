@@ -15,8 +15,6 @@ class JSONValidatorException extends Exception implements JsonSerializable
 
     /**
      * JSONValidatorException constructor.
-     *
-     * @param Error $error
      */
     public function __construct(Error $error)
     {
@@ -25,8 +23,6 @@ class JSONValidatorException extends Exception implements JsonSerializable
     }
 
     /**
-     * @param string $context
-     *
      * @return array<string, mixed>
      */
     public function getFormattedError(string $context): array

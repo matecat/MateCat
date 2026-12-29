@@ -43,8 +43,6 @@ class WorkerClient
     /**
      * The handler is passed to have a more correct dependency injection
      *
-     * @param AMQHandler|null $handler
-     *
      * @throws Exception
      * @throws TypeError
      */

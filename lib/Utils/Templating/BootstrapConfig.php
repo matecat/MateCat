@@ -115,8 +115,6 @@ class BootstrapConfig implements Stringable
      * JsonSerializable are allowed through, and an array only when every element is. This object
      * fails the test itself, which is what keeps the document from containing itself.
      *
-     * @param mixed $value
-     *
      * @return bool
      */
     private static function isSerializable(mixed $value): bool

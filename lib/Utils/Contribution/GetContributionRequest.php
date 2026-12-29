@@ -125,8 +125,6 @@ class GetContributionRequest extends AbstractDaoObjectStruct implements IDaoStru
     private ?AbstractEngine $mt_engine = null;
 
     /**
-     * @param JobStruct $jobStruct
-     *
      * @return $this
      */
     public function setJobStruct(JobStruct $jobStruct): GetContributionRequest
@@ -137,8 +135,6 @@ class GetContributionRequest extends AbstractDaoObjectStruct implements IDaoStru
     }
 
     /**
-     * @param ProjectStruct $projectStruct
-     *
      * @return $this
      */
     public function setProjectStruct(ProjectStruct $projectStruct): GetContributionRequest
@@ -149,8 +145,6 @@ class GetContributionRequest extends AbstractDaoObjectStruct implements IDaoStru
     }
 
     /**
-     * @param UserStruct $user
-     *
      * @return $this
      */
     public function setUser(UserStruct $user): GetContributionRequest
@@ -172,8 +166,6 @@ class GetContributionRequest extends AbstractDaoObjectStruct implements IDaoStru
     }
 
     /**
-     * @param FeatureSet $featureSet
-     *
      * @return AbstractEngine
      * @throws Exception
      */
@@ -188,8 +180,6 @@ class GetContributionRequest extends AbstractDaoObjectStruct implements IDaoStru
     }
 
     /**
-     * @param FeatureSet $featureSet
-     *
      * @return AbstractEngine
      * @throws Exception
      */

@@ -75,7 +75,6 @@ abstract class AbstractEngine implements EngineInterface
 
     /**
      * @param EngineStruct $engineRecord
-     * @param IDatabase $database
      * @throws Exception
      */
     public function __construct(EngineStruct $engineRecord, IDatabase $database)
@@ -103,8 +102,6 @@ abstract class AbstractEngine implements EngineInterface
     }
 
     /**
-     * @param int|null $mt_penalty
-     *
      * @return $this
      */
     public function setMTPenalty(?int $mt_penalty = null): AbstractEngine
@@ -120,8 +117,6 @@ abstract class AbstractEngine implements EngineInterface
     }
 
     /**
-     * @param bool $bool
-     *
      * @return $this
      */
     public function setAnalysis(bool $bool = true): AbstractEngine
@@ -132,8 +127,6 @@ abstract class AbstractEngine implements EngineInterface
     }
 
     /**
-     * @param bool $bool
-     *
      * @return $this
      */
     public function setSkipAnalysis(bool $bool = true): AbstractEngine
@@ -145,8 +138,6 @@ abstract class AbstractEngine implements EngineInterface
 
     /**
      * Override when some string languages are different
-     *
-     * @param string $lang
      *
      * @return string
      */
@@ -166,8 +157,6 @@ abstract class AbstractEngine implements EngineInterface
     }
 
     /**
-     * @param string $key
-     *
      * @return mixed
      */
     public function __get(string $key)
@@ -191,9 +180,6 @@ abstract class AbstractEngine implements EngineInterface
     }
 
     /**
-     * @param string $key
-     * @param mixed  $value
-     *
      * @throws UnknownPropertyException
      */
     public function __set(string $key, mixed $value)
@@ -215,7 +201,6 @@ abstract class AbstractEngine implements EngineInterface
     abstract public static function getConfigurationParameters(): array;
 
     /**
-     * @param mixed                $rawValue
      * @param array<string, mixed> $parameters
      * @param string|null          $function
      *
@@ -224,7 +209,6 @@ abstract class AbstractEngine implements EngineInterface
     abstract protected function _decode(mixed $rawValue, array $parameters = [], ?string $function = null): array|TMSAbstractResponse;
 
     /**
-     * @param string           $url
      * @param array<int, mixed> $curl_options
      *
      * @return string|bool|null
@@ -282,10 +266,7 @@ abstract class AbstractEngine implements EngineInterface
     }
 
     /**
-     * @param string               $function
      * @param array<string, mixed> $parameters
-     * @param bool                 $isPostRequest
-     * @param bool                 $isJsonRequest
      *
      * @return void
      * @throws RuntimeException
@@ -404,8 +385,6 @@ abstract class AbstractEngine implements EngineInterface
     }
 
     /**
-     * @param string $file
-     *
      * @return CURLFile
      *
      * @throws RuntimeException
@@ -488,10 +467,6 @@ abstract class AbstractEngine implements EngineInterface
     }
 
     /**
-     * @param string $filePath
-     * @param string $memoryKey
-     * @param UserStruct $user
-     *
      * @return void
      */
     public function importMemory(string $filePath, string $memoryKey, UserStruct $user)
@@ -509,8 +484,6 @@ abstract class AbstractEngine implements EngineInterface
     }
 
     /**
-     * @param MemoryKeyStruct $memoryKey
-     *
      * @return array<string, mixed>|null
      */
     public function memoryExists(MemoryKeyStruct $memoryKey): ?array
@@ -529,8 +502,6 @@ abstract class AbstractEngine implements EngineInterface
     }
 
     /**
-     * @param MemoryKeyStruct $memoryKey
-     *
      * @return array<string, mixed>|null
      */
     public function getMemoryIfMine(MemoryKeyStruct $memoryKey): ?array
@@ -539,9 +510,7 @@ abstract class AbstractEngine implements EngineInterface
     }
 
     /**
-     * @param string               $raw_segment
      * @param array<string, mixed> $decoded
-     * @param int                  $layerNum
      *
      * @return GetMemoryResponse
      * @throws Exception
@@ -605,8 +574,6 @@ abstract class AbstractEngine implements EngineInterface
 
     /**
      * Validate extra params
-     *
-     * @param stdClass $extra
      *
      * @return bool
      */

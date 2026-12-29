@@ -12,8 +12,6 @@ abstract class AbstractValidator
     protected array $errors = [];
 
     /**
-     * @param ValidatorObjectInterface $object
-     *
      * @return ValidatorObjectInterface|null
      * @throws Exception
      */
@@ -27,9 +25,6 @@ abstract class AbstractValidator
         return $this->errors;
     }
 
-    /**
-     * @param Throwable $error
-     */
     public function addException(Throwable $error): void
     {
         $this->errors[] = $error;

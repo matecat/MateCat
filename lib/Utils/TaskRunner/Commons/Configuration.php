@@ -25,9 +25,6 @@ class Configuration
     private array $__raw;
 
     /**
-     * @param string $rawConfig
-     * @param string|null $contextIndex
-     *
      * @throws Exception
      * @throws \TypeError
      */

@@ -125,8 +125,6 @@ class Executor
     /**
      * Executor constructor.
      *
-     * @param Context $_context
-     * @param AMQHandler|null $_queueHandler
      * @throws Exception
      */
     protected function __construct(Context $_context, ?AMQHandler $_queueHandler = null)
@@ -192,8 +190,6 @@ class Executor
 
     /**
      * Instance loader
-     *
-     * @param Context $queueContext
      *
      * @return self
      * @throws Exception
@@ -426,8 +422,6 @@ class Executor
 
     /**
      * Check on redis Set for this process ID
-     *
-     * @param string $pid
      *
      * @return int
      * @throws ReflectionException

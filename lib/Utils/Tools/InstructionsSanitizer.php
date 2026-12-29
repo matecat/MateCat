@@ -89,8 +89,6 @@ class InstructionsSanitizer
     private const ATTRIBUTE_VALUE = '/[=\'"]/';
 
     /**
-     * @param string $raw
-     *
      * @return string
      */
     public static function sanitize(string $raw): string
@@ -125,8 +123,6 @@ class InstructionsSanitizer
 
     /**
      * One decode-and-strip pass.
-     *
-     * @param string $html
      *
      * @return string
      */
@@ -175,8 +171,6 @@ class InstructionsSanitizer
      *  - comments an HTML5 parser closes early (`<!-->`, `<!--->`, `--!>`) are closed early here
      *    too, so that what follows them is parsed, and stripped, as markup
      *
-     * @param string $html
-     *
      * @return string
      */
     private static function alignWithHtml5(string $html): string
@@ -198,8 +192,6 @@ class InstructionsSanitizer
      * Emit the subtree keeping only what the contract allows: text verbatim, anchors as anchors,
      * `<img>` as its bare src, `<script>`/`<style>` bodies dropped whole, and every other element
      * unwrapped to its children.
-     *
-     * @param DOMNode $node
      *
      * @return string
      */
@@ -249,8 +241,6 @@ class InstructionsSanitizer
      * Nested anchors cannot survive as nested: the HTML parser has already hoisted them into
      * siblings, which is what keeps the output re-parseable to the same tree.
      *
-     * @param DOMElement $anchor
-     *
      * @return string
      */
     private static function serializeAnchor(DOMElement $anchor): string
@@ -285,8 +275,6 @@ class InstructionsSanitizer
     }
 
     /**
-     * @param string $value
-     *
      * @return string
      */
     private static function escapeAttribute(string $value): string
@@ -299,8 +287,6 @@ class InstructionsSanitizer
      * their attributes JSON escaped (`href=\"…\"`), see StripTagsPreservingHrefsTest. A URL and a
      * target never need either.
      *
-     * @param string $value
-     *
      * @return string
      */
     private static function removeQuoting(string $value): string
@@ -311,8 +297,6 @@ class InstructionsSanitizer
     /**
      * Normalize to UTF-8 declaring the source encoding, so that accented characters are converted
      * instead of being replaced by `?`.
-     *
-     * @param string $raw
      *
      * @return string
      */
@@ -328,8 +312,6 @@ class InstructionsSanitizer
     }
 
     /**
-     * @param string $url
-     *
      * @return string|null the URL without userinfo, or null when its scheme is not allowed or no
      *                     host is left
      */

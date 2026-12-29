@@ -51,8 +51,6 @@ class GlossaryCSVValidator extends AbstractValidator
     }
 
     /**
-     * @param string $filePath
-     *
      * @return int
      */
     public function getNumberOfLanguage(string $filePath): int
@@ -78,7 +76,6 @@ class GlossaryCSVValidator extends AbstractValidator
 
     /**
      * @param list<string> $headers
-     * @param Languages $languagesHandler
      *
      * @return bool
      */

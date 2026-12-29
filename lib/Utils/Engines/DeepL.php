@@ -39,7 +39,6 @@ class DeepL extends AbstractEngine
     }
 
     /**
-     * @param mixed $rawValue
      * @param array<string, mixed> $parameters
      * @param null $function
      *
@@ -161,7 +160,6 @@ class DeepL extends AbstractEngine
 
     /**
      * @inheritDoc
-     * @param mixed $_config
      * @throws DomainException
      */
     public function set(mixed $_config)
@@ -171,7 +169,6 @@ class DeepL extends AbstractEngine
 
     /**
      * @inheritDoc
-     * @param mixed $_config
      * @throws DomainException
      */
     public function update(mixed $_config)
@@ -181,7 +178,6 @@ class DeepL extends AbstractEngine
 
     /**
      * @inheritDoc
-     * @param mixed $_config
      * @throws DomainException
      */
     public function delete(mixed $_config): bool
@@ -201,8 +197,6 @@ class DeepL extends AbstractEngine
     }
 
     /**
-     * @param string $id
-     *
      * @return array<string, mixed>
      * @throws DeepLApiException
      * @throws Exception
@@ -214,8 +208,6 @@ class DeepL extends AbstractEngine
     }
 
     /**
-     * @param string $id
-     *
      * @return array<string, mixed>
      * @throws DeepLApiException
      * @throws Exception
@@ -240,8 +232,6 @@ class DeepL extends AbstractEngine
     }
 
     /**
-     * @param string $id
-     *
      * @return array<string, mixed>
      * @throws DeepLApiException
      * @throws Exception

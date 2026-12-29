@@ -21,8 +21,6 @@ class Element
     public array $children = [];
 
     /**
-     * @param Element $anotherElement
-     *
      * @return bool
      */
     public function correspondsTo(Element $anotherElement): bool
@@ -58,8 +56,6 @@ class Element
     }
 
     /**
-     * @param Element $element
-     *
      * @return int
      */
     private function incrementTagsCount(Element $element): int

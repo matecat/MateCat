@@ -26,8 +26,6 @@ class ClientTmKeyStruct extends TmKeyStruct
      * This function obfuscates the key before to send it to the client.<br />
      * A key is obfuscated by replacing all the characters except the last 4 ones with "*" characters.<br /><br />
      *
-     * @param int $uid
-     *
      * @return ClientTmKeyStruct
      *
      * <b>Example</b><br />
@@ -46,8 +44,6 @@ class ClientTmKeyStruct extends TmKeyStruct
     /**
      * Used to force the shared parameters if the ClientTmKeyStruct wraps a TmKeyStruct
      * which comes from job data ( json keys in the database does not knows about sharing )
-     *
-     * @param bool $shared
      */
     public function setShared(bool $shared): void
     {

@@ -27,11 +27,6 @@ class ReplaceHistory
 
     /**
      * ReplaceHistory constructor.
-     *
-     * @param int $idJob
-     * @param ReplaceEventDAOInterface $replaceEventDAO
-     * @param ReplaceEventIndexDaoInterface $replaceEventIndexDAO
-     * @param int $ttl
      */
     public function __construct(int $idJob, ReplaceEventDAOInterface $replaceEventDAO, ReplaceEventIndexDaoInterface $replaceEventIndexDAO, int $ttl = 0)
     {
@@ -46,8 +41,6 @@ class ReplaceHistory
     }
 
     /**
-     * @param int $version
-     *
      * @return ReplaceEventStruct[]
      */
     public function get(int $version): array
@@ -64,8 +57,6 @@ class ReplaceHistory
     }
 
     /**
-     * @param ReplaceEventStruct $eventStruct
-     *
      * @return int
      */
     public function save(ReplaceEventStruct $eventStruct): int

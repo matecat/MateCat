@@ -45,8 +45,6 @@ class Altlang extends AbstractEngine
     }
 
     /**
-     * @param string $lang
-     *
      * @return string
      */
     protected function _fixLangCode(string $lang): string
@@ -55,7 +53,6 @@ class Altlang extends AbstractEngine
     }
 
     /**
-     * @param mixed $rawValue
      * @param array<string, mixed> $parameters
      * @param null $function
      *
@@ -179,8 +176,6 @@ class Altlang extends AbstractEngine
     }
 
     /**
-     * @param string $code
-     *
      * @return string
      */
     private function convertLanguageCode(string $code): string
@@ -196,9 +191,6 @@ class Altlang extends AbstractEngine
     }
 
     /**
-     * @param string $source
-     * @param string $target
-     *
      * @return bool
      */
     private function checkLanguageCombination(string $source, string $target): bool

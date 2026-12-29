@@ -97,10 +97,7 @@ class GetMemoryResponse extends TMSAbstractResponse
     /**
      * Get matches as array
      *
-     * @param int $layerNum
      * @param array<string, mixed> $dataRefMap
-     * @param string|null $source
-     * @param string|null $target
      * @param array<string, mixed>|null $subfiltering_handlers
      *
      * @return array<int, array<string, mixed>>

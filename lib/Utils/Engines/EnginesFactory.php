@@ -22,7 +22,6 @@ class EnginesFactory
 
     /**
      * @template T of AbstractEngine
-     * @param int $id
      * @param ?class-string<T> $engineClass
      *
      * @return T
@@ -58,9 +57,6 @@ class EnginesFactory
     }
 
     /**
-     * @param EngineStruct $engineRecord
-     * @param IDatabase $database
-     *
      * @return EngineInterface
      * @throws Exception
      */
@@ -96,8 +92,6 @@ class EnginesFactory
     /**
      * @template T of AbstractEngine
      *
-     * @param int $engineId
-     * @param int $uid
      * @param ?class-string<T> $engineClass
      *
      * @return T

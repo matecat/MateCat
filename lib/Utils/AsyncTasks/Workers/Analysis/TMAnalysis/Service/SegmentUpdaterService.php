@@ -36,8 +36,6 @@ class SegmentUpdaterService
     }
 
     /**
-     * @param int $idSegment
-     * @param int $idJob
      * @return int
      * @throws PDOException
      */

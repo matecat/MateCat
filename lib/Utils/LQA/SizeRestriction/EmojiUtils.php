@@ -3768,8 +3768,6 @@ class EmojiUtils
     ];
 
     /**
-     * @param string $string
-     *
      * @return int
      */
     public static function getMatches(string $string): int
@@ -3786,8 +3784,6 @@ class EmojiUtils
     }
 
     /**
-     * @param string $string
-     *
      * @return bool
      */
     public static function isEmoji(string $string): bool

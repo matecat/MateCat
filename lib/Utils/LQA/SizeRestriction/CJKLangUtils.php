@@ -9,8 +9,6 @@ class CJKLangUtils
     const string KOREAN_REGEX = '/[\x{3130}-\x{318F}\x{AC00}-\x{D7AF}]/u';
 
     /**
-     * @param string $string
-     *
      * @return int
      */
     public static function getMatches(string $string): int
@@ -34,8 +32,6 @@ class CJKLangUtils
     }
 
     /**
-     * @param string $string
-     *
      * @return bool
      */
     public static function isCjk(string $string): bool
@@ -44,8 +40,6 @@ class CJKLangUtils
     }
 
     /**
-     * @param string $string
-     *
      * @return bool
      */
     public static function isChinese(string $string): bool
@@ -54,8 +48,6 @@ class CJKLangUtils
     }
 
     /**
-     * @param string $string
-     *
      * @return bool
      */
     public static function isJapanese(string $string): bool
@@ -64,8 +56,6 @@ class CJKLangUtils
     }
 
     /**
-     * @param string $string
-     *
      * @return bool
      */
     public static function isKorean(string $string): bool
@@ -74,9 +64,6 @@ class CJKLangUtils
     }
 
     /**
-     * @param string $regex
-     * @param string $string
-     *
      * @return bool
      */
     private static function check(string $regex, string $string): bool

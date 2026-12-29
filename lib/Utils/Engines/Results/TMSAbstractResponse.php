@@ -42,9 +42,7 @@ abstract class TMSAbstractResponse
 
     /**
      * @param array<string, mixed>|int|null $result
-     * @param FeatureSet $featureSet
      * @param array<string, mixed>|null $dataRefMap
-     * @param int|null $id_project
      *
      * @return static
      * @throws \TypeError

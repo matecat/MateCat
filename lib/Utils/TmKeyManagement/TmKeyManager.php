@@ -279,8 +279,6 @@ class TmKeyManager
     /**
      * This method sanitize fields received with struct
      *
-     * @param TmKeyStruct $obj
-     *
      * @return TmKeyStruct
      *
      * @throws TypeError
@@ -383,7 +381,6 @@ class TmKeyManager
      *                                  </pre>
      * @param string $Json_jobKeys A json_encoded array of TmKeyStruct objects
      * @param string $userRole One of the following strings: "owner", "translator", "revisor"
-     * @param int|null $uid
      *
      * @return TmKeyStruct[] TmKeyStruct[]
      *
@@ -631,9 +628,6 @@ class TmKeyManager
     /**
      * Exclude keys if r/w are null (which will be deleted)
      *
-     * @param TmKeyStruct $_job_Key
-     * @param int|null $uid
-     *
      * @return bool
      */
     private static function excludeJobKeyFromMerge(TmKeyStruct $_job_Key, ?int $uid = null): bool
@@ -663,8 +657,6 @@ class TmKeyManager
 
     /**
      * @param TmKeyStruct[] $tm_keys
-     * @param string|null $userEmail
-     * @param string|null $jobOwnerEmail
      *
      * @return TmKeyStruct[]
      */
@@ -683,9 +675,6 @@ class TmKeyManager
 
     /**
      * @param list<string> $emailList
-     * @param MemoryKeyStruct $memoryKeyToUpdate
-     * @param UserStruct $user
-     * @param IDatabase $database
      *
      * @throws Exception
      * @throws TypeError
@@ -732,9 +721,6 @@ class TmKeyManager
     }
 
     /**
-     * @param MemoryKeyStruct $memoryKeyToUpdate
-     * @param MemoryKeyDao $mkDao
-     *
      * @return MemoryKeyStruct|null
      * @throws Exception
      */

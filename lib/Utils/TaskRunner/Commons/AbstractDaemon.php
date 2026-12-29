@@ -97,7 +97,6 @@ abstract class AbstractDaemon
      * AbstractDaemon constructor.
      *
      * @param ?string $configFile
-     * @param ?string $contextIndex
      *
      * @throws Exception
      */
@@ -111,9 +110,6 @@ abstract class AbstractDaemon
 
     /**
      * Singleton Pattern, Unique Instance of This  ( Concrete class )
-     *
-     * @param ?string $config_file
-     * @param string|null $queueIndex
      *
      * @return static
      * @throws Exception

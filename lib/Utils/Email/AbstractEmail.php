@@ -258,8 +258,6 @@ abstract class AbstractEmail
     }
 
     /**
-     * @param string $messageBody
-     *
      * @return string
      */
     protected function _buildTxtMessage(string $messageBody): string

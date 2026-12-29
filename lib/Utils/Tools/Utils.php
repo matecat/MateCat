@@ -25,8 +25,6 @@ class Utils
 {
 
     /**
-     * @param string|null $agent
-     *
      * @return array{userAgent: ?string, name: ?string, version: ?string, platform: ?string}
      */
     static public function getBrowser(?string $agent = null): array
@@ -311,8 +309,6 @@ class Utils
     }
 
     /**
-     * @param $string
-     *
      * @return string
      */
     public static function trimAndLowerCase(string $string): string
@@ -493,8 +489,6 @@ class Utils
     }
 
     /**
-     * @param string|null $token
-     *
      * @return bool
      */
     public static function isTokenValid(?string $token = null): bool
@@ -682,7 +676,6 @@ class Utils
     }
 
     /**
-     * @param string $dirPath
      * @throws Exception
      */
     public static function deleteDir(string $dirPath): void
@@ -741,7 +734,6 @@ class Utils
      * The guid comes from the upload token cookie, so it is checked here, where it becomes a path:
      * anything but a UUID could point outside the upload repository.
      *
-     * @param string $guid
      * @param $file_name string|null optional file name to append to the upload path
      *
      * @return string
@@ -760,8 +752,6 @@ class Utils
 
     /**
      * @param array<string, mixed> $match
-     * @param string $job_tm_keys
-     * @param int|null $uid
      *
      * @return string
      * @throws Exception
@@ -828,9 +818,6 @@ class Utils
     /**
      * Returns description for a key. If not found, then default to "Private TM".
      *
-     * @param string $key
-     * @param string $job_tm_keys
-     *
      * @return string
      * @throws Exception
      */
@@ -859,8 +846,6 @@ class Utils
      * shortcut to htmlentities (UTF-8 charset)
      * avoiding double-encoding
      *
-     * @param string $string
-     *
      * @return string
      */
     public static function htmlentitiesToUft8WithoutDoubleEncoding(string $string): string
@@ -869,9 +854,6 @@ class Utils
     }
 
     /**
-     * @param string $phrase
-     * @param int $max_words
-     *
      * @return string
      */
     public static function truncatePhrase(string $phrase, int $max_words): string
@@ -890,8 +872,6 @@ class Utils
      * Example:
      *
      * This is the link: <a href="https://matecat.com">click here</a> -----> This is the link: click here(https://matecat.com)
-     *
-     * @param string $html
      *
      * @return string
      */

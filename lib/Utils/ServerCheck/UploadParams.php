@@ -41,8 +41,6 @@ class UploadParams
     }
 
     /**
-     * @param int $post_max_size
-     *
      * @return $this
      */
     public function setPostMaxSize(int $post_max_size): UploadParams
@@ -53,8 +51,6 @@ class UploadParams
     }
 
     /**
-     * @param int $upload_max_filesize
-     *
      * @return $this
      */
     public function setUploadMaxFilesize(int $upload_max_filesize): UploadParams

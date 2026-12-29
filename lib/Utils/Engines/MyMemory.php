@@ -99,8 +99,6 @@ class MyMemory extends AbstractEngine
     ];
 
     /**
-     * @param $engineRecord
-     *
      * @throws Exception
      * @throws TypeError
      */
@@ -113,9 +111,7 @@ class MyMemory extends AbstractEngine
     }
 
     /**
-     * @param mixed $rawValue
      * @param array<string, mixed> $parameters
-     * @param string|null $function
      *
      * @return TMSAbstractResponse
      * @throws TypeError
@@ -349,7 +345,6 @@ class MyMemory extends AbstractEngine
      * Configs are chunked into batches of $batchSize parallel requests.
      *
      * @param array<int, array<string, mixed>> $configsList
-     * @param int $batchSize
      * @throws Exception
      */
     public function setMulti(array $configsList, int $batchSize = 20): void
@@ -507,8 +502,6 @@ class MyMemory extends AbstractEngine
      /**
       * Check the entry status on myMemory
       *
-      * @param string $uuid
-      *
       * @return TMSAbstractResponse
       * @throws RuntimeException
       * @throws Exception
@@ -537,10 +530,6 @@ class MyMemory extends AbstractEngine
       * Remove the first line from csv (source and target)
       * and rewrite the csv because MyMemory doesn't want the header line
       *
-      * @param string $file
-      * @param string $key
-      * @param string $name
-      *
       * @return FileImportAndStatusResponse
       * @throws RuntimeException
       */
@@ -565,11 +554,6 @@ class MyMemory extends AbstractEngine
     }
 
      /**
-      * @param string $key
-      * @param string $keyName
-      * @param string $userEmail
-      * @param string $userName
-      *
       * @return ExportResponse
       * @throws RuntimeException
       */
@@ -586,10 +570,6 @@ class MyMemory extends AbstractEngine
     }
 
      /**
-      * @param string $source
-      * @param string $target
-      * @param string $sourceLanguage
-      * @param string $targetLanguage
       * @param array<string>|null $keys
       *
       * @return CheckGlossaryResponse
@@ -628,9 +608,6 @@ class MyMemory extends AbstractEngine
     }
 
      /**
-      * @param string $idSegment
-      * @param string $idJob
-      * @param string $password
       * @param array<string, mixed> $term
       *
       * @return DeleteGlossaryResponse
@@ -651,11 +628,6 @@ class MyMemory extends AbstractEngine
     }
 
      /**
-      * @param string $id_job
-      * @param string $id_segment
-      * @param string $source
-      * @param string $sourceLanguage
-      * @param string $targetLanguage
       * @param array<string>|null $keys
       *
       * @return GetGlossaryResponse
@@ -679,9 +651,6 @@ class MyMemory extends AbstractEngine
     }
 
      /**
-      * @param string $source
-      * @param string $sourceLanguage
-      * @param string $targetLanguage
       * @param array<string>|null $keys
       *
       * @return SearchGlossaryResponse
@@ -703,8 +672,6 @@ class MyMemory extends AbstractEngine
     }
 
      /**
-      * @param string $sourceLanguage
-      * @param string $targetLanguage
       * @param array<string>|null $keys
       *
       * @return KeysGlossaryResponse
@@ -724,9 +691,6 @@ class MyMemory extends AbstractEngine
     }
 
      /**
-      * @param string $idSegment
-      * @param string $idJob
-      * @param string $password
       * @param array<string, mixed> $term
       *
       * @return SetGlossaryResponse
@@ -748,9 +712,6 @@ class MyMemory extends AbstractEngine
     }
 
      /**
-      * @param string $idSegment
-      * @param string $idJob
-      * @param string $password
       * @param array<string, mixed> $term
       *
       * @return UpdateGlossaryResponse
@@ -772,8 +733,6 @@ class MyMemory extends AbstractEngine
 
      /**
       *
-      * @param string $filePath
-      * @param string $memoryKey
       * @param UserStruct $user * Not used
       * @param bool $mtImport true asks MyMemory to also import the TMX into Lara with its own license.
       *                       Example: `true` → `mt_import=true`.
@@ -796,8 +755,6 @@ class MyMemory extends AbstractEngine
     }
 
      /**
-      * @param string $uuid
-      *
       * @return FileImportAndStatusResponse
       * @throws RuntimeException
       */
@@ -811,13 +768,6 @@ class MyMemory extends AbstractEngine
 
     /**
      * Calls the MyMemory endpoint to send the TMX download URL to the user e-mail
-     *
-     * @param string $key
-     * @param string $name
-     * @param string $userEmail
-     * @param string $userName
-     * @param string $userSurname
-     * @param bool|null $strip_tags
      *
      * @return ExportResponse
      * @throws Exception
@@ -875,8 +825,6 @@ class MyMemory extends AbstractEngine
      * Checks for MyMemory Api Key correctness
      *
      * Filter Validate returns true/false for correct/not correct key and NULL is returned for all non-boolean values. ( 404, html, etc. )
-     *
-     * @param string $apiKey
      *
      * @return bool|null
      * @throws Exception

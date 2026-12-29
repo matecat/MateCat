@@ -29,9 +29,6 @@ class JSONValidator extends AbstractValidator
     /**
      * JSONSchemaValidator constructor.
      *
-     * @param string $jsonSchema
-     * @param bool $throwExceptions
-     *
      * @throws InvalidValue
      * @throws \Swaggest\JsonSchema\Exception
      * @throws Exception
@@ -52,8 +49,6 @@ class JSONValidator extends AbstractValidator
     }
 
     /**
-     * @param string $jsonSchema
-     *
      * @return stdClass
      * @throws RuntimeException
      */
@@ -69,8 +64,6 @@ class JSONValidator extends AbstractValidator
     }
 
     /**
-     * @param ValidatorObjectInterface $object
-     *
      * @return JSONValidatorObject|null
      * @throws JSONValidatorException
      * @throws JsonValidatorGenericException

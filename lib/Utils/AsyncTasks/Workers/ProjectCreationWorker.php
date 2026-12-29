@@ -41,8 +41,6 @@ class ProjectCreationWorker extends AbstractWorker
     protected ProjectStructure $projectStructure;
 
     /**
-     * @param AbstractElement $queueElement
-     *
      * @return void
      * @throws AuthenticationError
      * @throws EndQueueException
@@ -91,8 +89,6 @@ class ProjectCreationWorker extends AbstractWorker
     }
 
     /**
-     * @param QueueElement $queueElement
-     *
      * @throws EndQueueException
      * @throws Throwable
      * @throws AuthenticationError

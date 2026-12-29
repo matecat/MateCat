@@ -613,9 +613,6 @@ class AppConfig
     /**
      * Initialize the Class Instance
      *
-     * @param string $rootPath
-     * @param string $envName
-     * @param string $matecatVersion
      * @param array<string, mixed> $configuration
      * @param array<string, mixed> $taskManagerConfiguration
      *

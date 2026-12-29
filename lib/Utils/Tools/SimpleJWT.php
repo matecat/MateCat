@@ -59,9 +59,6 @@ class SimpleJWT implements ArrayAccess, JsonSerializable, Stringable
      * SimpleJWT constructor.
      *
      * @param array<string, mixed> $hashMap
-     * @param string $issuer
-     * @param string $authSecret
-     * @param int $ttl
      * @throws TypeError
      */
     public function __construct(
@@ -293,8 +290,6 @@ class SimpleJWT implements ArrayAccess, JsonSerializable, Stringable
     }
 
     /**
-     * @param string $jwtString
-     *
      * @return array{header: array<string, mixed>, payload: array<string, mixed>, signature: string}
      * @throws UnexpectedValueException
      */
@@ -326,7 +321,6 @@ class SimpleJWT implements ArrayAccess, JsonSerializable, Stringable
     }
 
     /**
-     * @param string $secretKey
      * @return SimpleJWT
      */
     public function setSecretKey(string $secretKey): SimpleJWT
@@ -337,8 +331,6 @@ class SimpleJWT implements ArrayAccess, JsonSerializable, Stringable
     }
 
     /**
-     * @param int $timeToLive
-     *
      * @return $this
      * @throws UnexpectedValueException
      */
@@ -475,8 +467,6 @@ class SimpleJWT implements ArrayAccess, JsonSerializable, Stringable
     }
 
     /**
-     * @param string $data
-     *
      * @return string
      * @throws UnexpectedValueException
      */

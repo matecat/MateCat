@@ -15,8 +15,6 @@ class ErrorResponse
     public ?string $http_code = null;
 
     /**
-     * @param mixed $result
-     *
      * @throws TypeError
      */
     public function __construct(mixed $result = [])

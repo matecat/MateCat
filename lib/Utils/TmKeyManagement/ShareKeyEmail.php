@@ -26,9 +26,7 @@ class ShareKeyEmail extends AbstractEmail
     protected UserStruct $sender;
 
     /**
-     * @param UserStruct $sender
      * @param array{0: string, 1: string} $userMail
-     * @param MemoryKeyStruct $keyStruct
      */
     public function __construct(UserStruct $sender, array $userMail, MemoryKeyStruct $keyStruct)
     {

@@ -22,8 +22,6 @@ class JobUrlBuilder
      *
      * Returns null in case of wrong parameters
      *
-     * @param JobStruct $job
-     * @param string $projectName
      * @param array<string, mixed> $options
      *
      * @return JobUrls
@@ -77,7 +75,6 @@ class JobUrlBuilder
      *
      * Returns null in case of wrong parameters
      *
-     * @param JobStruct $job
      * @param array<string, mixed> $options
      * @param ProjectStruct|null $project
      *

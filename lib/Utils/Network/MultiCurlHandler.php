@@ -219,8 +219,6 @@ class MultiCurlHandler
     /**
      * Explicitly set that we want the response header for this token
      *
-     * @param string $tokenHash
-     *
      * @return $this
      */
     public function setRequestHeader(string $tokenHash): MultiCurlHandler
@@ -234,8 +232,6 @@ class MultiCurlHandler
 
     /**
      * Get the response header for the requested token
-     *
-     * @param string $tokenHash
      *
       * @return string[]
      */
@@ -292,9 +288,6 @@ class MultiCurlHandler
     /**
      * Add an already existent curl resource to the pool indexing it with a unique identifier
      *
-     * @param CurlHandle $curl_resource
-     * @param null|string $tokenHash
-     *
      * @return string
      * @throws RuntimeException
      */
@@ -317,8 +310,6 @@ class MultiCurlHandler
     /**
      * Return all server responses
      *
-     * @param callable|null $function
-     *
      * @return mixed
      */
     public function getAllContents(?callable $function = null): mixed
@@ -338,10 +329,6 @@ class MultiCurlHandler
 
     /**
      * Get single result content from responses array by it's unique Index
-     *
-     * @param string        $tokenHash
-     *
-     * @param callable|null $function
      *
      * @return string|bool|null
      */
@@ -373,8 +360,6 @@ class MultiCurlHandler
     /**
      * Get single info from curl handlers array by its unique Index
      *
-     * @param string $tokenHash
-     *
      * @return array<string, mixed>|null
      */
     public function getSingleInfo(string $tokenHash): ?array
@@ -405,8 +390,6 @@ class MultiCurlHandler
 
     /**
      * Check for error in curl resource by passing its unique index
-     *
-     * @param string $tokenHash
      *
      * @return bool
      */

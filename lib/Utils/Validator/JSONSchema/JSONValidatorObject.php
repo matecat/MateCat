@@ -61,8 +61,6 @@ class JSONValidatorObject implements ValidatorObjectInterface
     }
 
     /**
-     * @param object $object
-     *
      * @return array<string, mixed>
      */
     private function toArray(object $object): array

@@ -52,13 +52,7 @@ class JobUrls
     /**
      * JobUrls constructor.
      *
-     * @param int $jid
-     * @param string $projectName
-     * @param string $source
-     * @param string $target
      * @param array<string, string|null> $passwords
-     * @param string|null $httpHost
-     * @param string|null $segmentId
      */
     public function __construct(
         int $jid,
@@ -79,8 +73,6 @@ class JobUrls
     }
 
     /**
-     * @param string $label
-     *
      * @return bool
      */
     private function isLabelAllowed(string $label): bool
@@ -92,8 +84,6 @@ class JobUrls
 
     /**
      * set $this->urls from the provided password
-     *
-     * @param string|null $httpHost
      */
     private function setUrls(?string $httpHost = null): void
     {
@@ -135,8 +125,6 @@ class JobUrls
     }
 
     /**
-     * @param string|null $httpHost
-     *
      * @return string
      */
     private function httpHost(?string $httpHost = null): string
@@ -156,8 +144,6 @@ class JobUrls
      * - translate
      * - revise
      * - revise(n)
-     *
-     * @param int $sourcePage
      *
      * @return string|null
      */
@@ -212,8 +198,6 @@ class JobUrls
 
     /**
      * Get the URL from revision number (null|1|2)
-     *
-     * @param int|null $revisionNumber
      *
      * @return string|null
      */
