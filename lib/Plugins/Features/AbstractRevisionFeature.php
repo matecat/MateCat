@@ -307,7 +307,7 @@ abstract class AbstractRevisionFeature extends BaseFeature
         $livePasswords = array_column($chunksStructArray, 'password');
         $previousRevisionRecords = array_filter(
             $previousRevisionRecords,
-            fn(ChunkReviewStruct $review) => in_array($review->password, $livePasswords, true)
+            fn(ChunkReviewStruct $review): bool => in_array($review->password, $livePasswords, true)
         );
 
         $reviews = $this->recreateChunkReviewsPerRevision($previousRevisionRecords, $chunksStructArray, $project);

@@ -125,7 +125,7 @@ class TeamDao extends AbstractDao
         // a transaction it is a guest and closes nothing.
         $this->database->transaction(function () use ($teamStruct, $params): void {
             /** @var list<string> $members */
-            $members = array_values(array_filter($params['members'], fn($member) => $member !== null));
+            $members = array_values(array_filter($params['members'], fn($member): bool => $member !== null));
 
             $membersList = (new MembershipDao($this->database))->addMembersByEmail($teamStruct, $members);
             $teamStruct->setMembers($membersList);

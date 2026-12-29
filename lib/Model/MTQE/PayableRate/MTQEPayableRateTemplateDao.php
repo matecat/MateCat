@@ -124,7 +124,7 @@ final class MTQEPayableRateTemplateDao extends AbstractDao
             $res[] = $this->hydrateTemplateStruct((array)$r);
         }
 
-        return array_values(array_filter($res, fn($item) => $item !== null));
+        return array_values(array_filter($res, fn($item): bool => $item !== null));
     }
 
     /**

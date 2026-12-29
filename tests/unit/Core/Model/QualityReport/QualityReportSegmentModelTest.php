@@ -980,7 +980,7 @@ class QualityReportSegmentModelTest extends AbstractTest
             $categoryDao = $this->createStub(CategoryDao::class);
             $categoryDao->method('findByIdModelAndIdParent')->willReturnCallback(
                 fn(int $idModel, ?int $idParent): array => array_map(
-                    fn(int $id) => new CategoryStruct(['id' => $id, 'id_model' => $idModel, 'id_parent' => $idParent, 'label' => "sub $id"]),
+                    fn(int $id): CategoryStruct => new CategoryStruct(['id' => $id, 'id_model' => $idModel, 'id_parent' => $idParent, 'label' => "sub $id"]),
                     $subcategoriesByParent[$idParent] ?? []
                 )
             );

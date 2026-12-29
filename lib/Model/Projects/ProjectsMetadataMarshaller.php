@@ -62,9 +62,9 @@ enum ProjectsMetadataMarshaller: string
             ProjectsMetadataMarshaller::PROJECT_COMPLETION->value,
             ProjectsMetadataMarshaller::FROM_API->value,
             ProjectsMetadataMarshaller::MT_QE_WORKFLOW_ENABLED->value,
-            ProjectsMetadataMarshaller::WPML->value => fn() => (bool)$struct->value,
-            ProjectsMetadataMarshaller::MT_QUALITY_VALUE_IN_EDITOR->value => fn() => (int)$struct->value,
-            ProjectsMetadataMarshaller::MT_QE_WORKFLOW_PARAMETERS->value => fn() => new MTQEWorkflowParams(json_decode((string)$struct->value, true)),
+            ProjectsMetadataMarshaller::WPML->value => fn(): bool => (bool)$struct->value,
+            ProjectsMetadataMarshaller::MT_QUALITY_VALUE_IN_EDITOR->value => fn(): int => (int)$struct->value,
+            ProjectsMetadataMarshaller::MT_QE_WORKFLOW_PARAMETERS->value => fn(): MTQEWorkflowParams => new MTQEWorkflowParams(json_decode((string)$struct->value, true)),
             ProjectsMetadataMarshaller::SEGMENTATION_RULE->value,
             ProjectsMetadataMarshaller::LARA_STYLE->value,
             ProjectsMetadataMarshaller::LARA_STYLE_GUIDELINE_ID->value,
@@ -75,7 +75,7 @@ enum ProjectsMetadataMarshaller: string
             ProjectsMetadataMarshaller::DEEPL_ENGINE_TYPE->value,
             ProjectsMetadataMarshaller::PRE_TRANSLATE_101_STATUS->value,
             ProjectsMetadataMarshaller::PRE_TRANSLATE_100_STATUS->value,
-            ProjectsMetadataMarshaller::CONTEXT_URL->value => fn() => (string)$struct->value,
+            ProjectsMetadataMarshaller::CONTEXT_URL->value => fn(): string => (string)$struct->value,
             // The glossary list decodes to an array, so a client can post back what it just read.
             // html_entity_decode for backward compatibility: old projects stored the JSON HTML-entity
             // encoded, because both creation controllers run the request parameter through

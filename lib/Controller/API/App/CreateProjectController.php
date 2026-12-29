@@ -191,7 +191,7 @@ class CreateProjectController extends AbstractStatefulJaguaController
         $job_subject = filter_var($this->request->param('job_subject'), FILTER_SANITIZE_SPECIAL_CHARS, ['flags' => FILTER_FLAG_STRIP_LOW]);
         $due_date = filter_var($this->request->param('due_date'), FILTER_SANITIZE_NUMBER_INT);
         $mt_engine = filter_var($this->request->param('mt_engine'), FILTER_CALLBACK, [
-            'options' => fn($v) => $v !== '' ? (int)filter_var($v, FILTER_SANITIZE_NUMBER_INT) : null,
+            'options' => fn($v): ?int => $v !== '' ? (int)filter_var($v, FILTER_SANITIZE_NUMBER_INT) : null,
         ]);
         $disable_tms_engine_flag = filter_var($this->request->param('disable_tms_engine'), FILTER_VALIDATE_BOOLEAN);
         $pretranslate_100 = filter_var($this->request->param('pretranslate_100'), FILTER_SANITIZE_NUMBER_INT);

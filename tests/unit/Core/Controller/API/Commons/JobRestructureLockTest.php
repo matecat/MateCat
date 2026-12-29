@@ -78,7 +78,7 @@ class JobRestructureLockTest extends AbstractTest
     public function run_releases_the_job_when_the_action_throws(): void
     {
         try {
-            $this->lock->run(42, fn() => throw new RuntimeException('boom'));
+            $this->lock->run(42, fn(): never => throw new RuntimeException('boom'));
             self::fail('the action failure must reach the caller');
         } catch (RuntimeException $e) {
             self::assertSame('boom', $e->getMessage());
@@ -108,7 +108,7 @@ class JobRestructureLockTest extends AbstractTest
 
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('boom');
-        $this->lock->run(42, fn() => throw new RuntimeException('boom'));
+        $this->lock->run(42, fn(): never => throw new RuntimeException('boom'));
     }
 
     /**

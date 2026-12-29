@@ -919,7 +919,7 @@ class GetContributionWorkerTest extends AbstractTest
         $this->assertSame(EngineConstants::MT, $matches[0]['match']);
         $this->assertSame('Ciao mondo', $matches[0]['translation']);
         // MatecatLogger logs an array under 'Log Entry:', with the array itself as the context.
-        $entries = array_values(array_filter($logHandler->getRecords(), fn($record) => $record->message === 'Log Entry:'));
+        $entries = array_values(array_filter($logHandler->getRecords(), fn($record): bool => $record->message === 'Log Entry:'));
         $this->assertCount(1, $entries, 'the QA errors must be logged');
         $errors = $entries[0]->context;
         $this->assertCount(1, $errors);

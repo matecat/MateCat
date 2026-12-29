@@ -108,7 +108,7 @@ class XliffConfigTemplateControllerTest extends AbstractTest
         $expected = ['items' => [], 'page' => 1];
 
         $this->requestStub->method('param')->willReturnCallback(
-            static fn (string $key) => match ($key) {
+            static fn (string $key): ?int => match ($key) {
                 'page' => 1,
                 'perPage' => 10,
                 default => null,
@@ -131,7 +131,7 @@ class XliffConfigTemplateControllerTest extends AbstractTest
     public function allCapsPerPageAt200(): void
     {
         $this->requestStub->method('param')->willReturnCallback(
-            static fn (string $key) => match ($key) {
+            static fn (string $key): ?int => match ($key) {
                 'page' => 1,
                 'perPage' => 500,
                 default => null,
@@ -303,7 +303,7 @@ class XliffConfigTemplateControllerTest extends AbstractTest
 
         // the real hydration, which builds the rules the DAO would save
         $this->daoMock->method('createFromJSON')->willReturnCallback(
-            fn(string $json, int $uid) => (new XliffConfigTemplateStruct())->hydrateFromJSON($json, $uid)
+            fn(string $json, int $uid): XliffConfigTemplateStruct => (new XliffConfigTemplateStruct())->hydrateFromJSON($json, $uid)
         );
 
         $this->responseMock->expects($this->once())

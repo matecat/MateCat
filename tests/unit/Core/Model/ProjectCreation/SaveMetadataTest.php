@@ -75,7 +75,7 @@ class SaveMetadataTest extends AbstractTest
         return array_values(
             array_filter(
                 $this->bulkSetCalls,
-                static fn(array $call) => array_key_exists($key, $call['metadata'])
+                static fn(array $call): bool => array_key_exists($key, $call['metadata'])
             )
         );
     }

@@ -366,7 +366,7 @@ class TeamModelTest extends AbstractTest
         $members = $result->getMembers();
         $this->assertNotEmpty($members);
 
-        $memberUids = array_map(fn(MembershipStruct $m) => $m->uid, $members);
+        $memberUids = array_map(fn(MembershipStruct $m): ?int => $m->uid, $members);
         $this->assertContains($this->user->uid, $memberUids);
         $this->assertContains($this->otherUser->uid, $memberUids);
 
@@ -428,7 +428,7 @@ class TeamModelTest extends AbstractTest
 
         $result = $model->updateMembers();
 
-        $memberUids = array_map(fn(MembershipStruct $m) => $m->uid, $result);
+        $memberUids = array_map(fn(MembershipStruct $m): ?int => $m->uid, $result);
         $this->assertContains($this->otherUser->uid, $memberUids);
 
         // Cleanup
@@ -455,7 +455,7 @@ class TeamModelTest extends AbstractTest
 
         $result = $model->updateMembers();
 
-        $memberUids = array_map(fn(MembershipStruct $m) => $m->uid, $result);
+        $memberUids = array_map(fn(MembershipStruct $m): ?int => $m->uid, $result);
         $this->assertNotContains($this->otherUser->uid, $memberUids);
         $this->assertContains($this->user->uid, $memberUids);
 

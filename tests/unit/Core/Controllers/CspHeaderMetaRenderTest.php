@@ -88,7 +88,7 @@ class CspHeaderMetaRenderTest extends AbstractTest
     public function everyPageLoadsTheMacroFromTheCoreTemplate(): void
     {
         $pages = glob(AppConfig::$TEMPLATE_ROOT . '/templates/_*.html') ?: [];
-        $including = array_filter($pages, fn(string $page) => str_contains((string)file_get_contents($page), 'CSP-HeaderMeta.html'));
+        $including = array_filter($pages, fn(string $page): bool => str_contains((string)file_get_contents($page), 'CSP-HeaderMeta.html'));
 
         self::assertNotEmpty($including);
         foreach ($including as $page) {

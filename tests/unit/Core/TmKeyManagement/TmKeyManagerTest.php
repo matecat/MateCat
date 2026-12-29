@@ -201,8 +201,8 @@ class TmKeyManagerTest extends AbstractTest
     #[DataProvider('newKeysCases')]
     public function getNewKeysReturnsTheClientKeysThatAreNotInTheJob(array $clientKeys, array $jobKeys, array $expected): void
     {
-        $clientJson = (string) json_encode(array_map(fn(string $k) => ['key' => $k, 'name' => 'A', 'r' => true, 'w' => true, 'tm' => true, 'glos' => true], $clientKeys));
-        $jobJson    = (string) json_encode(array_map(fn(string $k) => ['key' => $k, 'owner' => true, 'r' => true, 'w' => true], $jobKeys));
+        $clientJson = (string) json_encode(array_map(fn(string $k): array => ['key' => $k, 'name' => 'A', 'r' => true, 'w' => true, 'tm' => true, 'glos' => true], $clientKeys));
+        $jobJson    = (string) json_encode(array_map(fn(string $k): array => ['key' => $k, 'owner' => true, 'r' => true, 'w' => true], $jobKeys));
 
         $this->assertSame($expected, TmKeyManager::getNewKeys($clientJson, $jobJson));
     }

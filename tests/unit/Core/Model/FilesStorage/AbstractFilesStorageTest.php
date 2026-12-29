@@ -68,7 +68,7 @@ class AbstractFilesStorageTest extends AbstractTest
         $reflection = new \ReflectionMethod($this->fs, '_linkToCache');
 
         // Suppress the expected E_WARNING from fopen() on non-existent path
-        set_error_handler(static fn() => true, E_WARNING);
+        set_error_handler(static fn(): true => true, E_WARNING);
         try {
             $result = $reflection->invoke($this->fs, $nonExistentDir, 'somehash', 'file.txt');
         } finally {
@@ -117,7 +117,7 @@ class AbstractFilesStorageTest extends AbstractTest
             $reflection->invoke($this->fs, $tempDir, 'testhash', 'file.txt');
 
             $content = file_get_contents($tempDir . DIRECTORY_SEPARATOR . 'testhash');
-            $lines = array_filter(explode("\n", $content), fn($l) => !empty($l));
+            $lines = array_filter(explode("\n", $content), fn($l): bool => !empty($l));
             $this->assertCount(1, $lines);
             $this->assertSame('file.txt', $lines[0]);
         } finally {

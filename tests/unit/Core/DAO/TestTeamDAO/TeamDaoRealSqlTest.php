@@ -151,7 +151,7 @@ class TeamDaoRealSqlTest extends AbstractTest
         $this->assertSame(Teams::GENERAL, $team->type);
         $this->assertSame('Acme General', $team->name);
 
-        $uids = array_map(static fn(MembershipStruct $m) => $m->uid, $team->getMembers());
+        $uids = array_map(static fn(MembershipStruct $m): ?int => $m->uid, $team->getMembers());
         sort($uids);
         $expected = [$this->creatorUid, $second['uid']];
         sort($expected);

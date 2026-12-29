@@ -121,7 +121,7 @@ class SegmentMetadataMarshallerTest extends AbstractTest
             'translation_disabled',
         ];
 
-        $actual = array_map(fn(SegmentMetadataMarshaller $case) => $case->value, SegmentMetadataMarshaller::cases());
+        $actual = array_map(fn(SegmentMetadataMarshaller $case): string => $case->value, SegmentMetadataMarshaller::cases());
 
         self::assertSame($expected, $actual);
     }

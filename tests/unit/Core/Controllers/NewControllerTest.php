@@ -129,7 +129,7 @@ class NewControllerTest extends AbstractTest
     public function createMocks(): void
     {
         $app = new App();
-        $app->register('getDatabase', static fn() => obtainTestDatabase());
+        $app->register('getDatabase', static fn(): IDatabase => obtainTestDatabase());
         $this->controller = new NewController($this->requestMock, $this->responseMock, null, $app);
         $reflector = new ReflectionClass($this->controller);
         $this->method = $reflector->getMethod('validateTheRequest');

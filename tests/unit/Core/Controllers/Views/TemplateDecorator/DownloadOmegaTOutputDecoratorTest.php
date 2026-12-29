@@ -88,7 +88,7 @@ class DownloadOmegaTOutputDecoratorTest extends AbstractTest
 
         $tms = $this->createStub(TMSService::class);
         $tms->method('exportJobAsTMX')->willReturnCallback(
-            fn() => $this->makeTmx("<tmx>line-a</tmx>\n<tmx>line-b</tmx>")
+            fn(): SplTempFileObject => $this->makeTmx("<tmx>line-a</tmx>\n<tmx>line-b</tmx>")
         );
         $decorator->stubTms = $tms;
 

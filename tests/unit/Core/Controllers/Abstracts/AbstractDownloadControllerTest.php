@@ -13,6 +13,7 @@ use Matecat\Jagua\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Matecat\TestHelpers\ControllerSeedFragments;
 use Model\DataAccess\Database;
+use Model\DataAccess\IDatabase;
 use Model\Files\FileDao;
 use Model\Files\FileStruct;
 use Model\Projects\ProjectDao;
@@ -75,7 +76,7 @@ class AbstractDownloadControllerTest extends AbstractTest
         $request = Request::createFromGlobals();
         $response = new Response();
         $app = new App();
-        $app->register('getDatabase', static fn() => obtainTestDatabase());
+        $app->register('getDatabase', static fn(): IDatabase => obtainTestDatabase());
 
         return new class ($request, $response, null, $app) extends AbstractDownloadController {
             protected bool $useSession = false;
@@ -97,7 +98,7 @@ class AbstractDownloadControllerTest extends AbstractTest
     {
         $response   = new Response();
         $app        = new App();
-        $app->register('getDatabase', static fn() => obtainTestDatabase());
+        $app->register('getDatabase', static fn(): IDatabase => obtainTestDatabase());
         $controller = new class (Request::createFromGlobals(), $response, null, $app) extends AbstractDownloadController {
             protected bool $useSession = false;
 
@@ -522,7 +523,7 @@ class AbstractDownloadControllerTest extends AbstractTest
         };
 
         $app = new App();
-        $app->register('getDatabase', static fn() => obtainTestDatabase());
+        $app->register('getDatabase', static fn(): IDatabase => obtainTestDatabase());
         $controller = new class (Request::createFromGlobals(), new Response(), null, $app, $stream) extends AbstractDownloadController {
             protected bool $useSession = false;
 

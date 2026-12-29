@@ -93,7 +93,7 @@ class RevisionFeedbackControllerTest extends AbstractTest
     private function setRequestParams(): void
     {
         $this->requestStub->method('param')->willReturnCallback(
-            static fn(string $key) => match ($key) {
+            static fn(string $key): ?string => match ($key) {
                 'feedback' => 'Good translation',
                 default => null,
             }

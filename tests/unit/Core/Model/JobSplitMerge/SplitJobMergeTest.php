@@ -1052,7 +1052,7 @@ class SplitJobMergeTest extends AbstractTest
             $bulkSetCalls['pass_chunk2']
         );
 
-        $dropLines = array_values(array_filter($logged, fn(string $line) => str_contains($line, 'not valid job metadata')));
+        $dropLines = array_values(array_filter($logged, fn(string $line): bool => str_contains($line, 'not valid job metadata')));
         $this->assertCount(1, $dropLines, 'the dropped keys are logged once per split, not once per chunk');
         $this->assertStringContainsString('retired_setting, public_tm_penalty, character_counter_mode', $dropLines[0]);
         $this->assertStringNotContainsString('150', $dropLines[0], 'the log names keys, never values');

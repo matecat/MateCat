@@ -166,8 +166,8 @@ class AbstractDaoObjectStructTest extends AbstractTest
     #[Test]
     public function cachableKeysScopeIsIndependent(): void
     {
-        $resultA = $this->struct->computeCachable('a', fn () => 'A');
-        $resultB = $this->struct->computeCachable('b', fn () => 'B');
+        $resultA = $this->struct->computeCachable('a', fn (): string => 'A');
+        $resultB = $this->struct->computeCachable('b', fn (): string => 'B');
 
         $this->assertSame('A', $resultA);
         $this->assertSame('B', $resultB);

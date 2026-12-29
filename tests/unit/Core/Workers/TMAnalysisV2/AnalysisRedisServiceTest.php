@@ -72,7 +72,7 @@ class RedisClientSpy extends Client
     public function getCallsFor(string $method): array
     {
         return array_values(
-            array_filter($this->calls, fn($c) => $c['method'] === strtolower($method))
+            array_filter($this->calls, fn($c): bool => $c['method'] === strtolower($method))
         );
     }
 

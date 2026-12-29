@@ -164,7 +164,7 @@ class OwnerFeatureDaoTest extends AbstractTest
         $this->assertIsArray($results);
         $this->assertCount(2, $results);
 
-        $codes = array_map(static fn(OwnerFeatureStruct $s) => $s->feature_code, $results);
+        $codes = array_map(static fn(OwnerFeatureStruct $s): string => $s->feature_code, $results);
         $this->assertContains('feature_alpha', $codes);
         $this->assertContains('feature_beta', $codes);
     }

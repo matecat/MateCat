@@ -74,7 +74,7 @@ class SegmentMetadataCollection implements IteratorAggregate, Countable, JsonSer
     /** @return array<int, array<string, mixed>> */
     public function jsonSerialize(): array
     {
-        return array_map(fn(SegmentMetadataStruct $s) => [
+        return array_map(fn(SegmentMetadataStruct $s): array => [
             'id_segment' => $s->id_segment,
             'meta_key'   => $s->meta_key,
             'meta_value' => SegmentMetadataMarshaller::unMarshall($s),

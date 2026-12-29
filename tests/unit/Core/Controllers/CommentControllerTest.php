@@ -425,7 +425,7 @@ class CommentControllerTest extends AbstractTest
 
         $result = $this->invokePrivate('filterUsers', [[$current, $otherA, $otherADuplicate, $otherB]]);
 
-        $uids = array_map(static fn(UserStruct $u) => $u->uid, array_values($result));
+        $uids = array_map(static fn(UserStruct $u): ?int => $u->uid, array_values($result));
         $this->assertSame([10, 11], $uids);
     }
 
@@ -440,7 +440,7 @@ class CommentControllerTest extends AbstractTest
 
         $result = $this->invokePrivate('filterUsers', [[$u10, $u11], [10]]);
 
-        $uids = array_map(static fn(UserStruct $u) => $u->uid, array_values($result));
+        $uids = array_map(static fn(UserStruct $u): ?int => $u->uid, array_values($result));
         $this->assertSame([11], $uids);
     }
 
@@ -764,7 +764,7 @@ class CommentControllerTest extends AbstractTest
         // Exclude the owner uid from the result (simulating already-mentioned)
         $users = $this->invokePrivate('resolveUsers', [$comment, $job, [1886472176]]);
 
-        $uids = array_map(static fn(UserStruct $u) => $u->uid, array_values($users));
+        $uids = array_map(static fn(UserStruct $u): ?int => $u->uid, array_values($users));
         $this->assertNotContains(1886472176, $uids);
     }
 
@@ -798,7 +798,7 @@ class CommentControllerTest extends AbstractTest
 
         // The project owner should be included (not excluded)
         $this->assertNotEmpty($users, 'Expected at least the project owner in results');
-        $emails = array_map(static fn(UserStruct $u) => $u->email, array_values($users));
+        $emails = array_map(static fn(UserStruct $u): ?string => $u->email, array_values($users));
         $this->assertContains('foo@example.org', $emails);
     }
 
@@ -1108,7 +1108,7 @@ class CommentControllerTest extends AbstractTest
 
             $users = $this->invokePrivate('resolveUsers', [$comment, $job, []]);
 
-            $emails = array_map(static fn(UserStruct $u) => $u->email, array_values($users));
+            $emails = array_map(static fn(UserStruct $u): ?string => $u->email, array_values($users));
             $this->assertContains(
                 "assignee-$assigneeUid@test.invalid",
                 $emails,

@@ -142,7 +142,7 @@ class QualityFrameworkControllerTest extends AbstractTest
     private function setRequestParams(int $projectId, string $password): void
     {
         $this->requestStub->method('param')->willReturnCallback(
-            static fn(string $key) => match ($key) {
+            static fn(string $key): int|string|null => match ($key) {
                 'id_project' => $projectId,
                 'password' => $password,
                 default => null,

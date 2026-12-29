@@ -102,7 +102,7 @@ class ProjectTemplateControllerTest extends AbstractTest
         $expected = ['items' => [], 'page' => 1];
 
         $this->requestStub->method('param')->willReturnCallback(
-            static fn(string $key) => match ($key) {
+            static fn(string $key): ?int => match ($key) {
                 'page' => 1,
                 'perPage' => 10,
                 default => null,
@@ -125,7 +125,7 @@ class ProjectTemplateControllerTest extends AbstractTest
     public function allCapsPerPageAt200(): void
     {
         $this->requestStub->method('param')->willReturnCallback(
-            static fn(string $key) => match ($key) {
+            static fn(string $key): ?int => match ($key) {
                 'page' => 1,
                 'perPage' => 500,
                 default => null,

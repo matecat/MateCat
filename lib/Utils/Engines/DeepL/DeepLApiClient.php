@@ -106,7 +106,7 @@ class DeepLApiClient
             $glossaries = $this->translator->listGlossaries();
 
             return [
-                'glossaries' => array_map(fn(GlossaryInfo $g) => $this->glossaryInfoToArray($g), $glossaries)
+                'glossaries' => array_map(fn(GlossaryInfo $g): array => $this->glossaryInfoToArray($g), $glossaries)
             ];
         } catch (DeepLException $e) {
             throw new DeepLApiException($e->getMessage(), (int)$e->getCode(), $e);
@@ -129,7 +129,7 @@ class DeepLApiClient
 
             if ($entriesFormat === 'csv' && is_array($data['entries'])) {
                 // Convert 2D array of [source, target] pairs to CSV string
-                $csvLines = array_map(fn($row) => implode(',', $row), $data['entries']);
+                $csvLines = array_map(fn($row): string => implode(',', $row), $data['entries']);
                 $csvContent = implode("\n", $csvLines);
                 $glossaryInfo = $this->translator->createGlossaryFromCsv($name, $sourceLang, $targetLang, $csvContent);
             } elseif ($entriesFormat === 'tsv') {
@@ -139,7 +139,7 @@ class DeepLApiClient
                 $glossaryInfo = $this->translator->createGlossary($name, $sourceLang, $targetLang, $entries);
             } else {
                 // Fallback: send entries as CSV string
-                $csvContent = is_array($data['entries']) ? implode("\n", array_map(fn($row) => implode(',', $row), $data['entries'])) : $data['entries'];
+                $csvContent = is_array($data['entries']) ? implode("\n", array_map(fn($row): string => implode(',', $row), $data['entries'])) : $data['entries'];
                 $glossaryInfo = $this->translator->createGlossaryFromCsv($name, $sourceLang, $targetLang, $csvContent);
             }
 

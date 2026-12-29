@@ -404,7 +404,7 @@ class S3FilesStorageUnitTest extends AbstractTest
         $redis = (new RedisHandler())->getConnection();
         $redis->hset($uploadSession, 'file_map', serialize([]));
 
-        $fs = $this->createS3WithMocks($this->stubClient(fn() => true));
+        $fs = $this->createS3WithMocks($this->stubClient(fn(): true => true));
         $fs->deleteQueue('/path/{' . strtoupper($uploadSession) . '}');
 
         $this->assertSame(0, $redis->exists($uploadSession));
@@ -432,7 +432,7 @@ class S3FilesStorageUnitTest extends AbstractTest
         try {
             AppConfig::$UPLOAD_REPOSITORY = $uploadRepository;
 
-            $fs = $this->createS3WithMocks($this->stubClient(fn() => true), new NativeFilesystemAdapter());
+            $fs = $this->createS3WithMocks($this->stubClient(fn(): true => true), new NativeFilesystemAdapter());
             $fs->moveFileFromUploadSessionToQueuePath($uploadSession);
 
             $ttl = $redis->ttl($uploadSession);

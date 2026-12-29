@@ -159,7 +159,7 @@ class QAModelTemplateControllerTest extends AbstractTest
         $expected = ['items' => [], 'page' => 1, 'total' => 0];
 
         $this->requestStub->method('param')->willReturnCallback(
-            static fn(string $key) => match ($key) {
+            static fn(string $key): ?int => match ($key) {
                 'page'    => 1,
                 'perPage' => 20,
                 default   => null,
@@ -182,7 +182,7 @@ class QAModelTemplateControllerTest extends AbstractTest
     public function indexCapsPerPageAt200(): void
     {
         $this->requestStub->method('param')->willReturnCallback(
-            static fn(string $key) => match ($key) {
+            static fn(string $key): ?int => match ($key) {
                 'page'    => 1,
                 'perPage' => 999,
                 default   => null,
@@ -201,7 +201,7 @@ class QAModelTemplateControllerTest extends AbstractTest
     public function indexMinimumPageIsOne(): void
     {
         $this->requestStub->method('param')->willReturnCallback(
-            static fn(string $key) => match ($key) {
+            static fn(string $key): ?int => match ($key) {
                 'page'    => -5,
                 'perPage' => 0,
                 default   => null,

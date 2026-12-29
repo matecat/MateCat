@@ -199,7 +199,7 @@ class MembershipDao extends AbstractDao
                 $membersUIDs[] = $member->uid;
             }
 
-            $memberUIDs = array_values(array_filter($membersUIDs, fn($v) => $v !== null));
+            $memberUIDs = array_values(array_filter($membersUIDs, fn($v): bool => $v !== null));
 
             $users = (new UserDao($this->database))->setCacheTTL(60 * 60 * 24)->getByUids($memberUIDs);
             $metadata = (new MetadataDao($this->database))->setCacheTTL(60 * 60 * 24)->getAllByUidList($memberUIDs);

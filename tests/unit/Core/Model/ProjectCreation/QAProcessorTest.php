@@ -53,9 +53,9 @@ class QAProcessorTest extends AbstractTest
     {
         $filter = $this->createStub(MateCatFilter::class);
         $filter->method('fromLayer0ToLayer1')
-            ->willReturnCallback(fn(string $s) => 'L1:' . $s);
+            ->willReturnCallback(fn(string $s): string => 'L1:' . $s);
         $filter->method('fromLayer1ToLayer0')
-            ->willReturnCallback(fn(string $s) => 'L0:' . $s);
+            ->willReturnCallback(fn(string $s): string => 'L0:' . $s);
 
         $processor = new TestableQAProcessor(
             $filter,

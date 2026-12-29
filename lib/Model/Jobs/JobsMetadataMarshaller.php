@@ -65,9 +65,9 @@ enum JobsMetadataMarshaller: string
         return (match ($struct->key) {
             JobsMetadataMarshaller::CHARACTER_COUNTER_COUNT_TAGS->value,
             JobsMetadataMarshaller::DIALECT_STRICT->value,
-            JobsMetadataMarshaller::TM_PRIORITIZATION->value => fn() => (bool)$struct->value,
+            JobsMetadataMarshaller::TM_PRIORITIZATION->value => fn(): bool => (bool)$struct->value,
             JobsMetadataMarshaller::PUBLIC_TM_PENALTY->value,
-            JobsMetadataMarshaller::MT_QUALITY_VALUE_IN_EDITOR->value => fn() => (int)$struct->value,
+            JobsMetadataMarshaller::MT_QUALITY_VALUE_IN_EDITOR->value => fn(): int => (int)$struct->value,
             // Scalar options, kept as raw strings. Mirrors ProjectsMetadataMarshaller so a value
             // resolved from either scope has the same PHP type.
             JobsMetadataMarshaller::LARA_STYLE->value,
@@ -76,7 +76,7 @@ enum JobsMetadataMarshaller: string
             JobsMetadataMarshaller::DEEPL_ID_GLOSSARY->value,
             JobsMetadataMarshaller::DEEPL_ENGINE_TYPE->value,
             JobsMetadataMarshaller::INTENTO_ROUTING->value,
-            JobsMetadataMarshaller::INTENTO_PROVIDER->value => fn() => (string)$struct->value,
+            JobsMetadataMarshaller::INTENTO_PROVIDER->value => fn(): string => (string)$struct->value,
             // The glossary list decodes to an array, so a client can post back what it just read.
             // html_entity_decode for backward compatibility: old projects stored the JSON HTML-entity
             // encoded, because both creation controllers run the request parameter through

@@ -63,7 +63,7 @@ trait ControllerDbInjectionTrait
         ?Response $response = null
     ): JaguaController {
         $app = new App();
-        $app->register('getDatabase', static fn() => $stub);
+        $app->register('getDatabase', static fn(): IDatabase => $stub);
 
         $request  ??= new Request();
         $response ??= new Response();
