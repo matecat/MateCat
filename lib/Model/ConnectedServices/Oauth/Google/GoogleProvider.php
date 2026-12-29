@@ -29,9 +29,6 @@ class GoogleProvider extends AbstractProvider
         'profile'
     ];
 
-    /**
-     * @var string
-     */
     protected static string $LOGGER_NAME = 'google_client_logger';
 
     /**

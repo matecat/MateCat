@@ -53,9 +53,6 @@ class MimeTypes
      */
     private array $guessers = [];
 
-    /**
-     * @var MimeTypes
-     */
     private static MimeTypes $default;
 
     /**

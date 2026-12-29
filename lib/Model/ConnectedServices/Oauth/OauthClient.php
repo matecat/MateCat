@@ -28,14 +28,8 @@ class OauthClient
      */
     private static ?OauthClient $instance = null;
 
-    /**
-     * @var string
-     */
     private string $provider_name = 'Mock';
 
-    /**
-     * @var AbstractProvider
-     */
     private AbstractProvider $provider;
 
     /** @var array<string, class-string<AbstractProvider>> */

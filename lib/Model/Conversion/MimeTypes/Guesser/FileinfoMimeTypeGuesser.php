@@ -26,9 +26,6 @@ use const FILEINFO_MIME_TYPE;
  */
 class FileinfoMimeTypeGuesser implements MimeTypeGuesserInterface
 {
-    /**
-     * @var string|null
-     */
     private ?string $magicFile;
 
     /**

@@ -35,9 +35,6 @@ class OCRCheck
         'application/pdf',
     ];
 
-    /**
-     * @var string
-     */
     protected string $source_lang;
 
     /**

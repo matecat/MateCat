@@ -23,7 +23,6 @@ abstract class AbstractDao
 
     /**
      * The connection object
-     * @var IDatabase
      */
     protected IDatabase $database;
 
@@ -56,9 +55,6 @@ abstract class AbstractDao
      */
     protected static array $auto_increment_field = [];
 
-    /**
-     * @var string
-     */
     const string TABLE = '';
 
     private const string FIND_BY_ID_SQL = "SELECT * FROM %s WHERE id = :id";

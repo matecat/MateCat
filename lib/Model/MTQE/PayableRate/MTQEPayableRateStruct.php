@@ -28,9 +28,6 @@ class MTQEPayableRateStruct extends AbstractDaoSilentStruct implements JsonSeria
     public ?string $modified_at = null;
     public ?string $deleted_at = null;
 
-    /**
-     * @var MTQEPayableRateBreakdowns|null
-     */
     public ?MTQEPayableRateBreakdowns $breakdowns = null;
 
     /**

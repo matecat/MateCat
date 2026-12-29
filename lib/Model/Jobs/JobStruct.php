@@ -96,19 +96,10 @@ class JobStruct extends AbstractDaoSilentStruct implements IDaoStruct, ArrayAcce
 
     public int $total_raw_wc = 0;
 
-    /**
-     * @var JobsTranslatorsStruct|null
-     */
     protected ?JobsTranslatorsStruct $_translator = null;
 
-    /**
-     * @var ?ConfirmationStruct
-     */
     protected ?ConfirmationStruct $_outsource = null;
 
-    /**
-     * @var int
-     */
     protected int $_openThreads = 0;
 
     protected bool $is_review = false;

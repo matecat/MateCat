@@ -20,9 +20,6 @@ use Utils\Registry\AppConfig;
 class ConversionHandler
 {
 
-    /**
-     * @var ConvertedFileModel
-     */
     protected ConvertedFileModel $result;
 
     protected string $file_name;
@@ -38,14 +35,8 @@ class ConversionHandler
     public bool $zipExtractionErrorFlag = false;
     protected ?FiltersConfigTemplateStruct $filters_extraction_parameters = null;
 
-    /**
-     * @var FeatureSet
-     */
     public FeatureSet $features;
 
-    /**
-     * @var bool|null
-     */
     protected ?bool $legacy_icu;
 
     protected bool $icu_enabled = false;

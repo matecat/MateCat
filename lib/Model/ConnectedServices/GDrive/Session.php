@@ -79,20 +79,11 @@ class Session
     /** @var array<string, mixed>|null */
     protected ?array $token = null;
 
-    /**
-     * @var ?ConnectedServiceStruct
-     */
     protected ?ConnectedServiceStruct $serviceStruct = null;
     private ?RemoteFileDao $remoteFileDao = null;
 
-    /**
-     * @var AbstractFilesStorage
-     */
     protected AbstractFilesStorage $files_storage;
 
-    /**
-     * @var FeatureSet
-     */
     protected FeatureSet $featureSet;
 
     protected ?ConnectedServiceDao $dao = null;

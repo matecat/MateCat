@@ -18,34 +18,16 @@ class EditLogSegmentStruct extends AbstractDaoObjectStruct implements IDaoStruct
     const int   EDIT_TIME_SLOW_CUT = 30;
     const float EDIT_TIME_FAST_CUT = 0.25;
 
-    /**
-     * @var int
-     */
     public int $id;
 
-    /**
-     * @var ?string
-     */
     public ?string $suggestion = null;
 
-    /**
-     * @var ?string
-     */
     public ?string $translation = null;
 
-    /**
-     * @var int
-     */
     public int $raw_word_count;
 
-    /**
-     * @var int
-     */
     public int $time_to_edit;
 
-    /**
-     * @var ?string
-     */
     public ?string $target_language = null;
 
     /**

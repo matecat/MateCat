@@ -22,7 +22,6 @@ trait DaoCacheTrait
 
     /**
      * The cache connection object
-     * @var ?Client
      */
     protected static ?Client $cache_con;
 

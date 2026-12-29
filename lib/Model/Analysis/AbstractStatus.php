@@ -47,8 +47,6 @@ abstract class AbstractStatus
 
     /**
      * Carry the result from Executed Controller Action and returned in JSON format to the Client
-     *
-     * @var ?AnalysisProject
      */
     protected ?AnalysisProject $result = null;
 
@@ -61,17 +59,8 @@ abstract class AbstractStatus
     protected string $status_project = "";
 
     protected FeatureSet $featureSet;
-    /**
-     * @var ProjectStruct
-     */
     protected ProjectStruct $project;
-    /**
-     * @var UserStruct|null
-     */
     protected ?UserStruct $user;
-    /**
-     * @var mixed
-     */
     protected mixed $subject;
 
     protected AnalysisDao $analysisDao;

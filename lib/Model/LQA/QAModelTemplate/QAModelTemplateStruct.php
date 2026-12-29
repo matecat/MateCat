@@ -23,9 +23,6 @@ class QAModelTemplateStruct extends AbstractDaoSilentStruct implements IDaoStruc
     public ?string $modified_at = null;
     public ?string $deleted_at = null;
 
-    /**
-     * @var ?QAModelTemplatePassfailStruct
-     */
     public ?QAModelTemplatePassfailStruct $passfail = null;
 
     /**

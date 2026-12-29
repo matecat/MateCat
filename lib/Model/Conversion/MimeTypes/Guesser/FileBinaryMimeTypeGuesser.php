@@ -21,9 +21,6 @@ use LogicException;
  */
 class FileBinaryMimeTypeGuesser implements MimeTypeGuesserInterface
 {
-    /**
-     * @var string
-     */
     private string $cmd;
 
 

@@ -7,24 +7,12 @@ use Utils\Constants\ConversionHandlerStatus;
 
 class ConvertedFileModel
 {
-    /**
-     * @var int
-     */
     private int $code = ConversionHandlerStatus::NOT_CONVERTED;
 
-    /**
-     * @var ?string
-     */
     private ?string $message = null;
 
-    /**
-     * @var string
-     */
     private string $name;
 
-    /**
-     * @var InternalHashPaths|null
-     */
     private ?InternalHashPaths $_internal_conversion_hashes = null;
 
     private int $size = 0;

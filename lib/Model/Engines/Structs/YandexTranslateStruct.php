@@ -13,19 +13,10 @@ use Utils\Engines\YandexTranslate;
 class YandexTranslateStruct extends EngineStruct
 {
 
-    /**
-     * @var ?string
-     */
     public ?string $description = "Yandex.Translate";
 
-    /**
-     * @var ?string
-     */
     public ?string $base_url = "https://translate.yandex.net/api/v1.5/tr.json";
 
-    /**
-     * @var ?string
-     */
     public ?string $translate_relative_url = "translate";
 
     /**
@@ -35,20 +26,11 @@ class YandexTranslateStruct extends EngineStruct
         'client_secret' => ""
     ];
 
-    /**
-     * @var ?string
-     */
     public ?string $class_load = YandexTranslate::class;
 
 
-    /**
-     * @var ?int
-     */
     public ?int $google_api_compliant_version = 2;
 
-    /**
-     * @var ?int
-     */
     public ?int $penalty = 14;
 
     

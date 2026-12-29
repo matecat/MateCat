@@ -18,7 +18,6 @@ class Database implements IDatabase
 
     /**
      * Established connection
-     * @var ?PDO $connection
      */
     protected ?PDO $connection = null;
 

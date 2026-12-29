@@ -47,19 +47,10 @@ class S3FilesStorage extends AbstractFilesStorage
      */
     const int UPLOAD_FILE_MAP_TTL = 604800;
 
-    /**
-     * @var ClientInterface
-     */
     protected ClientInterface $s3Client;
 
-    /**
-     * @var Client
-     */
     protected static Client $CLIENT;
 
-    /**
-     * @var string
-     */
     protected static string $FILES_STORAGE_BUCKET;
 
 

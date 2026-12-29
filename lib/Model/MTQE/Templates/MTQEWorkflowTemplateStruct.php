@@ -27,9 +27,6 @@ class MTQEWorkflowTemplateStruct extends AbstractDaoSilentStruct implements Json
     public ?string $modified_at = null;
     public ?string $deleted_at = null;
 
-    /**
-     * @var MTQEWorkflowParams|null
-     */
     public ?MTQEWorkflowParams $params = null;
 
     /**

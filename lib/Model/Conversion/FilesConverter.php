@@ -41,24 +41,12 @@ class FilesConverter
     /** @var string[] */
     private array $files;
 
-    /**
-     * @var ConvertedFileList
-     */
     private ConvertedFileList $resultStack;
 
-    /**
-     * @var FeatureSet
-     */
     private FeatureSet $featureSet;
 
-    /**
-     * @var FiltersConfigTemplateStruct|null
-     */
     private ?FiltersConfigTemplateStruct $filters_extraction_parameters;
 
-    /**
-     * @var bool|null
-     */
     private ?bool $legacy_icu;
     private bool $icu_enabled;
 
