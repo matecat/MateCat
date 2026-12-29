@@ -139,3 +139,34 @@ test('Cancel closes the modal without sharing', () => {
   expect(onClose).toHaveBeenCalledTimes(1)
   expect(shareTmKey).not.toHaveBeenCalled()
 })
+
+test('holding Enter down shares once', () => {
+  shareTmKey.mockResolvedValue()
+  renderModal()
+
+  const input = screen.getByTestId('email-input')
+  typeEmails('valid@example.com,')
+  fireEvent.keyDown(input, {key: 'Enter'})
+  fireEvent.keyDown(input, {key: 'Enter', repeat: true})
+  fireEvent.keyDown(input, {key: 'Enter', repeat: true})
+
+  expect(shareTmKey).toHaveBeenCalledTimes(1)
+})
+
+test('Enter on the emails box does not share while an email is still being typed', () => {
+  renderModal()
+
+  typeEmails('first@example.com,')
+  typeEmails('second@example.com')
+  fireEvent.keyDown(screen.getByTestId('email-area'), {key: 'Enter'})
+
+  expect(shareTmKey).not.toHaveBeenCalled()
+})
+
+test('Copy, Cancel and Share are reachable with Tab', () => {
+  renderModal()
+
+  for (const name of [/copy/i, 'Cancel', 'Share']) {
+    expect(screen.getByRole('button', {name})).toHaveAttribute('tabindex', '0')
+  }
+})

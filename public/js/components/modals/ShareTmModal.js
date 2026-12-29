@@ -48,11 +48,19 @@ const ShareTmModal = ({description, tmKey, user, users, callback, onClose}) => {
   }
 
   // EmailsBadge keeps the Enter that turns the typed text into a pill; an Enter
-  // that reaches the modal shares. Enter on a button runs that button
-  const onKeyDown = ({key, target}) => {
-    if (key === 'Enter' && !isShareDisabled && !target.closest?.('button')) {
-      shareTmKeyByEmail()
-    }
+  // that reaches the modal shares. Enter on a button runs that button.
+  // Held down, Enter shares once
+  const onKeyDown = ({key, repeat, target}) => {
+    if (key !== 'Enter' || repeat || isShareDisabled) return
+    if (target.closest?.('button')) return
+    // In the emails field only the empty input shares: from the box around it,
+    // the text typed and not yet a pill would be left out
+    if (
+      target.closest?.('.share-tm-emails') &&
+      !(target.tagName === 'INPUT' && target.value === '')
+    )
+      return
+    shareTmKeyByEmail()
   }
 
   const copyKey = () => navigator.clipboard.writeText(tmKey)
@@ -79,7 +87,7 @@ const ShareTmModal = ({description, tmKey, user, users, callback, onClose}) => {
                   onFocus={(e) => e.target.select()}
                 />
                 <div className="share-tm-copy">
-                  <CopyButton onCopy={copyKey} />
+                  <CopyButton onCopy={copyKey} tabIndex={0} />
                 </div>
               </div>
             </div>
@@ -120,6 +128,7 @@ const ShareTmModal = ({description, tmKey, user, users, callback, onClose}) => {
             <Button
               type={BUTTON_TYPE.DEFAULT}
               mode={BUTTON_MODE.GHOST}
+              tabIndex={0}
               onClick={onClose}
             >
               Cancel
@@ -127,6 +136,7 @@ const ShareTmModal = ({description, tmKey, user, users, callback, onClose}) => {
             <Button
               type={BUTTON_TYPE.PRIMARY}
               disabled={isShareDisabled}
+              tabIndex={0}
               onClick={() => shareTmKeyByEmail()}
             >
               Share
