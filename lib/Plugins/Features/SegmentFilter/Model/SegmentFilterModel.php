@@ -30,10 +30,6 @@ class SegmentFilterModel
 
     /**
      * SegmentFilterModel constructor.
-     *
-     * @param JobStruct $chunk
-     * @param FilterDefinition $filter
-     * @param SegmentFilterDao $segmentFilterDao
      */
     public function __construct(JobStruct $chunk, FilterDefinition $filter, SegmentFilterDao $segmentFilterDao)
     {

@@ -31,9 +31,6 @@ class XliffConfigTemplateStruct extends AbstractDaoSilentStruct implements JsonS
     public ?XliffRulesModel $rules = null;
 
     /**
-     * @param string $json
-     * @param int|null $uid
-     *
      * @return $this
      * @throws Exception
      * @throws TypeError
@@ -111,8 +108,6 @@ class XliffConfigTemplateStruct extends AbstractDaoSilentStruct implements JsonS
     }
 
     /**
-     * @param string $jsonRules
-     *
      * @return XliffConfigTemplateStruct
      * @throws Exception
      */

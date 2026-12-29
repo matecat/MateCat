@@ -35,8 +35,6 @@ class RevisionChangedNotificationEmail extends AbstractEmail
     /**
      * @param array<string, mixed>  $segmentInfo
      * @param array<string, mixed>  $data
-     * @param string                $segmentUrl
-     * @param UserStruct|null       $changeAuthor
      * @throws TypeError
      */
     public function __construct(array $segmentInfo, array $data, string $segmentUrl, ?UserStruct $changeAuthor = null)
@@ -79,7 +77,6 @@ class RevisionChangedNotificationEmail extends AbstractEmail
     }
 
     /**
-     * @param string $email
      * @param UserStruct|null $user
      *
      * @return bool

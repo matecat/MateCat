@@ -56,11 +56,6 @@ class TranslationVersionsHandler implements VersionHandlerInterface
     /**
      * TranslationVersionsHandler constructor.
      *
-     * @param JobStruct $chunkStruct
-     * @param int|null $id_segment
-     * @param ProjectStruct $projectStruct
-     * @param IDatabase $database
-     *
      * @throws RuntimeException
      */
     public function __construct(
@@ -85,9 +80,6 @@ class TranslationVersionsHandler implements VersionHandlerInterface
      * Save the current version and perform up-count
      *
      * If returns true it means that a new version of the parent segment was persisted
-     *
-     * @param SegmentTranslationStruct $new_translation
-     * @param SegmentTranslationStruct $old_translation
      *
      * @return bool
      * @throws \TypeError
@@ -121,9 +113,6 @@ class TranslationVersionsHandler implements VersionHandlerInterface
 
     /**
      * Evaluates the need to save a new translation version to the database.
-     *
-     * @param SegmentTranslationStruct $new_translation
-     * @param SegmentTranslationStruct $old_translation
      *
      * @return bool
      * @throws \TypeError

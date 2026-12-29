@@ -30,8 +30,6 @@ class RedisReplaceEventIndexDao extends AbstractDao implements ReplaceEventIndex
     }
 
     /**
-     * @param int $idJob
-     *
      * @return int
      */
     public function getActualIndex(int $idJob): int
@@ -42,9 +40,6 @@ class RedisReplaceEventIndexDao extends AbstractDao implements ReplaceEventIndex
     }
 
     /**
-     * @param int $id_job
-     * @param int $version
-     *
      * @return int
      */
     public function save(int $id_job, int $version): int
@@ -56,8 +51,6 @@ class RedisReplaceEventIndexDao extends AbstractDao implements ReplaceEventIndex
     }
 
     /**
-     * @param int $idJob
-     *
      * @return string
      */
     private function getRedisKey(int $idJob): string
@@ -66,8 +59,6 @@ class RedisReplaceEventIndexDao extends AbstractDao implements ReplaceEventIndex
     }
 
     /**
-     * @param int $ttl
-     *
      * @return void
      */
     public function setTtl(int $ttl): void

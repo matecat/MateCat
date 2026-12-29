@@ -50,9 +50,6 @@ class TranslationEventsHandler
 
     /**
      * TranslationEventsHandler constructor.
-     *
-     * @param JobStruct $chunkStruct
-     * @param TranslationEventDao $translationEventDao
      */
     public function __construct(
         JobStruct $chunkStruct,
@@ -80,17 +77,11 @@ class TranslationEventsHandler
         });
     }
 
-    /**
-     * @param FeatureSet $featureSet
-     */
     public function setFeatureSet(FeatureSet $featureSet): void
     {
         $this->_featureSet = $featureSet;
     }
 
-    /**
-     * @param TranslationEvent $eventModel
-     */
     public function addEvent(TranslationEvent $eventModel): void
     {
         $this->_events[] = $eventModel;
@@ -105,8 +96,6 @@ class TranslationEventsHandler
     }
 
     /**
-     * @param ProjectStruct $project
-     *
      * @return $this
      */
     public function setProject(ProjectStruct $project): TranslationEventsHandler
@@ -191,8 +180,6 @@ class TranslationEventsHandler
 
     /**
      * Save events
-     *
-     * @param BatchReviewProcessor $batchReviewProcessor
      *
      * @throws Exception
      * @throws TypeError

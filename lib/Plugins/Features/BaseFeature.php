@@ -101,7 +101,6 @@ abstract class BaseFeature implements IBaseFeature
     /**
      * Constructor method for the class.
      *
-     * @param BasicFeatureStruct $feature
      * @param array<string, mixed>|null $config
      * @throws LogicException
      */
@@ -199,8 +198,6 @@ abstract class BaseFeature implements IBaseFeature
     }
 
     /**
-     * @param Router $router
-     *
      * @return void
      * @see \Model\FeaturesBase\PluginsLoader::loadRoutes
      */

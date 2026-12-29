@@ -21,8 +21,6 @@ class XliffRulesModel implements JsonSerializable
     ];
 
     /**
-     * @param XliffRuleInterface $rule
-     *
      * @throws Exception
      */
     public function addRule(XliffRuleInterface $rule): void
@@ -37,9 +35,6 @@ class XliffRulesModel implements JsonSerializable
     }
 
     /**
-     * @param XliffRuleInterface $rule
-     * @param string $type
-     *
      * @return void
      * @throws Exception
      */
@@ -80,8 +75,6 @@ class XliffRulesModel implements JsonSerializable
     }
 
     /**
-     * @param int $versionNumber
-     *
      * @return XliffRuleInterface[]
      * @throws DomainException
      */
@@ -97,7 +90,6 @@ class XliffRulesModel implements JsonSerializable
     }
 
     /**
-     * @param int $versionNumber
      * @param string|null $state
      * @param string|null $stateQualifier
      *

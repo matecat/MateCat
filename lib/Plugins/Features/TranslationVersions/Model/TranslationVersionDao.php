@@ -281,7 +281,6 @@ class TranslationVersionDao extends AbstractDao
      * id, which is the order they were written.
      *
      * @param array<int|string> $segments_id
-     * @param int $job_id
      * @return array<HistoryElementStruct>
      * @throws PDOException
      */
@@ -338,7 +337,6 @@ class TranslationVersionDao extends AbstractDao
 
     /**
      * @param list<int> $segments_id
-     * @param int $job_id
      *
      * @return list<SegmentEventsStruct>
      * @throws PDOException

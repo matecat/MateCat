@@ -132,7 +132,6 @@ class SearchModelTest extends AbstractTest
      * @param string $key
      * @param string $word
      * @param int $expectedCount
-     * @param array $expectedIds
      * @param bool $wholeWord
      *
      * @throws Exception

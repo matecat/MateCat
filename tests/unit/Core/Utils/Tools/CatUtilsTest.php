@@ -1553,8 +1553,6 @@ class CatUtilsTest extends AbstractTest
     // =========================================================================
 
     /**
-     * @param string $filePath
-     * @param FiltersConfigTemplateStruct $struct
      * @return IDto|null
      * @throws ReflectionException
      */

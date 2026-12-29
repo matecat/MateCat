@@ -19,18 +19,6 @@ class ManageModel
 
 
     /**
-     * @param int $start
-     * @param int $step
-     * @param string|null $search_in_pname
-     * @param string|null $search_source
-     * @param string|null $search_target
-     * @param string|null $search_status
-     * @param bool|null $search_only_completed
-     * @param int|null $project_id
-     * @param TeamStruct|null $team
-     * @param UserStruct|null $assignee
-     * @param bool|null $no_assignee
-     *
      * @return list<int>
      *
      * @throws PDOException
@@ -98,17 +86,6 @@ class ManageModel
     }
 
     /**
-     * @param UserStruct $user
-     * @param int $start
-     * @param int $step
-     * @param string|null $search_in_pname
-     * @param string|null $search_source
-     * @param string|null $search_target
-     * @param string|null $search_status
-     * @param bool|null $search_only_completed
-     * @param int|null $project_id
-     * @param TeamStruct|null $team
-     * @param UserStruct|null $assignee
      * @param bool $no_assignee
      *
      * @return list<array<string, mixed>>
@@ -162,10 +139,6 @@ class ManageModel
      * Very bound to the query SQL which is used to retrieve project jobs or just the count
      * of records for the pagination and other stuff in manage page.
      *
-     * @param string|null $search_in_pname
-     * @param string|null $search_source
-     * @param string|null $search_target
-     * @param string|null $search_status
      * @param bool $search_only_completed
      *
      * @return array{list<string>, array<string, string>}
@@ -214,14 +187,6 @@ class ManageModel
      * hundreds of thousands of projects for a figure the page never shows past its first digits, so
      * the count stops at {@see ProjectsCount::DEFAULT_CAP} and the caller is told when it did.
      *
-     * @param string|null $search_in_pname
-     * @param string|null $search_source
-     * @param string|null $search_target
-     * @param string|null $search_status
-     * @param bool|null $search_only_completed
-     * @param TeamStruct|null $team
-     * @param UserStruct|null $assignee
-     * @param bool $no_assignee
      * @param int $cap the point at which counting stops; overridable so the boundary is testable
      *
      * @return ProjectsCount

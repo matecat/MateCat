@@ -48,10 +48,6 @@ class ChunkReviewModel implements IChunkReviewModel
 
     protected IDatabase $database;
 
-    /**
-     * @param ChunkReviewStruct $chunk_review
-     * @param IDatabase $database
-     */
     public function __construct(ChunkReviewStruct $chunk_review, IDatabase $database)
     {
         $this->chunk_review = $chunk_review;
@@ -62,11 +58,6 @@ class ChunkReviewModel implements IChunkReviewModel
     /**
      * adds penalty_points and updates pass fail result
      *
-     * @param float $penalty_points
-     *
-     * @param ProjectStruct $projectStruct
-     * @param UserStruct $actingUser
-     *
      * @throws Exception
      */
     public function addPenaltyPoints(float $penalty_points, ProjectStruct $projectStruct, UserStruct $actingUser): void
@@ -76,11 +67,6 @@ class ChunkReviewModel implements IChunkReviewModel
 
     /**
      * subtract penalty_points and updates pass fail result
-     *
-     * @param float $penalty_points
-     *
-     * @param ProjectStruct $projectStruct
-     * @param UserStruct $actingUser
      *
      * @throws Exception
      */
@@ -136,9 +122,7 @@ class ChunkReviewModel implements IChunkReviewModel
     /**
      * Used only by ChunkReviewModel::[subtractPenaltyPoints, addPenaltyPoints]
      *
-     * @param ProjectStruct $project
      * @param array{chunkReview: ChunkReviewStruct, penalty_points?: float, reviewed_words_count: int, total_tte: int} $data
-     * @param UserStruct $actingUser
      *
      * @throws Exception
      */
@@ -172,8 +156,6 @@ class ChunkReviewModel implements IChunkReviewModel
     /**
      * Returns the proper limit for the current review stage.
      *
-     * @param ModelStruct $lqa_model
-     *
      * @return int
      * @throws Exception
      */
@@ -187,8 +169,6 @@ class ChunkReviewModel implements IChunkReviewModel
      * Used to recount total in qa_chunk reviews in case of: [ split/merge/chunk record created/disaster recovery ]
      *
      * Used in AbstractRevisionFeature::postJobMerged and AbstractRevisionFeature::postJobSplitted
-     *
-     * @param ProjectStruct $project
      *
      * @throws Exception
      */

@@ -24,9 +24,6 @@ class DummyTranslationVersionHandler implements VersionHandlerInterface
      *
      * Never set a new Version
      *
-     * @param SegmentTranslationStruct $new_translation
-     * @param SegmentTranslationStruct $old_translation
-     *
      * @return bool
      */
     public function saveVersionAndIncrement(SegmentTranslationStruct $new_translation, SegmentTranslationStruct $old_translation): bool

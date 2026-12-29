@@ -24,8 +24,6 @@ class RevisionFactory
     protected FeatureSet $_featureSet;
 
     /**
-     * @param AbstractRevisionFeature|null $revisionFeature
-     *
      * @return self
      * @throws Exception
      */
@@ -47,8 +45,6 @@ class RevisionFactory
     }
 
     /**
-     * @param ChunkReviewStruct $chunkReviewStruct
-     *
      * @return ReviewExtended\IChunkReviewModel
      */
     public function getChunkReviewModel(ChunkReviewStruct $chunkReviewStruct): ReviewExtended\IChunkReviewModel
@@ -57,8 +53,6 @@ class RevisionFactory
     }
 
     /**
-     * @param FeatureSet $featureSet
-     *
      * @return $this
      */
     public function setFeatureSet(FeatureSet $featureSet): self
@@ -76,9 +70,6 @@ class RevisionFactory
      * always loads 'second_pass_review' when the application bootstraps.
      *
      * This works because revision plugins are by default not forcedly injected on projects ($forceOnProject == false).
-     *
-     * @param ProjectStruct $project
-     * @param IDatabase $database
      *
      * @return self
      * @throws Exception

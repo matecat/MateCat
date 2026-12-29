@@ -58,15 +58,6 @@ class TranslationIssueModel
     private TranslationVersionDao $translationVersionDao;
 
     /**
-     * @param int                   $id_job
-     * @param string                $password
-     * @param EntryStruct           $issue
-     * @param ChunkReviewDao        $chunkReviewDao
-     * @param EntryDao              $entryDao
-     * @param TranslationVersionDao $translationVersionDao
-     * @param ProjectDao            $projectDao
-     * @param UserStruct            $actingUser
-     *
      * @throws Exception
      * @throws TypeError|Throwable
      */

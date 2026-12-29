@@ -12,9 +12,6 @@ class SegmentNoteDao extends AbstractDao
 {
 
     /**
-     * @param int $id_segment
-     * @param int $ttl
-     *
      * @return SegmentNoteStruct[]
      * @throws ReflectionException
      * @throws PDOException
@@ -68,9 +65,6 @@ class SegmentNoteDao extends AbstractDao
     }
 
     /**
-     * @param int $start
-     * @param int $stop
-     *
      * @return array<int, list<array{id_segment: int, id: int, note: string}>>
      * @throws PDOException
      */
@@ -91,9 +85,6 @@ class SegmentNoteDao extends AbstractDao
     }
 
     /**
-     * @param int $start
-     * @param int $stop
-     *
      * @return array<int, list<array{id_segment: int, id: int, note: string|null, json: string|null}>>
      * @throws PDOException
      */
@@ -114,10 +105,6 @@ class SegmentNoteDao extends AbstractDao
     }
 
     /**
-     * @param int $id_segment_start
-     * @param int $id_segment_stop
-     * @param int $ttl
-     *
      * @return SegmentNoteStruct[]
      * @throws ReflectionException
      * @throws PDOException

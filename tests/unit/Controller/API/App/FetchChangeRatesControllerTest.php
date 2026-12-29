@@ -16,9 +16,6 @@ class FetchChangeRatesControllerTest extends AbstractTest
 {
 
     /**
-     * @param object $object
-     * @param string $name
-     * @param mixed $value
      * @return void
      */
     private function setProp(object $object, string $name, mixed $value): void
@@ -35,8 +32,6 @@ class FetchChangeRatesControllerTest extends AbstractTest
     }
 
     /**
-     * @param object $object
-     * @param string $method
      * @param array<mixed> $args
      * @return mixed
      * @throws ReflectionException

@@ -69,9 +69,6 @@ class BatchReviewProcessor
     }
 
     /**
-     * @param JobStruct $chunk
-     * @param CounterModel|null $jobWordCounter
-     *
      * @return $this
      * @throws TypeError
      */

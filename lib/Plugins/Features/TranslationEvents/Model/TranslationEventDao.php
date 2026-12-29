@@ -25,7 +25,6 @@ class TranslationEventDao extends AbstractDao
     protected static array $primary_keys = ['id'];
 
     /**
-     * @param int       $id_job
      * @param array<int> $id_segments
      * @param array<int> $source_pages
      *
@@ -49,10 +48,6 @@ class TranslationEventDao extends AbstractDao
     }
 
     /**
-     * @param int $id_job
-     * @param int $min_segment
-     * @param int $max_segment
-     *
      * @return TranslationEventStruct[]
      *
      * @throws PDOException
@@ -81,9 +76,6 @@ class TranslationEventDao extends AbstractDao
     }
 
     /**
-     * @param int $id_job
-     * @param int $id_segment
-     *
      * @return TranslationEventStruct[]
      *
      * @throws PDOException
@@ -143,7 +135,6 @@ class TranslationEventDao extends AbstractDao
 
     /**
      * @param array<int> $id_segment_list
-     * @param int        $id_job
      *
      * @return ShapelessConcreteStruct[]|null
      *

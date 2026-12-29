@@ -21,8 +21,6 @@ class FakeMTEngine extends AbstractEngine
     /**
      * Override constructor to skip HTTP client initialization.
      * Store the engine record but don't call parent's HTTP setup.
-     *
-     * @param $engineRecord
      */
     public function __construct($engineRecord, IDatabase $database)
     {
@@ -49,8 +47,6 @@ class FakeMTEngine extends AbstractEngine
      * Uses FakeGetMemoryResponse to bypass the MyMemory parsing pipeline
      * while satisfying the EngineInterface return type contract.
      *
-     * @param array $_config
-     *
      * @return GetMemoryResponse
      */
     public function get(array $_config): GetMemoryResponse
@@ -64,8 +60,6 @@ class FakeMTEngine extends AbstractEngine
     /**
      * No-op set method.
      *
-     * @param $_config
-     *
      * @return bool
      */
     public function set($_config): bool
@@ -76,8 +70,6 @@ class FakeMTEngine extends AbstractEngine
     /**
      * No-op update method.
      *
-     * @param $_config
-     *
      * @return bool
      */
     public function update($_config): bool
@@ -87,8 +79,6 @@ class FakeMTEngine extends AbstractEngine
 
     /**
      * No-op delete method.
-     *
-     * @param $_config
      *
      * @return bool
      */

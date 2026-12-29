@@ -346,8 +346,6 @@ class UserStruct extends AbstractDaoSilentStruct implements IDaoStruct
     }
 
     /**
-     * @param string|null $field
-     *
      * @return mixed
      * @throws EnvironmentIsBrokenException
      * @throws Exception

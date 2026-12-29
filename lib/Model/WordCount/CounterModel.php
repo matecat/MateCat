@@ -51,8 +51,6 @@ class CounterModel
     }
 
     /**
-     * @param string $status
-     *
      * @throws BadMethodCallException
      */
     protected function _verifyStatus(string $status): void
@@ -96,7 +94,6 @@ class CounterModel
 
     /**
      * @param float $weighted_words_amount the new status
-     * @param int $raw_words_amount
      *
      * @return WordCountStruct
      * @throws LogicException
@@ -266,9 +263,6 @@ class CounterModel
     }
 
     /**
-     * @param string $name
-     * @param bool   $raw_count
-     *
      * @return string
      */
     private function methodNameForStatusCall(string $name, bool $raw_count = false): string

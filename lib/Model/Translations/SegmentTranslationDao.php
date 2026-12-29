@@ -37,8 +37,6 @@ class SegmentTranslationDao extends AbstractDao
     ];
 
     /**
-     * @param int $id_job
-     *
      * @return SegmentTranslationStruct[]
      * @throws PDOException
      */
@@ -54,8 +52,6 @@ class SegmentTranslationDao extends AbstractDao
     }
 
     /**
-     * @param FileStruct $file
-     *
      * @return SegmentTranslationStruct[]
      * @throws PDOException
      */
@@ -75,10 +71,6 @@ class SegmentTranslationDao extends AbstractDao
     }
 
     /**
-     * @param int $id_job
-     * @param string $password
-     * @param int $source_page
-     *
      * @return ShapelessConcreteStruct[]
      * @throws Exception
      * @throws ReflectionException
@@ -142,8 +134,6 @@ class SegmentTranslationDao extends AbstractDao
 
     /**
      * @param array<int, int> $id_list
-     * @param int $jobId
-     * @param int $ttl
      *
      * @return array<int, SegmentTranslationStruct>
      * @throws Exception
@@ -226,10 +216,6 @@ class SegmentTranslationDao extends AbstractDao
     }
 
     /**
-     * @param int $id_segment
-     * @param int $id_job
-     * @param int $ttl
-     *
      * @return SegmentTranslationStruct|null
      * @throws Exception
      * @throws PDOException
@@ -258,7 +244,6 @@ class SegmentTranslationDao extends AbstractDao
 
     /**
      * @param array<int, int> $segmentIdList
-     * @param string $date
      *
      * @throws PDOException
      */
@@ -315,8 +300,6 @@ class SegmentTranslationDao extends AbstractDao
     }
 
     /**
-     * @param int $id_segment
-     * @param int $id_job
      * @return bool
      * @throws PDOException
      */
@@ -336,10 +319,7 @@ class SegmentTranslationDao extends AbstractDao
     }
 
     /**
-     * @param JobStruct $chunk
      * @param array<int, int> $segments_ids
-     * @param string $status
-     * @param int|null $source_page
      *
      * @return array<int, int>
      * @throws Exception
@@ -411,9 +391,6 @@ class SegmentTranslationDao extends AbstractDao
     }
 
     /**
-     * @param SegmentTranslationStruct $translation_struct
-     * @param bool $is_revision
-     *
      * @return int
      * @throws PDOException
      * @throws Exception
@@ -509,8 +486,6 @@ class SegmentTranslationDao extends AbstractDao
     }
 
     /**
-     * @param SegmentTranslationStruct $translation_struct
-     *
      * @return int
      * @throws Exception
      */
@@ -535,8 +510,6 @@ class SegmentTranslationDao extends AbstractDao
     }
 
     /**
-     * @param JobStruct $jStruct
-     *
      * @return array<int, int>
      * @throws PDOException
      */
@@ -577,12 +550,6 @@ class SegmentTranslationDao extends AbstractDao
     }
 
     /**
-     * @param SegmentTranslationStruct $segmentTranslationStruct
-     * @param JobStruct $chunkStruct
-     * @param int $_idSegment
-     * @param ProjectStruct $project
-     * @param bool $execute_update
-     *
      * @return PropagationResult
      * @throws Exception
      */
@@ -716,8 +683,6 @@ class SegmentTranslationDao extends AbstractDao
     }
 
     /**
-     * @param int $id_job
-     *
      * @return array<int, int|string>|null
      */
     public function getLast10TranslatedSegmentIDsInLastHour(int $id_job): ?array
@@ -755,7 +720,6 @@ class SegmentTranslationDao extends AbstractDao
     }
 
     /**
-     * @param int $id_job
      * @param list<int> $estimation_seg_ids
      *
      * @return array<int, array<string, mixed>>
@@ -784,7 +748,6 @@ class SegmentTranslationDao extends AbstractDao
     }
 
     /**
-     * @param int $id_segment
      * @param array<int|string, mixed> $suggestions
      *
      * @throws PDOException

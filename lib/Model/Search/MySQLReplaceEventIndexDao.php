@@ -21,8 +21,6 @@ class MySQLReplaceEventIndexDao extends AbstractDao implements ReplaceEventIndex
     }
 
     /**
-     * @param int $idJob
-     *
      * @return int
      * @throws PDOException
      */
@@ -41,9 +39,6 @@ class MySQLReplaceEventIndexDao extends AbstractDao implements ReplaceEventIndex
     }
 
     /**
-     * @param int $id_job
-     * @param int $version
-     *
      * @return int
      * @throws PDOException
      */

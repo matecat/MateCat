@@ -28,7 +28,6 @@ class TestableXliffConfigTemplateController extends XliffConfigTemplateControlle
     }
 
     /**
-     * @param string $json
      * @throws \Swaggest\JsonSchema\Exception
      */
     protected function validateJSON(string $json): void

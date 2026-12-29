@@ -139,7 +139,6 @@ abstract class AbstractTest extends TestCase
     }
 
     /**
-     * @param IDatabase $database_instance
      * @return mixed
      */
     protected function getTheLastInsertIdByQuery(IDatabase $database_instance): mixed
@@ -151,8 +150,6 @@ abstract class AbstractTest extends TestCase
     }
 
     /**
-     * @param array $preparedQuery
-     *
      * @return string
      */
     protected function getRawQuery(array $preparedQuery): string

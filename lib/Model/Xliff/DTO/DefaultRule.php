@@ -20,8 +20,6 @@ class DefaultRule extends AbstractXliffRule
     const array ALLOWED_EDITOR_VALUES = [null];
 
     /**
-     * @param $analysis
-     *
      * @throws LogicException
      */
     protected function setAnalysis($analysis): void
@@ -77,9 +75,6 @@ class DefaultRule extends AbstractXliffRule
     }
 
     /**
-     * @param string $source
-     * @param string $target
-     *
      * @return bool
      * @throws Exception
      */

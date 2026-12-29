@@ -90,14 +90,6 @@ class TranslationEvent
     private SegmentDao $segmentDao;
 
     /**
-     * @param SegmentTranslationStruct $old_translation
-     * @param SegmentTranslationStruct $translation
-     * @param UserStruct|null $user
-     * @param int $source_page_code
-     * @param JobStruct|null $chunk
-     * @param TranslationEventDao $translationEventDao
-     * @param SegmentDao $segmentDao
-     * @param bool $isAReplaceAllEvent
      * @throws RuntimeException
      */
     public function __construct(
@@ -212,8 +204,6 @@ class TranslationEvent
     }
 
     /**
-     * @param ChunkReviewStruct $chunkReview
-     *
      * @return bool
      * @throws Exception
      */
@@ -240,8 +230,6 @@ class TranslationEvent
     }
 
     /**
-     * @param bool $prepared
-     *
      * @return $this
      */
     public function setPrepared(bool $prepared): TranslationEvent
@@ -283,8 +271,6 @@ class TranslationEvent
     }
 
     /**
-     * @param TranslationEventStruct $translation_event_struct
-     *
      * @return $this
      */
     public function setTranslationEventStruct(TranslationEventStruct $translation_event_struct): TranslationEvent
@@ -326,8 +312,6 @@ class TranslationEvent
     }
 
     /**
-     * @param string $status
-     *
      * @return int
      */
     private function statusAsSourcePage(string $status): int
@@ -387,8 +371,6 @@ class TranslationEvent
     }
 
     /**
-     * @param bool $value
-     *
      * @return void
      */
     public function setShouldIncreaseTte(bool $value): void
@@ -409,8 +391,6 @@ class TranslationEvent
     }
 
     /**
-     * @param bool $revisionFlagAllowed
-     *
      * @return $this
      */
     public function setRevisionFlagAllowed(bool $revisionFlagAllowed): TranslationEvent
@@ -428,9 +408,6 @@ class TranslationEvent
         return $this->unsetFinalRevision;
     }
 
-    /**
-     * @param int $source_page
-     */
     public function setFinalRevisionToRemove(int $source_page): void
     {
         $this->unsetFinalRevision[] = $source_page;
@@ -444,9 +421,6 @@ class TranslationEvent
         return $this->chunk_reviews_partials_to_update;
     }
 
-    /**
-     * @param ChunkReviewStruct $chunk_review
-     */
     public function setChunkReviewForPassFailUpdate(ChunkReviewStruct $chunk_review): void
     {
         if (false === isset($this->chunk_reviews_partials_to_update[$chunk_review->id])) {
@@ -462,9 +436,6 @@ class TranslationEvent
         return $this->issues_to_delete;
     }
 
-    /**
-     * @param EntryWithCategoryStruct $issue
-     */
     public function addIssueToDelete(EntryWithCategoryStruct $issue): void
     {
         if (false === isset($this->issues_to_delete[$issue->id])) {

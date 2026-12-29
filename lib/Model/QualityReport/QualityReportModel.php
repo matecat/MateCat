@@ -173,9 +173,6 @@ class QualityReportModel
         ]);
     }
 
-    /**
-     * @param string $format
-     */
     public function setDateFormat(string $format): void
     {
         $this->date_format = $format;
@@ -200,7 +197,6 @@ class QualityReportModel
     }
 
     /**
-     * @param ChunkReviewStruct $chunkReview
      * @param array<string, mixed> $options
      * @throws Exception
      */

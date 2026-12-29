@@ -75,8 +75,6 @@ class MetadataDao extends AbstractDao
     }
 
     /**
-     * @param int $uid
-     *
      * @return array<int, MetadataStruct>
      * @throws PDOException
      * @throws ReflectionException
@@ -143,9 +141,6 @@ class MetadataDao extends AbstractDao
     }
 
     /**
-     * @param int $uid
-     * @param string $key
-     *
      * @return MetadataStruct|null
      * @throws Exception
      * @throws PDOException
@@ -202,8 +197,6 @@ class MetadataDao extends AbstractDao
     }
 
     /**
-     * @param int $uid
-     * @param string $key
      * @param array<int|string, mixed>|string $value
      *
      * @return MetadataStruct

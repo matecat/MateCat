@@ -86,7 +86,6 @@ class ManageAlternativeTranslationsTest extends AbstractTest
     }
 
     /**
-     * @param string $matchQuality
      * @return array<string, mixed>
      */
     private function transUnitWithMatchQuality(string $matchQuality): array

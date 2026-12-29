@@ -72,9 +72,6 @@ abstract class AbstractXliffRule implements XliffRuleInterface, JsonSerializable
      /**
       * @param string[] $states
       * @param string $analysis
-      * @param string|null $editor
-      * @param string|null $matchCategory
-      * @param bool $lock
       * @throws DomainException
       */
      public function __construct(array $states, string $analysis, ?string $editor = null, ?string $matchCategory = null, bool $lock = false)
@@ -129,7 +126,6 @@ abstract class AbstractXliffRule implements XliffRuleInterface, JsonSerializable
     }
 
      /**
-      * @param string|null $editor
       * @throws DomainException
       */
      protected function setEditor(?string $editor = null): void
@@ -146,7 +142,6 @@ abstract class AbstractXliffRule implements XliffRuleInterface, JsonSerializable
     /**
      * A segment left to translate, as NEW or DRAFT, can not be locked.
      *
-     * @param bool $lock
      * @throws DomainException
      */
     protected function setLock(bool $lock): void
@@ -161,8 +156,6 @@ abstract class AbstractXliffRule implements XliffRuleInterface, JsonSerializable
 
      /**
       * Accept null values and keep the default ICE
-      *
-      * @param string|null $matchCategory
       *
       * @return void
       * @throws DomainException
@@ -224,8 +217,6 @@ abstract class AbstractXliffRule implements XliffRuleInterface, JsonSerializable
     }
 
     /**
-     * @param string|null $type
-     *
      * @return list<string>
      * @throws void
      */
@@ -299,9 +290,6 @@ abstract class AbstractXliffRule implements XliffRuleInterface, JsonSerializable
     }
 
     /**
-     * @param string $source
-     * @param string $target
-     *
      * @return bool
      */
     public function isTranslated(string $source, string $target): bool
@@ -328,7 +316,6 @@ abstract class AbstractXliffRule implements XliffRuleInterface, JsonSerializable
     }
 
     /**
-     * @param int $raw_word_count
      * @param array<string, int|float> $payable_rates
      *
      * @return float
@@ -344,7 +331,6 @@ abstract class AbstractXliffRule implements XliffRuleInterface, JsonSerializable
     }
 
     /**
-     * @param int $raw_word_count
      * @param array<string, int|float> $payable_rates
      *
      * @return float

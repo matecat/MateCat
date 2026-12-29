@@ -57,8 +57,6 @@ class ProjectTemplateDao extends AbstractDao
     }
 
     /**
-     * @param int $uid
-     *
      * @return ProjectTemplateStruct
      * @throws Exception
      * @throws TypeError
@@ -119,7 +117,6 @@ class ProjectTemplateDao extends AbstractDao
 
     /**
      * @phpstan-param HydrationInput $decodedObject
-     * @param UserStruct $user
      *
      * @return ProjectTemplateStruct
      * @throws ReflectionException
@@ -139,10 +136,7 @@ class ProjectTemplateDao extends AbstractDao
     }
 
     /**
-     * @param ProjectTemplateStruct $projectTemplateStruct
      * @phpstan-param HydrationInput $json
-     * @param int $id
-     * @param UserStruct $user
      *
      * @return ProjectTemplateStruct
      * @throws Exception
@@ -169,9 +163,6 @@ class ProjectTemplateDao extends AbstractDao
      * - payable_rate_template_id
      * - mt
      * - tm
-     *
-     * @param ProjectTemplateStruct $projectTemplateStruct
-     * @param UserStruct $user
      *
      * @throws ReflectionException
      * @throws Exception
@@ -315,12 +306,6 @@ class ProjectTemplateDao extends AbstractDao
     }
 
     /**
-     * @param int $uid
-     * @param string $baseRoute
-     * @param int $current
-     * @param int $pagination
-     * @param int $ttl
-     *
      * @return array<string, mixed>
      * @throws Exception
      * @throws DivisionByZeroError
@@ -344,9 +329,6 @@ class ProjectTemplateDao extends AbstractDao
     }
 
     /**
-     * @param int $uid
-     * @param int $ttl
-     *
      * @return ProjectTemplateStruct|null
      * @throws Exception
      * @throws ReflectionException
@@ -366,10 +348,6 @@ class ProjectTemplateDao extends AbstractDao
     }
 
     /**
-     * @param int $id
-     * @param int $uid
-     * @param int $ttl
-     *
      * @return ProjectTemplateStruct|null
      * @throws Exception
      * @throws ReflectionException
@@ -389,8 +367,6 @@ class ProjectTemplateDao extends AbstractDao
     }
 
     /**
-     * @param ProjectTemplateStruct $projectTemplateStruct
-     *
      * @return ProjectTemplateStruct
      * @throws Exception
      * @throws TypeError
@@ -517,8 +493,6 @@ class ProjectTemplateDao extends AbstractDao
     }
 
     /**
-     * @param ProjectTemplateStruct $projectTemplateStruct
-     *
      * @return ProjectTemplateStruct
      * @throws Exception
      */
@@ -609,9 +583,6 @@ class ProjectTemplateDao extends AbstractDao
     }
 
     /**
-     * @param int $uid
-     * @param int $excludeId
-     *
      * @throws PDOException
      * @throws ReflectionException
      * @throws Exception
@@ -647,9 +618,6 @@ class ProjectTemplateDao extends AbstractDao
     }
 
     /**
-     * @param int $id
-     * @param int $uid
-     *
      * @return int
      * @throws PDOException
      * @throws ReflectionException
@@ -711,10 +679,6 @@ class ProjectTemplateDao extends AbstractDao
     }
 
     /**
-     * @param PDO $conn
-     * @param int $id
-     * @param int $uid
-     *
      * @throws PDOException
      * @throws ReflectionException
      */
@@ -725,8 +689,6 @@ class ProjectTemplateDao extends AbstractDao
     }
 
     /**
-     * @param int $uid
-     *
      * @throws ReflectionException
      * @throws Exception
      */
@@ -762,9 +724,6 @@ class ProjectTemplateDao extends AbstractDao
     }
 
     /**
-     * @param PDO $conn
-     * @param int $uid
-     *
      * @throws PDOException
      * @throws ReflectionException
      */

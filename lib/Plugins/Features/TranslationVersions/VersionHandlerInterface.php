@@ -20,9 +20,6 @@ interface VersionHandlerInterface
      * Evaluates the need to save a new translation version to database.
      * If so, sets the new version number on $new_translation.
      *
-     * @param SegmentTranslationStruct $new_translation
-     * @param SegmentTranslationStruct $old_translation
-     *
      * @return bool
      */
     public function saveVersionAndIncrement(SegmentTranslationStruct $new_translation, SegmentTranslationStruct $old_translation): bool;
@@ -30,8 +27,6 @@ interface VersionHandlerInterface
     public function storeTranslationEvent(StoreTranslationEventParams $params): void;
 
      /**
-      * @param SegmentTranslationStruct $translationStruct
-      *
       * @return PropagationResult Always an object. An implementation that propagates nothing returns
       *                           `PropagationResult::empty()` rather than an array missing every key,
       *                           so callers never guard on presence.

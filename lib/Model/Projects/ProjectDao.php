@@ -81,10 +81,6 @@ class ProjectDao extends AbstractDao
     protected static string $_sql_get_projects_for_team = "SELECT * FROM projects WHERE id_team = :id_team AND status_analysis NOT IN( :status1, :status2 ) ";
 
     /**
-     * @param ProjectStruct $project
-     * @param string $field
-     * @param int|float|string|bool|null $value
-     *
      * @return ProjectStruct
      * @throws DomainException
      * @throws PDOException
@@ -107,9 +103,6 @@ class ProjectDao extends AbstractDao
     }
 
     /**
-     * @param ProjectStruct $project
-     * @param string $newPass
-     *
      * @return ProjectStruct
      * @throws DomainException
      * @throws PDOException
@@ -133,9 +126,6 @@ class ProjectDao extends AbstractDao
     }
 
     /**
-     * @param ProjectStruct $project
-     * @param string $name
-     *
      * @return ProjectStruct
      * @throws DomainException
      * @throws PDOException
@@ -151,9 +141,6 @@ class ProjectDao extends AbstractDao
     /**
      *
      * This update can easily become massive in case of long lived teams.
-     *
-     * @param TeamStruct $team
-     * @param UserStruct $user
      *
      * @return int
      * @throws PDOException
@@ -176,10 +163,6 @@ class ProjectDao extends AbstractDao
     }
 
     /**
-     * @param TeamStruct $team
-     * @param UserStruct $user
-     * @param TeamStruct $personalTeam
-     *
      * @return int
      * @throws PDOException
      * @throws ReflectionException
@@ -206,7 +189,6 @@ class ProjectDao extends AbstractDao
      * matchable by the old team. Feeds cache eviction: both team updates change `id_team` and
      * `id_assignee`, and nothing else can name the affected projects once the update has run.
      *
-     * @param int $id_team
      * @param int|null $id_assignee restricts the set to the projects assigned to this user
      *
      * @return int[]
@@ -259,7 +241,6 @@ class ProjectDao extends AbstractDao
      * on the writes that reach here — except a password change, which is why `$password` exists:
      * pass the OLD password so the key it was cached under dies with it.
      *
-     * @param int $id
      * @param string|null $password an additional password whose keys must go, on top of the current one
      *
      * @return void
@@ -290,8 +271,6 @@ class ProjectDao extends AbstractDao
      * Read live and deliberately uncached: this feeds cache eviction, so answering it from the cache
      * being evicted would be circular.
      *
-     * @param int $id
-     *
      * @return string|null null when the project is gone
      * @throws PDOException
      */
@@ -308,8 +287,6 @@ class ProjectDao extends AbstractDao
     /**
      * The reads addressed by the project itself: the row under its own id, and the same row under
      * each of its jobs, which is a second address for the same content.
-     *
-     * @param int $id
      *
      * @return void
      * @throws PDOException
@@ -405,9 +382,6 @@ class ProjectDao extends AbstractDao
     }
 
     /**
-     * @param int $pid
-     * @param string|null $project_password
-     *
      * @return ShapelessConcreteStruct[]
      * @throws Exception
      * @throws ReflectionException
@@ -439,8 +413,6 @@ class ProjectDao extends AbstractDao
     }
 
     /**
-     * @param int $pid
-     *
      * @return array<int, array{id: int|string}>
      * @throws PDOException
      */
@@ -460,8 +432,6 @@ class ProjectDao extends AbstractDao
 
     /**
      * Get a password map (t, r1, r2)
-     *
-     * @param int $pid
      *
      * @return array<int, array<string, int|string|null>>
      * @throws PDOException
@@ -490,9 +460,7 @@ class ProjectDao extends AbstractDao
     // ─── Instance methods ───
 
     /**
-     * @param int $id_team
      * @param array{limit?: int, offset?: int, search?: array{id?: int, name?: string}} $filter
-     * @param int $ttl
      *
      * @return IDaoStruct[]
      * @throws Exception
@@ -547,9 +515,7 @@ class ProjectDao extends AbstractDao
      * stops at {@see ProjectsCount::DEFAULT_CAP} instead: the work no longer depends on team size,
      * and the caller learns from the result whether the figure is exact.
      *
-     * @param int $id_team
      * @param array{search?: array{id?: int, name?: string}} $filter
-     * @param int $ttl
      * @param int $cap the point at which counting stops; overridable so the boundary is testable
      *
      * @return ProjectsCount
@@ -592,9 +558,6 @@ class ProjectDao extends AbstractDao
     }
 
     /**
-     * @param int $id_job
-     * @param int $ttl
-     *
      * @return ProjectStruct|null
      * @throws Exception
      * @throws PDOException
@@ -612,8 +575,6 @@ class ProjectDao extends AbstractDao
     }
 
     /**
-     * @param int|string $id_customer
-     *
      * @return ProjectStruct[]
      * @throws PDOException
      */
@@ -631,9 +592,6 @@ class ProjectDao extends AbstractDao
     }
 
     /**
-     * @param int $id
-     * @param int $ttl
-     *
      * @return ?ProjectStruct
      * @throws Exception
      * @throws PDOException
@@ -648,8 +606,6 @@ class ProjectDao extends AbstractDao
     }
 
     /**
-     * @param int $id
-     *
      * @return bool
      * @throws PDOException
      */
@@ -663,10 +619,6 @@ class ProjectDao extends AbstractDao
     }
 
     /**
-     * @param int $id
-     * @param string $password
-     * @param int $ttl
-     *
      * @return ProjectStruct
      * @throws Exception
      * @throws PDOException

@@ -20,8 +20,6 @@ class QualityReportDao extends AbstractDao
 {
 
     /**
-     * @param JobStruct $chunk
-     *
      * @return array<string, mixed>|false
      *
      * @throws PDOException
@@ -68,8 +66,6 @@ SQL;
     }
 
     /**
-     * @param JobStruct $chunk
-     *
      * @return array<int, array<string, mixed>>
      * @throws PDOException
      */
@@ -178,7 +174,6 @@ SQL;
 
     /**
      * @param array<int, int> $segments_id
-     * @param int $job_id
      *
      * @return array<int, ShapelessConcreteStruct>
      * @throws PDOException
@@ -233,8 +228,6 @@ JOIN (
     }
 
     /**
-     * @param int $job_id
-     * @param string $password
      * @param int|null $source_page
      *
      * @return ShapelessConcreteStruct[]

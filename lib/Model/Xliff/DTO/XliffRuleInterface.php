@@ -8,8 +8,6 @@ interface XliffRuleInterface
 {
 
     /**
-     * @param string|null $type
-     *
      * @return string[]
      * @throws Exception
      */
@@ -32,9 +30,6 @@ interface XliffRuleInterface
     public function asEditorStatus(): string;
 
     /**
-     * @param string $source
-     * @param string $target
-     *
      * @return bool
      */
     public function isTranslated(string $source, string $target): bool;
@@ -46,7 +41,6 @@ interface XliffRuleInterface
     public function asMatchType(): string;
 
     /**
-     * @param int $raw_word_count
      * @param array<string, int|float> $payable_rates
      *
      * @return float
@@ -55,7 +49,6 @@ interface XliffRuleInterface
     public function asStandardWordCount(int $raw_word_count, array $payable_rates): float;
 
     /**
-     * @param int $raw_word_count
      * @param array<string, int|float> $payable_rates
      *
      * @return float

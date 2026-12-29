@@ -67,9 +67,6 @@ class SegmentDao extends AbstractDao
     }
 
     /**
-     * @param int $id_job
-     * @param string $password
-     * @param int $id_segment
      * @param int $ttl (default 86400 = 24 hours)
      *
      * @return SegmentStruct|null
@@ -103,9 +100,6 @@ class SegmentDao extends AbstractDao
     }
 
     /**
-     * @param int $id_job
-     * @param string $password
-     *
      * @return SegmentStruct[]
      * @throws PDOException
      */
@@ -167,8 +161,6 @@ class SegmentDao extends AbstractDao
      * A filter field takes one value (the original API form) or a list of them (a multi-select in
      * the UI). Anything that is not a scalar, and every empty string, is dropped. Values are kept
      * as sent, untrimmed: they are compared for equality with stored labels.
-     *
-     * @param mixed $value
      *
      * @return list<string>
      */
@@ -235,8 +227,6 @@ class SegmentDao extends AbstractDao
      *
      * "Any" next to specific categories still means any category.
      *
-     * @param mixed $issueCategory
-     *
      * @return string|int|list<string>|null
      */
     private static function normalizeCategoryFilter(mixed $issueCategory): string|int|array|null
@@ -263,7 +253,6 @@ class SegmentDao extends AbstractDao
      * The placeholders are named by position, never by value: a severity label is free text, and a
      * placeholder named after it would be invalid SQL.
      *
-     * @param string $prefix
      * @param list<string> $values
      * @param array<string, mixed> $bindings
      *
@@ -320,11 +309,6 @@ class SegmentDao extends AbstractDao
     }
 
     /**
-     * @param JobStruct $chunk
-     * @param int $step
-     * @param int $ref_segment
-     * @param string $where
-     *
      * @param array{
      *     filter?: array{
      *         status?: string,
@@ -514,8 +498,6 @@ class SegmentDao extends AbstractDao
 
     /**
      * @param list<int> $segments_id
-     * @param int $job_id
-     * @param string $job_password
      *
      * @return list<QualityReportSegmentStruct>
      * @throws PDOException
@@ -657,10 +639,6 @@ class SegmentDao extends AbstractDao
     }
 
     /**
-     * @param JobStruct $jStruct
-     * @param int $step
-     * @param int $ref_segment
-     * @param string|null $where
      * @param array{optional_fields?: list<string>} $options
      *
      * @return list<SegmentUIStruct>
@@ -795,9 +773,6 @@ class SegmentDao extends AbstractDao
     }
 
     /**
-     * @param JobStruct $jStruct
-     * @param int $id_file
-     *
      * @return list<array<string, scalar|null>>
      * @throws PDOException
      */
@@ -846,8 +821,6 @@ class SegmentDao extends AbstractDao
     }
 
     /**
-     * @param int $jid
-     * @param string $jpassword
      * @param int|null $sid
      *
      * @return list<ShapelessConcreteStruct|array{total_sources: int, first_of_my_job: int|null, translations_available: int}>
@@ -991,11 +964,6 @@ class SegmentDao extends AbstractDao
     }
 
     /**
-     * @param int $sid
-     * @param int $jid
-     * @param string $password
-     * @param bool $getTranslatedInstead
-     *
      * @return list<array{id: int, status: string|null}>
      * @throws PDOException
      */
@@ -1040,12 +1008,6 @@ class SegmentDao extends AbstractDao
     }
 
     /**
-     * @param int $idJob
-     * @param string $password
-     * @param int $limit
-     * @param int $offset
-     * @param int $ttl
-     *
      * @return ShapelessConcreteStruct[]
      * @throws Exception
      * @throws PDOException
@@ -1137,12 +1099,6 @@ class SegmentDao extends AbstractDao
     }
 
     /**
-     * @param int $idProject
-     * @param string $password
-     * @param int $limit
-     * @param int $offset
-     * @param int $ttl
-     *
      * @return ShapelessConcreteStruct[]
      * @throws Exception
      * @throws PDOException

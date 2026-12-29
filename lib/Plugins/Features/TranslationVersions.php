@@ -17,11 +17,6 @@ class TranslationVersions extends BaseFeature
     const string FEATURE_CODE = 'translation_versions';
 
     /**
-     * @param JobStruct $chunkStruct
-     * @param UserStruct $userStruct
-     * @param ProjectStruct $projectStruct
-     * @param int|null $id_segment
-     * @param IDatabase $database
      * @return VersionHandlerInterface
      * @throws \RuntimeException
      * @throws \Exception

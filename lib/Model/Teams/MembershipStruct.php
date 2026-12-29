@@ -110,8 +110,6 @@ class MembershipStruct extends AbstractDaoSilentStruct implements IDaoStruct
     }
 
     /**
-     * @param int $projects
-     *
      * @return $this
      */
     public function setAssignedProjects(int $projects): MembershipStruct

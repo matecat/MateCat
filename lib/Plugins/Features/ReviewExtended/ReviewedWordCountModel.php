@@ -116,8 +116,6 @@ class ReviewedWordCountModel implements IReviewedWordCountModel
     }
 
     /**
-     * @param ChunkReviewStruct $chunkReview
-     *
      * @return bool
      */
     private function aFinalRevisionExistsForThisChunk(ChunkReviewStruct $chunkReview): bool
@@ -126,8 +124,6 @@ class ReviewedWordCountModel implements IReviewedWordCountModel
     }
 
     /**
-     * @param ChunkReviewStruct $chunkReview
-     *
      * @return void
      * @throws Exception
      */
@@ -312,8 +308,6 @@ class ReviewedWordCountModel implements IReviewedWordCountModel
     }
 
     /**
-     * @param int $source_page
-     *
      * @throws PDOException
      * @throws RuntimeException
      */
@@ -440,8 +434,6 @@ class ReviewedWordCountModel implements IReviewedWordCountModel
 
     /**
      * Returns the sum of penalty points to subtract, reading from the previously populated _issuesDeletionList.
-     *
-     * @param int $source_page
      *
      * EntryStruct::$penalty_points is a float, so the sum must be too — an int return type here
      * truncates (two issues of 2.75 subtract 5 instead of 5.50) and the difference is left behind

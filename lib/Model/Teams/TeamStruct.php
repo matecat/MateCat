@@ -47,8 +47,6 @@ class TeamStruct extends AbstractDaoSilentStruct implements IDaoStruct
     }
 
     /**
-     * @param int $uid
-     *
      * @return bool
      */
     public function hasUser(int $uid): bool

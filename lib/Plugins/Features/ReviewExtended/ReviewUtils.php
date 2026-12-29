@@ -42,9 +42,6 @@ class ReviewUtils
     }
 
     /**
-     * @param ModelStruct $lqaModel
-     * @param int $sourcePage
-     *
      * @return int
      * @throws Exception
      */

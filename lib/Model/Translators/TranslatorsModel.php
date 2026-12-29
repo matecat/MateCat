@@ -79,8 +79,6 @@ class TranslatorsModel
     /**
      * Override the Job Password from Outside
      *
-     * @param string $job_password
-     *
      * @return $this
      */
     public function setNewJobPassword(string $job_password): TranslatorsModel
@@ -96,8 +94,6 @@ class TranslatorsModel
     protected ?JobsTranslatorsStruct $jobTranslator = null;
 
     /**
-     * @param string|int $delivery_date
-     *
      * @return $this
      *
      * @throws TypeError
@@ -133,8 +129,6 @@ class TranslatorsModel
     }
 
     /**
-     * @param string $email
-     *
      * @return $this
      */
     public function setEmail(string $email): TranslatorsModel
@@ -153,10 +147,6 @@ class TranslatorsModel
 
     /**
      * TranslatorsModel constructor.
-     *
-     * @param JobStruct $jStruct
-     * @param IDatabase $database
-     * @param int $project_cache_TTL
      *
      * @throws TypeError
      * @throws Exception

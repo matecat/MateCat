@@ -89,8 +89,6 @@ class WarningDao extends AbstractDao
     }
 
     /**
-     * @param JobStruct $chunk
-     *
      * @return int
      * @throws PDOException
      */
@@ -112,9 +110,6 @@ class WarningDao extends AbstractDao
     }
 
     /**
-     * @param int $jid
-     * @param string $jpassword
-     *
      * @return array<int, GlobalWarningStruct>
      *
      * @throws ReflectionException

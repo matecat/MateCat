@@ -28,9 +28,6 @@ class BatchReviewProcessorAlertEmail extends AbstractEmail
 
     /**
      * BatchEventCreatorAlertEmail constructor.
-     *
-     * @param JobStruct $chunk
-     * @param ChunkReviewStruct $chunkReview
      */
     public function __construct(JobStruct $chunk, ChunkReviewStruct $chunkReview)
     {

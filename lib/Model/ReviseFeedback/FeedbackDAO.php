@@ -16,8 +16,6 @@ class FeedbackDAO extends AbstractDao
     const string STRUCT_TYPE = FeedbackStruct::class;
 
     /**
-     * @param FeedbackStruct $feedbackStruct
-     *
      * @return int
      * @throws PDOException
      */
@@ -43,11 +41,6 @@ class FeedbackDAO extends AbstractDao
     }
 
     /**
-     * @param int $id_job
-     * @param string $old_password
-     * @param string $new_password
-     * @param int $revision_number
-     *
      * @return int
      * @throws PDOException
      */

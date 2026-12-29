@@ -34,10 +34,6 @@ class PasswordResetModel
     protected SessionTokenStoreHandler $tokenStore;
 
     /**
-     * @param UserDao $userDao
-     * @param SessionTokenStoreHandler $tokenStore
-     * @param string|null $token
-     *
      * @throws TypeError
      */
     public function __construct(SessionStore $session, UserDao $userDao, SessionTokenStoreHandler $tokenStore, ?string $token = null)
@@ -123,8 +119,6 @@ class PasswordResetModel
     }
 
     /**
-     * @param string $new_password
-     *
      * @return void
      * @throws ValidationError
      * @throws Exception

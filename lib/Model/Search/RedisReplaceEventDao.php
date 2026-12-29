@@ -41,9 +41,6 @@ class RedisReplaceEventDao extends AbstractDao implements ReplaceEventDAOInterfa
     }
 
     /**
-     * @param int $id_job
-     * @param int $version
-     *
      * @return ReplaceEventStruct[]
      */
     public function getEvents(int $id_job, int $version): array
@@ -58,8 +55,6 @@ class RedisReplaceEventDao extends AbstractDao implements ReplaceEventDAOInterfa
     }
 
     /**
-     * @param ReplaceEventStruct $eventStruct
-     *
      * @return int
      * @throws PDOException
      */
@@ -90,9 +85,6 @@ class RedisReplaceEventDao extends AbstractDao implements ReplaceEventDAOInterfa
     }
 
     /**
-     * @param int $idJob
-     * @param int $version
-     *
      * @return string
      */
     private function getRedisKey(int $idJob, int $version): string
@@ -101,8 +93,6 @@ class RedisReplaceEventDao extends AbstractDao implements ReplaceEventDAOInterfa
     }
 
     /**
-     * @param $ttl
-     *
      * @return void
      */
     public function setTtl(int $ttl): void

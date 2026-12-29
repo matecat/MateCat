@@ -41,8 +41,6 @@ class SignupModel
 
     /**
      * @param array<string, mixed> $params
-     * @param UserDao $userDao
-     * @param TeamDao $teamDao
      */
     public function __construct(array $params, SessionStore $session, UserDao $userDao, TeamDao $teamDao)
     {
@@ -263,9 +261,6 @@ class SignupModel
     }
 
     /**
-     * @param string $email
-     * @param UserDao $dao
-     *
      * @throws ReflectionException
      * @throws Exception
      */
@@ -304,8 +299,6 @@ class SignupModel
     }
 
     /**
-     * @param UserStruct $user
-     *
      * @return UserStruct
      * @throws Exception
      * @throws TypeError

@@ -67,7 +67,6 @@ class SegmentTranslationStruct extends AbstractDaoSilentStruct implements IDaoSt
     }
 
     /**
-     * @param JobDao $jobDao
      * @return JobStruct|null
      * @throws Throwable
      */

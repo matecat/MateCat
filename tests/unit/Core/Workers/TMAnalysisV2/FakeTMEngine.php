@@ -23,8 +23,6 @@ class FakeTMEngine extends MyMemory
     /**
      * Override constructor to skip HTTP client initialization.
      * Store the engine record but don't call parent's HTTP setup.
-     *
-     * @param $engineRecord
      */
     public function __construct($engineRecord, IDatabase $database)
     {
@@ -59,8 +57,6 @@ class FakeTMEngine extends MyMemory
     /**
      * Return canned matches from static property.
      *
-     * @param array $_config
-     *
      * @return GetMemoryResponse
      */
     public function get(array $_config): GetMemoryResponse
@@ -76,8 +72,6 @@ class FakeTMEngine extends MyMemory
     }
 
     /**
-     * @param $_config
-     *
      * @return SetContributionResponse|null
      */
     public function set($_config): ?SetContributionResponse
@@ -86,8 +80,6 @@ class FakeTMEngine extends MyMemory
     }
 
     /**
-     * @param $_config
-     *
      * @return UpdateContributionResponse
      */
     public function update($_config): UpdateContributionResponse
@@ -96,8 +88,6 @@ class FakeTMEngine extends MyMemory
     }
 
     /**
-     * @param $_config
-     *
      * @return bool
      */
     public function delete($_config): bool

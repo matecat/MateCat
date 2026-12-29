@@ -86,8 +86,6 @@ class ProjectTemplateStruct extends AbstractDaoSilentStruct implements IDaoStruc
 
     /**
      * @phpstan-param HydrationInput $decodedObject
-     * @param int $uid
-     * @param int|null $id
      *
      * @return $this
      * @throws InvalidArgumentException when the name is empty or will not fit the column

@@ -511,7 +511,6 @@ namespace Matecat\Core\Engines {
         }
 
         /**
-         * @param mixed $rawValue
          * @param array<string, mixed> $parameters
          */
         public function decodeForTest(mixed $rawValue, array $parameters = [], ?string $function = null): GetMemoryResponse

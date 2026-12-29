@@ -109,8 +109,6 @@ class TranslatedTest extends AbstractTest
     }
 
     /**
-     * @param object             $object
-     * @param string             $methodName
      * @param array<int, mixed>  $parameters
      *
      * @return mixed

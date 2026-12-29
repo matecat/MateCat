@@ -42,7 +42,6 @@ class TestAltlang extends Altlang
     }
 
     /**
-     * @param mixed $rawValue
      * @param array<string, mixed> $parameters
      */
     public function decodePublic(mixed $rawValue, array $parameters = [], ?string $function = null): GetMemoryResponse
