@@ -35,8 +35,6 @@ class GoogleProvider extends AbstractProvider
     protected static string $LOGGER_NAME = 'google_client_logger';
 
     /**
-     * @param string|null $redirectUrl
-     *
      * @return Google_Client
      * @throws Exception
      * @throws RuntimeException
@@ -95,8 +93,6 @@ class GoogleProvider extends AbstractProvider
     }
 
     /**
-     * @param string $code
-     *
      * @return AccessToken
      * @throws Exception
      */

@@ -30,8 +30,6 @@ class MTQEWorkflowParams extends AbstractDaoSilentStruct implements JsonSerializ
      * - a nested {@see Params}, once the message has crossed the broker: it hydrates a new instance;
      * - null, when the element does not carry the key or FastAnalysis queued none: the defaults apply.
      *
-     * @param Params|self|null $value
-     *
      * @return self
      */
     public static function fromQueueValue(Params|self|null $value): self

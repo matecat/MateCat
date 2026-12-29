@@ -16,10 +16,6 @@ class EntryCommentStruct extends AbstractDaoSilentStruct implements IDaoStruct
     public int $source_page;
 
     /**
-     * @param EntryCommentDao $dao
-     * @param int $id
-     * @param ?int $ttl
-     *
      * @return EntryCommentStruct[]
      */
     public function getEntriesById(EntryCommentDao $dao, int $id, ?int $ttl = 86400): mixed

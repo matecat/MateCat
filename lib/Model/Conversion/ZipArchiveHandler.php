@@ -317,8 +317,6 @@ class ZipArchiveHandler extends ZipArchive
     }
 
     /**
-     * @param string $internalFileName
-     *
      * @return string
      */
     public static function getFileName(string $internalFileName): string

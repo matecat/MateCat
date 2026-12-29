@@ -29,8 +29,6 @@ class MicrosoftProvider extends AbstractProvider
     private const string PERSONAL_ACCOUNTS_TENANT = '9188040d-6c67-4c5b-b112-36a304b66dad';
 
     /**
-     * @param string|null $redirectUrl
-     *
      * @return MicProvider
      * @throws InvalidArgumentException
      */
@@ -65,8 +63,6 @@ class MicrosoftProvider extends AbstractProvider
     }
 
     /**
-     * @param string $code
-     *
      * @return AccessToken
      * @throws IdentityProviderException
      * @throws GuzzleException
@@ -86,8 +82,6 @@ class MicrosoftProvider extends AbstractProvider
     }
 
     /**
-     * @param AccessToken $token
-     *
      * @return ProviderUser
      * @throws GuzzleException
      * @throws IdentityProviderException

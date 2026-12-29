@@ -15,12 +15,6 @@ use Utils\Tools\Utils;
 class EntryDao extends AbstractDao
 {
     /**
-     * @param int $id_job
-     * @param string $password
-     * @param int $revisionNumber
-     * @param int|null $idFilePart
-     * @param int $ttl
-     *
      * @return ShapelessConcreteStruct[]
      * @throws Exception
      * @throws PDOException
@@ -145,8 +139,6 @@ class EntryDao extends AbstractDao
     }
 
     /**
-     * @param int $id
-     *
      * @return ?EntryStruct
      * @throws PDOException
      */
@@ -166,8 +158,6 @@ class EntryDao extends AbstractDao
     }
 
     /**
-     * @param JobStruct $chunk
-     *
      * @return ShapelessConcreteStruct[]
      * @throws PDOException
      */
@@ -193,10 +183,6 @@ class EntryDao extends AbstractDao
     }
 
     /**
-     * @param int $id_segment
-     * @param int $id_job
-     * @param int $source_page
-     *
      * @return EntryWithCategoryStruct[]
      * @throws PDOException
      */
@@ -226,10 +212,6 @@ class EntryDao extends AbstractDao
     }
 
     /**
-     * @param int $id_segment
-     * @param int $id_job
-     * @param int $version
-     *
      * @return EntryStruct[]
      * @throws PDOException
      */
@@ -259,8 +241,6 @@ class EntryDao extends AbstractDao
     }
 
     /**
-     * @param EntryStruct $entryStruct
-     *
      * @return EntryStruct
      * @throws PDOException
      */
@@ -315,8 +295,6 @@ class EntryDao extends AbstractDao
     }
 
     /**
-     * @param EntryStruct $entryStruct
-     *
      * @return EntryStruct
      * @throws PDOException
      */

@@ -24,7 +24,6 @@ interface FilesystemAdapter
     public function isFile(string $path): bool;
 
     /**
-     * @param string $path
      * @return string|false
      */
     public function fileGetContents(string $path): string|false;
@@ -32,8 +31,6 @@ interface FilesystemAdapter
     public function filePutContents(string $path, mixed $data): int|false;
 
     /**
-     * @param string $path
-     * @param int $flags
      * @return array<int, string>|false
      */
     public function file(string $path, int $flags = 0): array|false;

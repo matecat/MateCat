@@ -17,7 +17,6 @@ final class BeforeProjectCreationEvent extends RunEvent
         return 'beforeProjectCreation';
     }
     /**
-     * @param ProjectStructure $projectStructure
      * @param array<string, mixed> $context
      */
     public function __construct(

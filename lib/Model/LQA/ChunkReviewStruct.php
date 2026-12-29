@@ -40,8 +40,6 @@ class ChunkReviewStruct extends AbstractDaoSilentStruct implements IDaoStruct
     }
 
     /**
-     * @param JobDao $jobDao
-     *
      * @return JobStruct
      * @throws NotFoundException
      * @throws ReflectionException

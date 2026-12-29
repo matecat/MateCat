@@ -129,8 +129,6 @@ class CommentDao extends AbstractDao
     }
 
     /**
-     * @param BaseCommentStruct $comment
-     *
      * @return bool
      * @throws ReflectionException
      * @throws PDOException
@@ -155,8 +153,6 @@ class CommentDao extends AbstractDao
     }
 
     /**
-     * @param int $idSegment
-     *
      * @return bool
      * @throws ReflectionException
      * @throws PDOException
@@ -178,9 +174,6 @@ class CommentDao extends AbstractDao
     }
 
     /**
-     * @param int $idSegment
-     * @param int $ttl
-     *
      * @return BaseCommentStruct[]
      * @throws ReflectionException
      * @throws Exception
@@ -198,8 +191,6 @@ class CommentDao extends AbstractDao
     }
 
     /**
-     * @param CommentStruct $obj
-     *
      * @return CommentStruct
      * @throws Exception
      */
@@ -238,8 +229,6 @@ class CommentDao extends AbstractDao
     }
 
     /**
-     * @param CommentStruct $obj
-     *
      * @return CommentStruct
      * @throws PDOException
      * @throws Throwable the write runs inside a transaction scope, which aborts the transaction on
@@ -306,7 +295,6 @@ class CommentDao extends AbstractDao
 
     /**
      * @param list<int> $segments_id
-     * @param int $job_id
      * @return list<BaseCommentStruct>
      * @throws PDOException
      */
@@ -330,7 +318,6 @@ class CommentDao extends AbstractDao
     }
 
     /**
-     * @param JobStruct $chunk
      * @param array{from_id?: int|null} $options
      *
      * @return list<BaseCommentStruct>
@@ -376,7 +363,6 @@ class CommentDao extends AbstractDao
     }
 
     /**
-     * @param CommentStruct $obj
      * @throws Exception
      */
     private function validateComment(CommentStruct $obj): void
@@ -391,7 +377,6 @@ class CommentDao extends AbstractDao
     }
 
     /**
-     * @param string $content
      * @return string
      * @throws Exception
      * @throws ReflectionException
@@ -409,7 +394,6 @@ class CommentDao extends AbstractDao
     }
 
     /**
-     * @param string $content
      * @return list<numeric-string>
      */
     public function getUsersIdFromContent(string $content): array

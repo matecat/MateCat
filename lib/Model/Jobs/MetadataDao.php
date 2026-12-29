@@ -18,10 +18,6 @@ class MetadataDao extends AbstractDao
     const string _query_metadata_by_job_password_key = "SELECT * FROM job_metadata WHERE id_job = :id_job AND password = :password AND `key` = :key ";
 
     /**
-     * @param int $id_job
-     * @param string $password
-     * @param int $ttl
-     *
      * @return MetadataStruct[]
      * @throws Exception
      * @throws PDOException
@@ -55,9 +51,6 @@ class MetadataDao extends AbstractDao
     }
 
     /**
-     * @param int $id_job
-     * @param string $password
-     * @param string $key
      * @param int $ttl Zero means "do not read from cache", and set() depends on that default: it
      *                 re-reads the row it has just written, inside the transaction where the
      *                 eviction it issued is still queued for the commit. Give this parameter a
@@ -143,11 +136,6 @@ class MetadataDao extends AbstractDao
     }
 
     /**
-     * @param int $id_job
-     * @param string $password
-     * @param string $key
-     * @param string $value
-     *
      * @return ?MetadataStruct
      * @throws Exception
      * @throws PDOException
@@ -188,8 +176,6 @@ class MetadataDao extends AbstractDao
     }
 
     /**
-     * @param int $id_job
-     * @param string $password
      * @param array<string, string> $metadata
      *
      * @throws PDOException
@@ -236,9 +222,6 @@ class MetadataDao extends AbstractDao
     }
 
     /**
-     * @param int $id_job
-     * @param string $password
-     * @param string $key
      * @throws PDOException
      * @throws ReflectionException
      * @throws TypeError
@@ -398,9 +381,6 @@ class MetadataDao extends AbstractDao
     }
 
     /**
-     * @param int $id_job
-     * @param string $password
-     *
      * @return array<int|string, mixed>|null empty array if the subfiltering_handlers metadata is not set,
      *                  null when all handlers are disabled
      */

@@ -23,10 +23,6 @@ class MetadataDao extends AbstractDao
     const string  _query_get_by_key_and_parts        = "SELECT * FROM " . self::TABLE . " WHERE id_project = :id_project AND id_file = :id_file AND `key` = :key AND `files_parts_id` = :files_parts_id ";
 
     /**
-     * @param int $id_project
-     * @param int $id_file
-     * @param int $ttl
-     *
      * @return MetadataStruct[]|null
      * @throws ReflectionException
      * @throws Exception
@@ -94,12 +90,6 @@ class MetadataDao extends AbstractDao
     }
 
     /**
-     * @param int $id_project
-     * @param int $id_file
-     * @param string $key
-     * @param int|null $filePartsId
-     * @param int $ttl
-     *
      * @return MetadataStruct|null
      * @throws ReflectionException
      * @throws Exception
@@ -184,12 +174,6 @@ class MetadataDao extends AbstractDao
     }
 
     /**
-     * @param int $id_project
-     * @param int $id_file
-     * @param string $key
-     * @param string $value
-     * @param int|null $filePartsId
-     *
      * @return MetadataStruct|null
      * @throws ReflectionException
      * @throws Exception
@@ -223,12 +207,6 @@ class MetadataDao extends AbstractDao
     }
 
     /**
-     * @param int $id_project
-     * @param int $id_file
-     * @param string $key
-     * @param string $value
-     * @param int|null $filePartsId
-     *
      * @return MetadataStruct|null
      * @throws ReflectionException
      * @throws Exception
@@ -267,10 +245,7 @@ class MetadataDao extends AbstractDao
     }
 
     /**
-     * @param int $id_project
-     * @param int $id_file
      * @param array<string, string|null> $metadata
-     * @param int|null $filePartsId
      *
      * @return bool|null
      * @throws ReflectionException

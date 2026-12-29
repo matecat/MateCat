@@ -19,8 +19,6 @@ interface ConstantsInterface
     public static function toExternalMatchTypeName(string $match_type): string;
 
     /**
-     * @param string $name
-     *
      * @return string
      * @throws RuntimeException
      */

@@ -168,9 +168,6 @@ interface IDatabase
     /**
      * Reserve and return a range of sequence IDs
      *
-     * @param string $sequence_name
-     * @param int $seqIncrement
-     *
      * @return list<int>
      *
      * @throws PDOException

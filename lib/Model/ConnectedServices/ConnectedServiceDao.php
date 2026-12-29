@@ -82,9 +82,6 @@ class ConnectedServiceDao extends AbstractDao
     }
 
     /**
-     * @param string $token
-     * @param ConnectedServiceStruct $service
-     *
      * @return ConnectedServiceStruct
      * @throws Exception
      * @throws TypeError
@@ -101,9 +98,6 @@ class ConnectedServiceDao extends AbstractDao
     }
 
     /**
-     * @param int $time
-     * @param ConnectedServiceStruct $service
-     *
      * @return int
      * @throws Exception
      */
@@ -146,9 +140,6 @@ class ConnectedServiceDao extends AbstractDao
     }
 
     /**
-     * @param UserStruct $user
-     * @param int $id_service
-     *
      * @return ?ConnectedServiceStruct
      * @throws PDOException
      */
@@ -170,8 +161,6 @@ class ConnectedServiceDao extends AbstractDao
     }
 
     /**
-     * @param UserStruct $user
-     *
      * @return ConnectedServiceStruct[]
      * @throws PDOException
      */
@@ -193,9 +182,6 @@ class ConnectedServiceDao extends AbstractDao
     }
 
     /**
-     * @param UserStruct $user
-     * @param string $name
-     *
      * @return ConnectedServiceStruct|null
      * @throws PDOException
      */
@@ -219,10 +205,6 @@ class ConnectedServiceDao extends AbstractDao
 
 
     /**
-     * @param UserStruct $user
-     * @param string $service
-     * @param string $email
-     *
      * @return ?ConnectedServiceStruct
      * @throws PDOException
      */

@@ -287,8 +287,6 @@ class ConversionHandler
 
 
     /**
-     * @param string $filePath
-     *
      * @return IDto|null
      */
     private function getRightExtractionParameter(string $filePath): ?IDto
@@ -352,8 +350,6 @@ class ConversionHandler
     }
 
     /**
-     * @param string $message
-     *
      * @return string
      */
     private function formatConversionFailureMessage(string $message): string
@@ -515,58 +511,36 @@ class ConversionHandler
         return $this->file_name;
     }
 
-    /**
-     * @param string $file_name
-     *
-     */
     public function setFileName(string $file_name): void
     {
         $this->file_name = $file_name;
     }
 
-    /**
-     * @param string $source_lang
-     */
     public function setSourceLang(string $source_lang): void
     {
         $this->source_lang = $source_lang;
     }
 
-    /**
-     * @param string $target_lang
-     */
     public function setTargetLang(string $target_lang): void
     {
         $this->target_lang = $target_lang;
     }
 
-    /**
-     * @param string|null $segmentation_rule
-     */
     public function setSegmentationRule(?string $segmentation_rule = null): void
     {
         $this->segmentation_rule = $segmentation_rule;
     }
 
-    /**
-     * @param string $uploadDir
-     */
     public function setUploadDir(string $uploadDir): void
     {
         $this->uploadDir = $uploadDir;
     }
 
-    /**
-     * @param string $errDir
-     */
     public function setErrDir(string $errDir): void
     {
         $this->errDir = $errDir;
     }
 
-    /**
-     * @param string $uploadTokenValue
-     */
     public function setUploadTokenValue(string $uploadTokenValue): void
     {
         $this->uploadTokenValue = $uploadTokenValue;
@@ -581,8 +555,6 @@ class ConversionHandler
     }
 
     /**
-     * @param FeatureSet $features
-     *
      * @return $this
      */
     public function setFeatures(FeatureSet $features): ConversionHandler
@@ -592,17 +564,11 @@ class ConversionHandler
         return $this;
     }
 
-    /**
-     * @param FiltersConfigTemplateStruct|null $filters_extraction_parameters
-     */
     public function setFiltersExtractionParameters(?FiltersConfigTemplateStruct $filters_extraction_parameters = null): void
     {
         $this->filters_extraction_parameters = $filters_extraction_parameters;
     }
 
-    /**
-     * @param bool|null $legacy_icu
-     */
     public function setFiltersLegacyIcu(?bool $legacy_icu = false): void
     {
         $this->legacy_icu = $legacy_icu;

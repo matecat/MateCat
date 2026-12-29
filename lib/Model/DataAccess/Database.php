@@ -72,11 +72,6 @@ class Database implements IDatabase
 
     /**
      * Instantiate the database (singleton design pattern)
-     *
-     * @param string $server
-     * @param string $user
-     * @param string $password
-     * @param string $database
      */
     public function __construct(string $server, string $user, string $password, string $database)
     {
@@ -443,7 +438,6 @@ class Database implements IDatabase
      * @Override
      * {@inheritdoc}
      *
-     * @param string $table
      * @param array<string, mixed> $data
      * @param array<int|string, mixed> $where
      *
@@ -499,11 +493,8 @@ class Database implements IDatabase
      * @Override
      * {@inheritdoc}
      *
-     * @param string $table
      * @param array<string, mixed> $data
      * @param array<string> $mask
-     * @param bool $ignore
-     * @param bool $no_nulls
      * @param array<string, string> $onDuplicateKey
      *
      * @return string
@@ -643,9 +634,6 @@ class Database implements IDatabase
     }
 
     /**
-     * @param string $sequence_name
-     * @param int $seqIncrement
-     *
      * @return list<int>
      *
      * @throws PDOException

@@ -56,8 +56,6 @@ class StandardMatchTypeNamesConstants extends AbstractConstants
     /**
      * Convert API value constants to the internal values
      *
-     * @param string $match_type
-     *
      * @return string
      */
     public static function toInternalMatchTypeName(string $match_type): string

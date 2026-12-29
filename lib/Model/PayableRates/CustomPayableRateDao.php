@@ -27,8 +27,6 @@ class CustomPayableRateDao extends AbstractDao
     const string paginated_map_key = __CLASS__ . "::getAllPaginated";
 
     /**
-     * @param int $uid
-     *
      * @return array{id: int, uid: int, payable_rate_template_name: string, version: int, breakdowns: array{default: array<string, mixed>}, createdAt: string|null, modifiedAt: string|null}
      * @throws Exception
      */
@@ -48,12 +46,6 @@ class CustomPayableRateDao extends AbstractDao
     }
 
     /**
-     * @param int $uid
-     * @param string $baseRoute
-     * @param int $current
-     * @param int $pagination
-     * @param int $ttl
-     *
      * @return array<string, mixed>
      * @throws ReflectionException
      * @throws PDOException
@@ -78,9 +70,6 @@ class CustomPayableRateDao extends AbstractDao
     }
 
     /**
-     * @param int $id
-     * @param int $ttl
-     *
      * @return CustomPayableRateStruct|null
      * @throws Exception
      * @throws PDOException
@@ -98,10 +87,6 @@ class CustomPayableRateDao extends AbstractDao
     }
 
     /**
-     * @param int $id
-     * @param int $uid
-     * @param int $ttl
-     *
      * @return CustomPayableRateStruct|null
      * @throws Exception
      * @throws PDOException
@@ -120,8 +105,6 @@ class CustomPayableRateDao extends AbstractDao
     }
 
     /**
-     * @param CustomPayableRateStruct $customPayableRateStruct
-     *
      * @return CustomPayableRateStruct
      * @throws Exception
      * @throws TypeError
@@ -158,8 +141,6 @@ class CustomPayableRateDao extends AbstractDao
     }
 
     /**
-     * @param CustomPayableRateStruct $customPayableRateStruct
-     *
      * @return CustomPayableRateStruct
      * @throws Exception
      * @throws TypeError
@@ -190,9 +171,6 @@ class CustomPayableRateDao extends AbstractDao
     }
 
     /**
-     * @param int $id
-     * @param int $uid
-     *
      * @return int
      * @throws PDOException
      * @throws ReflectionException
@@ -220,7 +198,6 @@ class CustomPayableRateDao extends AbstractDao
     }
 
     /**
-     * @param string $json
      * @param int|null $uid
      *
      * @return CustomPayableRateStruct
@@ -240,9 +217,6 @@ class CustomPayableRateDao extends AbstractDao
     }
 
     /**
-     * @param CustomPayableRateStruct $customPayableRateStruct
-     * @param string $json
-     *
      * @return CustomPayableRateStruct
      * @throws InvalidValue
      * @throws Exception
@@ -256,11 +230,6 @@ class CustomPayableRateDao extends AbstractDao
     }
 
     /**
-     * @param int $modelId
-     * @param int $idJob
-     * @param int $version
-     * @param string $name
-     *
      * @return string
      * @throws PDOException
      */
@@ -284,8 +253,6 @@ class CustomPayableRateDao extends AbstractDao
     }
 
     /**
-     * @param int $id
-     *
      * @throws PDOException
      * @throws ReflectionException
      */
@@ -296,9 +263,6 @@ class CustomPayableRateDao extends AbstractDao
     }
 
     /**
-     * @param int $id
-     * @param int $uid
-     *
      * @throws PDOException
      * @throws ReflectionException
      */
@@ -309,8 +273,6 @@ class CustomPayableRateDao extends AbstractDao
     }
 
     /**
-     * @param int $uid
-     *
      * @throws ReflectionException
      * @throws Exception
      */

@@ -34,8 +34,6 @@ class QAModelTemplateStruct extends AbstractDaoSilentStruct implements IDaoStruc
     public array $categories = [];
 
     /**
-     * @param $json
-     *
      * @return QAModelTemplateStruct
      * @throws Exception
      * @throws TypeError

@@ -130,9 +130,6 @@ class PluginsLoader
     }
 
     /**
-     * @param BasicFeatureStruct $feature
-     * @param string $decoratorName
-     *
      * @return bool|string
      * @throws RuntimeException
      */
@@ -191,7 +188,6 @@ class PluginsLoader
      * Example: the aligner registers GET /plugins/aligner/index; second_pass_review registers
      * POST /plugins/second_pass_review/project/[:id_project]/[:password]/reviews.
      *
-     * @param Router $router
      * @throws RuntimeException
      */
     public static function loadRoutes(Router $router): void

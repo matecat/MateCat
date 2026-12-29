@@ -18,8 +18,6 @@ abstract class AbstractConstants implements ConstantsInterface
     protected static array $forValue = [];
 
     /**
-     * @param string $name
-     *
      * @return string
      * @throws RuntimeException
      */

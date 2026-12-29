@@ -18,10 +18,6 @@ class FilesJobDao extends AbstractDao
      * Used as an ownership gate against cross-job / cross-tenant access via a guessed
      * `file_part_id` (a globally unique auto-increment).
      *
-     * @param int $filePartId
-     * @param int $id_job
-     * @param int $ttl
-     *
      * @return bool
      * @throws PDOException
      * @throws Exception

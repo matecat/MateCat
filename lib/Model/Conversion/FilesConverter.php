@@ -66,16 +66,6 @@ class FilesConverter
      * FilesConverter constructor.
      *
      * @param string[] $files
-     * @param string $source_lang
-     * @param string $target_lang
-     * @param string $intDir
-     * @param string $errDir
-     * @param string $uploadTokenValue
-     * @param bool $icu_enabled
-     * @param string|null $segmentation_rule
-     * @param FeatureSet $featureSet
-     * @param FiltersConfigTemplateStruct|null $filters_extraction_parameters
-     * @param bool|null $legacy_icu
      */
     public function __construct(
         array $files,
@@ -170,8 +160,6 @@ class FilesConverter
     }
 
     /**
-     * @param string $fileName
-     *
      * @return ConversionHandler
      * @throws Exception
      * @throws \TypeError
@@ -195,8 +183,6 @@ class FilesConverter
     }
 
     /**
-     * @param string $fileName
-     *
      * @return ConvertedFileModel
      * @throws ReflectionException
      * @throws Exception

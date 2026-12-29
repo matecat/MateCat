@@ -252,7 +252,6 @@ class ProjectManagerModel
     }
 
     /**
-     * @param string $metaKey
      * @return bool
      */
     private static function isAMetadata(string $metaKey): bool
@@ -317,7 +316,6 @@ class ProjectManagerModel
      *   files_parts, files, file_metadata,
      *   context_groups, project_metadata, projects, jobs
      *
-     * @param int $idProject
      * @param int $batchSize Max rows per batched DELETE (must be >= 1)
      *
      * @throws InvalidArgumentException if $batchSize < 1
@@ -349,9 +347,7 @@ class ProjectManagerModel
      * segment_translation_versions, segment_translations (batched),
      * files_job, job_metadata.
      *
-     * @param PDO $conn
      * @param list<array{id: int, job_first_segment: int, job_last_segment: int}> $jobs
-     * @param int $batchSize
      *
      * @throws PDOException
      */
@@ -402,9 +398,7 @@ class ProjectManagerModel
      * Tables: segment_metadata, segment_notes, segment_original_data,
      * segments. All batched via deleteInBatches().
      *
-     * @param PDO $conn
      * @param list<array{id: int, job_first_segment: int, job_last_segment: int}> $jobs
-     * @param int $batchSize
      *
      * @throws PDOException
      */
@@ -459,10 +453,7 @@ class ProjectManagerModel
      * Tables: files_parts, files, file_metadata,
      * context_groups, project_metadata, projects, jobs.
      *
-     * @param PDO $conn
-     * @param int $idProject
      * @param list<array{id: int, job_first_segment: int, job_last_segment: int}> $jobs
-     * @param int $batchSize
      *
      * @throws PDOException
      */
@@ -521,11 +512,7 @@ class ProjectManagerModel
      * Executes DELETE statements in batches over a primary-key range to avoid
      * large single-statement deletions that spike replication lag.
      *
-     * @param PDO $conn
      * @param string $sql DELETE statement with :start and :end placeholders
-     * @param int $firstId
-     * @param int $lastId
-     * @param int $batchSize
      * @param array<string, mixed> $extraParams Additional bound parameters (e.g. ['id_job' => 10])
      *
      * @throws PDOException

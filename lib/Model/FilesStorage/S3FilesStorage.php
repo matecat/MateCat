@@ -158,11 +158,6 @@ class S3FilesStorage extends AbstractFilesStorage
     /**
      * Create the cache folder on S3 and store the files
      *
-     * @param string $hash
-     * @param string $lang
-     * @param string|null $originalPath
-     * @param string $xliffPath
-     *
      * @return bool
      * @throws Exception
      */
@@ -250,9 +245,6 @@ class S3FilesStorage extends AbstractFilesStorage
     }
 
     /**
-     * @param string $hash
-     * @param string $lang
-     *
      * @return string
      */
     public function getCachePackageHashFolder(string $hash, string $lang): string
@@ -264,11 +256,8 @@ class S3FilesStorage extends AbstractFilesStorage
     }
 
     /**
-     * @param string $prefix
      * @param string $xliffPath the local xliff file
      * @param string $xliffObjectName the encoded name of the xliff object
-     * @param string $bucketName
-     * @param string|null $originalPath
      *
      * @return string
      */
@@ -308,9 +297,6 @@ class S3FilesStorage extends AbstractFilesStorage
     }
 
     /**
-     * @param string $hash
-     * @param string $lang
-     *
      * @return false|string
      */
     public function getOriginalFromCache(string $hash, string $lang): false|string
@@ -323,9 +309,6 @@ class S3FilesStorage extends AbstractFilesStorage
     }
 
     /**
-     * @param string $hash
-     * @param string $lang
-     *
      * @return false|string
      */
 
@@ -343,10 +326,6 @@ class S3FilesStorage extends AbstractFilesStorage
     }
 
     /**
-     * @param string $hash
-     * @param string $lang
-     * @param string $keyToSearch
-     *
      * @return false|string
      */
     private function findAKeyInCachePackageBucket(string $hash, string $lang, string $keyToSearch): false|string
@@ -365,11 +344,6 @@ class S3FilesStorage extends AbstractFilesStorage
 
     /**
      * Copies the files from cache bucket package to project bucket identified by $idFile
-     *
-     * @param string $dateHashPath
-     * @param string $lang
-     * @param string $idFile
-     * @param string|null $newFileName
      *
      * @return bool
      * @throws Exception
@@ -437,11 +411,8 @@ class S3FilesStorage extends AbstractFilesStorage
     }
 
     /**
-     * @param string $idFile
-     * @param string $datePath
      * @param array<int|string, mixed> $sourceItems
      * @param array<int|string, mixed> $destItems
-     * @param bool $copied
      *
      * @return array{
      *     id_file: string,
@@ -471,9 +442,6 @@ class S3FilesStorage extends AbstractFilesStorage
     }
 
     /**
-     * @param string $id
-     * @param string $dateHashPath
-     *
      * @return false|string
      */
     public function getOriginalFromFileDir(string $id, string $dateHashPath): false|string
@@ -482,9 +450,6 @@ class S3FilesStorage extends AbstractFilesStorage
     }
 
     /**
-     * @param string $id
-     * @param string $dateHashPath
-     *
      * @return false|string
      */
     public function getXliffFromFileDir(string $id, string $dateHashPath): false|string
@@ -493,10 +458,6 @@ class S3FilesStorage extends AbstractFilesStorage
     }
 
     /**
-     * @param string $id
-     * @param string $dateHashPath
-     * @param string $keyToSearch
-     *
      * @return false|string
      */
     private function findAKeyInProjectBucket(string $id, string $dateHashPath, string $keyToSearch): false|string
@@ -517,8 +478,6 @@ class S3FilesStorage extends AbstractFilesStorage
      */
 
     /**
-     * @param string $uploadSession
-     *
      * @return void
      * @throws Exception
      * @throws ReflectionException
@@ -574,8 +533,6 @@ class S3FilesStorage extends AbstractFilesStorage
     }
 
     /**
-     * @param string $dirToScan
-     *
      * @return array{conversionHashes: array<string, mixed>, zipHashes: list<string>}
      * @throws Exception
      * @throws ReflectionException
@@ -636,8 +593,6 @@ class S3FilesStorage extends AbstractFilesStorage
     }
 
     /**
-     * @param string $uploadSession
-     *
      * @return string
      */
     public static function getUploadSessionSafeName(string $uploadSession): string
@@ -655,9 +610,6 @@ class S3FilesStorage extends AbstractFilesStorage
      * Example: `getQueueObjectKey('{FD750C37-2D33-4913-BDD1-1C71BE9D2435}', 'Test.XLIFF')` returns
      * `queue-projects/fd750c37-2d33-4913-bdd1-1c71be9d2435/Test.XLIFF`.
      *
-     * @param string $uploadSession
-     * @param string $fileName
-     *
      * @return string
      */
     public static function getQueueObjectKey(string $uploadSession, string $fileName): string
@@ -672,8 +624,6 @@ class S3FilesStorage extends AbstractFilesStorage
      *
      * pathinfo_fix() lowercases the extension, which is what a file type check wants, but not an
      * object key that is read back by the original file name.
-     *
-     * @param string $path
      *
      * @return array{dirname?: string, basename?: string, extension?: string, filename?: string}
      */
@@ -699,7 +649,6 @@ class S3FilesStorage extends AbstractFilesStorage
      * `queue-projects/fd750c37-2d33-4913-bdd1-1c71be9d2435` and the Redis key
      * `fd750c37-2d33-4913-bdd1-1c71be9d2435`.
      *
-     * @param string $uploadDir
      * @throws Exception
      */
     public function deleteQueue(string $uploadDir): void
@@ -726,7 +675,6 @@ class S3FilesStorage extends AbstractFilesStorage
      */
 
     /**
-     * @param string $id_project
      * @param array<string|int, mixed> $segments_metadata
      *
      * @throws UnexpectedValueException
@@ -747,8 +695,6 @@ class S3FilesStorage extends AbstractFilesStorage
     }
 
     /**
-     * @param int $id_project
-     *
      * @return array<string|int, mixed>
      * @throws UnexpectedValueException
      * @throws Exception
@@ -772,8 +718,6 @@ class S3FilesStorage extends AbstractFilesStorage
     }
 
     /**
-     * @param string $id_project
-     *
      * @return bool
      * @throws Exception
      * @throws ReflectionException
@@ -784,8 +728,6 @@ class S3FilesStorage extends AbstractFilesStorage
     }
 
     /**
-     * @param string $id_project
-     *
      * @return string
      */
     private function getFastAnalysisFileName(string $id_project): string
@@ -801,9 +743,6 @@ class S3FilesStorage extends AbstractFilesStorage
 
     /**
      * Make a temporary cache copy for the original zip file
-     *
-     * @param string $hash
-     * @param string $zipPath
      *
      * @return bool
      * @throws Exception
@@ -834,10 +773,6 @@ class S3FilesStorage extends AbstractFilesStorage
     }
 
     /**
-     * @param string $create_date
-     * @param string $zipHash
-     * @param string $projectID
-     *
      * @return bool
      * @throws InvalidArgumentException
      */
@@ -870,10 +805,6 @@ class S3FilesStorage extends AbstractFilesStorage
     }
 
     /**
-     * @param string $projectDate
-     * @param string $projectID
-     * @param string $zipName
-     *
      * @return string
      * @throws InvalidArgumentException
      */
@@ -883,9 +814,6 @@ class S3FilesStorage extends AbstractFilesStorage
     }
 
     /**
-     * @param string $projectDate
-     * @param string $projectID
-     *
      * @return string
      * @throws InvalidArgumentException
      */
@@ -905,8 +833,6 @@ class S3FilesStorage extends AbstractFilesStorage
      *
      * Example:
      * c1/68/9bd71f45e76fd5e428f35c00d1f289a7e9e9.it-IT/orig/hello.txt --> hello.txt
-     *
-     * @param string $key
      *
      * @return false|string
      */
@@ -928,7 +854,6 @@ class S3FilesStorage extends AbstractFilesStorage
     }
 
     /**
-     * @param string $prefix
      * @param array{dirname?: string, basename?: string, extension?: string, filename?: string} $file_info
      *
      * @return string
@@ -957,9 +882,6 @@ class S3FilesStorage extends AbstractFilesStorage
      */
 
     /**
-     * @param string $source
-     * @param string $destination
-     *
      * @return bool
      * @throws Exception
      */

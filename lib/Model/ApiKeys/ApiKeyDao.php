@@ -16,8 +16,6 @@ class ApiKeyDao extends AbstractDao
     const string TABLE = 'api_keys';
 
     /**
-     * @param string $key
-     *
      * @return ApiKeyStruct|null
      * @throws PDOException
      */
@@ -33,8 +31,6 @@ class ApiKeyDao extends AbstractDao
     }
 
     /**
-     * @param ApiKeyStruct $obj
-     *
      * @return ApiKeyStruct
      * @throws PDOException
      * @throws ReflectionException
@@ -74,8 +70,6 @@ class ApiKeyDao extends AbstractDao
     }
 
     /**
-     * @param int $uid
-     *
      * @return ApiKeyStruct|null
      * @throws PDOException
      */
@@ -91,8 +85,6 @@ class ApiKeyDao extends AbstractDao
     }
 
     /**
-     * @param int $uid
-     *
      * @return int
      * @throws PDOException
      */

@@ -26,8 +26,6 @@ class FilesInfoUtility
     /**
      * FilesInfoUtility constructor.
      *
-     * @param JobStruct $chunkStruct
-     * @param IDatabase $database
      * @throws RuntimeException
      * @throws ReflectionException
      */
@@ -46,8 +44,6 @@ class FilesInfoUtility
 
     /**
      * get info for every file
-     *
-     * @param bool $showMetadata
      *
      * @return array<string, mixed>
      * @throws ReflectionException
@@ -114,9 +110,6 @@ class FilesInfoUtility
     }
 
     /**
-     * @param int $id_file
-     * @param int|null $filePartsId
-     *
      * @return array{instructions: mixed}|null
      * @throws ReflectionException
      * @throws PDOException
@@ -143,9 +136,6 @@ class FilesInfoUtility
     }
 
     /**
-     * @param int $id_file
-     * @param string $instructions
-     *
      * @return bool
      * @throws ReflectionException
      * @throws PDOException

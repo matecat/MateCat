@@ -29,26 +29,17 @@ class ConvertedFileList
 
     /**
      * Appends a conversion result to the internal list.
-     *
-     * @param ConvertedFileModel $convertedFileModel
      */
     public function add(ConvertedFileModel $convertedFileModel): void
     {
         $this->convertedFiles[] = $convertedFileModel;
     }
 
-    /**
-     * @param ConvertedFileModel $warnedFile
-     */
     public function setWarnedFile(ConvertedFileModel $warnedFile): void
     {
         $this->warnedFiles[] = $warnedFile->asError();
     }
 
-    /**
-     * @param ConvertedFileModel $erroredFile
-     *
-     */
     public function setErroredFile(ConvertedFileModel $erroredFile): void
     {
         $this->erroredFiles[] = $erroredFile->asError();

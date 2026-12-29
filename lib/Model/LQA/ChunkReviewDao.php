@@ -82,8 +82,6 @@ class ChunkReviewDao extends AbstractDao
     }
 
     /**
-     * @param int $id_job
-     *
      * @return ChunkReviewStruct[]
      * @throws PDOException
      */
@@ -100,10 +98,6 @@ class ChunkReviewDao extends AbstractDao
     }
 
     /**
-     * @param int $id_job
-     * @param string $password
-     * @param int|null $source_page
-     *
      * @return ChunkReviewStruct|null
      * @throws PDOException
      */
@@ -128,8 +122,6 @@ class ChunkReviewDao extends AbstractDao
     }
 
     /**
-     * @param int $id
-     *
      * @return ?ChunkReviewStruct
      * @throws PDOException
      * @throws ReflectionException
@@ -144,10 +136,6 @@ class ChunkReviewDao extends AbstractDao
     }
 
     /**
-     * @param JobStruct $chunk
-     *
-     * @param int|null $source_page
-     *
      * @return float
      * @throws PDOException
      */
@@ -225,7 +213,6 @@ class ChunkReviewDao extends AbstractDao
      *
      * @param string   $from Inclusive lower bound, 'Y-m-d H:i:s'.
      * @param string   $to   Exclusive upper bound, 'Y-m-d H:i:s'.
-     * @param int|null $limit
      *
      * @return array<int, array{id:int,id_job:int,password:string,source_page:int,recorded_penalty_points:float,actual_penalty_points:float}>
      * @throws PDOException
@@ -246,7 +233,6 @@ class ChunkReviewDao extends AbstractDao
      *
      * @param string                    $where      The window predicate, including the WHERE keyword.
      * @param array<string, int|string> $parameters Its bound values.
-     * @param int|null                  $limit
      *
      * @return array<int, array{id:int,id_job:int,password:string,source_page:int,recorded_penalty_points:float,actual_penalty_points:float}>
      * @throws PDOException
@@ -377,9 +363,6 @@ class ChunkReviewDao extends AbstractDao
     }
 
     /**
-     * @param JobStruct $chunk
-     * @param int|null $source_page
-     *
      * @return int
      * @throws PDOException
      */
@@ -414,9 +397,6 @@ class ChunkReviewDao extends AbstractDao
     }
 
     /**
-     * @param JobStruct $chunkStruct
-     * @param int|null $ttl
-     *
      * @return ChunkReviewStruct[]
      * @throws Exception
      * @throws PDOException
@@ -428,10 +408,6 @@ class ChunkReviewDao extends AbstractDao
     }
 
     /**
-     * @param JobStruct $chunkStruct
-     * @param int $source_page
-     * @param int $ttl
-     *
      * @return ChunkReviewStruct[]
      * @throws Exception
      * @throws ReflectionException
@@ -467,8 +443,6 @@ class ChunkReviewDao extends AbstractDao
 
     /**
      * @param JobStruct[] $chunksArray
-     * @param string|null $default_condition
-     * @param int|null $ttl
      * @param string|null $keyMap Left null to group the entry with the other reads of the same
      *                            chunks, since an eviction deletes a whole key map.
      *
@@ -503,8 +477,6 @@ class ChunkReviewDao extends AbstractDao
      * Public for {@see \Model\Jobs\JobCredentialCacheInvalidator}; see
      * {@see destroyCachesByJobAndPassword()} for why that caller cannot go through the door.
      *
-     * @param JobStruct $chunkStruct
-     *
      * @return bool
      * @throws PDOException
      * @throws ReflectionException
@@ -525,9 +497,6 @@ class ChunkReviewDao extends AbstractDao
      *
      * Public for {@see \Model\Jobs\JobCredentialCacheInvalidator}; see
      * {@see destroyCachesByJobAndPassword()} for why that caller cannot go through the door.
-     *
-     * @param JobStruct $chunkStruct
-     * @param int $source_page
      *
      * @return bool
      * @throws PDOException
@@ -558,7 +527,6 @@ class ChunkReviewDao extends AbstractDao
 
     /**
      * @param JobStruct[] $chunksArray
-     * @param string|null $default_condition
      *
      * @return array{sql:string,parameters:list<int|string|null>}
      * @throws PDOException
@@ -594,10 +562,6 @@ class ChunkReviewDao extends AbstractDao
      * - r1
      * - r2
      *
-     * @param int $jid
-     * @param string $password
-     * @param int $ttl
-     *
      * @return IDaoStruct|null
      * @throws Exception
      * @throws PDOException
@@ -617,9 +581,6 @@ class ChunkReviewDao extends AbstractDao
      * Public for {@see \Model\Jobs\JobCredentialCacheInvalidator}; see
      * {@see destroyCachesByJobAndPassword()} for why that caller cannot go through the door.
      *
-     * @param int $jid
-     * @param string $password
-     *
      * @return bool
      * @throws PDOException
      * @throws ReflectionException
@@ -632,9 +593,6 @@ class ChunkReviewDao extends AbstractDao
     }
 
     /**
-     * @param int $jid
-     * @param string $password
-     *
      * @return array<string, int|string>
      */
     private static function isTOrR1OrR2Params(int $jid, string $password): array
@@ -646,9 +604,6 @@ class ChunkReviewDao extends AbstractDao
     }
 
     /**
-     * @param int $id_project
-     * @param int $ttl
-     *
      * @return ChunkReviewStruct[]
      * @throws Exception
      * @throws PDOException
@@ -674,9 +629,6 @@ class ChunkReviewDao extends AbstractDao
     }
 
     /**
-     * @param string $review_password
-     * @param int $id_job
-     * @param int $ttl
      * @return ?ChunkReviewStruct
      * @throws Exception
      * @throws PDOException
@@ -703,9 +655,6 @@ class ChunkReviewDao extends AbstractDao
      *
      * Public for {@see \Model\Jobs\JobCredentialCacheInvalidator}; see
      * {@see destroyCachesByJobAndPassword()} for why that caller cannot go through the door.
-     *
-     * @param string $review_password
-     * @param int $id_job
      *
      * @return bool
      * @throws PDOException
@@ -735,9 +684,6 @@ class ChunkReviewDao extends AbstractDao
      * ChunkReviewStruct carries either, so {@see destroyCache()} cannot derive them from the
      * entity, and addressing the key families by hand is the only way to reach them.
      *
-     * @param int $id_job
-     * @param string $password
-     *
      * @throws PDOException
      * @throws ReflectionException
      */
@@ -757,10 +703,6 @@ class ChunkReviewDao extends AbstractDao
     }
 
     /**
-     * @param int $id_job
-     * @param string $password
-     * @param int $source_page
-     *
      * @return ?ChunkReviewStruct
      * @throws PDOException
      */
@@ -810,10 +752,6 @@ class ChunkReviewDao extends AbstractDao
 
 
     /**
-     * @param int $id_job
-     * @param string $password
-     * @param int|null $source_page
-     *
      * @return bool
      * @throws PDOException
      */
@@ -1005,7 +943,6 @@ class ChunkReviewDao extends AbstractDao
 
     /**
      *
-     * @param int $chunkReviewID
      * @param array{chunkReview: ChunkReviewStruct, penalty_points?: float, reviewed_words_count: int, total_tte: int} $data
      *
      * @throws Exception

@@ -42,8 +42,6 @@ class OCRCheck
 
     /**
      * OCRCheck constructor.
-     *
-     * @param string $source_lang
      */
     public function __construct(string $source_lang)
     {
@@ -51,8 +49,6 @@ class OCRCheck
     }
 
     /**
-     * @param string $filePath
-     *
      * @return bool
      * @throws \LogicException
      */
@@ -79,8 +75,6 @@ class OCRCheck
     }
 
     /**
-     * @param string $filePath
-     *
      * @return bool
      * @throws \LogicException
      */

@@ -16,7 +16,6 @@ class GDriveTokenHandler
      * This function returns a new token if the previous is expired.
      * If not expired, false is returned.
      *
-     * @param Google_Client $client
      * @param string|array<string, mixed> $raw_token
      *
      * @return false|string

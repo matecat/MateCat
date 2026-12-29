@@ -65,9 +65,6 @@ class AnalysisDao extends AbstractDao
 			";
 
     /**
-     * @param int $pid
-     * @param int $ttl
-     *
      * @return ShapelessConcreteStruct[]
      * @throws Exception
      * @throws PDOException

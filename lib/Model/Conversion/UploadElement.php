@@ -84,7 +84,6 @@ class UploadElement extends stdClass implements ArrayAccess, IteratorAggregate
 
 
     /**
-     * @param string $name
      * @return bool
      */
     public function __isset(string $name): bool

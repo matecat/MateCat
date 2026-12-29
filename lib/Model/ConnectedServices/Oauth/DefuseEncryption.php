@@ -98,8 +98,6 @@ class DefuseEncryption
     /**
      * Encrypts a text and returns the encrypted text
      *
-     * @param string $text
-     *
      * @return string   Encrypted text
      * @throws EnvironmentIsBrokenException
      * @throws \TypeError
@@ -111,8 +109,6 @@ class DefuseEncryption
 
     /**
      * Decrypts an encrypted text
-     *
-     * @param string $cipherText
      *
      * @return null|string  Decrypted text or FALSE when found an error in decryption
      * @throws EnvironmentIsBrokenException

@@ -23,18 +23,12 @@ class Pager
 
     protected PDO $connection;
 
-    /**
-     * @param PDO $connection
-     */
     public function __construct(PDO $connection)
     {
         $this->connection = $connection;
     }
 
     /**
-     * @param int $totals
-     * @param PaginationParameters $paginationParameters
-     *
      * @return array<string, mixed>
      * @throws ReflectionException
      * @throws Exception
@@ -101,7 +95,6 @@ class Pager
     }
 
     /**
-     * @param string $query
      * @param array<int|string, mixed>|null $parameters
      *
      * @return int

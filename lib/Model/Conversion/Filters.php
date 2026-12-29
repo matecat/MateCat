@@ -127,8 +127,6 @@ class Filters
     }
 
     /**
-     * @param string $error
-     *
      * @return string
      */
     protected function formatErrorMessage(string $error): string
@@ -162,13 +160,7 @@ class Filters
     /**
      * Convert the source file to XLIFF
      *
-     * @param string $filePath
-     * @param string $sourceLang
-     * @param string $targetLang
-     * @param string|null $segmentation
      * @param IDto|null $extractionParams
-     * @param bool $icu_enabled
-     * @param bool|null $legacy_icu
      *
      * @return mixed
      *
@@ -414,8 +406,6 @@ class Filters
     /**
      * Moves $sentFile to the backup folder, that is like
      *   $STORAGE_DIR/conversion_errors/YYYYMMDD/HHmmSS-filename.ext
-     *
-     * @param string $sentFile
      */
     protected function backupFailedConversion(string &$sentFile): void
     {

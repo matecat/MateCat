@@ -70,8 +70,6 @@ class TmKeyService
      *
      * Throws on the first key that is not valid, before any key reaches the key-ring.
      *
-     * @param ProjectStructure $projectStructure
-     * @param string|null $firstTMXFileName
      * @throws Exception
      * @throws DomainException
      * @throws TypeError
@@ -146,8 +144,6 @@ class TmKeyService
      * TMX files are removed from the project's array_files / array_files_meta
      * after successful upload, so they are not processed as translation files.
      *
-     * @param ProjectStructure $projectStructure
-     * @param string $uploadDir
      * @throws ReflectionException
      * @throws Exception
      */
@@ -214,7 +210,6 @@ class TmKeyService
      * project's array_files and array_files_meta lists.
      * A timeout is not fatal: it is logged, and the loop continues to the next file.
      *
-     * @param ProjectStructure $projectStructure
      * @param TMSFile[] $memoryFiles
      *
      * @throws Exception

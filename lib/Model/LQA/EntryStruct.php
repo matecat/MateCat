@@ -134,7 +134,6 @@ class EntryStruct extends AbstractDaoSilentStruct implements IDaoStruct
     }
 
     /**
-     * @param EntryValidator $validator
      * @return float|null
      */
     private function getPenaltyPoints(EntryValidator $validator): ?float

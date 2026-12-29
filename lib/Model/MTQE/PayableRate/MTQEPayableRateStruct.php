@@ -34,7 +34,6 @@ class MTQEPayableRateStruct extends AbstractDaoSilentStruct implements JsonSeria
     public ?MTQEPayableRateBreakdowns $breakdowns = null;
 
     /**
-     * @param string $json
      * @param null $uid
      *
      * @return $this
@@ -94,8 +93,6 @@ class MTQEPayableRateStruct extends AbstractDaoSilentStruct implements JsonSeria
     }
 
     /**
-     * @param string $jsonParams
-     *
      * @return MTQEPayableRateStruct
      */
     public function hydrateBreakdownsFromJson(string $jsonParams): MTQEPayableRateStruct

@@ -41,8 +41,6 @@ abstract class AbstractFilesStorage implements IFilesStorage
     protected FilesystemAdapter $filesystem;
 
     /**
-     * @param FilesystemAdapter|null $filesystem
-     *
      * @throws TypeError
      */
     public function __construct(?FilesystemAdapter $filesystem = null)
@@ -59,8 +57,6 @@ abstract class AbstractFilesStorage implements IFilesStorage
      */
 
     /**
-     * @param string $path
-     *
      * @return string
      */
     public static function basename_fix(string $path): string
@@ -81,9 +77,6 @@ abstract class AbstractFilesStorage implements IFilesStorage
      *    'filename' => PATHINFO_FILENAME
      * ]
      * </code>
-     *
-     * @param string $path
-     * @param int $options
      *
      * @return array{dirname?: string, basename?: string, extension?: string, filename?: string}|string
      */
@@ -131,8 +124,6 @@ abstract class AbstractFilesStorage implements IFilesStorage
     }
 
     /**
-     * @param string $path
-     *
      * @return false|string
      */
     public function getSingleFileInPath(string $path): false|string
@@ -176,9 +167,6 @@ abstract class AbstractFilesStorage implements IFilesStorage
     /**
      * Delete a hash from the upload directory if the hash is changed
      *
-     * @param string $uploadDirPath
-     * @param string $linkFile
-     *
      * @return bool
      * @throws RuntimeException
      */
@@ -209,8 +197,6 @@ abstract class AbstractFilesStorage implements IFilesStorage
     }
 
     /**
-     * @param string|null $create_date
-     *
      * @return string
      * @throws InvalidArgumentException
      */
@@ -233,8 +219,6 @@ abstract class AbstractFilesStorage implements IFilesStorage
     /**
      * Return an array to build the cache path from a hash
      *
-     * @param string $hash
-     *
      * @return array{firstLevel: string, secondLevel: string, thirdLevel: string}
      */
     public static function composeCachePath(string $hash): array
@@ -247,10 +231,6 @@ abstract class AbstractFilesStorage implements IFilesStorage
     }
 
     /**
-     * @param string $hash
-     * @param string $uid
-     * @param string $realFileName
-     *
      * @return int
      */
     public function linkSessionToCacheForAlreadyConvertedFiles(string $hash, string $uid, string $realFileName): int
@@ -263,10 +243,6 @@ abstract class AbstractFilesStorage implements IFilesStorage
     }
 
     /**
-     * @param string $hash
-     * @param string $uid
-     * @param string $realFileName
-     *
      * @return int
      */
     public function linkSessionToCacheForOriginalFiles(string $hash, string $uid, string $realFileName): int
@@ -281,10 +257,6 @@ abstract class AbstractFilesStorage implements IFilesStorage
     /**
      * Appends a string like `$dir.DIRECTORY_SEPARATOR.$hash."|".$lang` (the path in the cache package of a file in the file storage system)
      * on $realFileName file
-     *
-     * @param string $dir
-     * @param string $hash
-     * @param string $realFileName
      *
      * @return int
      */
@@ -341,10 +313,6 @@ abstract class AbstractFilesStorage implements IFilesStorage
 
     /**
      * Used when we take the files after the translation (Download)
-     *
-     * @param IDatabase $database
-     * @param int $id_job
-     * @param bool $getXliffPath
      *
      * @return array<int, array<string, mixed>>
      * @throws PDOException

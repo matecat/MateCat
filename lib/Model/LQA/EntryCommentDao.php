@@ -14,8 +14,6 @@ class EntryCommentDao extends AbstractDao
     const string TABLE = 'qa_entry_comments';
 
     /**
-     * @param int $id_issue
-     *
      * @return list<EntryCommentStruct>
      * @throws PDOException
      */

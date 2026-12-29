@@ -47,8 +47,6 @@ class ConnectedServiceStruct extends AbstractDaoSilentStruct implements IDaoStru
     }
 
     /**
-     * @param string $token
-     *
      * @throws EnvironmentIsBrokenException
      * @throws Exception
      * @throws \TypeError
@@ -59,8 +57,6 @@ class ConnectedServiceStruct extends AbstractDaoSilentStruct implements IDaoStru
     }
 
     /**
-     * @param string|null $field
-     *
      * @return array<string, mixed>|null
      * @throws Exception
      * @throws \TypeError

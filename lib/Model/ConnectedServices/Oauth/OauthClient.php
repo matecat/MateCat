@@ -48,9 +48,6 @@ class OauthClient
     ];
 
     /**
-     * @param string|null $provider
-     * @param string|null $redirectUrl
-     *
      * @return OauthClient
      * @throws TypeError
      */
@@ -68,8 +65,6 @@ class OauthClient
     /**
      * OauthClient constructor.
      *
-     * @param string|null $provider
-     * @param string|null $redirectUrl
      * @throws TypeError
      */
     private function __construct(?string $provider = null, ?string $redirectUrl = null)

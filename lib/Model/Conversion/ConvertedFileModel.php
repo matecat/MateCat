@@ -37,8 +37,6 @@ class ConvertedFileModel
     /**
      * ConvertFileModel constructor.
      *
-     * @param ?int $code
-     *
      * @throws Exception
      */
     public function __construct(?int $code = null)
@@ -49,8 +47,6 @@ class ConvertedFileModel
     }
 
     /**
-     * @param int $code
-     *
      * @return bool
      */
     private function validateCode(int $code): bool
@@ -61,8 +57,6 @@ class ConvertedFileModel
     }
 
     /**
-     * @param int $code
-     *
      * @throws Exception
      */
     public function setErrorCode(int $code): void
@@ -98,9 +92,6 @@ class ConvertedFileModel
         return in_array($this->code, ConversionHandlerStatus::warningCodes, true);
     }
 
-    /**
-     * @param string $messageError
-     */
     public function setErrorMessage(string $messageError): void
     {
         $this->message = $messageError;
@@ -122,10 +113,6 @@ class ConvertedFileModel
         return $this->name;
     }
 
-    /**
-     * @param string $name
-     * @param bool $isZipContent
-     */
     public function setFileName(string $name, bool $isZipContent = false): void
     {
         $this->name = $name;
@@ -148,19 +135,11 @@ class ConvertedFileModel
         return $this->isZipContent;
     }
 
-    /**
-     * @param bool $isZipContent
-     *
-     */
     public function zipContent(bool $isZipContent = true): void
     {
         $this->isZipContent = $isZipContent;
     }
 
-    /**
-     * @param int $size
-     *
-     */
     public function setSize(int $size): void
     {
         $this->size = $size;
@@ -183,8 +162,6 @@ class ConvertedFileModel
     }
 
     /**
-     * @param InternalHashPaths $data
-     *
      * @return void
      */
     public function addConversionHashes(InternalHashPaths $data): void

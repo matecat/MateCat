@@ -13,9 +13,6 @@ class CategoryDao extends AbstractDao
     const string TABLE = 'qa_categories';
 
     /**
-     * @param int $id_model
-     * @param int|null $id_parent
-     *
      * @return list<CategoryStruct>
      * @throws PDOException
      */
@@ -66,8 +63,6 @@ class CategoryDao extends AbstractDao
     }
 
     /**
-     * @param ModelStruct $model
-     *
      * @return CategoryStruct[]
      * @throws PDOException
      */
@@ -90,8 +85,6 @@ class CategoryDao extends AbstractDao
 
     /**
      * Returns a JSON encoded representation of categories and subcategories
-     *
-     * @param int $id_model
      *
      * @return list<array{label: mixed, id: int, severities: list<array{label: mixed, penalty: mixed, sort: mixed, code?: mixed}>, options: list<array{key: string, value: mixed}>, subcategories: list<array{label: mixed, id: mixed, options: list<array{key: string, value: mixed}>, severities: list<array{label: mixed, penalty: mixed, sort: mixed, code?: mixed}>}>}>
      * @throws PDOException

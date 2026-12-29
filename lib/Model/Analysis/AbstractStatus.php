@@ -80,8 +80,6 @@ abstract class AbstractStatus
 
     /**
      * @param array<mixed> $_project_data
-     * @param FeatureSet $features
-     * @param UserStruct|null $user
      *
      * @throws ReflectionException
      * @throws Exception
@@ -171,10 +169,6 @@ abstract class AbstractStatus
     }
 
     /**
-     * @param string $targetLang
-     * @param string $id_customer
-     * @param int $idJob
-     *
      * @return bool
      * @throws AuthenticationError
      * @throws EndQueueException

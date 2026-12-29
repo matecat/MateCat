@@ -73,7 +73,6 @@ abstract class AbstractDao
     /**
      * @template T of IDaoStruct
      *
-     * @param int $id
      * @param class-string<T> $fetchClass
      * @param int|null $ttl Cache TTL in seconds (0 = no cache)
      *
@@ -98,7 +97,6 @@ abstract class AbstractDao
     /**
      * @template T of IDaoStruct
      *
-     * @param int $id
      * @param class-string<T> $fetchClass
      *
      * @return bool
@@ -127,7 +125,6 @@ abstract class AbstractDao
      * Updates the struct. The record is found via the primary
      * key attributes provided by the struct.
      *
-     * @param IDaoStruct $struct
      * @param array{fields?: list<string>} $options
      *
      * @return int
@@ -191,7 +188,6 @@ abstract class AbstractDao
      *
      * Returns FALSE on failure.
      *
-     * @param IDaoStruct $struct
      * @param array{ignore?: bool, no_nulls?: bool, on_duplicate_update?: array<string, string>}|null $options
      *
      * @return int|false
@@ -334,8 +330,6 @@ abstract class AbstractDao
     /**
      * Get a statement object by query string
      *
-     * @param string $query
-     *
      * @return PDOStatement
      * @throws PDOException
      */
@@ -391,7 +385,6 @@ abstract class AbstractDao
      * @param string $perIdQuery The single-entity query text, verbatim
      * @param string $perIdParamName Its one bound parameter
      * @param class-string<T> $fetchClass
-     * @param string $perIdKeyMapPrefix
      * @param callable(list<int|string>): array<int|string, list<T>> $loadMissing Uncached bulk read
      *
      * @return array<int|string, list<T>> Every requested id, in the order given. An id that matches
@@ -470,11 +463,8 @@ abstract class AbstractDao
      *
      * @template T of IDaoStruct
      *
-     * @param PDOStatement $stmt
      * @param class-string<T> $fetchClass
      * @param array<int|string, scalar|null> $bindParams
-     *
-     * @param string|null $keyMap
      *
      * @return list<T>
      * @throws ReflectionException
@@ -619,8 +609,6 @@ abstract class AbstractDao
     /**
      * Returns an array of the specified attributes, plus the primary
      * keys specified by the current DAO.
-     *
-     * @param AbstractDaoObjectStruct $struct
      *
      * @return array<string, scalar|null> the struct's primary keys
      */

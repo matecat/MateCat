@@ -33,12 +33,6 @@ final class MTQEPayableRateTemplateDao extends AbstractDao
     const string paginated_map_key = __CLASS__ . "::getAllPaginated";
 
     /**
-     * @param int $uid
-     * @param string $baseRoute
-     * @param int $current
-     * @param int $pagination
-     * @param int $ttl
-     *
      * @return array<string, mixed>
      * @throws TypeError
      * @throws ReflectionException
@@ -74,10 +68,6 @@ final class MTQEPayableRateTemplateDao extends AbstractDao
     }
 
     /**
-     * @param int $id
-     * @param int $uid
-     * @param int $ttl
-     *
      * @return MTQEPayableRateStruct|null
      * @throws Exception
      * @throws TypeError
@@ -99,9 +89,6 @@ final class MTQEPayableRateTemplateDao extends AbstractDao
     }
 
     /**
-     * @param int $uid
-     * @param int $ttl
-     *
      * @return MTQEPayableRateStruct[]
      * @throws Exception
      * @throws TypeError
@@ -130,9 +117,6 @@ final class MTQEPayableRateTemplateDao extends AbstractDao
     /**
      * WARNING Use this method only when no user authentication is needed or when it is already performed
      *
-     * @param int $id
-     * @param int $ttl
-     *
      * @return MTQEPayableRateStruct|null
      * @throws Exception
      * @throws TypeError
@@ -153,9 +137,6 @@ final class MTQEPayableRateTemplateDao extends AbstractDao
     }
 
     /**
-     * @param int $id
-     * @param int $uid
-     *
      * @return int
      * @throws PDOException
      * @throws ReflectionException
@@ -181,8 +162,6 @@ final class MTQEPayableRateTemplateDao extends AbstractDao
     }
 
     /**
-     * @param int $uid
-     *
      * @return MTQEPayableRateStruct
      */
     public function getDefaultTemplate(int $uid): MTQEPayableRateStruct
@@ -197,8 +176,6 @@ final class MTQEPayableRateTemplateDao extends AbstractDao
     }
 
     /**
-     * @param int $id
-     *
      * @throws PDOException
      * @throws ReflectionException
      */
@@ -209,9 +186,6 @@ final class MTQEPayableRateTemplateDao extends AbstractDao
     }
 
     /**
-     * @param int $id
-     * @param int $uid
-     *
      * @throws PDOException
      * @throws ReflectionException
      */
@@ -222,8 +196,6 @@ final class MTQEPayableRateTemplateDao extends AbstractDao
     }
 
     /**
-     * @param int $uid
-     *
      * @throws PDOException
      * @throws ReflectionException
      */
@@ -234,8 +206,6 @@ final class MTQEPayableRateTemplateDao extends AbstractDao
     }
 
     /**
-     * @param int $uid
-     *
      * @throws ReflectionException
      * @throws Exception
      */

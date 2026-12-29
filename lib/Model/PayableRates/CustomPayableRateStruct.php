@@ -66,9 +66,6 @@ class CustomPayableRateStruct extends AbstractDaoSilentStruct implements IDaoStr
     }
 
     /**
-     * @param string $source
-     * @param string $target
-     *
      * @return array<string, int>
      * @throws DomainException
      * @throws TypeError
@@ -84,8 +81,6 @@ class CustomPayableRateStruct extends AbstractDaoSilentStruct implements IDaoStr
     }
 
     /**
-     * @param string $json
-     *
      * @return $this
      *
      * @throws Exception

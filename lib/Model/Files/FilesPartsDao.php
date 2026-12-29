@@ -14,8 +14,6 @@ class FilesPartsDao extends AbstractDao
     const string TABLE = 'files_parts';
 
     /**
-     * @param FilesPartsStruct $filesPartsStruct
-     *
      * @return int
      * @throws PDOException
      */
@@ -46,9 +44,6 @@ class FilesPartsDao extends AbstractDao
      * DO NOT USE THIS METHOD IN A LOOP FUNCTION
      * **********************************
      *
-     * @param int $id
-     * @param int $ttl
-     *
      * @return ShapelessConcreteStruct|null
      * @throws PDOException
      * @throws Exception
@@ -77,9 +72,6 @@ class FilesPartsDao extends AbstractDao
     }
 
     /**
-     * @param int $fileId
-     * @param int $ttl
-     *
      * @return FilesPartsStruct[]
      * @throws PDOException
      * @throws Exception
@@ -95,9 +87,6 @@ class FilesPartsDao extends AbstractDao
     }
 
     /**
-     * @param int $segmentId
-     * @param int $ttl
-     *
      * @return FilesPartsStruct|null
      * @throws PDOException
      * @throws Exception

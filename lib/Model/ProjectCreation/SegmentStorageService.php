@@ -80,9 +80,6 @@ class SegmentStorageService
      * Store segments in a single file: reserve IDs, persist original data
      * and metadata, bulk-insert segment rows, and link IDs to notes/contexts/translations.
      *
-     * @param string|int $fid
-     * @param ProjectStructure $projectStructure
-     *
      * @throws Exception
      * @throws \TypeError
      */
@@ -134,7 +131,6 @@ class SegmentStorageService
      * @param int $position Index within the file's segment list
      * @param int|string $id_segment Reserved sequence ID
      * @param int|string $fid File ID
-     * @param ProjectStructure $projectStructure
      *
      * @return array<string, mixed> The segment analysis metadata row
      * @throws AuthenticationError
@@ -214,8 +210,6 @@ class SegmentStorageService
     /**
      * Remove segments with show_in_cattool == false from segments_metadata.
      * Called before inserting pre-translations.
-     *
-     * @param ProjectStructure $projectStructure
      */
     public function cleanSegmentsMetadata(ProjectStructure $projectStructure): void
     {
@@ -310,7 +304,6 @@ class SegmentStorageService
      * Persist an original data map for a segment.
      * Wraps the static DAO call so tests can override.
      *
-     * @param int $id_segment
      * @param array<string, mixed> $map
      * @throws \PDOException
      */
@@ -341,7 +334,6 @@ class SegmentStorageService
      * so downstream code can insert the related records.
      *
      * @param array<int, array<string, mixed>> $segmentsMetadata
-     * @param ProjectStructure $projectStructure
      * @throws \TypeError
      */
     private function linkSegmentIdsToRelatedData(array $segmentsMetadata, ProjectStructure $projectStructure): void
@@ -420,7 +412,6 @@ class SegmentStorageService
      * Link segment ID to notes entries for later insertion.
      *
      * @param array<string, mixed> $row
-     * @param ProjectStructure $projectStructure
      */
     private function setSegmentIdForNotes(array $row, ProjectStructure $projectStructure): void
     {
@@ -439,7 +430,6 @@ class SegmentStorageService
      * Link segment ID to context-group entries for later insertion.
      *
      * @param array<string, mixed> $row
-     * @param ProjectStructure $projectStructure
      */
     private function setSegmentIdForContexts(array $row, ProjectStructure $projectStructure): void
     {

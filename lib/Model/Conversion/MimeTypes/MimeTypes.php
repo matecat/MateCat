@@ -79,9 +79,6 @@ class MimeTypes
         $this->registerGuesser(new SimpleMarkupMimeTypeGuesser());
     }
 
-    /**
-     * @param MimeTypes $default
-     */
     public static function setDefault(self $default): void
     {
         self::$default = $default;
@@ -99,8 +96,6 @@ class MimeTypes
      * Registers a MIME type guesser.
      *
      * The last registered guesser has precedence over the other ones.
-     *
-     * @param MimeTypeGuesserInterface $guesser
      */
     public function registerGuesser(MimeTypeGuesserInterface $guesser): void
     {
@@ -108,8 +103,6 @@ class MimeTypes
     }
 
     /**
-     * @param string $mimeType
-     *
      * @return string[]
      */
     public function getExtensions(string $mimeType): array
@@ -122,8 +115,6 @@ class MimeTypes
     }
 
     /**
-     * @param string $ext
-     *
      * @return string[]
      */
     public function getMimeTypes(string $ext): array
@@ -154,8 +145,6 @@ class MimeTypes
      * of their registration (last registered is queried first). Once a guesser
      * returns a value that is not null, this method terminates and returns the
      * value.
-     *
-     * @param string $path
      *
      * @return string|null
      *

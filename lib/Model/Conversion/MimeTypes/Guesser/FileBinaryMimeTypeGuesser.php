@@ -60,8 +60,6 @@ class FileBinaryMimeTypeGuesser implements MimeTypeGuesserInterface
     }
 
     /**
-     * @param string $path
-     *
      * @return string|null
      */
     public function guessMimeType(string $path): ?string

@@ -62,9 +62,6 @@ class InternalHashPaths
     }
 
     /**
-     * @param string $name
-     * @param mixed  $value
-     *
      * @return void
      * @throws UnknownPropertyException
      */

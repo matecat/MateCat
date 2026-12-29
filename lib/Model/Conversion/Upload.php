@@ -76,7 +76,6 @@ class Upload
      * Start loading instance
      *
      * @param array<string, mixed> $filesToUpload
-     * @param bool|null $disable_upload_limit
      *
      * @return UploadElement
      * @throws Exception
@@ -136,7 +135,6 @@ class Upload
      * Upload File from request files array
      * $RegistryKeyIndex MUST BE form name Element
      *
-     * @param UploadElement $fileUp
      * @param bool $disable_upload_limit
      *
      * @return object
@@ -330,8 +328,6 @@ class Upload
     /**
      * Check Mime For Wanted Mime accordingly to $this->setMime
      *
-     * @param UploadElement $fileUp
-     *
      * @return bool
      */
     protected function _isRightMime(UploadElement $fileUp): bool
@@ -371,9 +367,6 @@ class Upload
     }
 
     /**
-     * @param UploadElement $fileUp
-     * @param Exception $exn
-     *
      * @return void
      * @throws Exception
      */
