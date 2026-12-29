@@ -1,5 +1,5 @@
 import React from 'react'
-import {act, render, screen, waitFor} from '@testing-library/react'
+import {act, fireEvent, render, screen, waitFor} from '@testing-library/react'
 
 const mockIsReadonlySegment = jest.fn()
 
@@ -174,6 +174,7 @@ import ModalsActions from '../../actions/ModalsActions'
 import CatToolStore from '../../stores/CatToolStore'
 import SegmentActions from '../../actions/SegmentActions'
 import WarningModal from '../modals/WarningModal'
+import SegmentUtils from '../../utils/segmentUtils'
 
 function makeSegment(overrides = {}) {
   return {
@@ -433,5 +434,26 @@ describe('Segment opened in revision before it is translated', () => {
     const [, props] = ModalsActions.showModalComponent.mock.calls[0]
     props.successCallback()
     expect(ModalsActions.onCloseModal).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('Segment approved in the 2nd pass', () => {
+  afterEach(() => {
+    SegmentUtils.isSecondPassLockedSegment.mockReturnValue(false)
+    ModalsActions.showModalComponent.mockClear()
+  })
+
+  test('unlocking it shows the notice as a warning', () => {
+    mockIsReadonlySegment.mockReturnValue(false)
+    SegmentUtils.isSecondPassLockedSegment.mockReturnValue(true)
+    renderSegment(makeSegment())
+
+    fireEvent.click(screen.getAllByRole('button')[0])
+
+    expect(ModalsActions.showModalComponent).toHaveBeenCalledWith(
+      WarningModal,
+      expect.objectContaining({successText: 'Got it'}),
+      'Modify locked and approved segment',
+    )
   })
 })

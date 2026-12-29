@@ -3,8 +3,6 @@ import CommonUtils from '../../utils/commonUtils'
 import {getSupportedFiles} from '../../api/getSupportedFiles'
 
 const isZip = (item) => item[0].ext === 'zip'
-// Longer extensions take two cells of the format grid
-const WIDE_NAME_LENGTH = 6
 
 const SupportedFilesModal = ({supportedFiles: preloaded}) => {
   // The page passes the list it preloaded; if the modal is opened before that
@@ -39,32 +37,26 @@ const SupportedFilesModal = ({supportedFiles: preloaded}) => {
 
   return (
     <div className="supported-formats">
-      {acceptsZip && (
-        <p className="matecat-modal-supporting zip-note">
-          You can also upload ZIP archives containing files in any of these
-          formats.
-        </p>
-      )}
       <div className="fileformat">
         {formats.map(({name, items}) => (
           <div className="format-box" key={name}>
             <h4>{name}</h4>
-            <div className="file-list">
+            <div className={'file-list'}>
               {items.map((item, index) => (
-                <div
-                  key={index}
-                  data-testid={`format-${item[0].ext}`}
-                  className={
-                    item[0].ext.length > WIDE_NAME_LENGTH ? 'file-wide' : ''
-                  }
-                >
-                  {CommonUtils.getFileIcon(item[0].ext, 16)}
+                <div key={index}>
+                  {CommonUtils.getFileIcon(item[0].ext)}
                   <span>{item[0].ext}</span>
                 </div>
               ))}
             </div>
           </div>
         ))}
+        {acceptsZip && (
+          <p className="zip-note">
+            You can also upload ZIP archives containing files in any of these
+            formats.
+          </p>
+        )}
       </div>
     </div>
   )

@@ -226,6 +226,21 @@ test('canceling the name edit restores the original values without calling the A
   expect(modifyUserInfo).not.toHaveBeenCalled()
 })
 
+test('Reset password and Log out are hidden while the name is edited', async () => {
+  renderModal()
+  await waitFor(() => screen.getByText('John Doe'))
+  expect(screen.getByText('Reset password')).toBeInTheDocument()
+  expect(screen.getByText('Log out')).toBeInTheDocument()
+
+  fireEvent.click(screen.getByText('John Doe').nextSibling)
+  expect(screen.queryByText('Reset password')).not.toBeInTheDocument()
+  expect(screen.queryByText('Log out')).not.toBeInTheDocument()
+
+  fireEvent.click(screen.getByTestId('cancel-edit-name'))
+  expect(screen.getByText('Reset password')).toBeInTheDocument()
+  expect(screen.getByText('Log out')).toBeInTheDocument()
+})
+
 test('the confirm button is disabled while first or last name is empty', async () => {
   renderModal()
   await waitFor(() => screen.getByText('John Doe'))

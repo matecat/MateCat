@@ -1,146 +1,136 @@
 import PropTypes from 'prop-types'
-import React, {useRef, useState} from 'react'
-import CommonUtils from '../../utils/commonUtils'
+import React, {useCallback, useState} from 'react'
+import {EMAIL_PATTERN} from '../../constants/Constants'
 import {shareTmKey} from '../../api/shareTmKey'
 import CatToolActions from '../../actions/CatToolActions'
-import {Button, BUTTON_TYPE} from '../common/Button/Button'
+import {Button, BUTTON_MODE, BUTTON_TYPE} from '../common/Button/Button'
+import CopyButton from '../common/CopyButton/CopyButton'
+import {
+  EmailsBadge,
+  SPECIALS_SEPARATORS,
+} from '../common/EmailsBadge/EmailsBadge'
 
-const ShareTmModal = ({
-  description,
-  tmKey,
-  user,
-  users,
-  callback,
-  onClose,
-  modalName,
-}) => {
-  const [errorEmailsResult, setErrorEmailsResult] = useState(false)
-  const [errorEmails, setErrorEmails] = useState(null)
-  const [errorApiCallResult, setErrorApiCallResult] = useState(false)
+const ShareTmModal = ({description, tmKey, user, users, callback, onClose}) => {
+  const [emails, setEmails] = useState([])
   const [errorApiCallMessage, setErrorApiCallMessage] = useState(null)
 
-  const emailsRef = useRef(null)
+  const onChangeEmails = useCallback((emails) => {
+    setEmails(emails)
+    setErrorApiCallMessage(null)
+  }, [])
 
-  // eslint-disable-next-line no-unused-vars
-  const allowHTML = (string) => {
-    return {__html: string}
-  }
+  // An invalid email shows as a red pill: Share waits until every pill is valid
+  const isShareDisabled =
+    !emails.length || emails.some((email) => !EMAIL_PATTERN.test(email))
 
   const shareTmKeyByEmail = () => {
-    const emails = emailsRef.current.value
-    const {result: validEmails, emails: errorEmails} =
-      CommonUtils.validateEmailList(emails)
-    if (!validEmails) {
-      setErrorEmailsResult(true)
-      setErrorEmails(errorEmails)
-    } else {
-      shareTmKey({
-        key: tmKey,
-        description: description,
-        emails: emails,
+    shareTmKey({
+      key: tmKey,
+      description: description,
+      emails: emails.join(','),
+    })
+      .then(() => {
+        CatToolActions.addNotification({
+          title: 'Resource shared',
+          type: 'success',
+          text: `The resource has been shared.`,
+          position: 'br',
+          timer: 5000,
+        })
+        callback.call()
+        onClose()
       })
-        .then(() => {
-          CatToolActions.addNotification({
-            title: 'Resource shared',
-            type: 'success',
-            text: `The resource has been shared.`,
-            position: 'br',
-            timer: 5000,
-          })
-          callback.call()
-          onClose()
-        })
-        .catch((errors) => {
-          if (errors && errors.length > 0) {
-            setErrorApiCallResult(true)
-            setErrorApiCallMessage(errors[0].message)
-          }
-        })
-    }
+      .catch((errors) => {
+        if (errors && errors.length > 0) {
+          setErrorApiCallMessage(errors[0].message)
+        }
+      })
   }
 
-  const onKeyUp = (e) => {
-    setErrorEmailsResult(false)
-    setErrorEmails(null)
-    setErrorApiCallResult(false)
-    setErrorApiCallMessage(null)
-    if (e.key === 'Enter') {
+  // EmailsBadge keeps the Enter that turns the typed text into a pill; an Enter
+  // that reaches the modal shares. Enter on a button runs that button
+  const onKeyDown = ({key, target}) => {
+    if (key === 'Enter' && !isShareDisabled && !target.closest?.('button')) {
       shareTmKeyByEmail()
     }
   }
 
-  const htmlUsersList = []
-  htmlUsersList.push(
-    <div className="share-popup-list-item" key={user.uid}>
-      <span className="share-popup-item-name">
-        {user.first_name} {user.last_name}(you)
-      </span>
-      <span className="share-popup-item-email">{user.email}</span>
-    </div>,
-  )
-  users.forEach(function (item) {
-    htmlUsersList.push(
-      <div className="share-popup-list-item" key={item.uid}>
-        <span className="share-popup-item-name">
-          {item.first_name} {item.last_name}
-        </span>
-        <span className="share-popup-item-email">{item.email}</span>
-      </div>,
-    )
-  })
+  const copyKey = () => navigator.clipboard.writeText(tmKey)
+
+  const owners = [{...user, isCurrentUser: true}, ...users]
+
   return (
-    <div className="message-modal">
+    <div className="message-modal share-tm-modal" onKeyDown={onKeyDown}>
       <div className="matecat-modal-middle">
-        <div className={'modal-grid ' + modalName}>
-          <div className="modal-grid__body" style={{fontSize: '18px'}}>
-            <div className="share-popup-container">
-              <div className="share-popup-top">
-                <p className="popup-tm pull-left">
-                  Share ownership of the resource: <br />
-                  <span className="share-popup-description">
-                    {description}
-                    {' - '}
-                  </span>
-                  <span className="share-popup-key">{tmKey}</span>
-                </p>
-              </div>
-              <div className="share-popup-container-bottom">
-                <p>This action cannot be undone.</p>
-                <div className="share-popup-copy-result" />
-                <div className="share-popup-container-top">
-                  <input
-                    className={`share-popup-container-input-email ${
-                      errorEmailsResult || errorApiCallResult ? 'error' : ''
-                    }`}
-                    placeholder="Enter email addresses separated by comma"
-                    ref={emailsRef}
-                    onKeyUp={(e) => onKeyUp(e)}
-                  />
-                  <Button
-                    type={BUTTON_TYPE.PRIMARY}
-                    onClick={() => shareTmKeyByEmail()}
-                  >
-                    Share
-                  </Button>
-                </div>
-                <div className="share-popup-input-result">
-                  {errorEmailsResult && (
-                    <p>
-                      The email{' '}
-                      <span style={{fontWeight: 'bold'}}>{errorEmails}</span> is
-                      not valid.
-                    </p>
-                  )}
-                  {errorApiCallResult && <p>{errorApiCallMessage}</p>}
+        <div className="modal-grid">
+          <div className="modal-grid__body">
+            <p className="matecat-modal-supporting">
+              Share ownership of <b>{description}</b> with other Matecat users.
+              This can&apos;t be undone.
+            </p>
+            <div className="share-tm-field">
+              <label htmlFor="share-tm-key">Resource key</label>
+              <div className="share-tm-key">
+                <input
+                  id="share-tm-key"
+                  type="text"
+                  readOnly
+                  value={tmKey}
+                  onFocus={(e) => e.target.select()}
+                />
+                <div className="share-tm-copy">
+                  <CopyButton onCopy={copyKey} />
                 </div>
               </div>
             </div>
-
-            <div className="share-popup-container-list">
-              <h3 className="popup-tm">Who owns the resource</h3>
-
-              <div className="share-popup-list">{htmlUsersList}</div>
+            <div className="share-tm-field share-tm-emails">
+              <label>Share with</label>
+              <EmailsBadge
+                name="share-tm-emails"
+                value={emails}
+                separators={[',', ' ', SPECIALS_SEPARATORS.EnterKey]}
+                onChange={onChangeEmails}
+                placeholder="Enter emails separated by commas"
+                error={
+                  errorApiCallMessage
+                    ? {message: errorApiCallMessage}
+                    : undefined
+                }
+              />
             </div>
+            {/* Not in the layout: the owners were listed here before the restyle */}
+            <div className="share-tm-field">
+              <span className="share-tm-field-label">
+                Who owns the resource
+              </span>
+              <ul className="share-tm-owners">
+                {owners.map((owner) => (
+                  <li key={owner.uid}>
+                    <span className="share-tm-owner-name">
+                      {owner.first_name} {owner.last_name}
+                      {owner.isCurrentUser && ' (you)'}
+                    </span>
+                    <span className="share-tm-owner-email">{owner.email}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+          <div className="modal-grid__footer">
+            <Button
+              type={BUTTON_TYPE.DEFAULT}
+              mode={BUTTON_MODE.GHOST}
+              onClick={onClose}
+            >
+              Cancel
+            </Button>
+            <Button
+              type={BUTTON_TYPE.PRIMARY}
+              disabled={isShareDisabled}
+              onClick={() => shareTmKeyByEmail()}
+            >
+              Share
+            </Button>
           </div>
         </div>
       </div>
@@ -153,6 +143,7 @@ ShareTmModal.propTypes = {
   user: PropTypes.object,
   users: PropTypes.array,
   callback: PropTypes.func,
+  onClose: PropTypes.func,
 }
 
 export default ShareTmModal

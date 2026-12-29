@@ -13,7 +13,7 @@
   // Supporting text of the header: ModalContainer tightens the header above it
   .matecat-modal-supporting {
     margin: 0;
-    font-size: variables.$font-size-small;
+    font-size: variables.$font-size-xsmall;
     line-height: 20px;
     color: colors.$modalSupportingText;
   }
@@ -32,7 +32,7 @@
 
     > h4 {
       margin: 0;
-      font-size: variables.$font-size-base;
+      font-size: variables.$font-size-small;
       font-weight: variables.$font-weight-medium;
       line-height: 24px;
       color: colors.$modalTitle;
@@ -42,7 +42,7 @@
   // Instructions arrive as markdown rendered to paragraphs and lists; the global reset strips
   // their spacing and bullets, which runs every line together
   .instructions-text {
-    font-size: variables.$font-size-base;
+    font-size: variables.$font-size-small;
     line-height: 24px;
     color: colors.$modalSupportingText;
     overflow-wrap: anywhere;
@@ -72,17 +72,11 @@
     }
   }
 
-  // References under the instructions of a file
-  .transition > p {
-    margin: 12px 0 0;
-    font-size: variables.$font-size-base;
-    line-height: 24px;
-    color: colors.$modalSupportingText;
-    overflow-wrap: anywhere;
-
-    &:first-child {
-      margin-top: 0;
-    }
+  // The notes of an open file: labelled entries 16px apart
+  .file-notes-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
   }
 }
 
@@ -93,7 +87,7 @@
   --accordion-title-expanded-br: 0;
   --accordion-content-bg: transparent;
   --accordion-content-br: 0;
-  --accordion-title-font-size: #{variables.$font-size-base};
+  --accordion-title-font-size: #{variables.$font-size-small};
   --accordion-title-font-weight: #{variables.$font-weight-medium};
 
   min-width: 0;
@@ -121,13 +115,8 @@
     padding: 0;
 
     > div {
-      padding: 0 0 24px;
+      padding: 0 0 16px;
     }
-  }
-
-  // The title bar keeps its bottom padding small while the text is open
-  > [data-expanded] {
-    padding-bottom: 16px;
   }
 
   .title {
@@ -169,37 +158,22 @@
 
   .matecat-modal-supporting {
     margin: 0;
-    font-size: variables.$font-size-small;
+    font-size: variables.$font-size-xsmall;
     line-height: 20px;
     color: colors.$modalSupportingText;
   }
 
+  // Labelled entries 16px apart, straight on the modal; long notes scroll
   .file-notes-box {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 16px;
     max-height: 60vh;
-    padding: 16px;
     overflow-y: auto;
-    border-radius: 12px;
-    background-color: colors.$grey50;
   }
 
-  .file-notes-entry {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-
-  .file-notes-label {
+  .instructions-text {
     font-size: variables.$font-size-small;
-    line-height: 20px;
-    color: colors.$modalSupportingText;
-  }
-
-  .instructions-text,
-  .file-notes-value {
-    font-size: variables.$font-size-base;
     line-height: 24px;
     color: colors.$modalTitle;
     overflow-wrap: anywhere;
@@ -235,6 +209,37 @@
       margin: 12px 0;
       padding: 4px 12px;
       border-left: 4px solid colors.$grey200;
+    }
+  }
+}
+
+// One note of a file, its label above the value: in the accordion of the file
+// list and in the box of the single file
+.instructions-modal,
+.instructions-modal-file {
+  .file-notes-entry {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .file-notes-label {
+    font-size: variables.$font-size-xsmall;
+    line-height: 20px;
+    color: colors.$modalSupportingText;
+  }
+
+  .file-notes-entry .instructions-text,
+  .file-notes-value {
+    font-size: variables.$font-size-small;
+    line-height: 24px;
+    color: colors.$modalTitle;
+    overflow-wrap: anywhere;
+
+    // Beats the 25px of .matecat-modal p: the paragraphs of the markdown keep
+    // the 24px of their entry
+    p {
+      line-height: inherit;
     }
   }
 }

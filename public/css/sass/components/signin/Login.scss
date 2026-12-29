@@ -81,5 +81,10 @@
       align-items: center;
       gap: 4px;
     }
+
+    // Links in the sentences: no browser padding around them
+    button {
+      padding: 0;
+    }
   }
 }

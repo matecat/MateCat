@@ -613,15 +613,15 @@ const SegmentComponent = ({
     if (!segment.unlocked && SegmentUtils.isSecondPassLockedSegment(segment)) {
       const props = {
         text: 'You are about to edit a segment that has been approved in the 2nd pass review. The project owner and 2nd pass reviser will be notified.',
-        successText: 'Ok',
+        successText: 'Got it',
         successCallback: function () {
           ModalsActions.onCloseModal()
         },
       }
       ModalsActions.showModalComponent(
-        ConfirmMessageModal,
+        WarningModal,
         props,
-        'Modify locked and approved segment ',
+        'Modify locked and approved segment',
       )
     }
     SegmentActions.setSegmentLocked(segment, fid, !segment.unlocked)

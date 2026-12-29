@@ -170,5 +170,6 @@ test('shows co-owners and opens the share modal when the resource is already sha
       user: {uid: 1},
     }),
     'Share resource',
+    {width: '560px'},
   )
 })

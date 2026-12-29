@@ -17,73 +17,58 @@ const users = [
   {uid: 2, first_name: 'Jane', last_name: 'Smith', email: 'jane@smith.com'},
 ]
 
+const renderModal = (props = {}) =>
+  render(
+    <ShareTmModal
+      description="My TM"
+      tmKey="abc123"
+      user={user}
+      users={users}
+      callback={jest.fn()}
+      onClose={jest.fn()}
+      {...props}
+    />,
+  )
+
+const typeEmails = (text) =>
+  fireEvent.change(screen.getByTestId('email-input'), {target: {value: text}})
+
 afterEach(() => jest.clearAllMocks())
 
 test('renders the owners list including the current user', () => {
-  render(
-    <ShareTmModal
-      description="My TM"
-      tmKey="abc123"
-      user={user}
-      users={users}
-      callback={jest.fn()}
-      onClose={jest.fn()}
-    />,
-  )
+  renderModal()
 
-  expect(screen.getByText(/John Doe\(you\)/)).toBeInTheDocument()
+  expect(screen.getByText(/John Doe \(you\)/)).toBeInTheDocument()
   expect(screen.getByText('Jane Smith')).toBeInTheDocument()
   expect(screen.getByText(/My TM/)).toBeInTheDocument()
-  expect(screen.getByText('abc123')).toBeInTheDocument()
+  expect(screen.getByLabelText('Resource key')).toHaveValue('abc123')
 })
 
-test('shows a validation error for an invalid email and does not call the API', () => {
-  render(
-    <ShareTmModal
-      description="My TM"
-      tmKey="abc123"
-      user={user}
-      users={users}
-      callback={jest.fn()}
-      onClose={jest.fn()}
-    />,
-  )
+test('an invalid email becomes a pill and keeps Share disabled', () => {
+  renderModal()
 
-  const input = screen.getByPlaceholderText(
-    'Enter email addresses separated by comma',
-  )
-  fireEvent.change(input, {target: {value: 'not-an-email'}})
-  fireEvent.click(screen.getByText('Share'))
+  expect(screen.getByRole('button', {name: 'Share'})).toBeDisabled()
 
-  expect(screen.getByText(/is not valid/)).toBeInTheDocument()
+  typeEmails('not-an-email,')
+
+  expect(screen.getByText('not-an-email')).toBeInTheDocument()
+  expect(screen.getByRole('button', {name: 'Share'})).toBeDisabled()
   expect(shareTmKey).not.toHaveBeenCalled()
 })
 
-test('sharing with valid emails calls the API, notifies success and closes the modal', async () => {
+test('sharing with valid emails calls the API with them, notifies success and closes the modal', async () => {
   shareTmKey.mockResolvedValue()
   const callback = jest.fn()
   const onClose = jest.fn()
-  render(
-    <ShareTmModal
-      description="My TM"
-      tmKey="abc123"
-      user={user}
-      users={users}
-      callback={callback}
-      onClose={onClose}
-    />,
-  )
+  renderModal({callback, onClose})
 
-  const input = screen.getByPlaceholderText(
-    'Enter email addresses separated by comma',
-  )
-  fireEvent.change(input, {target: {value: 'valid@example.com'}})
-  fireEvent.click(screen.getByText('Share'))
+  typeEmails('valid@example.com, other@example.com,')
+  fireEvent.click(screen.getByRole('button', {name: 'Share'}))
 
   expect(shareTmKey).toHaveBeenCalledWith({
     key: 'abc123',
     description: 'My TM',
-    emails: 'valid@example.com',
+    emails: 'valid@example.com,other@example.com',
   })
 
   await waitFor(() => expect(callback).toHaveBeenCalledTimes(1))
@@ -93,69 +78,64 @@ test('sharing with valid emails calls the API, notifies success and closes the m
   )
 })
 
-test('pressing Enter triggers the share action', () => {
+test('Enter on the emails field turns the typed email into a pill, a second Enter shares', () => {
   shareTmKey.mockResolvedValue()
-  render(
-    <ShareTmModal
-      description="My TM"
-      tmKey="abc123"
-      user={user}
-      users={users}
-      callback={jest.fn()}
-      onClose={jest.fn()}
-    />,
-  )
+  renderModal()
 
-  const input = screen.getByPlaceholderText(
-    'Enter email addresses separated by comma',
-  )
-  fireEvent.change(input, {target: {value: 'valid@example.com'}})
-  fireEvent.keyUp(input, {key: 'Enter'})
+  const input = screen.getByTestId('email-input')
+  typeEmails('valid@example.com')
+  fireEvent.keyDown(input, {key: 'Enter'})
 
-  expect(shareTmKey).toHaveBeenCalled()
+  expect(screen.getByText('valid@example.com')).toBeInTheDocument()
+  expect(shareTmKey).not.toHaveBeenCalled()
+
+  fireEvent.keyDown(input, {key: 'Enter'})
+
+  expect(shareTmKey).toHaveBeenCalledWith(
+    expect.objectContaining({emails: 'valid@example.com'}),
+  )
 })
 
-test('shows an API error message when sharing fails', async () => {
-  shareTmKey.mockRejectedValue([{message: 'Sharing failed'}])
-  render(
-    <ShareTmModal
-      description="My TM"
-      tmKey="abc123"
-      user={user}
-      users={users}
-      callback={jest.fn()}
-      onClose={jest.fn()}
-    />,
-  )
+test('Enter does not share while an email is invalid', () => {
+  renderModal()
 
-  const input = screen.getByPlaceholderText(
-    'Enter email addresses separated by comma',
-  )
-  fireEvent.change(input, {target: {value: 'valid@example.com'}})
-  fireEvent.click(screen.getByText('Share'))
+  const input = screen.getByTestId('email-input')
+  typeEmails('not-an-email,')
+  fireEvent.keyDown(input, {key: 'Enter'})
+
+  expect(shareTmKey).not.toHaveBeenCalled()
+})
+
+test('shows an API error message when sharing fails and clears it when the emails change', async () => {
+  shareTmKey.mockRejectedValue([{message: 'Sharing failed'}])
+  renderModal()
+
+  typeEmails('valid@example.com,')
+  fireEvent.click(screen.getByRole('button', {name: 'Share'}))
 
   expect(await screen.findByText('Sharing failed')).toBeInTheDocument()
+
+  typeEmails('other@example.com,')
+
+  expect(screen.queryByText('Sharing failed')).not.toBeInTheDocument()
 })
 
-test('typing after an error clears the previous error state', () => {
-  render(
-    <ShareTmModal
-      description="My TM"
-      tmKey="abc123"
-      user={user}
-      users={users}
-      callback={jest.fn()}
-      onClose={jest.fn()}
-    />,
-  )
+test('copies the resource key to the clipboard', () => {
+  const writeText = jest.fn().mockResolvedValue()
+  Object.assign(navigator, {clipboard: {writeText}})
+  renderModal()
 
-  const input = screen.getByPlaceholderText(
-    'Enter email addresses separated by comma',
-  )
-  fireEvent.change(input, {target: {value: 'not-an-email'}})
-  fireEvent.click(screen.getByText('Share'))
-  expect(screen.getByText(/is not valid/)).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', {name: /copy/i}))
 
-  fireEvent.keyUp(input, {key: 'a'})
-  expect(screen.queryByText(/is not valid/)).not.toBeInTheDocument()
+  expect(writeText).toHaveBeenCalledWith('abc123')
+})
+
+test('Cancel closes the modal without sharing', () => {
+  const onClose = jest.fn()
+  renderModal({onClose})
+
+  fireEvent.click(screen.getByRole('button', {name: 'Cancel'}))
+
+  expect(onClose).toHaveBeenCalledTimes(1)
+  expect(shareTmKey).not.toHaveBeenCalled()
 })

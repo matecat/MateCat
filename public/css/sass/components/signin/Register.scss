@@ -149,6 +149,11 @@
         font-size: variables.$font-size-xsmall;
         line-height: 20px;
         color: colors.$modalTitle;
+
+        // A link in the sentence: no browser padding around it
+        button {
+          padding: 0;
+        }
       }
     }
 
@@ -174,6 +179,11 @@
     font-size: variables.$font-size-xsmall;
     line-height: 20px;
     color: colors.$modalSupportingText;
+
+    // A link in the sentence: no browser padding around it
+    button {
+      padding: 0;
+    }
   }
 }
 
