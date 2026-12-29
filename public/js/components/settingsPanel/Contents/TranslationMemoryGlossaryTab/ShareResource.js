@@ -104,7 +104,9 @@ export const ShareResource = ({row, onClose, onShare}) => {
       users: sharedUsers,
       callback: onClose,
     }
-    ModalsActions.showModalComponent(ShareTmModal, props, 'Share resource')
+    ModalsActions.showModalComponent(ShareTmModal, props, 'Share resource', {
+      width: '560px',
+    })
   }
 
   useEffect(() => {

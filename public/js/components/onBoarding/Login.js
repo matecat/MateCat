@@ -125,7 +125,7 @@ const Login = () => {
         <Button
           type={BUTTON_TYPE.PRIMARY}
           mode={BUTTON_MODE.LINK}
-          size={BUTTON_SIZE.LINK_MEDIUM}
+          size={BUTTON_SIZE.LINK_SMALL}
           onClick={goToForgotPassword}
         >
           Forgot your password?
@@ -135,7 +135,7 @@ const Login = () => {
           <Button
             type={BUTTON_TYPE.PRIMARY}
             mode={BUTTON_MODE.LINK}
-            size={BUTTON_SIZE.LINK_MEDIUM}
+            size={BUTTON_SIZE.LINK_SMALL}
             onClick={goToSignup}
           >
             Sign up

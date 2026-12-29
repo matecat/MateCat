@@ -287,7 +287,7 @@ const Register = () => {
                       <Button
                         type={BUTTON_TYPE.PRIMARY}
                         mode={BUTTON_MODE.LINK}
-                        size={BUTTON_SIZE.LINK_MEDIUM}
+                        size={BUTTON_SIZE.LINK_SMALL}
                         onClick={showTerms}
                       >
                         Terms and Conditions
@@ -320,7 +320,7 @@ const Register = () => {
           <Button
             type={BUTTON_TYPE.PRIMARY}
             mode={BUTTON_MODE.LINK}
-            size={BUTTON_SIZE.LINK_MEDIUM}
+            size={BUTTON_SIZE.LINK_SMALL}
             onClick={gotoSignin}
           >
             Sign in

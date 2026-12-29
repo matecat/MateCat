@@ -1,0 +1,23 @@
+@use '../tokens/colors';
+@use '../commons/variables';
+
+// "Include locked segments": a 20px checkbox, its label and, below the label,
+// the text saying what it does
+.matecat-modal-content .message-modal .replace-all-option {
+  display: flex;
+  flex-direction: column;
+
+  label {
+    font-size: variables.$font-size-small;
+    line-height: 24px;
+    color: colors.$modalTitle;
+  }
+
+  // Lines up with the label: the 20px checkbox plus the 8px gap
+  .replace-all-option__description {
+    padding-left: 28px;
+    font-size: variables.$font-size-xsmall;
+    line-height: 20px;
+    color: colors.$grey800;
+  }
+}

@@ -145,17 +145,8 @@ $split-chunks-height: 4 * 54px + 3 * 8px;
   }
 
   .split-raw-label {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .split-raw-label > span:first-child {
     font-weight: variables.$font-weight-medium;
     color: colors.$modalTitle;
-  }
-
-  .split-raw-hint {
-    color: colors.$grey800;
   }
 
   .err-msg {

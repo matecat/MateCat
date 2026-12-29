@@ -130,7 +130,8 @@ export const EmailsBadge = ({
     e.stopPropagation()
 
     updateHighlightedEmail(index)
-    inputRef?.current.blur()
+    // Focusing the box takes the focus off the input, and keeps it in the field
+    areaRef?.current.focus()
   }
   const handleInputKeyDown = (e) => {
     if (e.key !== 'Enter') e.stopPropagation()
@@ -143,7 +144,6 @@ export const EmailsBadge = ({
     ) {
       // select last email (if any)
       updateHighlightedEmail(emails.length - 1)
-      inputRef?.current.blur()
       areaRef?.current.focus()
     }
     if (e.key === 'Enter') {
@@ -181,6 +181,18 @@ export const EmailsBadge = ({
           updateHighlightedEmail(highlightedEmailIndexRef.current + 1)
         }
         break
+    }
+  }
+
+  // Focus leaving the field (Tab) commits the typed text, as a click outside does
+  const handleAreaBlur = (e) => {
+    if (
+      !areaRef.current?.contains(e.relatedTarget) &&
+      inputRef.current?.value
+    ) {
+      updateEmails(
+        `${inputRef.current.value}${filterSeparators(separators)[0]}`,
+      )
     }
   }
 
@@ -288,6 +300,7 @@ export const EmailsBadge = ({
         className={styles['email-badge-fakeInput']}
         onClick={setFocus}
         onKeyDown={handleAreaKeyDown}
+        onBlur={handleAreaBlur}
         tabIndex="0"
         data-testid="email-area"
       >

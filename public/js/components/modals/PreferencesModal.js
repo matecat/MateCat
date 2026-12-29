@@ -15,6 +15,7 @@ import {
   BUTTON_TYPE,
 } from '../common/Button/Button'
 import IconClose from '../../../img/icons/IconClose'
+import Checkmark from '../../../img/icons/Checkmark'
 import Copy from '../../../img/icons/Copy'
 import IconInfo from '../../../img/icons/IconInfo'
 import UserStore from '../../stores/UserStore'
@@ -387,11 +388,11 @@ const PreferencesModal = (props) => {
                 tabIndex={0}
                 disabled={!firstName || !lastName}
               >
+                <Checkmark size={18} />
                 Confirm
               </Button>
               <Button
-                type={BUTTON_TYPE.ICON}
-                mode={BUTTON_MODE.GHOST}
+                type={BUTTON_TYPE.WARNING}
                 size={BUTTON_SIZE.ICON_STANDARD}
                 testId="cancel-edit-name"
                 tabIndex="0"
@@ -401,7 +402,8 @@ const PreferencesModal = (props) => {
                   setModifyUser(false)
                 }}
               >
-                <IconClose size={20} />
+                <IconClose size={18} />
+                <span className="visually-hidden">Cancel name change</span>
               </Button>
             </div>
           ) : (
@@ -424,25 +426,29 @@ const PreferencesModal = (props) => {
           )}
           <span className="profile-user-email">{user.email}</span>
         </div>
-        <div className="profile-user-links">
-          {user.has_password && (
+        {/* Hidden while the name is edited, so the fields, Confirm and cancel
+            get the whole row */}
+        {!modifyUser && (
+          <div className="profile-user-links">
+            {user.has_password && (
+              <Button
+                mode={BUTTON_MODE.GHOST}
+                size={BUTTON_SIZE.SMALL}
+                onClick={openResetPassword}
+              >
+                Reset password
+              </Button>
+            )}
             <Button
+              id="logoutlink"
               mode={BUTTON_MODE.GHOST}
               size={BUTTON_SIZE.SMALL}
-              onClick={openResetPassword}
+              onClick={logoutFn}
             >
-              Reset password
+              Log out
             </Button>
-          )}
-          <Button
-            id="logoutlink"
-            mode={BUTTON_MODE.GHOST}
-            size={BUTTON_SIZE.SMALL}
-            onClick={logoutFn}
-          >
-            Log out
-          </Button>
-        </div>
+          </div>
+        )}
       </div>
       {gdriveMessage}
       {getApiKeyHtml()}

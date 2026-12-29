@@ -179,6 +179,12 @@
     min-width: 0;
   }
 
+  // The row aligns to the bottom for the labelled fields: a one-line text sits
+  // on the middle of the button next to it instead
+  > .profile-text {
+    align-self: center;
+  }
+
   .profile-api-value {
     overflow: hidden;
     text-overflow: ellipsis;

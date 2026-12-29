@@ -1,122 +1,154 @@
 @use '../tokens/colors';
 @use 'commons/variables';
-/*** Share Key Popup ***/
-.share-popup-container {
-  margin: 20px;
-}
 
-.share-popup-top {
-  position: relative;
-  width: 100%;
-}
-
-.share-popup-container-bottom p {
-  margin: 0 !important;
+/*** Share resource modal ***/
+.matecat-modal-content .message-modal.share-tm-modal {
   text-align: left;
-  padding: 0 !important;
-  margin-bottom: 5px !important;
-  font-size: variables.$font-size-small !important;
-  font-weight: bold;
-}
 
-.share-popup-container-list h3 {
-  font-size: variables.$font-size-base;
-  background: colors.$grey75;
-  text-align: left;
-  margin: 0 !important;
-  margin: 0 !important;
-  padding: 5px 12px;
-}
-
-.share-popup-copy-result {
-  font-size: variables.$font-size-xsmall;
-  clear: left;
-}
-
-.share-popup-input-result {
-  font-size: 15px;
-  clear: left;
-  text-align: left;
-  margin-top: 30px;
-  color: red;
-  margin-top: -4px !important;
-  line-height: 20px;
-}
-
-.share-popup-container-list {
-  width: 91%;
-  max-height: 300px;
-  position: relative;
-  float: left;
-  border: 1px solid colors.$grey200;
-  border-radius: 4px;
-  margin: 20px;
-}
-
-.share-popup-list {
-  width: 100%;
-  max-height: 183px;
-  min-height: 45px;
-  float: left;
-  overflow-y: auto;
-  overflow-x: hidden;
-  border-top: 1px solid colors.$grey200;
-  box-shadow: inset 0 2px 2px -1px rgba(0, 0, 0, 0.1);
-  -webkit-box-shadow: inset 0 2px 2px -1px rgba(0, 0, 0, 0.1);
-}
-
-.share-popup-container-bottom {
-  width: 100%;
-  height: 95px;
-  float: left;
-  margin-bottom: 30px;
-}
-.share-popup-container-top {
-  display: flex;
-  align-items: center;
-  margin-top: 5px;
-  gap: 70px;
-  button {
-    border: none !important;
-    height: 32px;
-    width: 120px;
+  .modal-grid {
+    gap: 24px;
   }
-}
 
-input.share-popup-container-input-email {
-  float: left;
-  margin-left: 0px;
-  width: 344px;
-  height: 34px;
-  padding-left: 4px;
-  background-color: colors.$white;
-  border: 1px solid colors.$grey200;
-  border-radius: 2px;
-}
+  .modal-grid__body {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
 
-.share-popup-list-item {
-  width: 100%;
-  height: 45px;
-  float: left;
-  border-bottom: 1px solid colors.$grey200;
-}
+  // The supporting text sits 8px under the title, 24px above the first field
+  .matecat-modal-supporting {
+    margin-bottom: 8px;
+  }
 
-.share-popup-list-item:last-child {
-  border-bottom: none;
-}
+  .share-tm-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
 
-span.share-popup-item-name,
-.share-popup-item-email {
-  text-align: left;
-  width: 100%;
-  float: left;
-  margin-left: 12px;
-  font-size: 15px;
-  line-height: 26px;
-}
+    > label,
+    > .share-tm-field-label {
+      margin: 0;
+      font-size: variables.$font-size-xsmall;
+      font-weight: variables.$font-weight-medium;
+      line-height: 20px;
+      color: colors.$modalTitle;
+    }
+  }
 
-span.share-popup-item-email {
-  font-size: variables.$font-size-xsmall;
-  color: colors.$grey400;
-  line-height: 13px;
+  // The copy button sits inside the read-only field, on its right
+  .share-tm-key {
+    position: relative;
+
+    input {
+      box-sizing: border-box;
+      width: 100%;
+      height: 40px;
+      padding: 10px 44px 10px 12px;
+      border: 1px solid transparent;
+      border-radius: variables.$border-radius-default;
+      background-color: rgba(colors.$grey1300, 0.07);
+      font-family: inherit;
+      font-size: variables.$font-size-xsmall;
+      line-height: 20px;
+      color: colors.$modalTitle;
+
+      &:focus {
+        border-color: colors.$blue500;
+        outline: 1px solid colors.$blue500;
+        background-color: colors.$white;
+      }
+    }
+
+    .share-tm-copy {
+      display: flex;
+      position: absolute;
+      top: 50%;
+      right: 8px;
+      transform: translateY(-50%);
+    }
+  }
+
+  // EmailsBadge is a CSS module: its box is the first child of its root.
+  // One row high like the other fields, it grows with the pills
+  .share-tm-emails > div > div:first-child {
+    box-sizing: border-box;
+    min-height: 40px;
+    // A 20px row of pills fills the 40px field
+    padding: 9px 12px;
+    // The pills and the caret share the middle of each row
+    align-items: center;
+    border-color: transparent;
+    background-color: rgba(colors.$grey1300, 0.07);
+    // Pills as big as in the team modals
+    font-size: variables.$font-size-small;
+    color: colors.$modalTitle;
+
+    &:hover {
+      border-color: colors.$grey400;
+    }
+
+    &:focus-within {
+      border-color: colors.$blue500;
+      outline: 1px solid colors.$blue500;
+      background-color: colors.$white;
+    }
+
+    // The placeholder sits on the row of the pills
+    > span:first-child {
+      inset: 9px 12px;
+      font-size: variables.$font-size-xsmall;
+      line-height: 20px;
+    }
+
+    // As high as a pill, so the caret lines up with it
+    input {
+      line-height: 20px;
+    }
+
+    // The pill (item > tag): a fixed line, so no font makes it taller than the
+    // row the 40px field holds
+    > div > div {
+      line-height: 16px;
+    }
+  }
+
+  // EmailsBadge's error message
+  .share-tm-emails > div > span:last-child {
+    font-size: variables.$font-size-xsmall;
+    line-height: 20px;
+  }
+
+  .share-tm-owners {
+    display: flex;
+    flex-direction: column;
+    max-height: 184px;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+    border: 1px solid colors.$grey200;
+    border-radius: variables.$border-radius-default;
+
+    li {
+      display: flex;
+      flex-direction: column;
+      padding: 8px 12px;
+
+      & + li {
+        border-top: 1px solid colors.$grey200;
+      }
+    }
+  }
+
+  .share-tm-owner-name {
+    font-size: variables.$font-size-xsmall;
+    line-height: 20px;
+    color: colors.$modalTitle;
+  }
+
+  .share-tm-owner-email {
+    font-size: variables.$font-size-xsmall;
+    line-height: 20px;
+    color: colors.$modalSupportingText;
+  }
 }

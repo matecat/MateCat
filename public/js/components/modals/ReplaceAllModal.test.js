@@ -72,6 +72,16 @@ describe('ReplaceAllModal', () => {
     expect(screen.getByText('Replace all')).toBeInTheDocument()
   })
 
+  test('describes the locked segments option under its label', () => {
+    render(<ReplaceAllModal search={search} />)
+
+    expect(
+      screen.getByLabelText('Include locked segments'),
+    ).toHaveAccessibleDescription(
+      'Text in locked segments will be replaced too.',
+    )
+  })
+
   test('shows the draft status by default', () => {
     render(<ReplaceAllModal search={search} />)
 

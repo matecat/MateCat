@@ -11,7 +11,7 @@
   // Reads as the header's supporting text
   .matecat-modal-supporting {
     margin: 0;
-    font-size: variables.$font-size-small;
+    font-size: variables.$font-size-xsmall;
     line-height: 20px;
     color: colors.$modalSupportingText;
   }
@@ -33,7 +33,9 @@
 
     h4 {
       margin: 0;
-      font-size: variables.$font-size-base;
+      font-size: variables.$font-size-small;
+      // Bold, not the medium of the design: the group names have to stand
+      // apart from the shortcuts under them
       font-weight: variables.$font-weight-bold;
       line-height: 24px;
       color: colors.$modalTitle;
@@ -51,7 +53,7 @@
   .shortcut-title {
     flex: 1 1 0;
     min-width: 0;
-    font-size: variables.$font-size-base;
+    font-size: variables.$font-size-small;
     line-height: 24px;
     color: colors.$modalTitle;
   }
@@ -68,7 +70,7 @@
     border-radius: 4px;
     background-color: rgba(colors.$grey1300, 0.04);
     font-family: inherit;
-    font-size: 12px;
+    font-size: 10px;
     font-weight: variables.$font-weight-medium;
     line-height: 12px;
     letter-spacing: 0.24px;

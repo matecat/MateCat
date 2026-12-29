@@ -3,7 +3,7 @@ import PropTypes from 'prop-types'
 import {Button, BUTTON_MODE, BUTTON_SIZE, BUTTON_TYPE} from '../Button/Button'
 import CopyIcon from '../../../../img/icons/CopyIcon'
 
-const CopyButton = ({onCopy}) => {
+const CopyButton = ({onCopy, tabIndex}) => {
   const [showFeedback, setShowFeedback] = useState(false)
   const timeoutRef = useRef()
 
@@ -25,6 +25,7 @@ const CopyButton = ({onCopy}) => {
         mode={BUTTON_MODE.GHOST}
         type={BUTTON_TYPE.PRIMARY}
         onClick={handleClick}
+        tabIndex={tabIndex}
         tooltip={showFeedback ? undefined : 'Copy to clipboard'}
       >
         <CopyIcon size={16} />
@@ -56,6 +57,7 @@ const CopyButton = ({onCopy}) => {
 
 CopyButton.propTypes = {
   onCopy: PropTypes.func.isRequired,
+  tabIndex: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
 }
 
 export default CopyButton

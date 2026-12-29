@@ -387,7 +387,7 @@ describe('SplitJobModal confirm', () => {
   })
 })
 
-test('shows the job and its payable words as supporting text, with each chunk share', async () => {
+test('shows the job and its weighted words as supporting text, with each chunk share', async () => {
   checkSplitRequest.mockResolvedValue({data: successData})
   render(
     <SplitJobModal job={baseJob} project={baseProject} callback={jest.fn()} />,
@@ -396,6 +396,6 @@ test('shows the job and its payable words as supporting text, with each chunk sh
   await screen.findByText('Split job')
   const supporting = screen.getByText(/ID 55 · en-US → it-IT/)
   expect(supporting).toHaveClass('matecat-modal-supporting')
-  expect(supporting).toHaveTextContent('100 payable words')
+  expect(supporting).toHaveTextContent('100 weighted words')
   expect(screen.getAllByText('50%')).toHaveLength(2)
 })

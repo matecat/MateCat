@@ -292,13 +292,7 @@ const SplitJobModal = ({job, project, callback}) => {
   let totalWords = Math.round(total)
 
   const rawWordLabel = (
-    <span className="split-raw-label">
-      <span>Split based on raw word count</span>
-      <span className="split-raw-hint">
-        Use all words, including repetitions and matches, instead of payable
-        words.
-      </span>
-    </span>
+    <span className="split-raw-label">Split based on raw word count</span>
   )
 
   return (
@@ -315,7 +309,7 @@ const SplitJobModal = ({job, project, callback}) => {
                   <span className="total-w">
                     {CommonUtils.addCommas(totalWords)}
                   </span>{' '}
-                  {splitRawWord ? 'raw' : 'payable'} words
+                  {splitRawWord ? 'raw' : 'weighted'} words
                 </>
               )}
             </p>
