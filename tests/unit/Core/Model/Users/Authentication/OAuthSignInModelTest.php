@@ -2,28 +2,37 @@
 
 namespace Matecat\Core\Model\Users\Authentication;
 
-use Utils\Session\ArraySessionStore;
-
 use Matecat\TestHelpers\AbstractTest;
-use Model\DataAccess\Database;
+use Model\ConnectedServices\Oauth\OauthTokenEncryption;
+use Model\ConnectedServices\Oauth\ProviderUser;
+use Model\DataAccess\IDatabase;
 use Model\Teams\TeamDao;
 use Model\Users\Authentication\OAuthSignInModel;
+use Model\Users\Identity\UserIdentityDao;
+use Model\Users\Identity\UserIdentityStruct;
 use Model\Users\MetadataDao;
+use Model\Users\MetadataStruct;
 use Model\Users\RedeemableProject;
 use Model\Users\UserDao;
 use Model\Users\UserStruct;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\MockObject\MockObject;
+use ReflectionProperty;
+use Utils\Session\ArraySessionStore;
 
 /**
- * Testable subclass — overrides factory methods and injectable callers.
+ * Leaves out the effects that reach the browser and the mailbox, and records them.
  */
 class TestableOAuthSignInModel extends OAuthSignInModel
 {
     public bool $welcomeEmailSent = false;
+    public ?int $authenticatedUid = null;
 
     protected function _authenticateUser(): void
     {
-        // no-op: avoid AuthCookie + session dependencies
+        $this->authenticatedUid = $this->user->uid;
     }
 
     protected function _welcomeNewUser(): void
@@ -34,173 +43,235 @@ class TestableOAuthSignInModel extends OAuthSignInModel
     protected function createRedeemableProject(): RedeemableProject
     {
         $teamDao = new TeamDao(obtainTestDatabase());
+
         return new class($this->user, $this->session, $teamDao) extends RedeemableProject {
             public function tryToRedeem(): void { /* no-op in tests */ }
         };
     }
 }
 
+#[AllowMockObjectsWithoutExpectations]
 class OAuthSignInModelTest extends AbstractTest
 {
-    private function makeSession(): ArraySessionStore
+    private UserDao&MockObject $userDao;
+    private MetadataDao&MockObject $metadataDao;
+    private UserIdentityDao&MockObject $identityDao;
+    private ProviderUser $remoteUser;
+
+    protected function setUp(): void
     {
-        return new ArraySessionStore();
+        parent::setUp();
+
+        $encryption = $this->createStub(OauthTokenEncryption::class);
+        $encryption->method('encrypt')->willReturnCallback(fn(string $text): string => "encrypted:$text");
+        (new ReflectionProperty(OauthTokenEncryption::class, 'instance'))->setValue(null, $encryption);
+
+        $this->userDao = $this->createMock(UserDao::class);
+        $this->metadataDao = $this->createMock(MetadataDao::class);
+        $this->identityDao = $this->createMock(UserIdentityDao::class);
+
+        $this->remoteUser = new ProviderUser();
+        $this->remoteUser->provider = 'google';
+        $this->remoteUser->subject = 'g-1';
+        $this->remoteUser->email = 'jane@example.org';
+        $this->remoteUser->emailVerified = true;
+        $this->remoteUser->name = 'Jane';
+        $this->remoteUser->lastName = 'Doe';
+        $this->remoteUser->authToken = 'token';
     }
 
-    // ─── Constructor ────────────────────────────────────────────────────
-
-    #[Test]
-    public function constructor_sets_user_with_provided_values(): void
+    protected function tearDown(): void
     {
-        $session = $this->makeSession();
-        $model   = new OAuthSignInModel($session, 'test@example.com', 'John', 'Doe', new UserDao(obtainTestDatabase()), new MetadataDao(obtainTestDatabase()), new TeamDao(obtainTestDatabase()));
-        $user    = $model->getUser();
-
-        $this->assertSame('test@example.com', $user->email);
-        $this->assertSame('John', $user->first_name);
-        $this->assertSame('Doe', $user->last_name);
+        (new ReflectionProperty(OauthTokenEncryption::class, 'instance'))->setValue(null, null);
+        parent::tearDown();
     }
 
-    #[Test]
-    public function constructor_defaults_name_to_anonymous_user(): void
+    private function model(): TestableOAuthSignInModel
     {
-        $session = $this->makeSession();
-        $model   = new OAuthSignInModel($session, 'x@x.com', null, null, new UserDao(obtainTestDatabase()), new MetadataDao(obtainTestDatabase()), new TeamDao(obtainTestDatabase()));
-        $user    = $model->getUser();
-
-        $this->assertSame('Anonymous', $user->first_name);
-        $this->assertSame('User', $user->last_name);
-    }
-
-    #[Test]
-    public function set_provider_and_get_user(): void
-    {
-        $session = $this->makeSession();
-        $model   = new OAuthSignInModel($session, 'a@b.com', 'A', 'B', new UserDao(obtainTestDatabase()), new MetadataDao(obtainTestDatabase()), new TeamDao(obtainTestDatabase()));
-        $model->setProvider('google');
-
-        $this->assertSame('a@b.com', $model->getUser()->email);
-    }
-
-    #[Test]
-    public function set_profile_picture_does_not_throw(): void
-    {
-        $session = $this->makeSession();
-        $model   = new OAuthSignInModel($session, 'a@b.com', null, null, new UserDao(obtainTestDatabase()), new MetadataDao(obtainTestDatabase()), new TeamDao(obtainTestDatabase()));
-        $model->setProfilePicture('https://example.com/pic.jpg');
-        $this->assertTrue(true);
-    }
-
-    #[Test]
-    public function set_access_token_encrypts_and_stores(): void
-    {
-        $session = $this->makeSession();
-        $model   = new OAuthSignInModel($session, 'test@example.com', null, null, new UserDao(obtainTestDatabase()), new MetadataDao(obtainTestDatabase()), new TeamDao(obtainTestDatabase()));
-        try {
-            $model->setAccessToken('my-oauth-token');
-            $this->assertNotNull($model->getUser()->oauth_access_token);
-        } catch (\Throwable) {
-            // encryption may fail in CI without key — still covers the code path
-            $this->assertTrue(true);
-        }
-    }
-
-    // ─── signIn — existing user path ────────────────────────────────────
-
-    #[Test]
-    public function sign_in_updates_existing_user_and_returns_true(): void
-    {
-        $existingUser        = new UserStruct();
-        $existingUser->uid   = 42;
-        $existingUser->email = 'test@example.com';
-
-        $userDao = $this->createMock(UserDao::class);
-        $userDao->method('getByEmail')->willReturn($existingUser);
-        $userDao->expects($this->once())->method('updateStruct');
-
-        $metadataDao = $this->createMock(MetadataDao::class);
-        $metadataDao->expects($this->once())->method('set'); // _updateProvider
-
+        $database = $this->createStub(IDatabase::class);
         $teamDao = $this->createStub(TeamDao::class);
-        $session = $this->makeSession();
+        $teamDao->method('getDatabaseHandler')->willReturn($database);
 
-        $model = new TestableOAuthSignInModel($session, 'test@example.com', null, null, $userDao, $metadataDao, $teamDao);
-        $model->setProvider('google');
+        return new TestableOAuthSignInModel(
+            new ArraySessionStore(), $this->remoteUser, $this->userDao, $this->metadataDao, $teamDao, $this->identityDao
+        );
+    }
 
-        $result = $model->signIn();
+    private static function storedUser(int $uid, string $email): UserStruct
+    {
+        return new UserStruct(['uid' => $uid, 'email' => $email, 'first_name' => 'Stored', 'last_name' => 'User']);
+    }
 
-        $this->assertTrue($result);
-        $this->assertSame(42, $model->getUser()->uid);
+    private function linkedTo(int $uid): void
+    {
+        $identity = new UserIdentityStruct();
+        $identity->uid = $uid;
+        $this->identityDao->method('findByRemoteUser')->with($this->remoteUser)->willReturn($identity);
     }
 
     #[Test]
-    public function sign_in_welcomes_new_user_when_first_sign_in(): void
+    public function takesTheUserFromTheProvider(): void
     {
-        $existingUser        = new UserStruct();
-        $existingUser->uid   = 10;
-        $existingUser->email = 'test@example.com';
+        $this->userDao->expects($this->never())->method($this->anything());
+        $user = $this->model()->getUser();
 
-        $userDao = $this->createStub(UserDao::class);
-        $userDao->method('getByEmail')->willReturn($existingUser);
+        $this->assertSame(['jane@example.org', 'Jane', 'Doe'], [$user->email, $user->first_name, $user->last_name]);
+    }
 
-        $metadataDao = $this->createStub(MetadataDao::class);
-        $teamDao     = $this->createStub(TeamDao::class);
-        $session     = $this->makeSession();
+    #[Test]
+    public function namesAnAccountWithoutAName(): void
+    {
+        $this->userDao->expects($this->never())->method($this->anything());
+        $this->remoteUser->name = '';
+        $this->remoteUser->lastName = null;
+        $user = $this->model()->getUser();
 
-        $model = new TestableOAuthSignInModel($session, 'test@example.com', null, null, $userDao, $metadataDao, $teamDao);
-        $model->setProvider('google');
-        $model->signIn();
+        $this->assertSame(['Anonymous', 'User'], [$user->first_name, $user->last_name]);
+    }
 
+    #[Test]
+    public function anUnverifiedAddressSignsNobodyInAndTouchesNothing(): void
+    {
+        $this->remoteUser->emailVerified = false;
+        $this->identityDao->method('findByRemoteUser')->willReturn(null);
+        $this->identityDao->expects($this->never())->method('link');
+        $this->userDao->expects($this->never())->method($this->anything());
+        $this->metadataDao->expects($this->never())->method($this->anything());
+
+        $model = $this->model();
+
+        $this->assertFalse($model->signIn());
+        $this->assertNull($model->authenticatedUid);
+        $this->assertFalse($model->welcomeEmailSent);
+    }
+
+    #[Test]
+    public function aLinkedAccountSignsInWhateverItsEmailSays(): void
+    {
+        $this->remoteUser->emailVerified = false;
+        $this->linkedTo(42);
+
+        $stored = self::storedUser(42, 'old@example.org');
+        $stored->oauth_access_token = 'previous';
+
+        $this->userDao->method('getByUid')->with(42)->willReturn($stored);
+        $this->userDao->expects($this->never())->method('getByEmail');
+        $this->userDao->expects($this->once())->method('updateStruct')->with(
+            new UserStruct(['uid' => 42, 'oauth_access_token' => 'encrypted:"token"']),
+            ['fields' => ['oauth_access_token']]
+        );
+        $this->userDao->expects($this->once())->method('destroyCache')->with($stored);
+        $this->identityDao->expects($this->never())->method('link');
+        $this->metadataDao->expects($this->once())->method('set')->with(42, 'oauth_provider', 'google');
+
+        $model = $this->model();
+
+        $this->assertTrue($model->signIn());
+        $this->assertSame(42, $model->authenticatedUid);
+        $this->assertSame('old@example.org', $model->getUser()->email);
+        $this->assertSame('encrypted:"token"', $model->getUser()->oauth_access_token);
+        $this->assertFalse($model->welcomeEmailSent);
+    }
+
+    #[Test]
+    public function aVerifiedAddressLinksTheExistingUser(): void
+    {
+        $this->identityDao->method('findByRemoteUser')->willReturn(null);
+        $this->identityDao->expects($this->once())->method('link')->with($this->remoteUser, 7);
+        $this->userDao->method('getByEmail')->with('jane@example.org')->willReturn(self::storedUser(7, 'jane@example.org'));
+        $this->userDao->expects($this->never())->method('insertStruct');
+        $this->metadataDao->expects($this->once())->method('set');
+
+        $model = $this->model();
+
+        $this->assertTrue($model->signIn());
+        $this->assertSame(7, $model->authenticatedUid);
+        $this->assertTrue($model->welcomeEmailSent, 'a user who never signed in is welcomed');
+    }
+
+    #[Test]
+    public function aVerifiedAddressNobodyUsesCreatesAndLinksAUser(): void
+    {
+        $this->identityDao->method('findByRemoteUser')->willReturn(null);
+        $this->identityDao->expects($this->once())->method('link')->with($this->remoteUser, 99);
+        $this->userDao->method('getByEmail')->willReturn(null);
+        $this->userDao->expects($this->once())->method('insertStruct')->willReturn(99);
+        $this->metadataDao->expects($this->once())->method('set');
+
+        $model = $this->model();
+
+        $this->assertTrue($model->signIn());
+        $this->assertSame(99, $model->authenticatedUid);
+        $this->assertNotNull($model->getUser()->create_date);
         $this->assertTrue($model->welcomeEmailSent);
     }
 
     #[Test]
-    public function sign_in_with_null_email_skips_db_lookup(): void
+    public function aLinkToADeletedUserIsMadeAgain(): void
     {
-        $userDao = $this->createMock(UserDao::class);
-        $userDao->expects($this->never())->method('getByEmail');
+        $this->linkedTo(41);
+        $this->userDao->method('getByUid')->willReturn(null);
+        $this->userDao->method('getByEmail')->willReturn(self::storedUser(7, 'jane@example.org'));
+        $this->identityDao->expects($this->once())->method('link')->with($this->remoteUser, 7);
+        $this->metadataDao->expects($this->once())->method('set');
 
-        $session = $this->makeSession();
-
-        $model = new class(
-            $session,
-            'x@x.com',
-            null,
-            null,
-            $userDao,
-            $this->createStub(MetadataDao::class),
-            $this->createStub(TeamDao::class)
-        ) extends TestableOAuthSignInModel {
-            public function signIn(): bool
-            {
-                $this->user->email = null;
-                return parent::signIn();
-            }
-            protected function _createNewUser(): void { /* no-op */ }
-            protected function _updateProvider(): void { /* no-op */ }
-        };
-
-        $model->setProvider('google');
-        $this->assertTrue($model->signIn());
+        $this->assertTrue($this->model()->signIn());
     }
 
-    // ─── updateProfilePicture ────────────────────────────────────────────
+    /** @return array<string, array{?string, ?string, bool}> */
+    public static function passwords(): array
+    {
+        return [
+            'never confirmed' => ['hash', null, true],
+            'confirmed' => ['hash', '2026-01-01 00:00:00', false],
+            'no password' => [null, null, false],
+        ];
+    }
 
     #[Test]
-    public function update_profile_picture_calls_metadata_dao(): void
+    #[DataProvider('passwords')]
+    public function dropsOnlyAPasswordNobodyConfirmed(?string $pass, ?string $confirmedAt, bool $dropped): void
     {
-        $metadataDao = $this->createMock(MetadataDao::class);
-        $metadataDao->expects($this->atLeastOnce())->method('set');
+        $stored = self::storedUser(7, 'jane@example.org');
+        $stored->pass = $pass;
+        $stored->salt = 'salt';
+        $stored->confirmation_token = 'c_token';
+        $stored->email_confirmed_at = $confirmedAt;
 
-        $userDao = $this->createStub(UserDao::class);
-        $userDao->method('getByEmail')->willReturn(new UserStruct(['uid' => 5, 'email' => 'x@x.com']));
+        $this->identityDao->expects($this->once())->method('link');
+        $this->metadataDao->expects($this->once())->method('set');
+        $this->userDao->method('getByEmail')->willReturn($stored);
+        $this->userDao->expects($this->once())->method('updateStruct')->with(new UserStruct(['uid' => 7, 'oauth_access_token' => 'encrypted:"token"']), [
+            'fields' => $dropped
+                ? ['oauth_access_token', 'pass', 'salt', 'confirmation_token', 'confirmation_token_created_at']
+                : ['oauth_access_token'],
+        ]);
 
-        $teamDao = $this->createStub(TeamDao::class);
-        $session = $this->makeSession();
+        $this->model()->signIn();
 
-        $model = new TestableOAuthSignInModel($session, 'x@x.com', null, null, $userDao, $metadataDao, $teamDao);
-        $model->setProvider('google');
-        $model->setProfilePicture('https://pic.example.com/photo.jpg');
-        $model->signIn();
+        $this->assertSame($dropped ? null : $pass, $stored->pass);
+        $this->assertSame($dropped ? null : 'salt', $stored->salt);
+        $this->assertSame($dropped ? null : 'c_token', $stored->confirmation_token);
+    }
+
+    #[Test]
+    public function storesTheProfilePicture(): void
+    {
+        $this->remoteUser->picture = 'https://example.org/p.png';
+        $this->userDao->expects($this->once())->method('getByEmail')->willReturn(self::storedUser(5, 'jane@example.org'));
+        $this->identityDao->expects($this->once())->method('link');
+
+        $written = [];
+        $this->metadataDao->expects($this->exactly(2))->method('set')->willReturnCallback(
+            function (int $uid, string $key, mixed $value) use (&$written) {
+                $written[$key] = [$uid, $value];
+
+                return new MetadataStruct();
+            }
+        );
+
+        $this->model()->signIn();
+
+        $this->assertSame(['google_picture' => [5, 'https://example.org/p.png'], 'oauth_provider' => [5, 'google']], $written);
     }
 }

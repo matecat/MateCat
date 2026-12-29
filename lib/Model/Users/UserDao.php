@@ -7,6 +7,7 @@ use Model\DataAccess\AbstractDao;
 use Model\DataAccess\Database;
 use Model\DataAccess\IDaoStruct;
 use Model\DataAccess\InvalidatesUserProfileCache;
+use Model\Users\Identity\UserIdentityDao;
 use PDO;
 use PDOException;
 use ReflectionException;
@@ -62,6 +63,7 @@ class UserDao extends AbstractDao
         if ($deleted > 0) {
             // Gated on the row count rather than on the struct: a deleted row proves the uid it
             // matched was a real one, so there is nothing to narrow here.
+            (new UserIdentityDao($this->database))->deleteByUid((int)$userStruct->uid);
             $this->invalidateUserProfileCache((int)$userStruct->uid);
         }
 

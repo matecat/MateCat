@@ -9,6 +9,7 @@ import IconClose from '../../../img/icons/IconClose'
 import ChevronDown from '../../../img/icons/ChevronDown'
 import ModalsActions from '../../actions/ModalsActions'
 import CommonUtils from '../../utils/commonUtils'
+import {reloadOnce, startSocialLogin} from '../../utils/socialLoginSignal'
 
 import {ONBOARDING_STEP} from '../../constants/OnBoardingConstants'
 
@@ -43,13 +44,14 @@ const OnBoarding = ({
     const newWindow = window.open(url, 'name', 'height=600,width=900')
     // A popup blocker (notably iOS Safari) makes window.open() return null.
     if (!newWindow) return
+    startSocialLogin()
     if (newWindow.focus) {
       newWindow.focus()
     }
     const interval = setInterval(function () {
       if (newWindow.closed) {
         clearInterval(interval)
-        redirectAfterLogin()
+        reloadOnce()
       }
     }, 600)
   }

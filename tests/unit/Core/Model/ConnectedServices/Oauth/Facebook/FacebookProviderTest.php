@@ -96,6 +96,7 @@ class FacebookProviderTest extends AbstractTest
 
         $fbUser = $this->createStub(FacebookUser::class);
         $fbUser->method('getEmail')->willReturn('user@facebook.com');
+        $fbUser->method('getId')->willReturn('fb-1');
         $fbUser->method('getFirstName')->willReturn('Jane');
         $fbUser->method('getLastName')->willReturn('Smith');
         $fbUser->method('getPictureUrl')->willReturn('https://fb.com/pic.jpg');
@@ -110,6 +111,8 @@ class FacebookProviderTest extends AbstractTest
 
         $this->assertInstanceOf(ProviderUser::class, $user);
         $this->assertSame('user@facebook.com', $user->email);
+        $this->assertSame('fb-1', $user->subject);
+        $this->assertFalse($user->emailVerified);
         $this->assertSame('Jane', $user->name);
         $this->assertSame('Smith', $user->lastName);
         $this->assertSame('https://fb.com/pic.jpg', $user->picture);
@@ -117,12 +120,11 @@ class FacebookProviderTest extends AbstractTest
     }
 
     #[Test]
-    public function getResourceOwnerThrowsOnMissingEmail(): void
+    public function getResourceOwnerIdentifiesAnAccountWithoutAnEmail(): void
     {
-        $token = new AccessToken(['access_token' => 'fb-token', 'expires_in' => 3600]);
-
         $fbUser = $this->createStub(FacebookUser::class);
         $fbUser->method('getEmail')->willReturn(null);
+        $fbUser->method('getId')->willReturn('fb-2');
         $fbUser->method('getFirstName')->willReturn('Jane');
 
         $mockClient = $this->createStub(Facebook::class);
@@ -131,9 +133,8 @@ class FacebookProviderTest extends AbstractTest
         $provider = new TestableFacebookProvider('http://localhost/fb/callback');
         $provider->setMockClient($mockClient);
 
-        $this->expectException(\TypeError::class);
-        $this->expectExceptionMessage('email is required');
+        $user = $provider->getResourceOwner(new AccessToken(['access_token' => 'fb-token']));
 
-        $provider->getResourceOwner($token);
+        $this->assertSame(['', 'fb-2', false], [$user->email, $user->subject, $user->emailVerified]);
     }
 }

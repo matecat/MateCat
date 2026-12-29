@@ -132,6 +132,8 @@ class GoogleProvider extends AbstractProvider
         $user->picture = $fetched->getPicture();
         $user->authToken = (string)$token;
         $user->provider = self::PROVIDER_NAME;
+        $user->subject = $fetched->getId() ?? throw new TypeError('Google OAuth: id is required');
+        $user->emailVerified = $fetched->getVerifiedEmail() === true;
 
         return $user;
     }

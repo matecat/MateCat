@@ -11,6 +11,12 @@
             window.localStorage.setItem( 'wanted_url', config.wanted_url );
         }
 
+        // Read by socialLoginSignal.js in the page that opened this window.
+        // The window must close even when the browser refuses the write.
+        try {
+            window.localStorage.setItem( 'social_login_finished', Date.now() );
+        } catch ( e ) {}
+
         window.close();
 
         /*]]>*/

@@ -1226,6 +1226,24 @@ CREATE TABLE `translators` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
+-- Table structure for table `user_identities`
+--
+
+DROP TABLE IF EXISTS `user_identities`;
+CREATE TABLE `user_identities` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `uid` bigint(20) NOT NULL,
+  `provider` varchar(30) NOT NULL,
+  `issuer` varchar(64) NOT NULL DEFAULT '',
+  `subject` varchar(255) NOT NULL,
+  `identity_key` char(64) NOT NULL,
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `identity_key` (`identity_key`),
+  KEY `uid` (`uid`)
+) ENGINE=InnoDB;
+
+--
 -- Table structure for table `user_metadata`
 --
 
