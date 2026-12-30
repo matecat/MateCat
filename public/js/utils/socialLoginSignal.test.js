@@ -35,6 +35,20 @@ describe('socialLoginSignal', () => {
     expect(callback).not.toHaveBeenCalled()
   })
 
+  it.each([
+    ['still waits after a slow login', 29, 1],
+    ['forgets a login abandoned long ago', 30, 0],
+  ])('%s', (_, minutes, calls) => {
+    const now = jest.spyOn(Date, 'now').mockReturnValue(1_800_000_000_000)
+    startSocialLogin()
+    now.mockReturnValue(1_800_000_000_000 + minutes * 60 * 1000)
+
+    finish()
+
+    expect(callback).toHaveBeenCalledTimes(calls)
+    now.mockRestore()
+  })
+
   it('ignores other storage changes and keeps waiting', () => {
     startSocialLogin()
     finish('wanted_url')
