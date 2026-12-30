@@ -23,7 +23,7 @@ class GithubProvider extends AbstractProvider
      */
     public function getClient(?string $redirectUrl = null): Github
     {
-        return new Github([
+        return new GithubFinal([
             'clientId' => AppConfig::$GITHUB_OAUTH_CLIENT_ID,
             'clientSecret' => AppConfig::$GITHUB_OAUTH_CLIENT_SECRET,
             'redirectUri' => $redirectUrl ?? AppConfig::$GITHUB_OAUTH_REDIRECT_URL,
@@ -92,12 +92,14 @@ class GithubProvider extends AbstractProvider
         $name = explode(" ", $fullName);
 
         $user = new ProviderUser();
-        $user->email = $fetched['email'] ?? throw new \TypeError('GitHub OAuth: email is required');
+        $user->email = $fetched['email'] ?? '';
         $user->name = $name[0];
         $user->lastName = $name[1] ?? null;
         $user->picture = $fetched['avatar_url'] ?? null;
         $user->authToken = (string) $token;
         $user->provider = self::PROVIDER_NAME;
+        $user->subject = (string)($fetched['id'] ?? throw new \TypeError('GitHub OAuth: id is required'));
+        $user->emailVerified = $user->email !== ''; // GithubFinal only returns verified addresses
 
         return $user;
     }

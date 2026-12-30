@@ -59,6 +59,13 @@ class CanonicalRoutesExtendedTest extends AbstractTest
     }
 
     #[Test]
+    public function oauthLinkConfirmationReturnsUrl(): void
+    {
+        $url = CanonicalRoutes::oauthLinkConfirmation('link789');
+        $this->assertSame('https://example.com/api/app/user/oauth_link/link789', $url);
+    }
+
+    #[Test]
     public function downloadXliffReturnsUrl(): void
     {
         $url = CanonicalRoutes::downloadXliff(1, 'pass');

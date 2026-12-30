@@ -19,6 +19,9 @@ class ProviderUserTest extends AbstractTest
         $this->assertSame('', $user->authToken);
         $this->assertNull($user->picture);
         $this->assertSame('', $user->provider);
+        $this->assertSame('', $user->subject);
+        $this->assertSame('', $user->issuer);
+        $this->assertFalse($user->emailVerified);
     }
 
     #[Test]

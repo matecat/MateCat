@@ -6,6 +6,7 @@ use League\OAuth2\Client\Provider\Github;
 use League\OAuth2\Client\Provider\GithubResourceOwner;
 use League\OAuth2\Client\Token\AccessToken;
 use Matecat\TestHelpers\AbstractTest;
+use Model\ConnectedServices\Oauth\Github\GithubFinal;
 use Model\ConnectedServices\Oauth\Github\GithubProvider;
 use Model\ConnectedServices\Oauth\ProviderUser;
 use PHPUnit\Framework\Attributes\Test;
@@ -51,7 +52,7 @@ class GithubProviderTest extends AbstractTest
         $provider = new GithubProvider();
         $client = $provider->getClient();
 
-        $this->assertInstanceOf(Github::class, $client);
+        $this->assertInstanceOf(GithubFinal::class, $client);
     }
 
     #[Test]
@@ -70,6 +71,7 @@ class GithubProviderTest extends AbstractTest
         $url = $provider->getAuthorizationUrl('csrf-token');
 
         $this->assertStringContainsString('github.com', $url);
+        $this->assertStringContainsString('client_id=test-gh-id', $url);
         $this->assertStringContainsString('csrf-token', $url);
     }
 
@@ -96,6 +98,7 @@ class GithubProviderTest extends AbstractTest
 
         $ghUser = $this->createStub(GithubResourceOwner::class);
         $ghUser->method('toArray')->willReturn([
+            'id' => 77,
             'name' => 'John Doe',
             'email' => 'john@github.com',
             'avatar_url' => 'https://github.com/avatar.jpg',
@@ -115,6 +118,45 @@ class GithubProviderTest extends AbstractTest
         $this->assertSame('Doe', $user->lastName);
         $this->assertSame('https://github.com/avatar.jpg', $user->picture);
         $this->assertSame('github', $user->provider);
+        $this->assertSame('77', $user->subject);
+        $this->assertTrue($user->emailVerified);
+    }
+
+    #[Test]
+    public function getResourceOwnerRequiresTheUserId(): void
+    {
+        $ghUser = $this->createStub(GithubResourceOwner::class);
+        $ghUser->method('toArray')->willReturn(['name' => 'John Doe', 'email' => 'john@github.com']);
+
+        $mockClient = $this->createStub(Github::class);
+        $mockClient->method('getResourceOwner')->willReturn($ghUser);
+
+        $provider = new TestableGithubProvider('http://localhost/gh/callback');
+        $provider->setMockClient($mockClient);
+
+        $this->expectException(\TypeError::class);
+        $this->expectExceptionMessage('id is required');
+
+        $provider->getResourceOwner(new AccessToken(['access_token' => 'gh-token']));
+    }
+
+    #[Test]
+    public function getResourceOwnerIdentifiesAnAccountWithoutAUsableEmail(): void
+    {
+        $ghUser = $this->createStub(GithubResourceOwner::class);
+        $ghUser->method('toArray')->willReturn(['id' => 79, 'name' => 'John Doe', 'email' => null]);
+
+        $mockClient = $this->createStub(Github::class);
+        $mockClient->method('getResourceOwner')->willReturn($ghUser);
+
+        $provider = new TestableGithubProvider('http://localhost/gh/callback');
+        $provider->setMockClient($mockClient);
+
+        $user = $provider->getResourceOwner(new AccessToken(['access_token' => 'gh-token']));
+
+        $this->assertSame('', $user->email);
+        $this->assertFalse($user->emailVerified);
+        $this->assertSame('79', $user->subject);
     }
 
     #[Test]
@@ -144,6 +186,7 @@ class GithubProviderTest extends AbstractTest
 
         $ghUser = $this->createStub(GithubResourceOwner::class);
         $ghUser->method('toArray')->willReturn([
+            'id' => 78,
             'name' => 'Mononym',
             'email' => 'mono@github.com',
         ]);

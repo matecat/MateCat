@@ -3,9 +3,11 @@
 namespace Controller\Views;
 
 use Controller\Abstracts\BaseJaguaViewController;
+use Controller\Abstracts\FlashMessage;
 use Controller\API\Commons\Exceptions\AuthenticationError;
 use Controller\API\Commons\Exceptions\ValidationError as ControllerValidationError;
 use Controller\Exceptions\RenderTerminatedException;
+use Controller\Traits\RateLimiterTrait;
 use Defuse\Crypto\Exception\EnvironmentIsBrokenException;
 use Exception;
 use InvalidArgumentException;
@@ -13,20 +15,24 @@ use Matecat\Jagua\Exceptions\LockedResponseException;
 use Matecat\Jagua\Exceptions\ResponseAlreadySentException;
 use Model\ConnectedServices\Oauth\OauthClient;
 use Model\ConnectedServices\Oauth\ProviderUser;
+use Model\ConnectedServices\Oauth\UnidentifiedAccountException;
 use Model\Exceptions\NotFoundException;
 use Model\Exceptions\ValidationError;
-use Model\Teams\TeamDao;
 use Model\Users\Authentication\OAuthSignInModel;
-use Model\Users\MetadataDao;
-use Model\Users\UserDao;
+use Model\Users\Authentication\PendingOauthLink;
 use ReflectionException;
+use Throwable;
 use TypeError;
+use Utils\Email\OauthLinkEmail;
 use Utils\Registry\AppConfig;
 use Utils\TaskRunner\Exceptions\EndQueueException;
 use Utils\TaskRunner\Exceptions\ReQueueException;
+use Utils\Tools\Utils;
 
 class OauthResponseHandlerController extends BaseJaguaViewController
 {
+
+    use RateLimiterTrait;
 
     /**
      * @var ProviderUser
@@ -88,21 +94,58 @@ class OauthResponseHandlerController extends BaseJaguaViewController
         // OAuth2 authentication
         $this->_initRemoteUser($code, $provider);
 
-        $model = new OAuthSignInModel(
-            $this->sessionStore(),
-            $this->remoteUser->email,
-            $this->remoteUser->name,
-            $this->remoteUser->lastName,
-            new UserDao($this->getDatabase()),
-            new MetadataDao($this->getDatabase()),
-            new TeamDao($this->getDatabase())
-        );
+        $model = OAuthSignInModel::create($this->sessionStore(), $this->remoteUser, $this->getDatabase());
 
-        $model->setProvider($this->remoteUser->provider);
-        $model->setProfilePicture($this->remoteUser->picture);
-        $model->setAccessToken($this->remoteUser->authToken);
+        if (!$model->signIn()) {
+            $this->requestEmailConfirmation();
+        }
+    }
 
-        $model->signIn();
+    /**
+     * Nobody has been signed in: the address is mailed a link that completes the login.
+     *
+     * @throws Exception
+     * @throws TypeError
+     * @throws Throwable
+     */
+    private function requestEmailConfirmation(): void
+    {
+        if ($this->remoteUser->email === '') {
+            $this->logger->warning("{$this->remoteUser->provider} OAuth: no usable email address");
+
+            $this->setPopup('oauthEmailNotVerified');
+            $this->render(403);
+        }
+
+        $route = '/api/app/user/oauth_link';
+
+        // An IP address can be a whole office, so its limit is looser than the one of a mailbox.
+        $isLimited = $this->checkAndIncrementRateLimit($this->response, strtolower($this->remoteUser->email), $route, 3)
+            ?? $this->checkAndIncrementRateLimit($this->response, Utils::getRealIpAddr() ?? '127.0.0.1', $route, 30);
+
+        if ($isLimited !== null) {
+            $this->setPopup('oauthTooManyAttempts');
+            $this->render(429);
+        }
+
+        $token = (new PendingOauthLink($this->sessionStore()))->store($this->remoteUser);
+        $this->createOauthLinkEmail($token)->send();
+
+        $this->setPopup('oauthConfirmEmail');
+    }
+
+    protected function createOauthLinkEmail(string $token): OauthLinkEmail
+    {
+        return new OauthLinkEmail($this->remoteUser, $token);
+    }
+
+    /**
+     * This page is a popup that closes itself, so the message is for the page that opened it, which
+     * reloads.
+     */
+    private function setPopup(string $name): void
+    {
+        (new FlashMessage($this->sessionStore()))->set('popup', $name, FlashMessage::SERVICE);
     }
 
     /**
@@ -129,7 +172,21 @@ class OauthResponseHandlerController extends BaseJaguaViewController
         try {
             $client = OauthClient::getInstance($provider)->getProvider();
             $token = $client->getAccessTokenFromAuthCode($code);
-            $this->remoteUser = $client->getResourceOwner($token);
+            $remoteUser = $client->getResourceOwner($token);
+
+            // ASCII only: the database may compare an accented address equal to a plain one. The login
+            // goes on without an address, because an account that is already linked does not need it.
+            if (filter_var($remoteUser->email, FILTER_VALIDATE_EMAIL) === false) {
+                $remoteUser->email = '';
+                $remoteUser->emailVerified = false;
+            }
+
+            $this->remoteUser = $remoteUser;
+        } catch (UnidentifiedAccountException $exception) {
+            $this->logger->warning($exception->getMessage());
+
+            $this->setPopup('oauthEmailNotVerified');
+            $this->render($exception->getCode());
         } catch (Exception $exception) {
             $this->render($exception->getCode() >= 400 && $exception->getCode() < 500 ? $exception->getCode() : 400);
         }

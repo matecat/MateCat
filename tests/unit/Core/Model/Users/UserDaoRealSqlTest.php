@@ -5,6 +5,8 @@ namespace Matecat\Core\Model\Users;
 use Matecat\TestHelpers\AbstractTest;
 use Matecat\TestHelpers\RealSqlDaoTestTrait;
 use Model\Users\AuthTokenScope;
+use Model\ConnectedServices\Oauth\ProviderUser;
+use Model\Users\Identity\UserIdentityDao;
 use Model\Users\UserDao;
 use Model\Users\UserStruct;
 use RuntimeException;
@@ -23,7 +25,7 @@ class UserDaoRealSqlTest extends AbstractTest
     use RealSqlDaoTestTrait;
 
     /** UserDao reads users plus projects/jobs for the two JOIN accessors. */
-    private const array TABLE_DEPS = ['users', 'projects', 'jobs'];
+    private const array TABLE_DEPS = ['user_identities', 'users', 'projects', 'jobs'];
 
     private UserDao $dao;
 
@@ -281,11 +283,18 @@ class UserDaoRealSqlTest extends AbstractTest
     {
         $made = $this->fixtures->makeUser();
 
+        $remoteUser = new ProviderUser();
+        $remoteUser->provider = 'google';
+        $remoteUser->subject = bin2hex(random_bytes(8));
+        $identityDao = new UserIdentityDao($this->realSqlDb());
+        $identityDao->link($remoteUser, (int)$made['uid']);
+
         $struct = new UserStruct();
         $struct->uid = $made['uid'];
         $count = $this->dao->delete($struct);
 
         $this->assertSame(1, $count);
+        $this->assertNull($identityDao->findByRemoteUser($remoteUser));
         $this->flushDaoCache();
         $this->assertNull($this->dao->getByUid($made['uid']));
     }

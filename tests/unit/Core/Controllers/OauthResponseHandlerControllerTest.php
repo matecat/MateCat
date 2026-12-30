@@ -4,20 +4,26 @@ namespace Matecat\Core\Controllers;
 
 use Utils\Session\ArraySessionStore;
 
+use Controller\Abstracts\FlashMessage;
 use Controller\Exceptions\RenderTerminatedException;
+use Controller\Services\RateLimiterService;
 use Controller\Views\OauthResponseHandlerController;
 use Matecat\Jagua\Request;
 use League\OAuth2\Client\Token\AccessToken;
+use Matecat\Jagua\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Model\ConnectedServices\Oauth\AbstractProvider;
 use Model\ConnectedServices\Oauth\OauthClient;
 use Model\ConnectedServices\Oauth\OauthTokenEncryption;
 use Model\ConnectedServices\Oauth\ProviderUser;
+use Model\ConnectedServices\Oauth\UnidentifiedAccountException;
 use Model\FeaturesBase\FeatureSet;
 use Model\Users\UserStruct;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionClass;
 use ReflectionProperty;
+use Utils\Email\OauthLinkEmail;
+use Utils\Logger\MatecatLogger;
 use Utils\Registry\AppConfig;
 
 // ── Test doubles ──────────────────────────────────────────────────────────
@@ -62,6 +68,8 @@ class OauthResponseHandlerControllerTestController extends OauthResponseHandlerC
         $user->provider = $provider ?? 'test';
         $user->picture = 'https://example.com/pic.jpg';
         $user->authToken = 'test_token';
+        $user->subject = 'subject';
+        $user->emailVerified = true;
         $this->remoteUser = $user;
     }
 
@@ -110,6 +118,8 @@ class OauthResponseHandlerControllerRealProcessTestController extends OauthRespo
         $user->provider = $provider ?? 'test';
         $user->picture = 'https://example.com/pic.jpg';
         $user->authToken = 'test_token';
+        $user->subject = 'subject';
+        $user->emailVerified = true;
 
         $ref = new ReflectionProperty(OauthResponseHandlerController::class, 'remoteUser');
         $ref->setAccessible(true);
@@ -146,6 +156,38 @@ class OauthResponseHandlerControllerRealMethodTestController extends OauthRespon
     protected function initDependencies(): void
     {
         // No-op — avoids PHPTAL and session setup
+    }
+}
+
+/**
+ * Everything is real except the page, the rate limiter and the mail.
+ */
+class OauthResponseHandlerControllerLinkTestController extends OauthResponseHandlerControllerRealMethodTestController
+{
+    public ?RateLimiterService $limiter = null;
+    public ?string $mailedToken = null;
+    public bool $mailSent = false;
+
+    public function checkAndIncrementRateLimit(Response $response, string $identifier, string $route, int $maxRetries = 10, ?RateLimiterService $limiterService = null, int $weight = 1): ?Response
+    {
+        return $this->limiter?->checkAndIncrement($response, $identifier, $route, $maxRetries, $weight);
+    }
+
+    protected function createOauthLinkEmail(string $token): OauthLinkEmail
+    {
+        $this->mailedToken = $token;
+
+        return new class(new ProviderUser(), $token, function (): void { $this->mailSent = true; }) extends OauthLinkEmail {
+            public function __construct(ProviderUser $remoteUser, string $token, private readonly \Closure $onSend)
+            {
+                parent::__construct($remoteUser, $token);
+            }
+
+            public function send(): void
+            {
+                ($this->onSend)();
+            }
+        };
     }
 }
 
@@ -394,7 +436,7 @@ class OauthResponseHandlerControllerTest extends AbstractTest
             // Expected
         }
 
-        $this->assertNotNull($controller->capturedRenderCode);
+        $this->assertSame(200, $controller->capturedRenderCode);
     }
 
     // ── Real initDependencies() ─────────────────────────────────────────
@@ -502,6 +544,135 @@ class OauthResponseHandlerControllerTest extends AbstractTest
         }
 
         $this->assertNotNull($controller->capturedRenderCode);
+    }
+
+    /**
+     * Runs the whole callback against a provider that answers $answer.
+     */
+    private function runCallback(ProviderUser|UnidentifiedAccountException $answer, ?RateLimiterService $limiter = null): OauthResponseHandlerControllerLinkTestController
+    {
+        $mockProvider = $this->createStub(AbstractProvider::class);
+        $mockProvider->method('getAccessTokenFromAuthCode')->willReturn(new AccessToken(['access_token' => 'mock_token']));
+        $answer instanceof ProviderUser
+            ? $mockProvider->method('getResourceOwner')->willReturn($answer)
+            : $mockProvider->method('getResourceOwner')->willThrowException($answer);
+
+        $mockClient = $this->createStub(OauthClient::class);
+        $mockClient->method('getProvider')->willReturn($mockProvider);
+
+        $clientRef = new ReflectionClass(OauthClient::class);
+        $clientRef->getProperty('provider_name')->setValue($mockClient, 'microsoft');
+        $clientRef->getProperty('instance')->setValue(null, $mockClient);
+
+        $encryption = $this->createStub(OauthTokenEncryption::class);
+        $encryption->method('encrypt')->willReturn('encrypted');
+        (new ReflectionProperty(OauthTokenEncryption::class, 'instance'))->setValue(null, $encryption);
+
+        [$database, $pdo, $statement] = $this->createDatabaseMock();
+        $pdo->method('prepare')->willReturn($statement);
+        $statement->method('execute')->willReturn(true);
+        $statement->method('fetch')->willReturn(false);
+
+        $controller = new OauthResponseHandlerControllerLinkTestController();
+        $controller->limiter = $limiter ?? $this->createStub(RateLimiterService::class);
+        $this->injectSessionStore($controller, $this->sessionStore);
+        $jagua = new ReflectionClass(\Controller\Abstracts\JaguaController::class);
+        $jagua->getProperty('logger')->setValue($controller, $this->createStub(MatecatLogger::class));
+        $jagua->getProperty('response')->setValue($controller, new Response());
+        $jagua->getProperty('database')->setValue($controller, $database);
+        $this->setRequestParams($controller, ['provider' => 'microsoft', 'state' => 'valid_state', 'code' => 'auth_code']);
+        $this->sessionStore->set('microsoft-Xsrf-Token', 'valid_state');
+
+        try {
+            $controller->renderView();
+            $this->fail('Expected RenderTerminatedException was not thrown');
+        } catch (RenderTerminatedException) {
+            // Expected
+        }
+
+        return $controller;
+    }
+
+    private function unverifiedUser(string $email): ProviderUser
+    {
+        $user = new ProviderUser();
+        $user->provider = 'microsoft';
+        $user->subject = 'subject';
+        $user->email = $email;
+        $user->name = 'Jane';
+
+        return $user;
+    }
+
+    private function assertPopup(string $name): void
+    {
+        $messages = (new FlashMessage($this->sessionStore))->flush();
+        $this->assertSame([['key' => 'popup', 'value' => $name]], $messages[FlashMessage::SERVICE] ?? null);
+    }
+
+    #[Test]
+    public function an_account_the_provider_cannot_identify_is_refused(): void
+    {
+        $controller = $this->runCallback(new UnidentifiedAccountException('no email'));
+
+        $this->assertSame(403, $controller->capturedRenderCode);
+        $this->assertNull($controller->mailedToken);
+        $this->assertPopup('oauthEmailNotVerified');
+    }
+
+    #[Test]
+    public function an_address_that_is_not_ascii_is_refused_even_when_verified(): void
+    {
+        $user = $this->unverifiedUser('jàne@example.org');
+        $user->emailVerified = true;
+
+        $this->assertSame(403, $this->runCallback($user)->capturedRenderCode);
+        $this->assertPopup('oauthEmailNotVerified');
+    }
+
+    #[Test]
+    public function an_unverified_address_is_mailed_a_link(): void
+    {
+        $limits = [];
+        $limiter = $this->createMock(RateLimiterService::class);
+        $limiter->expects($this->exactly(2))->method('checkAndIncrement')
+            ->willReturnCallback(function (Response $response, string $identifier, string $route, int $max) use (&$limits): ?Response {
+                $this->assertSame('/api/app/user/oauth_link', $route);
+                $limits[$identifier] = $max;
+
+                return null;
+            });
+
+        $controller = $this->runCallback($this->unverifiedUser('Jane@example.org'), $limiter);
+
+        $this->assertSame(3, $limits['jane@example.org']);
+        $this->assertSame([3, 30], array_values($limits));
+
+        $this->assertSame(200, $controller->capturedRenderCode);
+        $this->assertTrue($controller->mailSent);
+        $this->assertSame(
+            hash('sha256', (string)$controller->mailedToken),
+            $this->sessionStore->get('pending_oauth_link')['token_hash']
+        );
+        $this->assertPopup('oauthConfirmEmail');
+    }
+
+    #[Test]
+    public function too_many_links_are_refused(): void
+    {
+        foreach (['jane@example.org', null] as $limitedIdentifier) {
+            $limiter = $this->createStub(RateLimiterService::class);
+            $limiter->method('checkAndIncrement')->willReturnCallback(
+                fn(Response $response, string $identifier): ?Response => ($identifier === 'jane@example.org') === ($limitedIdentifier !== null) ? $response : null
+            );
+
+            $controller = $this->runCallback($this->unverifiedUser('jane@example.org'), $limiter);
+
+            $this->assertSame(429, $controller->capturedRenderCode);
+            $this->assertNull($controller->mailedToken);
+            $this->assertFalse($this->sessionStore->has('pending_oauth_link'));
+            $this->assertPopup('oauthTooManyAttempts');
+        }
     }
 
     // ── helpers ─────────────────────────────────────────────────────────

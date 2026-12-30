@@ -2,11 +2,31 @@ import React, {useEffect, useRef, useState} from 'react'
 import useAuth from '../../../hooks/useAuth'
 import {onModalWindowMounted} from '../../modals/ModalWindow'
 import CommonUtils from '../../../utils/commonUtils'
+import {
+  onSocialLoginFinished,
+  reloadOnce,
+} from '../../../utils/socialLoginSignal'
 import {FORCE_ACTIONS, ForcedActionModal} from './ForcedActionModal'
 import ModalsActions from '../../../actions/ModalsActions'
 import UserConstants from '../../../constants/UserConstants'
+import {MODAL_KEY} from '../../../constants/ModalKeys'
 import UserStore from '../../../stores/UserStore'
 import {ApplicationWrapperContext} from './ApplicationWrapperContext'
+
+const OAUTH_ALERTS = {
+  oauthConfirmEmail: {
+    title: 'Check your inbox',
+    text: 'We sent you a link to confirm your email address. Open it in this browser to log in.',
+  },
+  oauthTooManyAttempts: {
+    title: 'Too many attempts',
+    text: 'You have tried to log in too many times. Wait a few minutes, then try again.',
+  },
+  oauthEmailNotVerified: {
+    title: 'Email address not verified',
+    text: "We couldn't verify your email address with this provider. Log in with another method or reset your password.",
+  },
+}
 
 export const ApplicationWrapper = ({children}) => {
   const {
@@ -47,6 +67,17 @@ export const ApplicationWrapper = ({children}) => {
         // })
 
         break
+      case 'oauthConfirmEmail':
+      case 'oauthTooManyAttempts':
+      case 'oauthEmailNotVerified': {
+        const {title, text} = OAUTH_ALERTS[openFromFlash[0].value]
+        ModalsActions.showModalComponent(
+          MODAL_KEY.ALERT,
+          {text, closeOnSuccess: true},
+          title,
+        )
+        break
+      }
       case 'login':
         ModalsActions.openLoginModal()
         break
@@ -68,6 +99,8 @@ export const ApplicationWrapper = ({children}) => {
       UserStore.removeListener(UserConstants.FORCE_RELOAD, forceReloadFn)
     }
   }, [])
+
+  useEffect(() => onSocialLoginFinished(reloadOnce), [])
 
   return (
     <ApplicationWrapperContext.Provider
