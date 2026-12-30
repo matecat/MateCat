@@ -218,19 +218,20 @@ class OAuthSignInModelTest extends AbstractTest
         $this->assertTrue($this->model()->signIn());
     }
 
-    /** @return array<string, array{?string, ?string, bool}> */
+    /** @return array<string, array{?string, ?string, ?bool, bool}> pass, confirmed at, answer of the DAO (null: not asked), dropped */
     public static function passwords(): array
     {
         return [
-            'never confirmed' => ['hash', null, true],
-            'confirmed' => ['hash', '2026-01-01 00:00:00', false],
-            'no password' => [null, null, false],
+            'never confirmed' => ['hash', null, true, true],
+            'confirmed meanwhile by a password reset' => ['hash', null, false, false],
+            'confirmed' => ['hash', '2026-01-01 00:00:00', null, false],
+            'no password' => [null, null, null, false],
         ];
     }
 
     #[Test]
     #[DataProvider('passwords')]
-    public function dropsOnlyAPasswordNobodyConfirmed(?string $pass, ?string $confirmedAt, bool $dropped): void
+    public function dropsOnlyAPasswordNobodyConfirmed(?string $pass, ?string $confirmedAt, ?bool $daoAnswer, bool $dropped): void
     {
         $stored = self::storedUser(7, 'jane@example.org');
         $stored->pass = $pass;
@@ -242,10 +243,10 @@ class OAuthSignInModelTest extends AbstractTest
         $this->metadataDao->expects($this->once())->method('set');
         $this->userDao->method('getByEmail')->willReturn($stored);
         $this->userDao->expects($this->once())->method('updateStruct')->with(new UserStruct(['uid' => 7, 'oauth_access_token' => 'encrypted:"token"']), [
-            'fields' => $dropped
-                ? ['oauth_access_token', 'pass', 'salt', 'confirmation_token', 'confirmation_token_created_at']
-                : ['oauth_access_token'],
+            'fields' => ['oauth_access_token'],
         ]);
+        $this->userDao->expects($daoAnswer === null ? $this->never() : $this->once())
+            ->method('dropUnconfirmedPassword')->with(7)->willReturn($daoAnswer ?? false);
 
         $this->model()->signIn();
 
