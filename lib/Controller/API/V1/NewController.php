@@ -419,6 +419,13 @@ class NewController extends JaguaController
             ]
         ) ?: null;
 
+        // FILTER_CALLBACK walks nested arrays and keeps them, while each file takes one string.
+        foreach ($instructions ?? [] as $instruction) {
+            if (is_array($instruction)) {
+                throw new InvalidArgumentException("Invalid instructions: each element must be a string");
+            }
+        }
+
         if ($this->request->files()->isEmpty()) {
             throw new InvalidArgumentException("Missing file. Not sent.");
         }

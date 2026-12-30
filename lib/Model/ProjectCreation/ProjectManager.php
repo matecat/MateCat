@@ -1129,11 +1129,15 @@ class ProjectManager
     /**
      * @throws Exception
      * @throws ReflectionException
+     * @throws RuntimeException
      * @throws TypeError
      */
     protected function insertInstructions(int $fid, string $value): void
     {
-        $this->filesMetadataDao->insert((int)$this->projectStructure->id_project, $fid, 'instructions', $value);
+        $projectId = $this->projectStructure->id_project
+            ?? throw new RuntimeException('Project id must be available before storing instructions');
+
+        $this->filesMetadataDao->insert($projectId, $fid, 'instructions', $value);
     }
 
     /**

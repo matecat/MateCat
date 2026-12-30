@@ -10,6 +10,7 @@ use Model\Files\MetadataDao;
 use Model\Teams\TeamDao;
 use Model\Teams\TeamStruct;
 use PHPUnit\Framework\Attributes\Test;
+use RuntimeException;
 use Utils\Logger\MatecatLogger;
 
 /**
@@ -86,6 +87,26 @@ class InstructionsAndAssignmentTest extends AbstractTest
             $this->createStub(MatecatLogger::class),
         );
         $this->pm->setProjectStructureValue('id_project', 777);
+
+        $this->pm->callInsertInstructions(10, 'some text');
+    }
+
+    #[Test]
+    public function insertInstructionsThrowsWhenTheProjectIdIsMissing(): void
+    {
+        $dao = $this->createMock(MetadataDao::class);
+        $dao->expects($this->never())->method('insert');
+
+        $this->pm->initForTest(
+            $this->createStub(MateCatFilter::class),
+            $this->createStub(FeatureSet::class),
+            $dao,
+            $this->createStub(MatecatLogger::class),
+        );
+        $this->pm->setProjectStructureValue('id_project', null);
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('Project id must be available before storing instructions');
 
         $this->pm->callInsertInstructions(10, 'some text');
     }
