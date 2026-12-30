@@ -233,20 +233,26 @@ class ProjectTemplateController extends JaguaController
      */
     private function getProjectTemplateModelSchema(): stdClass
     {
-        $skeletonJson = file_get_contents(AppConfig::$ROOT . '/inc/validation/schema/project_template.json');
-        if ($skeletonJson === false) {
-            throw new RuntimeException('Failed to read project_template.json schema');
+        $schema = $this->readSchema('project_template.json');
+
+        // The client cannot resolve a `$ref` to a local file, so the referenced schemas are inlined.
+        foreach (['subfiltering_handlers', 'dialect_variants'] as $property) {
+            $schema->properties->$property = $this->readSchema($property . '.json');
         }
 
-        $contentJson = file_get_contents(AppConfig::$ROOT . '/inc/validation/schema/subfiltering_handlers.json');
-        if ($contentJson === false) {
-            throw new RuntimeException('Failed to read subfiltering_handlers.json schema');
+        return $schema;
+    }
+
+    /**
+     * @throws RuntimeException
+     */
+    private function readSchema(string $file): stdClass
+    {
+        $json = file_get_contents(AppConfig::$ROOT . '/inc/validation/schema/' . $file);
+        if ($json === false) {
+            throw new RuntimeException('Failed to read ' . $file . ' schema');
         }
 
-        $skeletonSchema = JSONValidator::getValidJSONSchema($skeletonJson);
-        $contentSchema = JSONValidator::getValidJSONSchema($contentJson);
-        $skeletonSchema->properties->subfiltering_handlers = $contentSchema;
-
-        return $skeletonSchema;
+        return JSONValidator::getValidJSONSchema($json);
     }
 }

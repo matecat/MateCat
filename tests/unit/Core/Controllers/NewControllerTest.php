@@ -432,6 +432,7 @@ class NewControllerTest extends AbstractTest
                 'mt_engine' => 1,
                 'tms_engine' => 1,
                 'instructions' => $instructions,
+                'dialect_variants' => '{"fr-FR":{"fr-BE":5}}',
             ],
             [],
             [],
@@ -468,6 +469,19 @@ class NewControllerTest extends AbstractTest
         $this->assertEquals(
             '**Project number**: <a href="https://cloud.memsource.com/web/project2/show/34962138" target="_blank">34962138</a>',
             $validateParameters['instructions'][0]
+        );
+    }
+
+    /**
+     * @throws ReflectionException
+     * @throws Exception
+     */
+    #[Test]
+    public function testValidateTheRequestReadsTheDialectVariants(): void
+    {
+        $this->assertSame(
+            ['fr-FR' => ['fr-BE' => 5]],
+            $this->validateRequestWithInstructions(['a note'])['dialect_variants']
         );
     }
 

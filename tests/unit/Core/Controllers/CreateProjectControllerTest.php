@@ -761,6 +761,17 @@ class CreateProjectControllerTest extends AbstractTest
      * @throws Throwable
      */
     #[Test]
+    public function validateTargetLangs_normalizes_the_codes(): void
+    {
+        $result = $this->invokePrivate('validateTargetLangs', [Languages::getInstance(), 'fr-fr, FR-FR, it-IT']);
+
+        $this->assertSame('fr-FR,it-IT', $result);
+    }
+
+    /**
+     * @throws Throwable
+     */
+    #[Test]
     public function validateTargetLangs_throws_when_empty(): void
     {
         $this->expectException(InvalidArgumentException::class);
@@ -1222,5 +1233,17 @@ class CreateProjectControllerTest extends AbstractTest
         } finally {
             obtainTestDatabase()->getConnection()->prepare('DELETE FROM engines WHERE id = ?')->execute([$engineId]);
         }
+    }
+
+    /**
+     * @throws Throwable
+     */
+    #[Test]
+    public function validateTheRequest_reads_the_dialect_variants(): void
+    {
+        $_COOKIE['upload_token'] = '11111111-1111-1111-1111-111111111111';
+        $this->setRequestParams($this->validRequestParams() + ['dialect_variants' => '{"it-IT":{"it-CH":5}}']);
+
+        $this->assertSame(['it-IT' => ['it-CH' => 5]], $this->invokePrivate('validateTheRequest')['dialect_variants']);
     }
 }

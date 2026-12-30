@@ -32,6 +32,7 @@ use Utils\Engines\AbstractEngine;
 use Utils\Engines\EnginesFactory;
 use Utils\TmKeyManagement\TmKeyStruct;
 use Utils\Tools\Utils;
+use Utils\Validation\DialectVariants;
 
 /**
  * @phpstan-import-type HydrationInput from ProjectTemplateStruct
@@ -165,6 +166,7 @@ class ProjectTemplateDao extends AbstractDao
      * The check includes:
      *
      * - id_team
+     * - dialect_variants
      * - qa_model_template_id
      * - payable_rate_template_id
      * - mt
@@ -216,6 +218,14 @@ class ProjectTemplateDao extends AbstractDao
             } catch (Exception $e) {
                 throw new $e($e->getMessage(), 403);
             }
+        }
+
+        // dialect_variants
+        if ($projectTemplateStruct->dialect_variants !== null) {
+            DialectVariants::assertLanguages(
+                Languages::getInstance(),
+                json_decode($projectTemplateStruct->dialect_variants, true)
+            );
         }
 
         // check xliff_config_template_id
@@ -413,6 +423,7 @@ class ProjectTemplateDao extends AbstractDao
                     `pretranslate_101`,
                     `tm_prioritization`,
                     `dialect_strict`,
+                    `dialect_variants`,
                     `get_public_matches`,
                     `public_tm_penalty`,
                     `subject`,
@@ -445,6 +456,7 @@ class ProjectTemplateDao extends AbstractDao
                     :pretranslate_101,
                     :tm_prioritization,
                     :dialect_strict,
+                    :dialect_variants,
                     :get_public_matches,
                     :public_tm_penalty,
                     :subject,
@@ -480,6 +492,7 @@ class ProjectTemplateDao extends AbstractDao
             "pretranslate_101" => $projectTemplateStruct->pretranslate_101,
             "tm_prioritization" => $projectTemplateStruct->tm_prioritization,
             "dialect_strict" => $projectTemplateStruct->dialect_strict,
+            "dialect_variants" => $projectTemplateStruct->dialect_variants,
             "get_public_matches" => $projectTemplateStruct->get_public_matches,
             "public_tm_penalty" => $projectTemplateStruct->public_tm_penalty,
             "payable_rate_template_id" => $projectTemplateStruct->payable_rate_template_id,
@@ -539,6 +552,7 @@ class ProjectTemplateDao extends AbstractDao
             `pretranslate_101` = :pretranslate_101,
             `tm_prioritization` = :tm_prioritization,
             `dialect_strict` = :dialect_strict,
+            `dialect_variants` = :dialect_variants,
             `get_public_matches` = :get_public_matches,
             `public_tm_penalty` = :public_tm_penalty,
             `payable_rate_template_id` = :payable_rate_template_id, 
@@ -576,6 +590,7 @@ class ProjectTemplateDao extends AbstractDao
             "pretranslate_101" => $projectTemplateStruct->pretranslate_101,
             "tm_prioritization" => $projectTemplateStruct->tm_prioritization,
             "dialect_strict" => $projectTemplateStruct->dialect_strict,
+            "dialect_variants" => $projectTemplateStruct->dialect_variants,
             "get_public_matches" => $projectTemplateStruct->get_public_matches,
             "public_tm_penalty" => $projectTemplateStruct->public_tm_penalty,
             "payable_rate_template_id" => $projectTemplateStruct->payable_rate_template_id,

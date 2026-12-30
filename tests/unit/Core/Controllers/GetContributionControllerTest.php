@@ -15,10 +15,12 @@ use PHPUnit\Framework\Attributes\Test;
 use ReflectionClass;
 use Utils\Constants\SourcePages;
 use Utils\Contribution\GetContributionRequest;
+use Utils\Registry\AppConfig;
 use Matecat\SubFiltering\Enum\InjectableFiltersTags;
 use Matecat\SubFiltering\MateCatFilter;
 use Model\Jobs\JobStruct;
 use Model\Segments\SegmentStruct;
+use Model\Jobs\JobsMetadataMarshaller;
 use Model\Jobs\MetadataDao;
 
 class TestableGetContributionController extends GetContributionController
@@ -553,7 +555,12 @@ class GetContributionControllerTest extends AbstractTest
         });
 
         $responseStub = $this->createStub(Response::class);
-        $responseStub->method('json')->willReturn($responseStub);
+        $payload = null;
+        $responseStub->method('json')->willReturnCallback(function (mixed $json) use (&$payload, $responseStub) {
+            $payload = $json;
+
+            return $responseStub;
+        });
 
         $ref->getProperty('request')->setValue($testable, $requestStub);
         $ref->getProperty('response')->setValue($testable, $responseStub);
@@ -574,10 +581,24 @@ class GetContributionControllerTest extends AbstractTest
         $chunk->setSourcePage(SourcePages::SOURCE_PAGE_TRANSLATE);
         $ref->getProperty('chunk')->setValue($testable, $chunk);
 
-        $testable->get();
+        $jobsMetadataDao = new MetadataDao(obtainTestDatabase());
+        $jobsMetadataDao->set(1886428338, 'a90acf203402', JobsMetadataMarshaller::DIALECT_VARIANTS->value, '{"it-CH":5}');
+
+        // The fixture transaction delays the cache eviction of set(), so a cached copy could be read.
+        AppConfig::$SKIP_SQL_CACHE = true;
+
+        try {
+            $testable->get();
+        } finally {
+            AppConfig::$SKIP_SQL_CACHE = false;
+            $jobsMetadataDao->delete(1886428338, 'a90acf203402', JobsMetadataMarshaller::DIALECT_VARIANTS->value);
+        }
 
         $this->assertNotNull($testable->capturedRequest);
         $this->assertSame(1886428338, $testable->capturedRequest->id_job);
+        $this->assertSame(['it-CH' => 5], $testable->capturedRequest->dialect_variants);
+        // An object, so that a job without variants answers {} and not []
+        $this->assertEquals((object)['it-CH' => 5], $payload['data']['request']['dialect_variants']);
         $this->assertFalse($testable->capturedRequest->concordanceSearch);
         $this->assertNotEmpty($testable->capturedRequest->context_list_before);
         $this->assertNotEmpty($testable->capturedRequest->context_list_after);

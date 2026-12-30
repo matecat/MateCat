@@ -94,6 +94,9 @@
     "dialect_strict": {
       "type":  ["null", "boolean"]
     },
+    "dialect_variants": {
+      "$ref": "dialect_variants.json"
+    },
     "subfiltering_handlers": {
       "$ref": "subfiltering_handlers.json"
     },

@@ -314,6 +314,47 @@ class SaveJobsMetadataTest extends AbstractTest
     }
 
     // =========================================================================
+    // dialect_variants — only the job target's entry; an empty one is dialect_strict
+    // =========================================================================
+
+    /**
+     * @param array<string, mixed> $settings
+     * @param array<string, string> $expected
+     */
+    #[Test]
+    #[DataProvider('dialectVariantsProvider')]
+    public function testDialectVariantsAreStoredForTheJobTarget(array $settings, array $expected): void
+    {
+        $this->setConfigAndSave($settings);
+
+        $this->assertSame($expected, $this->capturedMetadata);
+    }
+
+    public static function dialectVariantsProvider(): array
+    {
+        $variants = ['fr-FR' => ['fr-BE' => 5], 'it-IT' => ['it-CH' => 10]];
+
+        return [
+            'listed variants'                => [['dialect_variants' => $variants], ['dialect_variants' => '{"it-CH":10}']],
+            'listed variants, not strict'    => [
+                ['dialect_variants' => $variants, 'dialect_strict' => ['it-IT' => false]],
+                ['dialect_strict' => '0', 'dialect_variants' => '{"it-CH":10}'],
+            ],
+            'strict wins over the variants'  => [
+                ['dialect_variants' => $variants, 'dialect_strict' => ['it-IT' => true]],
+                ['dialect_strict' => '1'],
+            ],
+            'empty entry'                    => [['dialect_variants' => ['it-IT' => []]], ['dialect_strict' => '1']],
+            'empty entry wins over a false'  => [
+                ['dialect_variants' => ['it-IT' => []], 'dialect_strict' => ['it-IT' => false]],
+                ['dialect_strict' => '1'],
+            ],
+            'job target not in the map'      => [['dialect_variants' => ['fr-FR' => []]], []],
+            'no map'                         => [['dialect_variants' => null], []],
+        ];
+    }
+
+    // =========================================================================
     // Combined scenario
     // =========================================================================
 

@@ -793,6 +793,17 @@ class TMAnalysisWorkerIntegrationTest extends AbstractTest
         $config = $worker->exposedBuildEngineConfig($element);
 
         $this->assertTrue($config['dialect_strict']);
+        $this->assertArrayNotHasKey('dialect_variants', $config);
+
+        // The queue element turns the map into a Params object; the engine needs the array back.
+        $element = $this->makeQueueElement([
+            'id_tms'           => 900,
+            'id_mt_engine'     => 901,
+            'tm_keys'          => '[]',
+            'dialect_variants' => new Params(['fr-BE' => 5, 'fr-CA' => 0]),
+        ]);
+
+        $this->assertSame(['fr-BE' => 5, 'fr-CA' => 0], $worker->exposedBuildEngineConfig($element)['dialect_variants']);
     }
 
     #[Test]

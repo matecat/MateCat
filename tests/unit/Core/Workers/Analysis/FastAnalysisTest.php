@@ -2083,7 +2083,7 @@ class FastAnalysisTest extends AbstractTest
         $resolved = $this->resolveWithSeededRows([], null);
 
         self::assertSame(
-            ['tm_prioritization', 'dialect_strict', 'public_tm_penalty', 'mt_quality_value_in_editor'],
+            ['tm_prioritization', 'dialect_strict', 'dialect_variants', 'public_tm_penalty', 'mt_quality_value_in_editor'],
             array_keys($resolved)
         );
     }
@@ -2223,6 +2223,8 @@ class FastAnalysisTest extends AbstractTest
      * @param MatecatLogger|null $logger           where the daemon logs; a silent stub when null
      * @param array<string, array<string, mixed>> $queues context list settings; with a P4 entry the probe routes to P4
      * @param FastAnalysisFakeRedis|null $redis    the Redis the daemon writes to, to inspect it afterwards
+     * @param Throwable|null $publishFailure       thrown by every publish when set
+     * @param array<string, mixed> $segment        segment fields to override
      *
      * @return list<array<string, mixed>>
      */
@@ -2232,7 +2234,8 @@ class FastAnalysisTest extends AbstractTest
         ?MatecatLogger $logger = null,
         array $queues = [],
         ?FastAnalysisFakeRedis $redis = null,
-        ?Throwable $publishFailure = null
+        ?Throwable $publishFailure = null,
+        array $segment = []
     ): array {
         $ref    = new ReflectionClass(FastAnalysisPublishProbe::class);
         $daemon = $ref->newInstanceWithoutConstructor();
@@ -2266,7 +2269,7 @@ class FastAnalysisTest extends AbstractTest
             'id_tms' => 1,
             'only_private_tm' => 0,
         ]);
-        $this->setProp($daemon, 'segments', [[
+        $this->setProp($daemon, 'segments', [$segment + [
             'id' => 4711,
             'jsid' => '4711-99999991:pw1',
             'segment' => 'Hello world',
@@ -2316,6 +2319,58 @@ class FastAnalysisTest extends AbstractTest
         $this->assertFalse($params[ProjectsMetadataMarshaller::PRE_TRANSLATE_101_LOCK->value]);
         $this->assertSame(TranslationStatus::STATUS_APPROVED, $params[ProjectsMetadataMarshaller::PRE_TRANSLATE_100_STATUS->value]);
         $this->assertTrue($params[ProjectsMetadataMarshaller::PRE_TRANSLATE_100_LOCK->value]);
+    }
+
+    #[Test]
+    public function insertFastAnalysisPublishesTheDialectVariantsOfTheJob(): void
+    {
+        $this->assertArrayNotHasKey('dialect_variants', $this->publishedParams([])[0]);
+
+        $jobsMetadataDao = new JobsMetadataDao(obtainTestDatabase());
+        $jobsMetadataDao->set(99999991, 'pw1', JobsMetadataMarshaller::DIALECT_VARIANTS->value, '{"it-CH":5}');
+
+        try {
+            $this->assertSame(['it-CH' => 5], $this->publishedParams([])[0]['dialect_variants']);
+        } finally {
+            $jobsMetadataDao->delete(99999991, 'pw1', JobsMetadataMarshaller::DIALECT_VARIANTS->value);
+        }
+    }
+
+    /** The languages of a segment are published one after the other, each with the settings of its own job. */
+    #[Test]
+    public function insertFastAnalysisDoesNotCarryTheJobSettingsToTheNextLanguage(): void
+    {
+        $settings = [
+            JobsMetadataMarshaller::DIALECT_STRICT->value => '1',
+            JobsMetadataMarshaller::DIALECT_VARIANTS->value => '{"it-CH":5}',
+            JobsMetadataMarshaller::PUBLIC_TM_PENALTY->value => '10',
+            JobsMetadataMarshaller::TM_PRIORITIZATION->value => '1',
+        ];
+        $jobsMetadataDao = new JobsMetadataDao(obtainTestDatabase());
+        foreach ($settings as $key => $value) {
+            $jobsMetadataDao->set(99999991, 'pw1', $key, $value);
+        }
+
+        try {
+            [$italian, $french] = $this->publishedParams([], segment: [
+                'jsid' => '4711-99999991:pw1,99999992:pw2',
+                'target' => '99999991:it-IT,99999992:fr-FR',
+                'payable_rates' => ['99999991' => '{"NO_MATCH":100}', '99999992' => '{"NO_MATCH":100}'],
+            ]);
+        } finally {
+            foreach (array_keys($settings) as $key) {
+                $jobsMetadataDao->delete(99999991, 'pw1', $key);
+            }
+        }
+
+        $this->assertTrue($italian['dialect_strict']);
+        $this->assertSame(['it-CH' => 5], $italian['dialect_variants']);
+        $this->assertSame(10, $italian['public_tm_penalty']);
+        $this->assertTrue($italian['tm_prioritization']);
+        $this->assertSame('fr-FR', $french['target']);
+        foreach (array_keys($settings) as $key) {
+            $this->assertArrayNotHasKey($key, $french);
+        }
     }
 
     #[Test]

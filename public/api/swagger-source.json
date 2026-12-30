@@ -225,6 +225,14 @@
             "example": "{\"it-IT\": true, \"en-US\": false, \"fr-FR\": false}"
           },
           {
+            "name": "dialect_variants",
+            "in": "formData",
+            "description": "For each target language, the language variants to get matches from and the penalty, as a percentage from 0 to 100, applied to the matches of each. Variants that are not listed are excluded. An empty object means matches from the exact language only. A target language that is left out keeps the default behaviour. Ignored for the languages set to true in dialect_strict.",
+            "required": false,
+            "type": "string",
+            "example": "{\"fr-FR\": {\"fr-BE\": 5, \"fr-CA\": 10}, \"es-ES\": {}}"
+          },
+          {
             "name": "lara_glossaries",
             "in": "formData",
             "description": "Lara glossaries to be used for the project. Only works if a Lara engine is used.",

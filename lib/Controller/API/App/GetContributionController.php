@@ -109,16 +109,17 @@ class GetContributionController extends JaguaController
         /**
          * MT settings are overridable per job so the project owner can change them after the
          * project has been created. A job row exists only where one was overridden; every other job
-         * answers from the project's creation-time value — @see JobSettingsResolver. Both keys are
-         * fetched in one pass.
+         * answers from the project's creation-time value — @see JobSettingsResolver. All keys are
+         * fetched in one pass, with the dialect variants, which exist only on the job.
          */
-        $mtSettings = (new JobSettingsResolver($this->getDatabase()))->resolveMany(
+        $jobSettings = (new JobSettingsResolver($this->getDatabase()))->resolveMany(
             $jobId,
             $jobPassword,
             (int)$projectStruct->id,
             [
                 JobsMetadataMarshaller::LARA_STYLE->value,
                 JobsMetadataMarshaller::MT_QUALITY_VALUE_IN_EDITOR->value,
+                JobsMetadataMarshaller::DIALECT_VARIANTS->value,
             ],
             3600
         );
@@ -126,7 +127,7 @@ class GetContributionController extends JaguaController
         // A style explicitly asked for in the request wins over the stored one: it is what the
         // editor is requesting for this single contribution.
         if (empty($lara_style)) {
-            $lara_style = $mtSettings[JobsMetadataMarshaller::LARA_STYLE->value] ?? Lara::DEFAULT_STYLE;
+            $lara_style = $jobSettings[JobsMetadataMarshaller::LARA_STYLE->value] ?? Lara::DEFAULT_STYLE;
         }
 
         $context_list_before = [];
@@ -201,7 +202,7 @@ class GetContributionController extends JaguaController
         $contributionRequest->resultNum = $num_results;
         $contributionRequest->crossLangTargets = array_values($this->getCrossLanguages($cross_language));
         $projectMetadataDao = new ProjectMetadataDao($this->getDatabase());
-        $contributionRequest->mt_quality_value_in_editor = (int)($mtSettings[JobsMetadataMarshaller::MT_QUALITY_VALUE_IN_EDITOR->value]
+        $contributionRequest->mt_quality_value_in_editor = (int)($jobSettings[JobsMetadataMarshaller::MT_QUALITY_VALUE_IN_EDITOR->value]
             ?? JobsMetadataMarshaller::DEFAULT_MT_QUALITY_VALUE);
         $contributionRequest->mt_qe_workflow_enabled = (bool)$projectMetadataDao->setCacheTTL(3600)->getValue((int)$projectStruct->id, ProjectsMetadataMarshaller::MT_QE_WORKFLOW_ENABLED->value);
 
@@ -227,6 +228,9 @@ class GetContributionController extends JaguaController
         if ($dialect_strict !== null) {
             $contributionRequest->dialect_strict = $dialect_strict->value == 1;
         }
+
+        $contributionRequest->dialect_variants = $jobSettings[JobsMetadataMarshaller::DIALECT_VARIANTS->value] ?? [];
+
         if ($reasoning !== null) {
             $contributionRequest->reasoning = $reasoning;
         }
@@ -273,6 +277,7 @@ class GetContributionController extends JaguaController
                     'crossLangTargets' => $contributionRequest->crossLangTargets,
                     'fromTarget' => $contributionRequest->fromTarget,
                     'dialect_strict' => $contributionRequest->dialect_strict,
+                    'dialect_variants' => (object)$contributionRequest->dialect_variants,
                     'segmentId' => $contributionRequest->segmentId ? (string)$contributionRequest->segmentId : null,
                     'resultNum' => (int)$contributionRequest->resultNum,
                     'lara_style' => $contributionRequest->lara_style,

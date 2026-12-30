@@ -94,6 +94,9 @@ class GetContributionRequest extends AbstractDaoObjectStruct implements IDaoStru
 
     public bool $dialect_strict = false;
 
+    /** @var array<string, int> variant => penalty percentage, for the job's own target language */
+    public array $dialect_variants = [];
+
     public bool $tm_prioritization = false;
 
     public bool $mt_evaluation = false;

@@ -7,6 +7,7 @@ use Controller\API\Commons\Exceptions\AuthenticationError;
 use Controller\API\Commons\Validators\LoginValidator;
 use Controller\Traits\ScanDirectoryForConvertedFiles;
 use Controller\Traits\ValidatesDialectStrictTrait;
+use Controller\Traits\ValidatesDialectVariantsTrait;
 use Controller\Traits\ValidatesPretranslateMatchTrait;
 use DomainException;
 use Exception;
@@ -81,6 +82,7 @@ class NewController extends JaguaController
 
     use ScanDirectoryForConvertedFiles;
     use ValidatesDialectStrictTrait;
+    use ValidatesDialectVariantsTrait;
     use ValidatesPretranslateMatchTrait;
 
     const int MAX_NUM_KEYS = 15;
@@ -287,6 +289,8 @@ class NewController extends JaguaController
             $projectStructure->dialect_strict = $request['dialect_strict'];
         }
 
+        $projectStructure->dialect_variants = $request['dialect_variants'];
+
         if ($request['filters_extraction_parameters']) {
             $projectStructure->filters_extraction_parameters = $request['filters_extraction_parameters']->jsonSerialize();
         }
@@ -317,6 +321,7 @@ class NewController extends JaguaController
         $character_counter_mode = filter_var($this->request->param('character_counter_mode'), FILTER_SANITIZE_SPECIAL_CHARS, ['flags' => FILTER_FLAG_STRIP_HIGH | FILTER_FLAG_STRIP_LOW]);
         $due_date = filter_var($this->request->param('due_date'), FILTER_SANITIZE_NUMBER_INT);
         $dialect_strict = filter_var($this->request->param('dialect_strict'), FILTER_SANITIZE_SPECIAL_CHARS);
+        $dialect_variants = filter_var($this->request->param('dialect_variants'), FILTER_SANITIZE_SPECIAL_CHARS);
         $filters_extraction_parameters = filter_var($this->request->param('filters_extraction_parameters'), FILTER_SANITIZE_FULL_SPECIAL_CHARS, ['flags' => FILTER_FLAG_NO_ENCODE_QUOTES]);
         $filters_extraction_parameters_template_id = filter_var($this->request->param('filters_extraction_parameters_template_id'), FILTER_SANITIZE_NUMBER_INT);
         $get_public_matches = ($this->request->param('get_public_matches') !== null) ? filter_var(
@@ -490,6 +495,7 @@ class NewController extends JaguaController
         $lara_glossaries = $this->validateLaraGlossaries($lara_glossaries);
 
         $dialect_strict = $this->validateDialectStrictParam($lang_handler, $dialect_strict);
+        $dialect_variants = $this->validateDialectVariantsParam($lang_handler, $dialect_variants);
         $mandatory_issues = $this->validateMandatoryIssues($mandatory_issues ?: null);
         $filters_extraction_parameters = $this->validateFiltersExtractionParameters(
             $filters_extraction_parameters,
@@ -575,6 +581,7 @@ class NewController extends JaguaController
             'project_completion' => $project_completion,
             'get_public_matches' => $get_public_matches,
             'dialect_strict' => $dialect_strict,
+            'dialect_variants' => $dialect_variants,
             'filters_extraction_parameters' => $filters_extraction_parameters,
             'xliff_parameters' => $xliff_parameters,
             'filters_extraction_parameters_template_id' => $filters_extraction_parameters_template_id,

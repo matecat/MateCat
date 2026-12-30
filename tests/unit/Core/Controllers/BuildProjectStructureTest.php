@@ -177,6 +177,7 @@ class BuildProjectStructureTest extends AbstractTest
             'mt_qe_workflow_payable_rate'            => null,
             'payableRateModelTemplate'              => null,
             JobsMetadataMarshaller::DIALECT_STRICT->value      => null,
+            JobsMetadataMarshaller::DIALECT_VARIANTS->value    => null,
             ProjectsMetadataMarshaller::FILTERS_EXTRACTION_PARAMETERS->value         => null,
             ProjectsMetadataMarshaller::XLIFF_PARAMETERS->value                      => null,
             ProjectsMetadataMarshaller::MT_EVALUATION->value                         => null,
@@ -454,6 +455,7 @@ class BuildProjectStructureTest extends AbstractTest
             'lara_style'      => 'formal',
             'deepl_id_glossary' => 'gl-456',
             JobsMetadataMarshaller::DIALECT_STRICT->value  => ['it-IT' => true],
+            JobsMetadataMarshaller::DIALECT_VARIANTS->value => ['fr-FR' => ['fr-BE' => 5]],
             ProjectsMetadataMarshaller::MT_EVALUATION->value   => true,
         ]);
         $filesFound = $this->makeFilesFound();
@@ -470,6 +472,7 @@ class BuildProjectStructureTest extends AbstractTest
         $this->assertSame('formal', $ps->lara_style);
         $this->assertSame('gl-456', $ps->deepl_id_glossary);
         $this->assertSame(['it-IT' => true], $ps->dialect_strict);
+        $this->assertSame(['fr-FR' => ['fr-BE' => 5]], $ps->dialect_variants);
         $this->assertTrue($ps->mt_evaluation);
     }
 
@@ -1264,6 +1267,7 @@ class BuildProjectStructureTest extends AbstractTest
             'pretranslate_100_status'               => 'TRANSLATED',
             ProjectsMetadataMarshaller::PRE_TRANSLATE_101->value                      => 1,
             JobsMetadataMarshaller::DIALECT_STRICT->value       => null,
+            JobsMetadataMarshaller::DIALECT_VARIANTS->value     => null,
             'only_private'                          => false,
             'due_date'                              => null,
             JobsMetadataMarshaller::TM_PRIORITIZATION->value    => null,
@@ -1473,6 +1477,7 @@ class BuildProjectStructureTest extends AbstractTest
     {
         $data = $this->makeCreateControllerData([
             JobsMetadataMarshaller::DIALECT_STRICT->value   => ['it-IT' => true],
+            JobsMetadataMarshaller::DIALECT_VARIANTS->value => ['fr-FR' => ['fr-BE' => 5]],
             ProjectsMetadataMarshaller::FILTERS_EXTRACTION_PARAMETERS->value => ['some' => 'param'],
             ProjectsMetadataMarshaller::XLIFF_PARAMETERS->value              => '{"xliff": "param"}',
         ]);
@@ -1489,6 +1494,7 @@ class BuildProjectStructureTest extends AbstractTest
         );
 
         $this->assertSame(['it-IT' => true], $ps->dialect_strict);
+        $this->assertSame(['fr-FR' => ['fr-BE' => 5]], $ps->dialect_variants);
         $this->assertSame(['some' => 'param'], $ps->filters_extraction_parameters);
         $this->assertSame('{"xliff": "param"}', $ps->xliff_parameters);
     }

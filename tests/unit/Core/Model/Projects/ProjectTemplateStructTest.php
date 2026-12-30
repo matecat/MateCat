@@ -360,4 +360,31 @@ class ProjectTemplateStructTest extends AbstractTest
             'mandatory_issues' => ['r1', 'r2'],
         ];
     }
+
+    /** An empty entry has to stay an object: the schema refuses [] when the client saves it back. */
+    #[Test]
+    public function dialectVariantsRoundTripWithTheirEmptyEntries(): void
+    {
+        $json = '{"fr-FR":{"fr-BE":5},"es-ES":{}}';
+        $input = $this->makeHydrationInput();
+        $input->dialect_variants = json_decode($json);
+
+        $struct = (new ProjectTemplateStruct())->hydrateFromJSON($input, 1, 2);
+        $struct->created_at = '2026-05-01 10:20:30';
+
+        $this->assertSame($json, $struct->dialect_variants);
+        $this->assertSame($json, json_encode($struct->jsonSerialize()['dialect_variants']));
+    }
+
+    #[Test]
+    public function dialectVariantsAreNullWhenTheClientSendsNone(): void
+    {
+        $struct = (new ProjectTemplateStruct())->hydrateFromJSON($this->makeHydrationInput(), 1, 2);
+        $struct->created_at = '2026-05-01 10:20:30';
+
+        $this->assertNull($struct->dialect_variants);
+        $payload = $struct->jsonSerialize();
+        $this->assertArrayHasKey('dialect_variants', $payload);
+        $this->assertNull($payload['dialect_variants']);
+    }
 }

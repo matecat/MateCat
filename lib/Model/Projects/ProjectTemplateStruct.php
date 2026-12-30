@@ -28,6 +28,7 @@ use Utils\Validation\UserSuppliedName;
  *     },
  *     tm_prioritization?: bool,
  *     dialect_strict?: bool|null,
+ *     dialect_variants?: object|null,
  *     public_tm_penalty?: int,
  *     get_public_matches: bool,
  *     mt?: mixed,
@@ -67,6 +68,7 @@ class ProjectTemplateStruct extends AbstractDaoSilentStruct implements IDaoStruc
     public bool $pretranslate_101 = true;
     public bool $tm_prioritization = false;
     public bool $dialect_strict = false;
+    public ?string $dialect_variants = null;
     public bool $get_public_matches = true;
     public string $created_at;
     public ?string $modified_at = null;
@@ -106,6 +108,7 @@ class ProjectTemplateStruct extends AbstractDaoSilentStruct implements IDaoStruc
         $this->segmentation_rule = (!empty($decodedObject->segmentation_rule)) ? (json_encode($decodedObject->segmentation_rule) ?: null) : null;
         $this->tm_prioritization = $decodedObject->tm_prioritization ?? false;
         $this->dialect_strict = $decodedObject->dialect_strict ?? false;
+        $this->dialect_variants = isset($decodedObject->dialect_variants) ? (json_encode($decodedObject->dialect_variants) ?: null) : null;
         $this->public_tm_penalty = $decodedObject->public_tm_penalty ?? 0;
         $this->get_public_matches = $decodedObject->get_public_matches;
         // json_encode(null) is the string "null", which getMt() would decode back to null
@@ -199,6 +202,15 @@ class ProjectTemplateStruct extends AbstractDaoSilentStruct implements IDaoStruc
     }
 
     /**
+     * Decoded to objects, not arrays: the empty entry {"es-ES": {}} would be sent back as [], which
+     * the schema refuses when the client saves the template again.
+     */
+    public function getDialectVariants(): ?object
+    {
+        return empty($this->dialect_variants) ? null : json_decode($this->dialect_variants);
+    }
+
+    /**
      * @return array<string>|null
      */
     public function getMandatoryIssues(): ?array
@@ -245,6 +257,7 @@ class ProjectTemplateStruct extends AbstractDaoSilentStruct implements IDaoStruc
             ],
             'tm_prioritization' => $this->tm_prioritization,
             'dialect_strict' => $this->dialect_strict,
+            'dialect_variants' => $this->getDialectVariants(),
             'mt_quality_value_in_editor' => $this->mt_quality_value_in_editor,
             'character_counter_count_tags' => $this->character_counter_count_tags,
             'character_counter_mode' => $this->character_counter_mode,
