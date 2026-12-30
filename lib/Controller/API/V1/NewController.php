@@ -19,7 +19,6 @@ use Model\DataAccess\Database;
 use Model\Exceptions\NotFoundException;
 use Model\Exceptions\ValidationError;
 use Model\FeaturesBase\BasicFeatureStruct;
-use Model\FeaturesBase\Hook\Event\Filter\EncodeInstructionsEvent;
 use Model\FeaturesBase\Hook\Event\Filter\FilterCreateProjectFeaturesEvent;
 use Model\FilesStorage\AbstractFilesStorage;
 use Model\FilesStorage\FilesStorageFactory;
@@ -416,18 +415,16 @@ class NewController extends JaguaController
             FILTER_CALLBACK,
             [
                 'flags' => FILTER_REQUIRE_ARRAY,
-                'options' => function ($value) {
-                    $value = InstructionsSanitizer::sanitize($value);
-                    /**
-                     * Uber plugin callback
-                     */
-                    $encodeInstructionsEvent = new EncodeInstructionsEvent($value);
-                    $this->featureSet->dispatch($encodeInstructionsEvent);
-
-                    return $encodeInstructionsEvent->getValue();
-                }
+                'options' => fn($value) => InstructionsSanitizer::sanitize($value),
             ]
         ) ?: null;
+
+        // FILTER_CALLBACK walks nested arrays and keeps them, while each file takes one string.
+        foreach ($instructions ?? [] as $instruction) {
+            if (is_array($instruction)) {
+                throw new InvalidArgumentException("Invalid instructions: each element must be a string");
+            }
+        }
 
         if ($this->request->files()->isEmpty()) {
             throw new InvalidArgumentException("Missing file. Not sent.");

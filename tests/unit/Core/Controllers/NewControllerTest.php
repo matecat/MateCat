@@ -476,18 +476,46 @@ class NewControllerTest extends AbstractTest
      * @throws Exception
      */
     #[Test]
-    public function testValidateTheRequestSanitizesEveryInstructionsLeaf(): void
+    public function testValidateTheRequestSanitizesEveryInstructionsElement(): void
     {
         $validateParameters = $this->validateRequestWithInstructions([
             '<script>alert(1)</script>first',
-            ['nested' => 'a <a href="http://t.co">l</a>'],
+            'a <a href="http://t.co">l</a>',
         ]);
 
         $this->assertEquals('first', $validateParameters['instructions'][0]);
-        $this->assertEquals(
-            'a <a href="http://t.co">l</a>',
-            $validateParameters['instructions'][1]['nested']
+        $this->assertEquals('a <a href="http://t.co">l</a>', $validateParameters['instructions'][1]);
+    }
+
+    /**
+     * Each file takes one string: a nested value must be refused here, before the project is
+     * queued, and not fail the creation after the API answered with a success.
+     *
+     * @throws ReflectionException
+     * @throws Exception
+     */
+    #[Test]
+    public function testValidateTheRequestRejectsNestedInstructions(): void
+    {
+        $this->requestMock = new Request(
+            [],
+            [
+                'source_lang' => 'en',
+                'target_lang' => 'fr,de',
+                'mt_engine' => 1,
+                'tms_engine' => 1,
+                'instructions' => ['first', ['nested']],
+            ],
+            [],
+            [],
+            ['file[]' => ['name' => 'foo.docx', 'tmp_name' => '/tmp/xdwlky']]
         );
+        $this->createMocks();
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Invalid instructions: each element must be a string');
+
+        $this->method->invoke($this->controller);
     }
 
     /**
