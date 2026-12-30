@@ -65,7 +65,7 @@ const Login = () => {
       <SocialButtons />
       <div className="login-divider">
         <div />
-        <span>Or</span>
+        <span>or</span>
         <div />
       </div>
       <form className="login-form" onSubmit={handleSubmit(handleFormSubmit)}>
@@ -85,6 +85,7 @@ const Login = () => {
               <Input
                 type={INPUT_TYPE.EMAIL}
                 label="Email"
+                placeholder="Enter your email"
                 {...{name, value, onChange, error}}
               />
             )}
@@ -102,6 +103,7 @@ const Login = () => {
               <Input
                 type={INPUT_TYPE.PASSWORD}
                 label="Password"
+                placeholder="Enter your password"
                 {...{name, value, onChange, error}}
               />
             )}
@@ -120,27 +122,25 @@ const Login = () => {
       </form>
 
       <div className="footer-links-container">
+        <Button
+          type={BUTTON_TYPE.PRIMARY}
+          mode={BUTTON_MODE.LINK}
+          size={BUTTON_SIZE.LINK_SMALL}
+          onClick={goToForgotPassword}
+        >
+          Forgot your password?
+        </Button>
         <span>
           Don&apos;t have an account?{' '}
           <Button
-            className="link-underline"
             type={BUTTON_TYPE.PRIMARY}
             mode={BUTTON_MODE.LINK}
-            size={BUTTON_SIZE.LINK_MEDIUM}
+            size={BUTTON_SIZE.LINK_SMALL}
             onClick={goToSignup}
           >
             Sign up
           </Button>
         </span>
-        <Button
-          className="link-underline"
-          type={BUTTON_TYPE.PRIMARY}
-          mode={BUTTON_MODE.LINK}
-          size={BUTTON_SIZE.LINK_MEDIUM}
-          onClick={goToForgotPassword}
-        >
-          Forgot your password?
-        </Button>
       </div>
     </div>
   )

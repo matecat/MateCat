@@ -1,13 +1,11 @@
 import React from 'react'
-import DatePicker from 'react-datepicker'
 
 import {GMTSelect} from '../GMTSelect'
 import {Select} from '../../common/Select'
 import {Button, BUTTON_MODE, BUTTON_TYPE} from '../../common/Button/Button'
 import HelpCircle from '../../../../img/icons/HelpCircle'
 import {timeOptions} from '../outsourceConstants'
-
-import 'react-datepicker/dist/react-datepicker.css'
+import {DatePicker} from '../../common/DatePicker/DatePicker'
 
 const DeliverySection = ({
   delivery,

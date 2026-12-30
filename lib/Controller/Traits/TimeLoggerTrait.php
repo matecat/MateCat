@@ -11,7 +11,7 @@ namespace Controller\Traits;
 
 
 use InvalidArgumentException;
-use Klein\Request;
+use Matecat\Jagua\Request;
 use Utils\Logger\LoggerFactory;
 use Utils\Tools\Utils;
 
@@ -19,7 +19,7 @@ trait TimeLoggerTrait
 {
 
     /**
-     * Provided by the host class (KleinController).
+     * Provided by the host class (JaguaController).
      */
     protected Request $request;
 

@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Matecat\Core\Controller\API\App\Authentication;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\App\Authentication\LoginController;
 use Controller\Exceptions\MissingDatabaseException;
 use Controller\Services\RateLimiterService;
-use Klein\Request;
-use Klein\Response;
+use Matecat\Jagua\DataCollection\ReadOnlyDataCollection;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Model\Users\UserDao;
 use Model\Users\UserStruct;
@@ -37,7 +38,7 @@ class TestableLoginController extends LoginController
         Response            $response,
         ?RateLimiterService $rateLimiter = null,
     ): void {
-        $ref = new ReflectionClass(KleinController::class);
+        $ref = new ReflectionClass(JaguaController::class);
         $ref->getProperty('request')->setValue($this, $request);
         $ref->getProperty('response')->setValue($this, $response);
         $ref->getProperty('logger')->setValue($this, $this->createStubLogger());
@@ -64,7 +65,7 @@ class TestableLoginController extends LoginController
      * Stand in for identifyUser(), which the double's empty constructor skips. Both properties are
      * set on every call, including the not-authenticated one: they are declared without defaults, so
      * reading either before identifyUser() has run is an Error rather than a falsy value. Production
-     * cannot reach that state — KleinController's constructor always runs identifyUser() — so the
+     * cannot reach that state — JaguaController's constructor always runs identifyUser() — so the
      * harness has to supply what production guarantees instead of leaving it to a lucky short-circuit.
      */
     public function markAuthenticated(bool $logged, ?int $uid = null): void
@@ -72,14 +73,14 @@ class TestableLoginController extends LoginController
         $user      = new UserStruct();
         $user->uid = $uid;
 
-        $ref = new ReflectionClass(KleinController::class);
+        $ref = new ReflectionClass(JaguaController::class);
         $ref->getProperty('user')->setValue($this, $user);
         $ref->getProperty('userIsLogged')->setValue($this, $logged);
     }
 
     public function getResponse(): Response
     {
-        return (new ReflectionClass(KleinController::class))->getProperty('response')->getValue($this);
+        return (new ReflectionClass(JaguaController::class))->getProperty('response')->getValue($this);
     }
 
     private function createStubLogger(): MatecatLogger
@@ -168,8 +169,7 @@ class LoginControllerTest extends AbstractTest
     {
         $this->rateLimiter->method('checkAndIncrement')->willReturn(null);
 
-        $headers = $this->createStub(\Klein\DataCollection\HeaderDataCollection::class);
-        $headers->method('get')->willReturn(null);
+        $headers = new ReadOnlyDataCollection([]);
 
         $this->request->method('params')->willReturn(['email' => 'test@example.com', 'password' => 'pass']);
         $this->request->method('headers')->willReturn($headers);
@@ -184,8 +184,7 @@ class LoginControllerTest extends AbstractTest
     {
         $this->rateLimiter->method('checkAndIncrement')->willReturn(null);
 
-        $headers = $this->createStub(\Klein\DataCollection\HeaderDataCollection::class);
-        $headers->method('get')->willReturn('invalid-jwt-token');
+        $headers = new ReadOnlyDataCollection([AppConfig::$XSRF_TOKEN => 'invalid-jwt-token']);
 
         $this->request->method('params')->willReturn(['email' => 'test@example.com', 'password' => 'pass']);
         $this->request->method('headers')->willReturn($headers);
@@ -208,8 +207,7 @@ class LoginControllerTest extends AbstractTest
             60
         );
 
-        $headers = $this->createStub(\Klein\DataCollection\HeaderDataCollection::class);
-        $headers->method('get')->willReturn($jwt->jsonSerialize());
+        $headers = new ReadOnlyDataCollection([AppConfig::$XSRF_TOKEN => $jwt->jsonSerialize()]);
 
         $this->request->method('params')->willReturn(['email' => 'test@example.com', 'password' => 'pass']);
         $this->request->method('headers')->willReturn($headers);
@@ -237,8 +235,7 @@ class LoginControllerTest extends AbstractTest
         );
         $this->sessionStore->set('login_csrf', $csrf);
 
-        $headers = $this->createStub(\Klein\DataCollection\HeaderDataCollection::class);
-        $headers->method('get')->willReturn($jwt->jsonSerialize());
+        $headers = new ReadOnlyDataCollection([AppConfig::$XSRF_TOKEN => $jwt->jsonSerialize()]);
 
         $this->request->method('params')->willReturn(['email' => 'nonexistent@example.com', 'password' => 'pass']);
         $this->request->method('headers')->willReturn($headers);
@@ -266,8 +263,7 @@ class LoginControllerTest extends AbstractTest
         );
         $this->sessionStore->set('login_csrf', $csrf);
 
-        $headers = $this->createStub(\Klein\DataCollection\HeaderDataCollection::class);
-        $headers->method('get')->willReturn($jwt->jsonSerialize());
+        $headers = new ReadOnlyDataCollection([AppConfig::$XSRF_TOKEN => $jwt->jsonSerialize()]);
 
         $this->request->method('params')->willReturn([
             'email' => 'test@example.com',
@@ -317,8 +313,7 @@ class LoginControllerTest extends AbstractTest
         );
         $this->sessionStore->set('login_csrf', $csrf);
 
-        $headers = $this->createStub(\Klein\DataCollection\HeaderDataCollection::class);
-        $headers->method('get')->willReturn($jwt->jsonSerialize());
+        $headers = new ReadOnlyDataCollection([AppConfig::$XSRF_TOKEN => $jwt->jsonSerialize()]);
 
         $this->request->method('params')->willReturn(['email' => 'test@example.com', 'password' => 'wrong']);
         $this->request->method('headers')->willReturn($headers);

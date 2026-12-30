@@ -2,7 +2,7 @@
 
 namespace Controller\API\App;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Exceptions\AuthenticationError;
 use Controller\API\Commons\Validators\ChunkPasswordValidator;
 use Controller\API\Commons\Validators\LoginValidator;
@@ -27,7 +27,7 @@ use Utils\Validator\JSONSchema\Errors\JsonValidatorGenericException;
 use Utils\Validator\JSONSchema\JSONValidator;
 use Utils\Validator\JSONSchema\JSONValidatorObject;
 
-class UpdateJobKeysController extends KleinController
+class UpdateJobKeysController extends JaguaController
 {
     protected JobStruct $chunk;
 

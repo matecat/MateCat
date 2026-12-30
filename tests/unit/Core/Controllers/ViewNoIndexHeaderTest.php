@@ -2,8 +2,9 @@
 
 namespace Matecat\Core\Controllers;
 
-use Controller\Abstracts\BaseKleinViewController;
+use Controller\Abstracts\BaseJaguaViewController;
 use Controller\Exceptions\RenderTerminatedException;
+use Matecat\Jagua\Response;
 use Utils\Registry\AppConfig;
 use Controller\Views\ActivityLogController;
 use Controller\Views\AnalyzeController;
@@ -14,7 +15,6 @@ use Controller\Views\QualityReportController;
 use Controller\Views\SignInController;
 use Controller\Views\UploadPageController;
 use Controller\Views\XliffToTargetController;
-use Klein\Response;
 use Matecat\TestHelpers\AbstractTest;
 use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionClass;
@@ -26,7 +26,7 @@ use Throwable;
  * answers with `X-Robots-Tag: noindex`, and that the three pages which exist to be found still do
  * not.
  *
- * @see BaseKleinViewController::$isIndexable
+ * @see BaseJaguaViewController::$isIndexable
  */
 class ViewNoIndexHeaderTest extends AbstractTest
 {
@@ -56,7 +56,7 @@ class ViewNoIndexHeaderTest extends AbstractTest
     }
 
     /**
-     * @return array<string, array{class-string<BaseKleinViewController>}>
+     * @return array<string, array{class-string<BaseJaguaViewController>}>
      */
     public static function nonIndexableViewProvider(): array
     {
@@ -71,7 +71,7 @@ class ViewNoIndexHeaderTest extends AbstractTest
     }
 
     /**
-     * @return array<string, array{class-string<BaseKleinViewController>}>
+     * @return array<string, array{class-string<BaseJaguaViewController>}>
      */
     public static function indexableViewProvider(): array
     {
@@ -83,7 +83,7 @@ class ViewNoIndexHeaderTest extends AbstractTest
     }
 
     /**
-     * @param class-string<BaseKleinViewController> $controllerClass
+     * @param class-string<BaseJaguaViewController> $controllerClass
      */
     #[DataProvider('nonIndexableViewProvider')]
     public function testViewIsNotIndexable(string $controllerClass): void
@@ -97,7 +97,7 @@ class ViewNoIndexHeaderTest extends AbstractTest
     }
 
     /**
-     * @param class-string<BaseKleinViewController> $controllerClass
+     * @param class-string<BaseJaguaViewController> $controllerClass
      */
     #[DataProvider('indexableViewProvider')]
     public function testViewMeantToBeFoundSendsNoRobotsHeader(string $controllerClass): void
@@ -112,7 +112,7 @@ class ViewNoIndexHeaderTest extends AbstractTest
      * The response a crawler actually gets for a job URL is the sign-in redirect, because it holds
      * no session and never reaches render(). That redirect has to carry the header too.
      *
-     * @param class-string<BaseKleinViewController> $controllerClass
+     * @param class-string<BaseJaguaViewController> $controllerClass
      */
     #[DataProvider('nonIndexableViewProvider')]
     public function testRedirectFromNonIndexableViewCarriesTheHeader(string $controllerClass): void
@@ -121,7 +121,7 @@ class ViewNoIndexHeaderTest extends AbstractTest
     }
 
     /**
-     * @param class-string<BaseKleinViewController> $controllerClass
+     * @param class-string<BaseJaguaViewController> $controllerClass
      */
     #[DataProvider('indexableViewProvider')]
     public function testRedirectFromIndexableViewCarriesNoHeader(string $controllerClass): void
@@ -182,7 +182,7 @@ class ViewNoIndexHeaderTest extends AbstractTest
     /**
      * A header emitted under CLI cannot be read back, so the emission point is observed instead.
      *
-     * @param class-string<BaseKleinViewController> $controllerClass
+     * @param class-string<BaseJaguaViewController> $controllerClass
      *
      * @return list<string>
      */
@@ -190,7 +190,7 @@ class ViewNoIndexHeaderTest extends AbstractTest
     {
         $spy = (new ReflectionClass(HeaderRecordingView::class))->newInstanceWithoutConstructor();
 
-        $isIndexableProperty = (new ReflectionClass(BaseKleinViewController::class))
+        $isIndexableProperty = (new ReflectionClass(BaseJaguaViewController::class))
             ->getProperty('isIndexable');
         $isIndexableProperty->setAccessible(true);
         $isIndexableProperty->setValue(
@@ -224,13 +224,13 @@ class ViewNoIndexHeaderTest extends AbstractTest
      * `render()` never returns: under the testing environment it ends in a
      * `RenderTerminatedException` after the header has already been written to the response.
      *
-     * @param class-string<BaseKleinViewController> $controllerClass
+     * @param class-string<BaseJaguaViewController> $controllerClass
      */
     private function renderWithoutView(string $controllerClass, Response $response): void
     {
         $controller = (new ReflectionClass($controllerClass))->newInstanceWithoutConstructor();
 
-        $responseProperty = (new ReflectionClass(BaseKleinViewController::class))
+        $responseProperty = (new ReflectionClass(BaseJaguaViewController::class))
             ->getProperty('response');
         $responseProperty->setAccessible(true);
         $responseProperty->setValue($controller, $response);
@@ -246,7 +246,7 @@ class ViewNoIndexHeaderTest extends AbstractTest
      * Being meant to be found is not enough on its own: an installation that has not turned
      * indexing on keeps every page out of the index, its entry page included.
      *
-     * @param class-string<BaseKleinViewController> $controllerClass
+     * @param class-string<BaseJaguaViewController> $controllerClass
      */
     #[DataProvider('indexableViewProvider')]
     public function testIndexableViewSendsTheHeaderWhenTheInstallationDoesNotAllowIndexing(string $controllerClass): void
@@ -264,7 +264,7 @@ class ViewNoIndexHeaderTest extends AbstractTest
     /**
      * The same refusal on the hop a crawler actually receives, which is where the header counts.
      *
-     * @param class-string<BaseKleinViewController> $controllerClass
+     * @param class-string<BaseJaguaViewController> $controllerClass
      */
     #[DataProvider('indexableViewProvider')]
     public function testRedirectFromIndexableViewCarriesTheHeaderWhenTheInstallationDoesNotAllowIndexing(string $controllerClass): void
@@ -279,7 +279,7 @@ class ViewNoIndexHeaderTest extends AbstractTest
      * scripts but is a different site to a crawler, so the entry page there is not the page
      * meant to be found.
      *
-     * @param class-string<BaseKleinViewController> $controllerClass
+     * @param class-string<BaseJaguaViewController> $controllerClass
      */
     #[DataProvider('indexableViewProvider')]
     public function testIndexableViewSendsTheHeaderOnAnAliasHost(string $controllerClass): void
@@ -297,7 +297,7 @@ class ViewNoIndexHeaderTest extends AbstractTest
     /**
      * The alias has to refuse on the redirect as well, since that is the response a crawler gets.
      *
-     * @param class-string<BaseKleinViewController> $controllerClass
+     * @param class-string<BaseJaguaViewController> $controllerClass
      */
     #[DataProvider('indexableViewProvider')]
     public function testRedirectFromIndexableViewCarriesTheHeaderOnAnAliasHost(string $controllerClass): void
@@ -357,7 +357,7 @@ class ViewNoIndexHeaderTest extends AbstractTest
      * The flag opens the entry page, sign-in and the converter; it says nothing about a job page,
      * which has a password in its URL whatever the installation allows.
      *
-     * @param class-string<BaseKleinViewController> $controllerClass
+     * @param class-string<BaseJaguaViewController> $controllerClass
      */
     #[DataProvider('nonIndexableViewProvider')]
     public function testNonIndexableViewSendsTheHeaderOnTheInstallationHost(string $controllerClass): void
@@ -384,7 +384,7 @@ class ViewNoIndexHeaderTest extends AbstractTest
 /**
  * Stands in for a view controller written later that says nothing about being indexable.
  */
-class ViewDeclaringNothing extends BaseKleinViewController
+class ViewDeclaringNothing extends BaseJaguaViewController
 {
 
     public function renderView(): void
@@ -396,7 +396,7 @@ class ViewDeclaringNothing extends BaseKleinViewController
 /**
  * Records what the redirect path would have emitted, which a header sent under CLI cannot report.
  */
-class HeaderRecordingView extends BaseKleinViewController
+class HeaderRecordingView extends BaseJaguaViewController
 {
 
     /** @var list<string> */

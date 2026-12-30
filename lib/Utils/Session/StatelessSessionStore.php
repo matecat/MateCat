@@ -9,9 +9,9 @@ namespace Utils\Session;
  * The store injected into controllers declared stateless. Every method throws.
  *
  * This is the point of introducing the interface at all. Today "stateless" is only a convention:
- * `KleinController::$useSession` is false and `AuthenticationTrait::identifyUser()` hands the
+ * `JaguaController::$useSession` is false and `AuthenticationTrait::identifyUser()` hands the
  * controller an empty local array, but nothing stops that controller reaching straight for
- * `$_SESSION` anyway — and five `KleinController` subclasses did exactly that, calling
+ * `$_SESSION` anyway — and five `JaguaController` subclasses did exactly that, calling
  * `sessionStart()` purely to invalidate a session-held cache, until that cache moved to a uid-keyed
  * store. The convention failed silently for as long as it existed.
  *

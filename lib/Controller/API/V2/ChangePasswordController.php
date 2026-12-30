@@ -2,7 +2,7 @@
 
 namespace Controller\API\V2;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Exceptions\ConflictError;
 use Controller\API\Commons\JobRestructureLock;
 use Controller\API\Commons\Validators\LoginValidator;
@@ -24,7 +24,7 @@ use Plugins\Features\ReviewExtended\ReviewUtils;
 use Throwable;
 use Utils\Tools\Utils;
 
-class ChangePasswordController extends KleinController
+class ChangePasswordController extends JaguaController
 {
     protected function registerValidators(): void
     {

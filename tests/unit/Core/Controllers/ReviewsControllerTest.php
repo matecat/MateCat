@@ -4,8 +4,8 @@ namespace Matecat\Core\Controllers;
 
 use Controller\API\Commons\Exceptions\ValidationError;
 use Controller\API\V2\ReviewsController;
-use Klein\Request;
-use Klein\Response;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Matecat\TestHelpers\ControllerSeedFragments;
 use Exception;

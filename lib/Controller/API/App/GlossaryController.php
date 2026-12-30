@@ -2,7 +2,7 @@
 
 namespace Controller\API\App;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Exceptions\AuthorizationError;
 use Controller\API\Commons\Exceptions\NotFoundException;
 use Controller\API\Commons\Exceptions\ValidationError;
@@ -25,7 +25,7 @@ use Utils\Validator\JSONSchema\Errors\JsonValidatorGenericException;
 use Utils\Validator\JSONSchema\JSONValidator;
 use Utils\Validator\JSONSchema\JSONValidatorObject;
 
-class GlossaryController extends KleinController
+class GlossaryController extends JaguaController
 {
 
     const string GLOSSARY_WRITE = 'GLOSSARY_WRITE';
@@ -475,6 +475,13 @@ class GlossaryController extends KleinController
      */
     protected function enqueueWorker(string $queue, array $params): void
     {
+        // A read is only useful while the user is on the segment; a write must never be lost
+        if ($queue === self::GLOSSARY_READ) {
+            WorkerClient::enqueueExpiring($queue, GlossaryWorker::class, $params);
+
+            return;
+        }
+
         WorkerClient::enqueue($queue, GlossaryWorker::class, $params, ['persistent' => WorkerClient::$_HANDLER->persistent]);
     }
 }

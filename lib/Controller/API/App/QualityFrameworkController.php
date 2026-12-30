@@ -2,7 +2,7 @@
 
 namespace Controller\API\App;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Validators\LoginValidator;
 use Exception;
 use Model\Exceptions\NotFoundException;
@@ -16,7 +16,7 @@ use PDOException;
 use ReflectionException;
 use TypeError;
 
-class QualityFrameworkController extends KleinController
+class QualityFrameworkController extends JaguaController
 {
 
 

@@ -6,10 +6,10 @@ namespace Matecat\Core\Controllers;
 
 use Controller\API\V3\DeepLGlossaryController;
 use Exception;
-use Klein\DataCollection\DataCollection;
-use Klein\HttpStatus;
-use Klein\Request;
-use Klein\Response;
+use Matecat\Jagua\DataCollection\ReadOnlyDataCollection;
+use Matecat\Jagua\HttpStatus;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Model\Conversion\Upload;
 use Model\Conversion\UploadElement;
@@ -149,7 +149,7 @@ class DeepLGlossaryControllerTest extends AbstractTest
     private function injectResponseMock(): Response&\PHPUnit\Framework\MockObject\MockObject
     {
         $mock = $this->createMock(Response::class);
-        $mock->method('status')->willReturn($this->createStub(HttpStatus::class));
+        $mock->method('status')->willReturn(new HttpStatus(200));
         $this->reflector->getProperty('response')->setValue($this->controller, $mock);
         return $mock;
     }
@@ -222,8 +222,7 @@ class DeepLGlossaryControllerTest extends AbstractTest
     #[Test]
     public function create_throws_when_glossary_file_missing(): void
     {
-        $files = $this->createStub(DataCollection::class);
-        $files->method('exists')->willReturn(false);
+        $files = new ReadOnlyDataCollection([]);
 
         $request = $this->createStub(Request::class);
         $request->method('files')->willReturn($files);
@@ -238,8 +237,7 @@ class DeepLGlossaryControllerTest extends AbstractTest
     #[Test]
     public function create_throws_when_name_missing(): void
     {
-        $files = $this->createStub(DataCollection::class);
-        $files->method('exists')->willReturn(true);
+        $files = new ReadOnlyDataCollection(['glossary' => []]);
 
         $request = $this->createStub(Request::class);
         $request->method('files')->willReturn($files);
@@ -267,9 +265,7 @@ class DeepLGlossaryControllerTest extends AbstractTest
         $upload->method('uploadFiles')->willReturn($uploaded);
         $this->reflector->getProperty('upload')->setValue($this->controller, $upload);
 
-        $files = $this->createStub(DataCollection::class);
-        $files->method('exists')->willReturn(true);
-        $files->method('all')->willReturn([]);
+        $files = new ReadOnlyDataCollection(['glossary' => []]);
 
         $request = $this->createStub(Request::class);
         $request->method('files')->willReturn($files);
@@ -298,9 +294,7 @@ class DeepLGlossaryControllerTest extends AbstractTest
         $upload->method('uploadFiles')->willReturn($uploaded);
         $this->reflector->getProperty('upload')->setValue($this->controller, $upload);
 
-        $files = $this->createStub(DataCollection::class);
-        $files->method('exists')->willReturn(true);
-        $files->method('all')->willReturn([]);
+        $files = new ReadOnlyDataCollection(['glossary' => []]);
 
         $request = $this->createStub(Request::class);
         $request->method('files')->willReturn($files);
@@ -329,9 +323,7 @@ class DeepLGlossaryControllerTest extends AbstractTest
         $upload->method('uploadFiles')->willReturn($uploaded);
         $this->reflector->getProperty('upload')->setValue($this->controller, $upload);
 
-        $files = $this->createStub(DataCollection::class);
-        $files->method('exists')->willReturn(true);
-        $files->method('all')->willReturn([]);
+        $files = new ReadOnlyDataCollection(['glossary' => []]);
 
         $request = $this->createStub(Request::class);
         $request->method('files')->willReturn($files);
@@ -360,9 +352,7 @@ class DeepLGlossaryControllerTest extends AbstractTest
         $upload->method('uploadFiles')->willReturn($uploaded);
         $this->reflector->getProperty('upload')->setValue($this->controller, $upload);
 
-        $files = $this->createStub(DataCollection::class);
-        $files->method('exists')->willReturn(true);
-        $files->method('all')->willReturn([]);
+        $files = new ReadOnlyDataCollection(['glossary' => []]);
 
         $request = $this->createStub(Request::class);
         $request->method('files')->willReturn($files);

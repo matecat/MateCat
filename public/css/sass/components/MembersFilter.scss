@@ -145,7 +145,7 @@
   }
 
   .search-by-name {
-    padding: 0 10px !important;
+    padding: 0 2px !important;
 
     &:hover {
       background-color: unset !important;
@@ -155,9 +155,7 @@
       width: 100%;
 
       input {
-        height: 30px;
         margin: 10px 0;
-        border-color: transparent;
 
         &::placeholder {
           color: colors.$grey400;
@@ -171,7 +169,7 @@
       }
 
       svg {
-        top: 16px;
+        top: 20px;
         color: colors.$grey600;
       }
     }

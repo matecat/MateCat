@@ -3,10 +3,12 @@ import React, {
   useCallback,
   useEffect,
   useImperativeHandle,
+  useLayoutEffect,
   useRef,
   useState,
 } from 'react'
 import TEXT_UTILS from '../../utils/textUtils'
+import Checkmark from '../../../img/icons/Checkmark'
 
 const LanguageSelectorList = forwardRef((props, ref) => {
   const {
@@ -17,6 +19,11 @@ const LanguageSelectorList = forwardRef((props, ref) => {
     onResetResults,
   } = props
   const [position, setPosition] = useState(0)
+  // Items per column, from the rendered heights: names that wrap on two
+  // lines make a column taller than another with the same number of items
+  const [balancedSizes, setBalancedSizes] = useState(null)
+  const [layoutTick, setLayoutTick] = useState(0)
+  const itemRefs = useRef([])
 
   const currentSelectedElementRef = useRef(null)
   const wrapperScrollRef = useRef(null)
@@ -75,18 +82,21 @@ const LanguageSelectorList = forwardRef((props, ref) => {
     return sortInputFirst(querySearch, langs)
   }
 
-  const getLanguagesInColumns = () => {
-    const languagesPerColumn = Math.ceil(languagesList.length / 4)
-    const filteredLanguagesInColumns = chunk(
-      getFilteredLanguages(),
-      languagesPerColumn,
-    )
+  const getLanguagesInColumns = (filteredLanguages) => {
+    const fitsBalancedSizes =
+      balancedSizes &&
+      balancedSizes.reduce((total, size) => total + size, 0) ===
+        filteredLanguages.length
 
-    if (filteredLanguagesInColumns.length >= 4) {
-      return filteredLanguagesInColumns
+    const columns = fitsBalancedSizes
+      ? splitBySizes(filteredLanguages, balancedSizes)
+      : chunk(filteredLanguages, Math.ceil(languagesList.length / COLUMNS))
+
+    if (columns.length >= COLUMNS) {
+      return columns
     } else {
-      return filteredLanguagesInColumns.concat(
-        buildRangeArray(4 - filteredLanguagesInColumns.length).map(function () {
+      return columns.concat(
+        buildRangeArray(COLUMNS - columns.length).map(function () {
           return []
         }),
       )
@@ -182,17 +192,40 @@ const LanguageSelectorList = forwardRef((props, ref) => {
     navigateLanguagesList,
   ])
 
+  const filteredLanguages = getFilteredLanguages()
+  const filteredKey = filteredLanguages.map(({code}) => code).join('|')
+
+  useLayoutEffect(() => {
+    const heights = itemRefs.current
+      .slice(0, filteredLanguages.length)
+      .map((el) => (el ? el.offsetHeight : 0))
+    // Results that fit in one column stay together in the first one
+    const fitsOneColumn =
+      filteredLanguages.length <= Math.ceil(languagesList.length / COLUMNS)
+    const sizes = fitsOneColumn ? null : balanceColumns(heights, COLUMNS)
+    setBalancedSizes((current) =>
+      sizes && current && sizes.join() === current.join() ? current : sizes,
+    )
+  }, [filteredKey, layoutTick, filteredLanguages.length, languagesList.length])
+
+  useEffect(() => {
+    const onResize = () => setLayoutTick((tick) => tick + 1)
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [])
+
   let counterItem = -1
-  const languages = getLanguagesInColumns()
+  const languages = getLanguagesInColumns(filteredLanguages)
   currentSelectedElementRef.current = null
 
   return (
     <div className="languages-columns" ref={wrapperScrollRef}>
       {languages.map((languagesColumn, key) => {
         return (
-          <ul key={key} className={'dropdown__list'}>
+          <ul key={key} className={'dropdown__list'} lang="en">
             {languagesColumn.map((e) => {
               counterItem++
+              const itemIndex = counterItem
               let elementClass = ''
               const isHover = querySearch && counterItem === position
               if (
@@ -207,6 +240,7 @@ const LanguageSelectorList = forwardRef((props, ref) => {
                 <li
                   key={`${counterItem}`}
                   ref={(el) => {
+                    itemRefs.current[itemIndex] = el
                     if (isHover) {
                       currentSelectedElementRef.current = el
                     }
@@ -223,23 +257,7 @@ const LanguageSelectorList = forwardRef((props, ref) => {
                     <span>{e.name}</span>
                   </div>
                   <span className={'check'}>
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="16"
-                      height="12"
-                      viewBox="0 0 16 12"
-                    >
-                      <path
-                        fill="#FFF"
-                        fillRule="evenodd"
-                        stroke="none"
-                        strokeWidth="1"
-                        d="M15.735.265a.798.798 0 00-1.13 0L5.04 9.831 1.363 6.154a.798.798 0 00-1.13 1.13l4.242 4.24a.799.799 0 001.13 0l10.13-10.13a.798.798 0 000-1.129z"
-                        transform="translate(-266 -10) translate(266 8) translate(0 2)"
-                      >
-                        {' '}
-                      </path>
-                    </svg>
+                    <Checkmark size={16} />
                   </span>
                 </li>
               )
@@ -253,15 +271,57 @@ const LanguageSelectorList = forwardRef((props, ref) => {
 
 LanguageSelectorList.displayName = 'LanguageSelectorList'
 
-LanguageSelectorList.defaultProps = {
-  selectedLanguages: false,
-  languagesList: true,
-  onToggleLanguage: true,
-  querySearch: true,
-  onResetResults: () => {},
+export default LanguageSelectorList
+
+const COLUMNS = 4
+
+/**
+ * Split item heights, in order, into `columns` contiguous groups whose total
+ * heights are as close as possible. Returns the size of each group, or null
+ * when the heights are unknown (nothing rendered yet, or no layout as in jsdom)
+ * or there are too few items to spread over every column.
+ */
+export const balanceColumns = (heights, columns) => {
+  const total = heights.reduce((sum, height) => sum + height, 0)
+  if (!total || heights.length < columns) return null
+
+  const sizes = []
+  let start = 0
+  let remaining = total
+
+  for (let column = 0; column < columns - 1; column++) {
+    const target = remaining / (columns - column)
+    const maxEnd = heights.length - (columns - column - 1)
+    let end = start
+    let height = 0
+
+    while (end < maxEnd) {
+      const next = height + heights[end]
+      // Stop before the item when leaving it out lands closer to the target
+      if (end > start && next > target && next - target > target - height) {
+        break
+      }
+      height = next
+      end++
+    }
+
+    sizes.push(end - start)
+    remaining -= height
+    start = end
+  }
+  sizes.push(heights.length - start)
+
+  return sizes
 }
 
-export default LanguageSelectorList
+export const splitBySizes = (array, sizes) => {
+  let start = 0
+  return sizes.map((size) => {
+    const part = array.slice(start, start + size)
+    start += size
+    return part
+  })
+}
 
 export const chunk = (array, size) => {
   const firstChunk = array.slice(0, size)

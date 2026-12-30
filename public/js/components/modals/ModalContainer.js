@@ -16,6 +16,7 @@ export const ModalContainer = ({
   showHeader,
   styleBody,
   isCloseButtonDisabled,
+  headerIcon,
 }) => {
   const ref = useRef(null)
 
@@ -64,6 +65,7 @@ export const ModalContainer = ({
     >
       <div
         className="matecat-modal-background"
+        data-testid="modal-background"
         onClick={() => {
           if (closeOnOutsideClick && !isCloseButtonDisabled) {
             handleClose()
@@ -73,20 +75,24 @@ export const ModalContainer = ({
       <div className="matecat-modal-content" style={styleContainer}>
         {showHeader && (
           <div className="matecat-modal-header">
-            <div className="modal-logo" />
-
-            <div>
+            {headerIcon ? (
+              <div className="matecat-modal-title">
+                {headerIcon}
+                <h2>{title}</h2>
+              </div>
+            ) : (
               <h2>{title}</h2>
-            </div>
+            )}
             {!isCloseButtonDisabled && (
               <Button
                 type={BUTTON_TYPE.ICON}
                 size={BUTTON_SIZE.ICON_STANDARD}
                 mode={BUTTON_MODE.GHOST}
                 onClick={handleClose}
+                className="matecat-modal-close"
                 data-testid="close-button"
               >
-                <IconClose size={20} />
+                <IconClose size={24} />
               </Button>
             )}
           </div>

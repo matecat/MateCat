@@ -6,8 +6,8 @@ use Controller\API\Commons\Exceptions\AuthorizationError;
 use Controller\API\Commons\Validators\ChunkPasswordValidator;
 use Controller\API\Commons\Validators\SegmentTranslationIssueValidator;
 use Controller\API\V2\SegmentTranslationIssueController;
-use Klein\Request;
-use Klein\Response;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Model\DataAccess\Database;
 use Model\Exceptions\NotFoundException;
@@ -244,9 +244,9 @@ class SegmentTranslationIssueControllerTest extends AbstractTest
         $this->requestStub->method('param')->willReturnCallback(
             static fn(string $key) => $params[$key] ?? null
         );
-        // mirror prod: KleinController merges request params into $this->params, which the
+        // mirror prod: JaguaController merges request params into $this->params, which the
         // validator ctor reads via getParams() (the stub bypasses afterConstruct's merge)
-        (new ReflectionClass(\Controller\Abstracts\KleinController::class))
+        (new ReflectionClass(\Controller\Abstracts\JaguaController::class))
             ->getProperty('params')->setValue($this->controller, $params);
     }
 
@@ -837,7 +837,7 @@ class SegmentTranslationIssueControllerTest extends AbstractTest
         );
         $response = $this->createStub(Response::class);
 
-        $baseReflector = new ReflectionClass(\Controller\Abstracts\KleinController::class);
+        $baseReflector = new ReflectionClass(\Controller\Abstracts\JaguaController::class);
         $baseReflector->getProperty('request')->setValue($realController, $request);
         $baseReflector->getProperty('response')->setValue($realController, $response);
         $baseReflector->getProperty('params')->setValue($realController, [
@@ -877,7 +877,7 @@ class SegmentTranslationIssueControllerTest extends AbstractTest
         $reflector = new ReflectionClass(SegmentTranslationIssueController::class);
         $reflector->getMethod('registerValidators')->invoke($this->controller);
 
-        $baseReflector = new ReflectionClass(\Controller\Abstracts\KleinController::class);
+        $baseReflector = new ReflectionClass(\Controller\Abstracts\JaguaController::class);
         /** @var list<mixed> $validators */
         $validators = $baseReflector->getProperty('validators')->getValue($this->controller);
         $this->assertCount(2, $validators);

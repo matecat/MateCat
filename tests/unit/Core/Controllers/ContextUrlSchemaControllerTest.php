@@ -6,7 +6,7 @@ namespace Matecat\Core\Controllers;
 
 use Controller\API\App\ContextUrlSchemaController;
 use Controller\API\Commons\Validators\LoginValidator;
-use Klein\Response;
+use Matecat\Jagua\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Model\Users\UserStruct;
 use PHPUnit\Framework\Attributes\Test;
@@ -106,7 +106,7 @@ class ContextUrlSchemaControllerTest extends AbstractTest
         $controller = new TestableContextUrlSchemaController();
         $ref = new ReflectionClass(ContextUrlSchemaController::class);
 
-        $ref->getProperty('request')->setValue($controller, $this->createStub(\Klein\Request::class));
+        $ref->getProperty('request')->setValue($controller, $this->createStub(\Matecat\Jagua\Request::class));
         $ref->getProperty('response')->setValue($controller, $this->createStub(Response::class));
         $ref->getProperty('params')->setValue($controller, []);
 

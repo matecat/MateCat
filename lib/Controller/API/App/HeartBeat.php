@@ -10,14 +10,15 @@
 namespace Controller\API\App;
 
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Validators\WhitelistAccessValidator;
+use InvalidArgumentException;
 use PDOException;
 use RuntimeException;
 use Utils\Registry\AppConfig;
 use View\API\App\Json\Ping;
 
-class HeartBeat extends KleinController
+class HeartBeat extends JaguaController
 {
 
     protected function registerValidators(): void
@@ -28,6 +29,7 @@ class HeartBeat extends KleinController
     /**
      * @throws PDOException
      * @throws RuntimeException
+     * @throws InvalidArgumentException
      */
     public function ping(): void
     {

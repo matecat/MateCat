@@ -2,9 +2,9 @@
 
 namespace Matecat\Core\Controller\API\Commons\Validators;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Validators\ProjectAccessTokenValidator;
-use Klein\Request;
+use Matecat\Jagua\Request;
 use Matecat\TestHelpers\AbstractTest;
 use Model\DataAccess\Database;
 use Model\Exceptions\NotFoundException;
@@ -17,7 +17,7 @@ use ReflectionClass;
  * The validator reads the public $params property directly (in its ctor and
  * in _validate) and the Base ctor reads getRequest(); nothing else is needed.
  */
-class ProjectAccessTokenValidatorTestController extends KleinController
+class ProjectAccessTokenValidatorTestController extends JaguaController
 {
     public function __construct()
     {
@@ -44,7 +44,7 @@ class ProjectAccessTokenValidatorTest extends AbstractTest
         $this->seedTestData();
 
         $this->controller = new ProjectAccessTokenValidatorTestController();
-        $this->ctrlRef = new ReflectionClass(KleinController::class);
+        $this->ctrlRef = new ReflectionClass(JaguaController::class);
 
         // Base ctor calls $controller->getRequest(); provide a real Request.
         $this->setCtrlProp('request', new Request(

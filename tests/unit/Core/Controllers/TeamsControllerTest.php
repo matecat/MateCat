@@ -21,8 +21,8 @@ use Controller\API\Commons\Validators\TeamAccessValidator;
 use Controller\API\V2\TeamsController;
 use Exception;
 use InvalidArgumentException;
-use Klein\Request;
-use Klein\Response;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Matecat\TestHelpers\ControllerSeedFragments;
 use Matecat\TestHelpers\Factory\User;
@@ -168,7 +168,7 @@ class TeamsControllerTest extends AbstractTest
         $serverParams = ['REQUEST_URI' => '/api/v2/teams', 'REQUEST_METHOD' => 'POST'];
         $this->requestStub = new Request($params, $params, [], $serverParams);
         $this->setProp('request', $this->requestStub);
-        // KleinController->update() reads $this->params (merged), so keep in sync.
+        // JaguaController->update() reads $this->params (merged), so keep in sync.
         $this->setProp('params', $params);
     }
 
@@ -580,7 +580,7 @@ class TeamsControllerTest extends AbstractTest
      * update() re-resolves the membership itself instead of reusing the team TeamAccessValidator
      * already loaded, so it carries its own identical AuthorizationError. Reaching that second
      * check requires the two lookups to disagree, which is possible because the validator reads
-     * id_team from the Klein request while update() reads it from $this->params.
+     * id_team from the Jagua request while update() reads it from $this->params.
      *
      * The message and code are the same at both sites, so the assertion is on the throwing file:
      * that is what distinguishes update()'s guard from the validator's.

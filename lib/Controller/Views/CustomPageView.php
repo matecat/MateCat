@@ -2,10 +2,10 @@
 
 namespace Controller\Views;
 
-use Controller\Abstracts\BaseKleinViewController;
-use Klein\App;
-use Klein\Request;
-use Klein\Response;
+use Controller\Abstracts\BaseJaguaViewController;
+use Matecat\Jagua\App;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
 use Model\DataAccess\IDatabase;
 
 /**
@@ -15,7 +15,7 @@ use Model\DataAccess\IDatabase;
  * Time: 12.08
  *
  */
-class CustomPageView extends BaseKleinViewController
+class CustomPageView extends BaseJaguaViewController
 {
 
     public function __construct(IDatabase $database)

@@ -17,8 +17,8 @@ use Controller\API\Commons\Validators\LoginValidator;
 use Controller\API\Commons\Validators\ProjectPasswordValidator;
 use Controller\API\V3\StatusController;
 use Exception;
-use Klein\Request;
-use Klein\Response;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Model\DataAccess\IDatabase;
 use Model\FeaturesBase\FeatureSet;
@@ -43,7 +43,7 @@ use View\API\App\Json\Analysis\AnalysisProject;
 
 /**
  * Bare subclass: neutralised constructor + empty hooks so the controller can be
- * built without the Klein request lifecycle.
+ * built without the Jagua request lifecycle.
  */
 class TestableStatusV3Controller extends StatusController
 {

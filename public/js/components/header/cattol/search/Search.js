@@ -9,9 +9,8 @@ import SearchUtils from './searchUtils'
 import SegmentConstants from '../../../../constants/SegmentConstants'
 import SegmentActions from '../../../../actions/SegmentActions'
 import CatToolActions from '../../../../actions/CatToolActions'
-import AlertModal from '../../../modals/AlertModal'
 import ModalsActions from '../../../../actions/ModalsActions'
-import {tagSignatures} from '../../../segments/utils/DraftMatecatUtils/tagModel'
+import {tagSignatures} from '../../../../utils/segmentText/tagModel'
 import CommonUtils from '../../../../utils/commonUtils'
 import SegmentUtils from '../../../../utils/segmentUtils'
 import {
@@ -25,6 +24,8 @@ import ChevronLeft from '../../../../../img/icons/ChevronLeft'
 import ChevronRight from '../../../../../img/icons/ChevronRight'
 import {MODAL_KEY} from '../../../../constants/ModalKeys'
 import {Checkbox, CHECKBOX_SIZE, CHECKBOX_STATE} from '../../../common/Checkbox'
+import WarningModal from '../../../modals/WarningModal'
+import {SearchTermText} from './SearchTermText'
 
 // Mirrors TranslationStatus::$REVISION_STATUSES on the server
 const REVISION_STATUSES = [
@@ -179,6 +180,9 @@ const Search = (props) => {
 
   const updateAfterReplace = (sid) => {
     let itemReplaced = find(searchResults, (item) => item.id === sid)
+    // The replaced segment can be missing from the results: there is nothing
+    // to update then
+    if (!itemReplaced) return
     let newTotal = total
     newTotal--
     if (itemReplaced.occurrences.length === 1) {
@@ -209,11 +213,11 @@ const Search = (props) => {
   const handleReplaceClick = () => {
     if (search.searchTarget === search.replaceTarget) {
       ModalsActions.showModalComponent(
-        AlertModal,
+        WarningModal,
         {
           text: 'Attention: you are replacing the same text!',
         },
-        'Replace alert',
+        'Same text in find and replace',
       )
       return false
     }
@@ -244,16 +248,20 @@ const Search = (props) => {
       ModalsActions.showModalComponent(
         MODAL_KEY.ALERT,
         {text: 'Setting revised state from translation is not allowed.'},
-        'Error',
+        "Can't replace in a revised segment",
       )
       return false
     }
 
-    SegmentActions.replaceCurrentSearch(search.replaceTarget)
+    const {refused} = SegmentActions.replaceCurrentSearch(search.replaceTarget)
 
     setTimeout(() => {
       const segment = SegmentStore.getSegmentByIdToJS(sid)
-      if (segment) {
+      // The editor refuses a hit it cannot replace (inside a tag label): the
+      // hit stays, and there is nothing to save. A replacement that leaves the
+      // text as it was (same word, or only a case change the search ignores)
+      // is not refused: it moves on and saves like any other
+      if (segment && !refused) {
         updateAfterReplace(segment.original_sid)
         segmentTranslation(
           segment,
@@ -433,13 +441,19 @@ const Search = (props) => {
       if (search.searchSource)
         query.push(
           <span key="source" className="query">
-            <span className="param">{search.searchSource}</span>in source{' '}
+            <span className="param">
+              <SearchTermText term={search.searchSource} />
+            </span>
+            in source{' '}
           </span>,
         )
       if (search.searchTarget)
         query.push(
           <span key="target" className="query">
-            <span className="param">{search.searchTarget}</span>in target{' '}
+            <span className="param">
+              <SearchTermText term={search.searchTarget} />
+            </span>
+            in target{' '}
           </span>,
         )
       if (search.selectStatus !== 'all') {
@@ -505,7 +519,7 @@ const Search = (props) => {
             <div className="search-result-buttons">
               <p>{segmentIndex + 1 + ' of ' + totalResults + ' segments'}</p>
               <Button
-                size={BUTTON_SIZE.ICON_STANDARD}
+                size={BUTTON_SIZE.ICON_SMALL}
                 mode={BUTTON_MODE.OUTLINE}
                 onClick={goToPrev}
                 tooltip={'Find Previous (Shift + F3)'}
@@ -515,7 +529,7 @@ const Search = (props) => {
               <Button
                 onClick={goToNext}
                 mode={BUTTON_MODE.OUTLINE}
-                size={BUTTON_SIZE.ICON_STANDARD}
+                size={BUTTON_SIZE.ICON_SMALL}
                 tooltip={'Find Next (F3)'}
               >
                 <ChevronRight />

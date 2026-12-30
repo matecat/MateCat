@@ -56,8 +56,8 @@ let ModalsActions = {
   },
   openPreferencesModal: ({showGDriveMessage = false} = {}) => {
     const style = {
-      width: '700px',
-      maxWidth: '700px',
+      width: '560px',
+      maxWidth: '560px',
     }
     ModalsActions.showModalComponent(
       MODAL_KEY.PREFERENCES,
@@ -67,7 +67,14 @@ let ModalsActions = {
     )
   },
   openSuccessModal: (props) => {
-    ModalsActions.showModalComponent(MODAL_KEY.SUCCESS, props, props.title)
+    ModalsActions.showModalComponent(
+      MODAL_KEY.SUCCESS,
+      props,
+      props.title,
+      {width: '560px'},
+      null,
+      false,
+    )
   },
   openResetPassword: ({setNewPassword = false} = {}) => {
     ModalsActions.showModalComponent(
@@ -91,14 +98,18 @@ let ModalsActions = {
     })
   },
   openCreateTeamModal: function () {
-    this.showModalComponent(MODAL_KEY.CREATE_TEAM, {}, 'Create New Team')
+    this.showModalComponent(MODAL_KEY.CREATE_TEAM, {}, 'Create new team', {
+      width: '560px',
+    })
   },
   openModifyTeamModal: function (team, hideChangeName) {
     const props = {
       team: team,
       hideChangeName: hideChangeName,
     }
-    this.showModalComponent(MODAL_KEY.MODIFY_TEAM, props, 'Manage Team')
+    this.showModalComponent(MODAL_KEY.MODIFY_TEAM, props, 'Manage team', {
+      width: '560px',
+    })
   },
 
   openSplitJobModal: function (job, project, callback) {
@@ -107,8 +118,8 @@ let ModalsActions = {
       project: project,
       callback: callback,
     }
-    const style = {width: '670px', maxWidth: '670px'}
-    this.showModalComponent(MODAL_KEY.SPLIT_JOB, props, 'Split Job', style)
+    const style = {width: '90%', maxWidth: '560px'}
+    this.showModalComponent(MODAL_KEY.SPLIT_JOB, props, 'Split job', style)
   },
   openMergeModal: function (project, job, successCallback) {
     const props = {

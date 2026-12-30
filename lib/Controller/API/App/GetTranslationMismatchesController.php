@@ -2,7 +2,7 @@
 
 namespace Controller\API\App;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Validators\JobPasswordValidator;
 use Controller\API\Commons\Validators\LoginValidator;
 use Exception;
@@ -12,7 +12,7 @@ use Model\Segments\SegmentDao;
 use ReflectionException;
 use View\API\V2\Json\SegmentTranslationMismatches;
 
-class GetTranslationMismatchesController extends KleinController
+class GetTranslationMismatchesController extends JaguaController
 {
     private JobStruct $chunk;
 

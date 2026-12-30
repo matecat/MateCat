@@ -87,8 +87,6 @@ export const EditorMachineTranslationTab = (props) => {
       'lara_style',
       'lara_style_guideline_id',
       'lara_glossaries',
-      'mmt_glossaries',
-      'mmt_ignore_glossary_case',
       'intento_provider',
       'intento_routing',
     ]
@@ -141,13 +139,13 @@ export const EditorMachineTranslationTab = (props) => {
         CatToolStore.emitChange(CatToolConstants.GET_JOB_METADATA, {
           jobMetadata: CatToolStore.getJobMetadata(),
         })
-      })
 
-      SegmentActions.getContributions(
-        SegmentStore.getCurrentSegmentId(),
-        userInfoRef.current.metadata[METADATA_KEY],
-        true,
-      )
+        SegmentActions.getContributions(
+          SegmentStore.getCurrentSegmentId(),
+          userInfoRef.current.metadata[METADATA_KEY],
+          true,
+        )
+      })
     }
 
     previousCurrentProjectTemplate.current = {

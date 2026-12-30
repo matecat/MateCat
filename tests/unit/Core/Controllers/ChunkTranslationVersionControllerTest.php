@@ -2,11 +2,11 @@
 
 namespace Matecat\Core\Controllers;
 
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
 use Model\DataAccess\Database;
 use Controller\API\V2\ChunkTranslationVersionController;
 use Exception;
-use Klein\Request;
-use Klein\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Matecat\TestHelpers\ControllerSeedFragments;
 use Model\FeaturesBase\FeatureSet;

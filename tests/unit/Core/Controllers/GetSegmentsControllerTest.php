@@ -4,8 +4,8 @@ namespace Matecat\Core\Controllers;
 
 use Controller\API\App\GetSegmentsController;
 use InvalidArgumentException;
-use Klein\Request;
-use Klein\Response;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Model\FeaturesBase\FeatureSet;
 use Model\DataAccess\IDatabase;

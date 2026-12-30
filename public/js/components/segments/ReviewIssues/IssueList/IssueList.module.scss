@@ -1,0 +1,138 @@
+@use 'tokens/colors';
+@use 'commons/variables';
+@use '../../SegmentSidePanel/sidePanel';
+
+.list {
+  @include sidePanel.list;
+}
+
+// The SegmentedControl sets its defaults on the same element, with a single
+// class: two classes here make sure these win whatever order the CSS loads in.
+.tabs.tabsR1,
+.tabs.tabsR2 {
+  --sc-label-font-size: 13px;
+  --sc-compact-line-height: 30px;
+}
+
+// The active tab takes the colour of its revision, as across the cattool
+.tabs.tabsR1 {
+  --sc-cursor-bg: #{colors.$approvedGreen};
+}
+
+.tabs.tabsR2 {
+  --sc-cursor-bg: #{colors.$approved2Green};
+}
+
+// Fade the cursor colour when switching tab, in step with its slide. The
+// cursor's class is scoped to SegmentedControl, so reach it by position: it is
+// the first child of the control.
+.tabs > div > div:first-child::before {
+  transition: background-color 0.2s ease-out;
+}
+
+.scroll {
+  @include sidePanel.scroll;
+}
+
+.empty {
+  margin: 0;
+  padding: 8px;
+  color: colors.$grey600;
+  font-style: italic;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.groupLabel {
+  @include sidePanel.group-label;
+}
+
+.card {
+  @include sidePanel.card;
+}
+
+.cardExpanded {
+  border-color: colors.$grey300;
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 2px 4px 2px 8px;
+}
+
+.cardCategory {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cardActions {
+  display: flex;
+  gap: 2px;
+  margin-left: auto;
+
+  // The button of the open comments or edit form looks hovered. The basic mode
+  // of the common Button has no active state of its own, and this one stays
+  // local to the card. The selector outweighs the Button's own background rule.
+  button.actionActive:not(:disabled) {
+    background-color: var(--btnBgColorAlt);
+    color: var(--btnTextColor);
+  }
+}
+
+.editForm {
+  padding: 4px;
+  border-top: 1px solid colors.$grey100;
+}
+
+.comments {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border-top: 1px solid colors.$grey100;
+}
+
+.selectedText {
+  padding-bottom: 6px;
+  border-bottom: 1px solid colors.$grey100;
+}
+
+.commentList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.comment + .comment {
+  margin-top: 4px;
+}
+
+.commentDate {
+  color: colors.$grey600;
+  font-style: italic;
+}
+
+.authorTranslator {
+  color: colors.$blue500;
+  font-weight: variables.$font-weight-bold;
+}
+
+.authorReviewer {
+  color: colors.$green800;
+  font-weight: variables.$font-weight-bold;
+}
+
+.authorReviewer2 {
+  color: colors.$purple500;
+  font-weight: variables.$font-weight-bold;
+}

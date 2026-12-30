@@ -2,10 +2,10 @@
 
 namespace Matecat\Core\Controller\API\Commons\Validators;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Exceptions\NotFoundException;
 use Controller\API\Commons\Validators\ProjectExistsInTeamValidator;
-use Klein\Request;
+use Matecat\Jagua\Request;
 use Matecat\TestHelpers\AbstractTest;
 use Model\Projects\ProjectStruct;
 use PHPUnit\Framework\Attributes\Test;
@@ -15,7 +15,7 @@ use ReflectionClass;
  * Minimal controller exposing the only seam ProjectExistsInTeamValidator
  * touches: getRequest() (read in Base ctor and in _validate via $this->request).
  */
-class ProjectExistsInTeamValidatorTestController extends KleinController
+class ProjectExistsInTeamValidatorTestController extends JaguaController
 {
     public function __construct()
     {
@@ -34,7 +34,7 @@ class ProjectExistsInTeamValidatorTest extends AbstractTest
     {
         $controller = new ProjectExistsInTeamValidatorTestController();
 
-        $ctrlRef = new ReflectionClass(KleinController::class);
+        $ctrlRef = new ReflectionClass(JaguaController::class);
         $p = $ctrlRef->getProperty('request');
         $p->setAccessible(true);
         $p->setValue($controller, new Request(
@@ -84,7 +84,7 @@ class ProjectExistsInTeamValidatorTest extends AbstractTest
     public function set_project_is_fluent(): void
     {
         $controller = new ProjectExistsInTeamValidatorTestController();
-        $ctrlRef = new ReflectionClass(KleinController::class);
+        $ctrlRef = new ReflectionClass(JaguaController::class);
         $p = $ctrlRef->getProperty('request');
         $p->setAccessible(true);
         $p->setValue($controller, new Request([], [], [], ['REQUEST_URI' => '/', 'REQUEST_METHOD' => 'GET']));

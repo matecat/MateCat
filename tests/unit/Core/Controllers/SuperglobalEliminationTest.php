@@ -10,7 +10,7 @@ use SplFileInfo;
 
 /**
  * Regression guard: ensures no direct superglobal access ($_POST, $_GET, $_REQUEST)
- * remains in controller files. All request data must go through Klein's request abstraction
+ * remains in controller files. All request data must go through Jagua's request abstraction
  * ($this->request->paramsPost(), $this->request->paramsGet(), $this->params, etc.).
  */
 class SuperglobalEliminationTest extends AbstractTest
@@ -63,7 +63,7 @@ class SuperglobalEliminationTest extends AbstractTest
 
         self::assertEmpty(
             $violations,
-            "Direct superglobal access found in controller files. Use Klein request abstractions instead:\n"
+            "Direct superglobal access found in controller files. Use Jagua request abstractions instead:\n"
             . "  - \$_POST → \$this->request->paramsPost()->all() or \$this->params\n"
             . "  - \$_GET → \$this->request->paramsGet()->all()\n"
             . "  - \$_REQUEST → \$this->request->params() or \$this->params\n\n"

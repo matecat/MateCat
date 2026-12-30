@@ -4,8 +4,8 @@ namespace Matecat\Core\Controllers;
 
 use Controller\API\GDrive\OAuthController;
 use Exception;
-use Klein\Request;
-use Klein\Response;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Model\DataAccess\IDatabase;
 use Model\FeaturesBase\FeatureSet;
@@ -20,7 +20,7 @@ use Utils\Registry\AppConfig;
 use Utils\Session\ArraySessionStore;
 
 /**
- * Testable subclass: empty constructor bypasses Klein DI wiring so properties
+ * Testable subclass: empty constructor bypasses Jagua DI wiring so properties
  * can be injected via reflection, matching the GDriveControllerTest pattern.
  */
 class TestableOAuthController extends OAuthController

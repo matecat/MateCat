@@ -61,7 +61,7 @@ export const MarkAsCompleteButton = ({featureEnabled, isReview}) => {
         cancelText: 'Cancel',
         successCallback: () => markAsCompleteSubmit(),
       },
-      'Confirmation required',
+      'Mark job as complete?',
     )
   }
 

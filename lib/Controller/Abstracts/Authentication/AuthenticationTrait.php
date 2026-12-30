@@ -28,7 +28,7 @@ trait AuthenticationTrait
 {
 
     /**
-     * Provided by the host class (KleinController).
+     * Provided by the host class (JaguaController).
      */
     abstract public function getDatabase(): IDatabase;
 

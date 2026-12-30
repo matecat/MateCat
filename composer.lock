@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "fa91a33712509e4c3b951bc34f548a86",
+    "content-hash": "d9a656a58d8a592723b8121644189ec3",
     "packages": [
         {
             "name": "aws/aws-crt-php",
@@ -1765,16 +1765,16 @@
         },
         {
             "name": "matecat/icu-intl",
-            "version": "v1.1.32",
+            "version": "v1.1.34",
             "source": {
                 "type": "git",
                 "url": "https://github.com/matecat/icu-intl.git",
-                "reference": "cb10830336066b89824e03fd34bcb93463b656e6"
+                "reference": "bdc1e58b979d586ca99c76f44eb377aafa1df4eb"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/matecat/icu-intl/zipball/cb10830336066b89824e03fd34bcb93463b656e6",
-                "reference": "cb10830336066b89824e03fd34bcb93463b656e6",
+                "url": "https://api.github.com/repos/matecat/icu-intl/zipball/bdc1e58b979d586ca99c76f44eb377aafa1df4eb",
+                "reference": "bdc1e58b979d586ca99c76f44eb377aafa1df4eb",
                 "shasum": ""
             },
             "require": {
@@ -1812,39 +1812,45 @@
             "description": "A PHP port of ICU4J's MessagePattern parser with locale utilities. Parses ICU MessageFormat patterns into an inspectable AST and provides locale data support for internationalization in PHP.",
             "support": {
                 "issues": "https://github.com/matecat/icu-intl/issues",
-                "source": "https://github.com/matecat/icu-intl/tree/v1.1.32"
+                "source": "https://github.com/matecat/icu-intl/tree/v1.1.34"
             },
-            "time": "2026-09-24T13:51:21+00:00"
+            "time": "2026-12-09T14:06:43+00:00"
         },
         {
-            "name": "matecat/klein",
-            "version": "v3.3.1",
+            "name": "matecat/jagua",
+            "version": "v4.0.3",
             "source": {
                 "type": "git",
-                "url": "https://github.com/matecat/klein.php.git",
-                "reference": "261f470f848e8ae2da0400de002f01a1214828f8"
+                "url": "https://github.com/matecat/jagua.git",
+                "reference": "07bbbf1ddd6afc14a59ac4284936bfa14ce7e13c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/matecat/klein.php/zipball/261f470f848e8ae2da0400de002f01a1214828f8",
-                "reference": "261f470f848e8ae2da0400de002f01a1214828f8",
+                "url": "https://api.github.com/repos/matecat/jagua/zipball/07bbbf1ddd6afc14a59ac4284936bfa14ce7e13c",
+                "reference": "07bbbf1ddd6afc14a59ac4284936bfa14ce7e13c",
                 "shasum": ""
             },
             "require": {
                 "ext-ctype": "*",
                 "ext-fileinfo": "*",
-                "php": ">=8.3"
+                "ext-mbstring": "*",
+                "php": ">=8.3",
+                "psr/log": "^3"
             },
             "require-dev": {
+                "infection/infection": "^0.35.15",
                 "phpstan/phpstan": "@stable",
                 "phpunit/php-code-coverage": "^12",
                 "phpunit/phpunit": "^12",
-                "squizlabs/php_codesniffer": "^4"
+                "squizlabs/php_codesniffer": "^4.0.4"
+            },
+            "suggest": {
+                "ext-zend-opcache": "Caches the compiled route file in shared memory; lets a rewrite drop the stale copy"
             },
             "type": "library",
             "autoload": {
                 "psr-4": {
-                    "Klein\\": "src/Klein/"
+                    "Matecat\\Jagua\\": "src/Jagua/"
                 }
             },
             "notification-url": "https://packagist.org/downloads/",
@@ -1853,25 +1859,14 @@
             ],
             "authors": [
                 {
-                    "name": "Chris O'Hara",
-                    "email": "cohara87@gmail.com",
-                    "homepage": "http://chris6f.com/",
-                    "role": "Creator/Developer"
-                },
-                {
-                    "name": "Trevor Suarez",
-                    "email": "rican7@gmail.com",
-                    "homepage": "https://trevorsuarez.com/",
-                    "role": "Contributor/Developer"
-                },
-                {
                     "name": "Domenico Lupinetti",
                     "email": "ostico@gmail.com",
-                    "role": "Contributor/Developer"
+                    "homepage": "https://github.com/Ostico",
+                    "role": "Maintainer/Developer"
                 }
             ],
             "description": "A lightning fast router for PHP",
-            "homepage": "https://github.com/matecat/klein.php",
+            "homepage": "https://github.com/matecat/jagua",
             "keywords": [
                 "boilerplate",
                 "router",
@@ -1879,10 +1874,10 @@
                 "sinatra"
             ],
             "support": {
-                "issues": "https://github.com/matecat/klein.php/issues",
-                "source": "https://github.com/matecat/klein.php/tree/v3.3.1"
+                "issues": "https://github.com/matecat/jagua/issues",
+                "source": "https://github.com/matecat/jagua/tree/v4.0.3"
             },
-            "time": "2026-07-14T21:26:20+00:00"
+            "time": "2026-12-22T20:32:15+00:00"
         },
         {
             "name": "matecat/simple-s3",
@@ -2129,16 +2124,16 @@
         },
         {
             "name": "matecat/xml-dom-parser",
-            "version": "v2.0.0",
+            "version": "v2.1.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/matecat/xml-dom-parser.git",
-                "reference": "0ddc8a4987619ee8a05e035d0c9c08278ced2c3f"
+                "reference": "3011e3d5e72e494a0a677c56d258253fbf7e0619"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/matecat/xml-dom-parser/zipball/0ddc8a4987619ee8a05e035d0c9c08278ced2c3f",
-                "reference": "0ddc8a4987619ee8a05e035d0c9c08278ced2c3f",
+                "url": "https://api.github.com/repos/matecat/xml-dom-parser/zipball/3011e3d5e72e494a0a677c56d258253fbf7e0619",
+                "reference": "3011e3d5e72e494a0a677c56d258253fbf7e0619",
                 "shasum": ""
             },
             "require": {
@@ -2182,9 +2177,9 @@
             ],
             "support": {
                 "issues": "https://github.com/matecat/xml-dom-parser/issues",
-                "source": "https://github.com/matecat/xml-dom-parser/tree/v2.0.0"
+                "source": "https://github.com/matecat/xml-dom-parser/tree/v2.1.0"
             },
-            "time": "2026-02-16T15:01:27+00:00"
+            "time": "2026-12-21T14:32:19+00:00"
         },
         {
             "name": "monolog/monolog",

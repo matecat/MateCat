@@ -11,7 +11,11 @@ import {Checkbox, CHECKBOX_SIZE, CHECKBOX_STATE} from '../common/Checkbox'
 export const ReplaceAllModal = ({search}) => {
   const [includeLockedSegments, setIncludeLockedSegments] = useState(false)
   const successCallback = () => {
-    SearchUtils.execReplaceAll(search, includeLockedSegments)
+    const request = SearchUtils.execReplaceAll(search, includeLockedSegments)
+    // A missing target or replacement returns false: it has already shown
+    // its own alert and sent no request
+    if (!request) return
+    request
       .then((response) => {
         // The unlock lives in localStorage; the reload below rebuilds
         // segment.unlocked from it, so it has to be written first.
@@ -59,7 +63,7 @@ export const ReplaceAllModal = ({search}) => {
             To let you easily review these changes, modified segments will
             revert to <b>{config.isReview ? 'translated' : 'draft'}</b> status.
           </div>
-          <div className="modal-grid__body">
+          <div className="modal-grid__body replace-all-option">
             <Checkbox
               id="checkbox_unlock"
               label="Include locked segments"
@@ -68,9 +72,16 @@ export const ReplaceAllModal = ({search}) => {
                   ? CHECKBOX_STATE.CHECKED
                   : CHECKBOX_STATE.UNCHECKED
               }
-              size={CHECKBOX_SIZE.SMALL}
+              size={CHECKBOX_SIZE.MEDIUM}
               onChange={(isChecked) => setIncludeLockedSegments(isChecked)}
+              aria-describedby="checkbox_unlock_description"
             />
+            <span
+              id="checkbox_unlock_description"
+              className="replace-all-option__description"
+            >
+              Text in locked segments will be replaced too.
+            </span>
           </div>
           <div className="modal-buttons">
             <Button

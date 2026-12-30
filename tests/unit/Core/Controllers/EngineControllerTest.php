@@ -6,8 +6,8 @@ use Controller\API\App\EngineController;
 use Controller\API\Commons\Exceptions\AuthorizationError;
 use DomainException;
 use InvalidArgumentException;
-use Klein\Request;
-use Klein\Response;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Matecat\TestHelpers\ControllerSeedFragments;
 use Model\DataAccess\Database;
@@ -298,7 +298,8 @@ class EngineControllerTest extends AbstractTest
         $this->assertSame('CtrlAddApertium', $captured['data']['name']);
         $this->assertSame('Apertium', $captured['data']['engine_type']);
         $this->assertNotEmpty($captured['data']['id']);
-        $this->assertSame('topsecret', $captured['data']['extra']['client_secret']);
+        $this->assertSame([], $captured['data']['extra']);
+        $this->assertStringNotContainsString('topsecret', (string)json_encode($captured));
     }
 
     // ─── disable() ───

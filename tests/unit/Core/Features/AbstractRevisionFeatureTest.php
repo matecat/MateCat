@@ -786,8 +786,8 @@ class AbstractRevisionFeatureTest extends AbstractTest
     #[Test]
     public function loadRoutes_registersReviewsRoute(): void
     {
-        $klein = new \Klein\Klein();
-        SecondPassReview::loadRoutes($klein);
+        $router = new \Matecat\Jagua\Router();
+        SecondPassReview::loadRoutes($router);
         $this->assertTrue(true);
     }
 

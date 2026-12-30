@@ -4,8 +4,8 @@ namespace Controller\API\App\Authentication\Traits;
 
 use Controller\Services\RateLimiterService;
 use Exception;
-use Klein\Response;
 use Lara\LaraException;
+use Matecat\Jagua\Response;
 use Utils\Engines\EnginesFactory;
 use Utils\Engines\Lara;
 use Utils\Engines\Lara\Headers;
@@ -16,7 +16,7 @@ use Utils\Tools\Utils;
  * Shared Lara authentication logic.
  *
  * Classes using this trait MUST provide:
- *  - $this->response (Klein\Response)
+ *  - $this->response (Matecat\Jagua\Response)
  *  - $this->logger (Psr\Log or compatible)
  *  - $this->getUser() returning a user object with ->email
  *

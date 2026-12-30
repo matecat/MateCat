@@ -7,7 +7,7 @@ namespace Model\FeaturesBase\Hook\Event\Filter;
 use Model\FeaturesBase\Hook\FilterEvent;
 
 /**
- * @see \Controller\Abstracts\BaseKleinViewController::setView() — dispatch site
+ * @see \Controller\Abstracts\BaseJaguaViewController::setView() — dispatch site
  * @see \Controller\API\Commons\Validators\InternalUserValidator::_validate() — dispatch site
  * @see \Controller\API\Commons\Validators\IsOwnerInternalUserValidator::_validate() — dispatch site
  */

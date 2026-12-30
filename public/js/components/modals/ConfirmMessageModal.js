@@ -11,7 +11,7 @@ const ConfirmMessageModal = (props) => {
     <div className="message-modal">
       <div className="matecat-modal-middle">
         <div className={'modal-grid ' + props.modalName}>
-          <div className="modal-grid__body" style={{fontSize: '18px'}}>
+          <div className="modal-grid__body">
             {typeof props.text === 'string' ? (
               <p dangerouslySetInnerHTML={allowHTML(props.text)} />
             ) : (
@@ -22,7 +22,7 @@ const ConfirmMessageModal = (props) => {
             {props.cancelCallback || props.cancelText ? (
               <Button
                 type={BUTTON_TYPE.DEFAULT}
-                mode={BUTTON_MODE.OUTLINE}
+                mode={BUTTON_MODE.GHOST}
                 onClick={() => {
                   if (props.closeOnSuccess) props.onClose()
                   props.cancelCallback?.()
@@ -48,7 +48,7 @@ const ConfirmMessageModal = (props) => {
             )}
             {props.successCallback || props.successText ? (
               <Button
-                type={BUTTON_TYPE.PRIMARY}
+                type={props.successType ?? BUTTON_TYPE.PRIMARY}
                 onClick={() => {
                   if (props.closeOnSuccess) props.onClose()
                   props.successCallback?.()
@@ -67,6 +67,8 @@ const ConfirmMessageModal = (props) => {
 }
 ConfirmMessageModal.propTypes = {
   text: PropTypes.node,
+  // Type of the confirm button, primary by default
+  successType: PropTypes.oneOf(Object.values(BUTTON_TYPE)),
 }
 
 export default ConfirmMessageModal

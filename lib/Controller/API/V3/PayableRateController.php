@@ -2,13 +2,14 @@
 
 namespace Controller\API\V3;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Validators\LoginValidator;
 use DivisionByZeroError;
 use Exception;
-use Klein\Exceptions\LockedResponseException;
-use Klein\Exceptions\ResponseAlreadySentException;
-use Klein\Response;
+use InvalidArgumentException;
+use Matecat\Jagua\Exceptions\LockedResponseException;
+use Matecat\Jagua\Exceptions\ResponseAlreadySentException;
+use Matecat\Jagua\Response;
 use Model\PayableRates\CustomPayableRateDao;
 use Model\PayableRates\CustomPayableRateStruct;
 use Swaggest\JsonSchema\InvalidValue;
@@ -19,7 +20,7 @@ use Utils\Validator\JSONSchema\Errors\JsonValidatorGenericException;
 use Utils\Validator\JSONSchema\JSONValidator;
 use Utils\Validator\JSONSchema\JSONValidatorObject;
 
-class PayableRateController extends KleinController
+class PayableRateController extends JaguaController
 {
     private ?CustomPayableRateDao $customPayableRateDao = null;
 
@@ -52,6 +53,7 @@ class PayableRateController extends KleinController
      * @throws LockedResponseException
      * @throws ResponseAlreadySentException
      * @throws TypeError
+     * @throws InvalidArgumentException
      */
     public function index(): Response
     {
@@ -81,6 +83,7 @@ class PayableRateController extends KleinController
      * @throws LockedResponseException
      * @throws ResponseAlreadySentException
      * @throws TypeError
+     * @throws InvalidArgumentException
      */
     public function create(): Response
     {
@@ -125,6 +128,7 @@ class PayableRateController extends KleinController
      * @return Response
      * @throws LockedResponseException
      * @throws ResponseAlreadySentException
+     * @throws InvalidArgumentException
      */
     public function delete(): Response
     {
@@ -155,6 +159,7 @@ class PayableRateController extends KleinController
      * @throws LockedResponseException
      * @throws ResponseAlreadySentException
      * @throws TypeError
+     * @throws InvalidArgumentException
      */
     public function edit(): Response
     {
@@ -205,6 +210,7 @@ class PayableRateController extends KleinController
      * @return Response
      * @throws LockedResponseException
      * @throws ResponseAlreadySentException
+     * @throws InvalidArgumentException
      */
     public function view(): Response
     {
@@ -233,6 +239,7 @@ class PayableRateController extends KleinController
      * @return Response
      * @throws LockedResponseException
      * @throws ResponseAlreadySentException
+     * @throws InvalidArgumentException
      */
     public function schema(): Response
     {
@@ -246,6 +253,7 @@ class PayableRateController extends KleinController
      * @throws LockedResponseException
      * @throws ResponseAlreadySentException
      * @throws TypeError
+     * @throws InvalidArgumentException
      */
     public function validate(): Response
     {

@@ -2,11 +2,11 @@
 
 namespace Matecat\Core\Controller\API\Commons\Validators;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Exceptions\AuthorizationError;
 use Controller\API\Commons\Validators\EngineOwnershipValidator;
 use DomainException;
-use Klein\Request;
+use Matecat\Jagua\Request;
 use Matecat\TestHelpers\AbstractTest;
 use Model\DataAccess\Database;
 use Model\Users\UserStruct;
@@ -17,7 +17,7 @@ use Utils\Engines\MyMemory;
 /**
  * Minimal controller stub: empty constructor, exposes getRequest()/getUser().
  */
-class EngineOwnershipValidatorTestController extends KleinController
+class EngineOwnershipValidatorTestController extends JaguaController
 {
     public function __construct()
     {
@@ -48,7 +48,7 @@ class EngineOwnershipValidatorTest extends AbstractTest
         $this->seedTestData();
 
         $this->controller = new EngineOwnershipValidatorTestController();
-        $this->ctrlRef    = new ReflectionClass(KleinController::class);
+        $this->ctrlRef    = new ReflectionClass(JaguaController::class);
 
         $user        = new UserStruct();
         $user->uid   = self::UID;

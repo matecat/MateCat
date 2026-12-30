@@ -10,21 +10,24 @@ use Controller\API\Commons\Exceptions\NotFoundException;
 use Controller\API\Commons\Exceptions\ValidationError;
 use DomainException;
 use Exception;
-use Klein\HttpStatus;
-use Klein\Request;
-use Klein\Response;
+use Matecat\Jagua\HttpStatus;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Model\Jobs\JobStruct;
 use Model\Users\UserStruct;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\ExpectationFailedException;
 use PHPUnit\Framework\MockObject\MockObject;
-use Model\DataAccess\Database;
 use ReflectionClass;
 use ReflectionException;
 use TypeError;
+use Stomp\Transport\Message;
+use Utils\ActiveMQ\AMQHandler;
+use Utils\ActiveMQ\WorkerClient;
 use Utils\Logger\MatecatLogger;
 use Utils\Registry\AppConfig;
+use Utils\TaskRunner\Commons\Context;
 use Utils\TmKeyManagement\ClientTmKeyStruct;
 use Utils\Validator\JSONSchema\JSONValidatorObject;
 
@@ -140,7 +143,7 @@ class GlossaryControllerTest extends AbstractTest
     private function responseMock(): Response&MockObject
     {
         $mock = $this->createMock(Response::class);
-        $mock->method('status')->willReturn($this->createStub(HttpStatus::class));
+        $mock->method('status')->willReturn(new HttpStatus(200));
         $mock->method('json')->willReturnSelf();
         $this->reflector->getProperty('response')->setValue($this->controller, $mock);
         return $mock;
@@ -149,7 +152,7 @@ class GlossaryControllerTest extends AbstractTest
     private function responseStub(): void
     {
         $stub = $this->createStub(Response::class);
-        $stub->method('status')->willReturn($this->createStub(HttpStatus::class));
+        $stub->method('status')->willReturn(new HttpStatus(200));
         $this->reflector->getProperty('response')->setValue($this->controller, $stub);
     }
 
@@ -592,5 +595,65 @@ class GlossaryControllerTest extends AbstractTest
 
         $value = $result->getValue(true);
         self::assertSame(2, $value['id_job']);
+    }
+
+    /**
+     * A glossary read expires and is not persistent, so an expired one is discarded, not moved to the DLQ.
+     */
+    #[Test]
+    public function enqueueWorkerMakesAReadExpire(): void
+    {
+        $headers = $this->enqueueGlossaryMessage(GlossaryController::GLOSSARY_READ);
+
+        self::assertSame('false', $headers['persistent']);
+        self::assertGreaterThan(AMQHandler::nowMs(), (int)$headers['expires']);
+        self::assertSame($headers['expires'], $headers[AMQHandler::ORIGINAL_EXPIRES_HEADER]);
+    }
+
+    /**
+     * A glossary write keeps the handler's persistence and never expires.
+     */
+    #[Test]
+    public function enqueueWorkerKeepsAWriteForever(): void
+    {
+        $headers = $this->enqueueGlossaryMessage(GlossaryController::GLOSSARY_WRITE);
+
+        self::assertSame('true', $headers['persistent']);
+        self::assertArrayNotHasKey('expires', $headers);
+    }
+
+    /**
+     * Run the real GlossaryController::enqueueWorker() and return the headers of the message it publishes.
+     *
+     * @return array<string, mixed>
+     * @throws ReflectionException
+     */
+    private function enqueueGlossaryMessage(string $queue): array
+    {
+        $sent = null;
+        $handler = $this->createMock(AMQHandler::class);
+        $handler->persistent = 'true';
+        $handler->expects($this->once())->method('publishToQueues')
+            ->willReturnCallback(function (string $destination, Message $message) use (&$sent): bool {
+                $sent = $message;
+
+                return true;
+            });
+
+        $originalQueues = WorkerClient::$_QUEUES;
+        WorkerClient::$_HANDLER = $handler;
+        WorkerClient::$_QUEUES = [$queue => Context::buildFromArray(['queue_name' => strtolower($queue), 'max_executors' => 1])];
+
+        try {
+            $controller = (new ReflectionClass(GlossaryController::class))->newInstanceWithoutConstructor();
+            (new ReflectionClass(GlossaryController::class))->getMethod('enqueueWorker')->invoke($controller, $queue, ['action' => 'get']);
+        } finally {
+            WorkerClient::$_QUEUES = $originalQueues;
+            disableAmqWorkerClientHelper();
+        }
+
+        self::assertInstanceOf(Message::class, $sent);
+
+        return $sent->getHeaders();
     }
 }

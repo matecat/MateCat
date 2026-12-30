@@ -9,7 +9,7 @@
 
 namespace Controller\API\Commons\ViewValidators;
 
-use Controller\Abstracts\BaseKleinViewController;
+use Controller\Abstracts\BaseJaguaViewController;
 use Controller\API\Commons\Validators\Base;
 use Utils\Registry\AppConfig;
 
@@ -17,9 +17,9 @@ class MandatoryKeysValidator extends Base
 {
 
     /**
-     * @param BaseKleinViewController $controller
+     * @param BaseJaguaViewController $controller
      */
-    public function __construct(BaseKleinViewController $controller)
+    public function __construct(BaseJaguaViewController $controller)
     {
         parent::__construct($controller);
     }
@@ -30,7 +30,7 @@ class MandatoryKeysValidator extends Base
     protected function _validate(): void
     {
         if (!AppConfig::areMandatoryKeysPresent()) {
-            /** @var BaseKleinViewController $controller */
+            /** @var BaseJaguaViewController $controller */
             $controller = $this->controller;
             $controller->setView('badConfiguration.html', [], 503);
             $controller->render();

@@ -8,8 +8,8 @@ use Controller\API\Commons\Exceptions\ValidationError;
 use Controller\API\V2\GlossaryFilesController;
 use Exception;
 use InvalidArgumentException;
-use Klein\Request;
-use Klein\Response;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Model\Conversion\UploadElement;
 use Model\Users\UserStruct;
@@ -23,7 +23,7 @@ use Utils\TMS\TMSService;
 use Utils\TmKeyManagement\TmKeyManager;
 
 /**
- * Testable subclass: the empty constructor bypasses Klein DI wiring so
+ * Testable subclass: the empty constructor bypasses Jagua DI wiring so
  * properties can be injected via reflection (matching the OAuth/DeepLGlossary
  * test pattern). initDependencies() is a no-op so the real
  * `new TMSService($this->getDatabase())` (GlossaryFilesController:53) is never
@@ -142,7 +142,7 @@ class GlossaryFilesV2ControllerTest extends AbstractTest
     }
 
     /**
-     * Craft a Klein request whose files() collection carries a real uploaded
+     * Craft a Jagua request whose files() collection carries a real uploaded
      * XLSX, shaped like a $_FILES entry.
      */
     private function requestWithXlsx(string $xlsxPath): Request

@@ -9,7 +9,7 @@
 
 namespace Controller\API\V2;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Exceptions\AuthorizationError;
 use Controller\API\Commons\Validators\ChunkPasswordValidator;
 use Controller\API\Commons\Validators\LoginValidator;
@@ -23,7 +23,7 @@ use ReflectionException;
 use Throwable;
 use View\API\V2\Json\Activity;
 
-class ActivityLogController extends KleinController
+class ActivityLogController extends JaguaController
 {
 
     /**

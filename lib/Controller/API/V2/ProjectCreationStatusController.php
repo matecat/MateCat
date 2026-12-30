@@ -10,16 +10,17 @@
 namespace Controller\API\V2;
 
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Exceptions\NotFoundException;
 use Exception;
-use Klein\Exceptions\LockedResponseException;
-use Klein\Exceptions\ResponseAlreadySentException;
+use InvalidArgumentException;
+use Matecat\Jagua\Exceptions\LockedResponseException;
+use Matecat\Jagua\Exceptions\ResponseAlreadySentException;
 use Utils\ActiveMQ\ClientHelpers\ProjectQueue;
 use View\API\V2\Json\CreationStatus;
 use View\API\V2\Json\WaitCreation;
 
-class ProjectCreationStatusController extends KleinController
+class ProjectCreationStatusController extends JaguaController
 {
 
     /**
@@ -58,6 +59,7 @@ class ProjectCreationStatusController extends KleinController
     /**
      * @throws LockedResponseException
      * @throws ResponseAlreadySentException
+     * @throws InvalidArgumentException
      */
     protected function _letsWait(): void
     {

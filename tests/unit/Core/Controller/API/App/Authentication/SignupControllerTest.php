@@ -7,12 +7,12 @@ namespace Matecat\Core\Controller\API\App\Authentication;
 use Utils\Session\ArraySessionStore;
 use Utils\Session\SessionStore;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\App\Authentication\SignupController;
 use Controller\API\Commons\Exceptions\ValidationError;
 use Controller\Services\RateLimiterService;
-use Klein\Request;
-use Klein\Response;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Model\Users\Authentication\SignupModel;
 use PHPUnit\Framework\Attributes\Test;
@@ -39,7 +39,7 @@ class TestableSignupController extends SignupController
         Response            $response,
         ?RateLimiterService $rateLimiter = null,
     ): void {
-        $ref = new ReflectionClass(KleinController::class);
+        $ref = new ReflectionClass(JaguaController::class);
         $ref->getProperty('request')->setValue($this, $request);
         $ref->getProperty('response')->setValue($this, $response);
         $ref->getProperty('logger')->setValue($this, $this->createStubLogger());
@@ -49,7 +49,7 @@ class TestableSignupController extends SignupController
 
     public function setDatabase(\Model\DataAccess\IDatabase $database): void
     {
-        (new ReflectionClass(KleinController::class))->getProperty('database')->setValue($this, $database);
+        (new ReflectionClass(JaguaController::class))->getProperty('database')->setValue($this, $database);
     }
 
     public function checkAndIncrementRateLimit(Response $response, string $identifier, string $route, int $maxRetries = 10, ?RateLimiterService $limiterService = null, int $weight = 1): ?Response
@@ -84,7 +84,7 @@ class TestableSignupController extends SignupController
 
     public function getResponse(): Response
     {
-        return (new ReflectionClass(KleinController::class))->getProperty('response')->getValue($this);
+        return (new ReflectionClass(JaguaController::class))->getProperty('response')->getValue($this);
     }
 
     private function createStubLogger(): MatecatLogger

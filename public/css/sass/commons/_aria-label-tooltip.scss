@@ -92,3 +92,28 @@
   right: -6px;
   border-right: 6px solid colors.$white;
 }
+
+// Above or below the element but aligned with one of its sides instead of centred, for an element near an edge of what
+// clips it: `start` begins at its left side and extends to the right, `end` ends at its right side and extends to the
+// left. On an element narrower than 16px the tooltip runs 8px past its centre instead, so that the arrow, still
+// centred on the element, stays clear of the rounded corner.
+[aria-label][data-tooltip-align='start']:not([data-tooltip-position])::after,
+[aria-label][data-tooltip-align='start'][data-tooltip-position='top']::after {
+  left: min(0px, calc(50% - 8px));
+  transform: translate(0, -100%);
+}
+[aria-label][data-tooltip-align='start'][data-tooltip-position='bottom']::after {
+  left: min(0px, calc(50% - 8px));
+  transform: translate(0, 100%);
+}
+[aria-label][data-tooltip-align='end']:not([data-tooltip-position])::after,
+[aria-label][data-tooltip-align='end'][data-tooltip-position='top']::after {
+  left: auto;
+  right: min(0px, calc(50% - 8px));
+  transform: translate(0, -100%);
+}
+[aria-label][data-tooltip-align='end'][data-tooltip-position='bottom']::after {
+  left: auto;
+  right: min(0px, calc(50% - 8px));
+  transform: translate(0, 100%);
+}

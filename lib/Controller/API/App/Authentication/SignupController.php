@@ -2,7 +2,7 @@
 
 namespace Controller\API\App\Authentication;
 
-use Controller\Abstracts\AbstractStatefulKleinController;
+use Controller\Abstracts\AbstractStatefulJaguaController;
 use Controller\Abstracts\Authentication\AuthCookie;
 use Controller\Abstracts\Authentication\AuthenticationHelper;
 use Controller\Abstracts\Authentication\SessionTokenStoreHandler;
@@ -13,8 +13,8 @@ use Controller\Traits\RateLimiterTrait;
 use Controller\Views\CustomPageView;
 use Exception;
 use InvalidArgumentException;
-use Klein\Exceptions\ResponseAlreadySentException;
-use Klein\Response;
+use Matecat\Jagua\Exceptions\ResponseAlreadySentException;
+use Matecat\Jagua\Response;
 use Model\Teams\InvitedUser;
 use Model\Teams\TeamDao;
 use Model\Users\Authentication\PasswordRules;
@@ -28,7 +28,7 @@ use Utils\Session\SessionStore;
 use Utils\Tools\CatUtils;
 use Utils\Tools\Utils;
 
-class SignupController extends AbstractStatefulKleinController
+class SignupController extends AbstractStatefulJaguaController
 {
 
     use RateLimiterTrait;

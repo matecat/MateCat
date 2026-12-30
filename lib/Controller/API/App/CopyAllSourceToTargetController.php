@@ -2,7 +2,7 @@
 
 namespace Controller\API\App;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Validators\ChunkPasswordValidator;
 use Controller\API\Commons\Validators\LoginValidator;
 use DomainException;
@@ -24,7 +24,7 @@ use Throwable;
 use TypeError;
 use Utils\Constants\TranslationStatus;
 
-class CopyAllSourceToTargetController extends KleinController
+class CopyAllSourceToTargetController extends JaguaController
 {
     private JobStruct $chunk;
 

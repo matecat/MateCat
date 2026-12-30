@@ -42,7 +42,7 @@ test('shows the button when metadata contains project info and opens the modal o
       projectInfo,
     },
     'Job instructions and references',
-    {minWidth: 600, minHeight: 400, maxWidth: 900},
+    {width: '90%', maxWidth: 720},
   )
 })
 
@@ -80,4 +80,15 @@ test('ignores files without instructions or references from the store', () => {
     CatToolStore.emit(CattolConstants.STORE_FILES_INFO, files)
   })
   expect(screen.queryByRole('button')).not.toBeInTheDocument()
+})
+
+test('the instructions button is the onboarding tour target', () => {
+  render(
+    <JobMetadata metadata={{project: {project_info: {name: 'My project'}}}} />,
+  )
+
+  expect(screen.getByRole('button')).toHaveAttribute(
+    'data-onboarding',
+    'job-instructions',
+  )
 })

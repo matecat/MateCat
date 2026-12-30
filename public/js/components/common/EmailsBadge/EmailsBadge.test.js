@@ -379,4 +379,45 @@ describe('EmailsBadge additional behaviors', () => {
       'width="14" height="14"',
     )
   })
+
+  it('commits the typed email when Tab moves the focus out of the field', async () => {
+    const user = userEvent.setup()
+    let emails = []
+    render(
+      <>
+        <EmailsBadge
+          name="invite"
+          value={[]}
+          onChange={(data) => (emails = data)}
+        />
+        <button>Next</button>
+      </>,
+    )
+
+    await user.type(screen.getByTestId('email-input'), 'test@mail.com')
+    await user.tab()
+
+    expect(screen.getByRole('button', {name: 'Next'})).toHaveFocus()
+    expect(emails).toEqual(['test@mail.com'])
+  })
+
+  it('keeps the typed text in the input when ArrowLeft moves to the chips', async () => {
+    const user = userEvent.setup()
+    let emails = []
+    render(
+      <EmailsBadge
+        name="invite"
+        value={['a@mail.com']}
+        onChange={(data) => (emails = data)}
+      />,
+    )
+
+    const input = screen.getByTestId('email-input')
+    await user.type(input, 'b@mail')
+    await user.keyboard('{Home}{ArrowLeft}')
+
+    expect(screen.getByTestId('email-area')).toHaveFocus()
+    expect(input).toHaveValue('b@mail')
+    expect(emails).toEqual(['a@mail.com'])
+  })
 })

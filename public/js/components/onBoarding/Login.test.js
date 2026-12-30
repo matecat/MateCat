@@ -39,12 +39,16 @@ const fillAndSubmit = async (
 }
 
 describe('Login', () => {
-  test('labels every field and leaves no placeholder inside the inputs', () => {
+  test('labels every field and shows a placeholder inside each input', () => {
     renderWithContext()
-    const labels = ['Email', 'Password']
-    labels.forEach((label) => {
-      expect(screen.getByLabelText(label)).not.toHaveAttribute('placeholder')
-    })
+    expect(screen.getByLabelText('Email')).toHaveAttribute(
+      'placeholder',
+      'Enter your email',
+    )
+    expect(screen.getByLabelText('Password')).toHaveAttribute(
+      'placeholder',
+      'Enter your password',
+    )
   })
 
   beforeEach(() => {

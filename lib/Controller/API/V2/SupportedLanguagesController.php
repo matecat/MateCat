@@ -4,18 +4,20 @@
 namespace Controller\API\V2;
 
 
-use Controller\Abstracts\KleinController;
-use Klein\Exceptions\LockedResponseException;
-use Klein\Exceptions\ResponseAlreadySentException;
+use Controller\Abstracts\JaguaController;
+use InvalidArgumentException;
+use Matecat\Jagua\Exceptions\LockedResponseException;
+use Matecat\Jagua\Exceptions\ResponseAlreadySentException;
 use Matecat\Locales\Languages;
 
-class SupportedLanguagesController extends KleinController
+class SupportedLanguagesController extends JaguaController
 {
 
 
     /**
      * @throws LockedResponseException
      * @throws ResponseAlreadySentException
+     * @throws InvalidArgumentException
      */
     public function index(): void
     {

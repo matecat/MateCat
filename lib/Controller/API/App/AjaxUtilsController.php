@@ -2,12 +2,12 @@
 
 namespace Controller\API\App;
 
-use Controller\Abstracts\AbstractStatefulKleinController;
+use Controller\Abstracts\AbstractStatefulJaguaController;
 use Controller\API\Commons\Validators\LoginValidator;
 use Exception;
 use InvalidArgumentException;
-use Klein\Exceptions\LockedResponseException;
-use Klein\Exceptions\ResponseAlreadySentException;
+use Matecat\Jagua\Exceptions\LockedResponseException;
+use Matecat\Jagua\Exceptions\ResponseAlreadySentException;
 use Model\ConnectedServices\GDrive\Session;
 use PDOException;
 use RuntimeException;
@@ -17,7 +17,7 @@ use Utils\TMS\TMSService;
 /**
  * Stateful because clearNotCompletedUploads() clears the pending GDrive upload list, which lives in the
  * session. Another restored regression: the 2015 predecessor declared its session explicitly with a
- * `//SESSION ENABLED` comment, and the migration to KleinController dropped it.
+ * `//SESSION ENABLED` comment, and the migration to JaguaController dropped it.
  *
  * The endpoint has been inert ever since. With no session open, GDrive\Session's constructor early-
  * returns on the missing uid, clearSession() empties the default array, and POST
@@ -25,7 +25,7 @@ use Utils\TMS\TMSService;
  * the SessionStore argument its stateful siblings pass, so it fell back to a PhpSessionStore over an
  * unopened session; that argument is now supplied.
  */
-class AjaxUtilsController extends AbstractStatefulKleinController
+class AjaxUtilsController extends AbstractStatefulJaguaController
 {
 
     protected function registerValidators(): void
@@ -37,6 +37,7 @@ class AjaxUtilsController extends AbstractStatefulKleinController
      * @throws LockedResponseException
      * @throws PDOException
      * @throws ResponseAlreadySentException
+     * @throws InvalidArgumentException
      */
     public function ping(): void
     {

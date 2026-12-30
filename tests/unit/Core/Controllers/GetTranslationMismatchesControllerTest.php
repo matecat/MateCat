@@ -2,13 +2,13 @@
 
 namespace Matecat\Core\Controllers;
 
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
 use Model\DataAccess\Database;
 use Controller\API\App\GetTranslationMismatchesController;
 use Controller\API\Commons\Validators\Base;
 use Controller\API\Commons\Validators\JobPasswordValidator;
 use Controller\API\Commons\Validators\LoginValidator;
-use Klein\Request;
-use Klein\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Matecat\TestHelpers\ControllerSeedFragments;
 use Model\FeaturesBase\FeatureSet;
@@ -58,7 +58,7 @@ class RecordingGetTranslationMismatchesController extends GetTranslationMismatch
     {
     }
 
-    protected function appendValidator(Base $validator): \Controller\Abstracts\KleinController
+    protected function appendValidator(Base $validator): \Controller\Abstracts\JaguaController
     {
         $this->appended[] = $validator;
 

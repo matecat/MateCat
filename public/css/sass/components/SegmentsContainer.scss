@@ -6,6 +6,10 @@
   overflow-x: hidden;
   overflow-y: auto;
 
+  .body {
+    overflow: hidden;
+  }
+
   .row {
     display: inline-block;
     width: 100%;
@@ -32,7 +36,6 @@
       .body {
         border-top-left-radius: variables.$border-radius-default;
         border-top-right-radius: variables.$border-radius-default;
-        overflow: hidden;
       }
     }
 
@@ -67,7 +70,6 @@
       .body {
         border-bottom-left-radius: variables.$border-radius-default;
         border-bottom-right-radius: variables.$border-radius-default;
-        overflow: hidden;
       }
     }
   }

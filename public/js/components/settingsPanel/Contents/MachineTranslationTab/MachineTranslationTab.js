@@ -1,6 +1,5 @@
 import React, {useContext, useEffect, useRef, useState} from 'react'
 import {Select} from '../../../common/Select'
-import {ModernMt} from './MtEngines/ModernMt'
 import {AltLang} from './MtEngines/AltLang'
 import {Apertium} from './MtEngines/Apertium'
 import {GoogleTranslate} from './MtEngines/GoogleTranslate'
@@ -48,11 +47,6 @@ export const MachineTranslationTab = () => {
       name: 'Lara',
       id: 'Lara',
       component: Lara,
-    },
-    {
-      name: 'ModernMT',
-      id: 'mmt',
-      component: ModernMt,
     },
     {name: 'AltLang', id: 'altlang', component: AltLang},
     {name: 'Apertium', id: 'apertium', component: Apertium},
@@ -363,7 +357,9 @@ export const MachineTranslationTab = () => {
         <SettingsPanelTable
           columns={COLUMNS_TABLE}
           rows={
-            typeof activeMTEngine === 'number'
+            // A saved engine id that is not in the list (the no-MT engine 0, or an engine that
+            // was removed) leaves no active row, as when MT is off.
+            typeof activeMTEngine === 'number' && activeMTEngineData
               ? [
                   {
                     node: (

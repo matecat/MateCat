@@ -10,7 +10,7 @@
 namespace Model\Translators;
 
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Exception;
 use InvalidArgumentException;
 use Model\DataAccess\IDatabase;
@@ -49,9 +49,9 @@ class TranslatorsModel
     protected JobStruct $jStruct;
 
     /**
-     * @var KleinController
+     * @var JaguaController
      */
-    protected KleinController $controller;
+    protected JaguaController $controller;
 
     /**
      * @var array{new: ?string, update: ?string, split: ?string}

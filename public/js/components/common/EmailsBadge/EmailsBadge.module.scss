@@ -18,6 +18,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
+  // Rows stay at the top: by default a taller box spreads its spare height between them
+  align-content: flex-start;
   gap: 8px;
   border-radius: variables.$border-radius-default;
   min-width: 0;

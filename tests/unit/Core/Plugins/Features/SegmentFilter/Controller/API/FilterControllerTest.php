@@ -2,12 +2,12 @@
 
 namespace Matecat\Core\Plugins\Features\SegmentFilter\Controller\API;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Exceptions\ValidationError;
 use Controller\API\Commons\Validators\ChunkPasswordValidator;
 use Controller\API\Commons\Validators\LoginValidator;
-use Klein\Request;
-use Klein\Response;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Model\DataAccess\IDatabase;
 use Model\FeaturesBase\FeatureSet;
@@ -157,7 +157,7 @@ class FilterControllerTest extends AbstractTest
 
         $ref->getMethod('registerValidators')->invoke($ctrl);
 
-        $vProp = new ReflectionProperty(KleinController::class, 'validators');
+        $vProp = new ReflectionProperty(JaguaController::class, 'validators');
         $vProp->setAccessible(true);
         $validators = $vProp->getValue($ctrl);
 
@@ -206,7 +206,7 @@ class FilterControllerTest extends AbstractTest
     {
         [$ctrl, $chunkValidator] = $this->buildRealControllerWithRegisteredValidators($this->requestWithFilter(['status' => 'TRANSLATED']));
 
-        $vProp = new ReflectionProperty(KleinController::class, 'validators');
+        $vProp = new ReflectionProperty(JaguaController::class, 'validators');
         $vProp->setAccessible(true);
         $validators = $vProp->getValue($ctrl);
 

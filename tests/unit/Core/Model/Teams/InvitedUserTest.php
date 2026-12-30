@@ -76,7 +76,7 @@ class InvitedUserTest extends AbstractTest
     public function constructorParsesValidJwt(): void
     {
         $jwt = $this->makeValidJwt();
-        $response = $this->createStub(\Klein\Response::class);
+        $response = $this->createStub(\Matecat\Jagua\Response::class);
 
         $user = new InvitedUser($jwt, $response, $this->makeTeamDaoStub(), null, $this->makeUserDaoStub(), new ArraySessionStore());
 
@@ -101,7 +101,7 @@ class InvitedUserTest extends AbstractTest
     {
         $this->expectException(ValidationError::class);
 
-        $response = $this->createStub(\Klein\Response::class);
+        $response = $this->createStub(\Matecat\Jagua\Response::class);
         new InvitedUser(
             'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJlbWFpbCI6InRlc3RAZXhhbXBsZS5jb20ifQ.invalidsignature',
             $response,
@@ -117,7 +117,7 @@ class InvitedUserTest extends AbstractTest
     {
         $this->expectException(\UnexpectedValueException::class);
 
-        $response = $this->createStub(\Klein\Response::class);
+        $response = $this->createStub(\Matecat\Jagua\Response::class);
         new InvitedUser('not-a-jwt', $response, $this->makeTeamDaoStub(), null, $this->makeUserDaoStub(), new ArraySessionStore());
     }
 
@@ -125,7 +125,7 @@ class InvitedUserTest extends AbstractTest
     public function prepareUserInvitedSignUpRedirectSetsSession(): void
     {
         $jwt = $this->makeValidJwt();
-        $response = $this->createStub(\Klein\Response::class);
+        $response = $this->createStub(\Matecat\Jagua\Response::class);
 
         $session = new ArraySessionStore();
         $user = new InvitedUser($jwt, $response, $this->makeTeamDaoStub(), null, $this->makeUserDaoStub(), $session);

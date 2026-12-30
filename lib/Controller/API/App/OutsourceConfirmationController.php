@@ -10,7 +10,7 @@
 namespace Controller\API\App;
 
 
-use Controller\Abstracts\AbstractStatefulKleinController;
+use Controller\Abstracts\AbstractStatefulJaguaController;
 use Controller\API\Commons\Exceptions\AuthorizationError;
 use Controller\API\Commons\Exceptions\ConflictError;
 use Controller\API\Commons\JobRestructureLock;
@@ -26,7 +26,7 @@ use Throwable;
 use Utils\Registry\AppConfig;
 use Utils\Tools\SimpleJWT;
 
-class OutsourceConfirmationController extends AbstractStatefulKleinController
+class OutsourceConfirmationController extends AbstractStatefulJaguaController
 {
 
     /**
@@ -78,8 +78,10 @@ class OutsourceConfirmationController extends AbstractStatefulKleinController
         $cDao->insertStruct($confirmationStruct, ['ignore' => true, 'no_nulls' => true]);
         $cDao->destroyConfirmationCache($jStruct);
 
+        // The caller only needs to know the order was recorded. The job password stays out: after a
+        // rotation it is the new one, which the caller has no use for.
         $confirmationArray = $confirmationStruct->toArray();
-        unset($confirmationArray['id']);
+        unset($confirmationArray['id'], $confirmationArray['password']);
 
         $this->response->json([
             'errors' => [],

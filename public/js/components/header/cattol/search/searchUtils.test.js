@@ -1,4 +1,5 @@
 import SearchUtils from './searchUtils'
+import {markableText, searchedTagTexts} from '../../../segmentView/segmentModel'
 import SegmentStore from '../../../../stores/SegmentStore'
 import CatToolActions from '../../../../actions/CatToolActions'
 import ModalsActions from '../../../../actions/ModalsActions'
@@ -8,6 +9,8 @@ import {
 } from '../../../../actions/segmentDispatchActions'
 import {searchTermIntoSegments} from '../../../../api/searchTermIntoSegments'
 import {replaceAllIntoSegments} from '../../../../api/replaceAllIntoSegments'
+import {initTagSignature} from '../../../../utils/segmentText/tagModel'
+import {transformTagsToText} from '../../../../utils/segmentText/tagUtils'
 import {REVISE_STEP_NUMBER} from '../../../../constants/Constants'
 
 jest.mock('../../../../actions/CatToolActions')
@@ -357,6 +360,60 @@ describe('createSearchObject', () => {
   })
 })
 
+describe('createSearchObject with special characters', () => {
+  // The target as the store holds it: its text as transformTagsToText shows it
+  const searchTarget = (translation, target) => {
+    jest.spyOn(SegmentStore, 'getSegmentByIdToJS').mockReturnValue({
+      decodedSource: '',
+      decodedTranslation: transformTagsToText(translation),
+    })
+    SearchUtils.searchParams = {
+      target,
+      'match-case': false,
+      'exact-match': false,
+      searchMode: 'normal',
+    }
+    return SearchUtils.createSearchObject([
+      7,
+    ]).searchResultsDictionary[7].occurrences.map(
+      ({matchPosition}) => matchPosition,
+    )
+  }
+
+  afterEach(() => initTagSignature({show_whitespace: 0}))
+
+  describe.each([
+    ['shown', 1],
+    ['not shown', 0],
+  ])('with whitespace %s', (_, showWhitespace) => {
+    beforeEach(() => initTagSignature({show_whitespace: showWhitespace}))
+
+    test.each([
+      ['narrow no-break space', '\u202f'],
+      ['thin space', '\u2009'],
+      ['en quad', '\u2000'],
+      ['em quad', '\u2001'],
+      ['ideographic space', '\u3000'],
+      ['zero-width space', '\u200b'],
+      ['right-to-left mark', '\u200f'],
+    ])('a %s finds itself, not the spaces around it', (_, ch) => {
+      expect(searchTarget(`a b${ch}c d${ch}e`, ch)).toEqual([3, 7])
+    })
+
+    test('a space finds the spaces, not the special spaces', () => {
+      expect(searchTarget('a b\u202fc\u2009d e', ' ')).toEqual([1, 7])
+    })
+
+    test('a tab finds the tab of the text', () => {
+      expect(searchTarget('a b##$_09$##c', '\t')).toEqual([3])
+    })
+
+    test('a no-break space finds the no-break space of the text', () => {
+      expect(searchTarget('a b##$_A0$##c', '\u00a0')).toEqual([3])
+    })
+  })
+})
+
 describe('toggleSearch', () => {
   test('does nothing when search is disabled', () => {
     SearchUtils.searchEnabled = false
@@ -473,156 +530,166 @@ describe('updateFeaturedResult', () => {
   })
 })
 
-describe('prepareTextToReplace', () => {
-  test('replaces angle brackets with placeholders and records their intervals', () => {
-    const {text, tagsIntervals} = SearchUtils.prepareTextToReplace('a<b>c')
+describe('getSearchMarks', () => {
+  const setSearch = ({params, mode = 'normal', featured = 0, occurrences}) => {
+    const hits = occurrences ?? [{searchProgressiveIndex: 0}]
+    // One entry per occurrence, as createSearchObject builds it
+    SearchUtils.occurrencesList = hits.map(() => 5)
+    SearchUtils.featuredSearchResult = featured
+    SearchUtils.searchResultsDictionary = {5: {occurrences: hits}}
+    SearchUtils.searchParams = {
+      'match-case': false,
+      'exact-match': false,
+      ...params,
+    }
+    SearchUtils.searchMode = mode
+  }
+  const marksOn = (segment, isSource = true) =>
+    SearchUtils.getSearchMarks(markableText(segment), isSource, 5)
 
-    expect(text).toBe('a##LESSTHAN##b##GREATERTHAN##c')
-    expect(tagsIntervals.length).toBe(1)
-    expect(tagsIntervals[0].start).toBeLessThan(tagsIntervals[0].end)
-  })
-
-  test('returns no intervals for plain text without tags', () => {
-    const {text, tagsIntervals} = SearchUtils.prepareTextToReplace('plain text')
-
-    expect(text).toBe('plain text')
-    expect(tagsIntervals).toEqual([])
-  })
-})
-
-describe('restoreTextAfterReplace', () => {
-  test('converts placeholders back into angle brackets', () => {
-    const result = SearchUtils.restoreTextAfterReplace(
-      'a##LESSTHAN##b##GREATERTHAN##c',
-    )
-    expect(result).toBe('a<b>c')
-  })
-})
-
-describe('markText', () => {
-  test('returns the text unchanged when the sid is not part of the results', () => {
+  test('returns no marks when the sid is not part of the results', () => {
     SearchUtils.occurrencesList = [1, 2]
-    const result = SearchUtils.markText('hello', true, 99)
-    expect(result).toBe('hello')
+    expect(SearchUtils.getSearchMarks('hello', true, 99)).toEqual([])
   })
 
-  test('wraps the current featured source match with the current-item class', () => {
-    SearchUtils.occurrencesList = [5]
-    SearchUtils.featuredSearchResult = 0
-    SearchUtils.searchResultsDictionary = {
-      5: {occurrences: [{searchProgressiveIndex: 0}]},
-    }
-    SearchUtils.searchParams = {
-      source: 'foo',
-      target: undefined,
-      'match-case': false,
-      'exact-match': false,
-    }
-    SearchUtils.searchMode = 'normal'
-
-    const result = SearchUtils.markText('foo bar', true, 5)
-
-    expect(result).toBe(
-      '<mark class="searchMarker currSearchItem">foo</mark> bar',
-    )
+  test('marks the featured source hit as the current item', () => {
+    setSearch({params: {source: 'foo'}})
+    expect(marksOn('foo bar')).toEqual([
+      {start: 0, end: 3, className: 'searchMarker currSearchItem'},
+    ])
   })
 
-  test('wraps a non-featured target match without the current-item class', () => {
-    SearchUtils.occurrencesList = [5]
-    SearchUtils.featuredSearchResult = 1
-    SearchUtils.searchResultsDictionary = {
-      5: {occurrences: [{searchProgressiveIndex: 0}]},
-    }
-    SearchUtils.searchParams = {
-      source: undefined,
-      target: 'bar',
-      'match-case': false,
-      'exact-match': false,
-    }
-    SearchUtils.searchMode = 'normal'
-
-    const result = SearchUtils.markText('foo bar', false, 5)
-
-    expect(result).toBe('foo <mark class="searchMarker">bar</mark>')
+  test('marks a non-featured target hit without the current-item class', () => {
+    setSearch({params: {target: 'bar'}, featured: 1})
+    expect(marksOn('foo bar', false)).toEqual([
+      {start: 4, end: 7, className: 'searchMarker'},
+    ])
   })
 
-  test('builds the regex from source or target when in source&target mode', () => {
-    SearchUtils.occurrencesList = [5]
-    SearchUtils.featuredSearchResult = 0
-    SearchUtils.searchResultsDictionary = {
-      5: {occurrences: [{searchProgressiveIndex: 0}]},
-    }
-    SearchUtils.searchParams = {
-      source: 'foo',
-      target: 'bar',
-      'match-case': false,
-      'exact-match': false,
-    }
-    SearchUtils.searchMode = 'source&target'
-
-    const result = SearchUtils.markText('foo baz', true, 5)
-
-    expect(result).toContain('<mark')
+  test('gives the current-item class only to the featured occurrence', () => {
+    setSearch({
+      params: {source: 'a'},
+      featured: 1,
+      occurrences: [{searchProgressiveIndex: 0}, {searchProgressiveIndex: 1}],
+    })
+    expect(marksOn('a a').map(({className}) => className)).toEqual([
+      'searchMarker',
+      'searchMarker currSearchItem',
+    ])
   })
 
-  test('applies word-boundary matching for exact-match searches', () => {
-    SearchUtils.occurrencesList = [5]
-    SearchUtils.featuredSearchResult = 0
-    SearchUtils.searchResultsDictionary = {
-      5: {occurrences: [{searchProgressiveIndex: 0}]},
-    }
-    SearchUtils.searchParams = {
-      source: 'foo',
-      target: undefined,
-      'match-case': false,
-      'exact-match': true,
-    }
-    SearchUtils.searchMode = 'normal'
-
-    const result = SearchUtils.markText('foofoo foo', true, 5)
-
-    expect(result).toBe(
-      'foofoo <mark class="searchMarker currSearchItem">foo</mark>',
-    )
+  test('uses the side-specific term in source&target mode', () => {
+    setSearch({params: {source: 'foo', target: 'baz'}, mode: 'source&target'})
+    expect(marksOn('foo baz', true)).toMatchObject([{start: 0, end: 3}])
+    expect(marksOn('foo baz', false)).toMatchObject([{start: 4, end: 7}])
   })
 
-  test('matches a double space using the nbsp fallback regex', () => {
-    SearchUtils.occurrencesList = [5]
-    SearchUtils.featuredSearchResult = 0
-    SearchUtils.searchResultsDictionary = {
-      5: {occurrences: [{searchProgressiveIndex: 0}]},
-    }
-    SearchUtils.searchParams = {
-      source: '  ',
-      target: undefined,
-      'match-case': false,
-      'exact-match': false,
-    }
-    SearchUtils.searchMode = 'normal'
-
-    const result = SearchUtils.markText('a&nbsp; b', true, 5)
-
-    expect(result).toContain('<mark')
+  test('applies word boundaries for exact-match searches', () => {
+    setSearch({params: {source: 'foo', 'exact-match': true}})
+    expect(marksOn('foofoo foo')).toMatchObject([{start: 7, end: 10}])
   })
 
-  test('skips wrapping matches that fall inside a tag placeholder', () => {
-    SearchUtils.occurrencesList = [5]
-    SearchUtils.featuredSearchResult = 0
-    SearchUtils.searchResultsDictionary = {
-      5: {occurrences: [{searchProgressiveIndex: 0}]},
-    }
-    SearchUtils.searchParams = {
-      source: 'b',
-      target: undefined,
-      'match-case': false,
-      'exact-match': false,
-    }
-    SearchUtils.searchMode = 'normal'
+  test('matches a double space as a non-breaking space followed by a space', () => {
+    setSearch({params: {source: '  '}})
+    expect(marksOn('a&nbsp; b')).toMatchObject([{start: 1, end: 3}])
+  })
 
-    const result = SearchUtils.markText('a<b>c', true, 5)
+  test('matches the decoded text, not its HTML entities', () => {
+    setSearch({params: {source: 'a & b'}})
+    expect(marksOn('a &amp; b')).toMatchObject([{start: 0, end: 5}])
+    setSearch({params: {source: 'amp'}})
+    expect(marksOn('a &amp; b')).toEqual([])
+  })
 
-    expect(result).toBe('a<b>c')
-    expect(result).not.toContain('<mark')
+  test('never matches inside a tag nor across one', () => {
+    setSearch({params: {source: 'id'}})
+    expect(marksOn('a<x id="1"/>b')).toEqual([])
+    setSearch({params: {source: 'ab'}})
+    expect(marksOn('a<x id="1"/>b')).toEqual([])
+  })
+
+  test('returns no marks when this side has no search term', () => {
+    setSearch({params: {target: 'undefined'}})
+    expect(marksOn('undefined', true)).toEqual([])
+  })
+
+  describe('hits inside tag labels', () => {
+    // A ph tag whose chip shows `label`
+    const ph = (label) => `<ph id="mtc_1" equiv-text="base64:${btoa(label)}"/>`
+    const hits = (count) =>
+      Array.from({length: count}, (_, i) => ({searchProgressiveIndex: i}))
+    const marksWithLabels = (segment) =>
+      SearchUtils.getSearchMarks(
+        markableText(segment),
+        true,
+        5,
+        searchedTagTexts(segment),
+      )
+
+    test('a hit in a label before the current one takes its number, so the current hit is the right one', () => {
+      setSearch({params: {source: 'name'}, featured: 1, occurrences: hits(2)})
+      expect(marksWithLabels(`a ${ph('%name%')} name`)).toEqual([
+        {start: 2, end: 3, className: 'searchMarker', tag: true},
+        {start: 4, end: 8, className: 'searchMarker currSearchItem'},
+      ])
+    })
+
+    test('the current hit inside a label comes back on its tag', () => {
+      setSearch({params: {source: 'name'}, featured: 0, occurrences: hits(2)})
+      expect(marksWithLabels(`a ${ph('%name%')} name`)).toEqual([
+        {start: 2, end: 3, className: 'searchMarker currSearchItem', tag: true},
+        {start: 4, end: 8, className: 'searchMarker'},
+      ])
+    })
+
+    test('hits are numbered in document order across text and several labels', () => {
+      setSearch({params: {source: 'name'}, featured: 3, occurrences: hits(4)})
+      const marks = marksWithLabels(`${ph('name name')} name ${ph('%name%')}`)
+      expect(
+        marks.map(({start, tag, className}) => [start, !!tag, className]),
+      ).toEqual([
+        [0, true, 'searchMarker'],
+        [0, true, 'searchMarker'],
+        [2, false, 'searchMarker'],
+        [7, true, 'searchMarker currSearchItem'],
+      ])
+    })
+
+    test('a label hit counts case-insensitively unless match case is on', () => {
+      setSearch({params: {source: 'name'}, featured: 1, occurrences: hits(2)})
+      expect(marksWithLabels(`${ph('%NAME%')} name`)[1]).toEqual({
+        start: 2,
+        end: 6,
+        className: 'searchMarker currSearchItem',
+      })
+      setSearch({
+        params: {source: 'name', 'match-case': true},
+        featured: 0,
+        occurrences: hits(1),
+      })
+      expect(marksWithLabels(`${ph('%NAME%')} name`)).toEqual([
+        {start: 2, end: 6, className: 'searchMarker currSearchItem'},
+      ])
+    })
+
+    test('a label is searched as the chip shows it, not as its entities', () => {
+      setSearch({params: {source: 'R&D'}, featured: 1, occurrences: hits(2)})
+      expect(marksWithLabels(`${ph('R&D')} R&amp;D`)).toEqual([
+        {start: 0, end: 1, className: 'searchMarker', tag: true},
+        {start: 2, end: 5, className: 'searchMarker currSearchItem'},
+      ])
+      setSearch({params: {source: 'amp'}})
+      expect(marksWithLabels(`${ph('R&D')} R&amp;D`)).toEqual([])
+    })
+
+    test('a compressible g is searched as its markup, as the cattool counts it: a term in its label is no hit', () => {
+      // The store's search text keeps `<g id="1" equiv-text="…">` (transformTagsToText), so it counts one hit here
+      setSearch({params: {source: 'name'}, featured: 0, occurrences: hits(1)})
+      const g = `<g id="1" equiv-text="base64:${btoa('%name%')}">`
+      expect(marksWithLabels(`a ${g}b</g> name`)).toEqual([
+        {start: 6, end: 10, className: 'searchMarker currSearchItem'},
+      ])
+    })
   })
 })
 

@@ -6,11 +6,11 @@
  * Time: 10:05
  */
 
-global $klein;
+global $router;
 
 route('/api/v1/jobs/[:id_job]/[:password]/stats', 'GET', ['Controller\API\V2\StatsController', 'stats']);
 
-$klein->with('/api/v1/projects/[:id_project]/[:password]', function () {
+$router->with('/api/v1/projects/[:id_project]/[:password]', function () {
     route('/creation_status', 'GET', ['Controller\API\V2\ProjectCreationStatusController', 'get']);
 });
 

@@ -39,7 +39,7 @@ class TestableFetchChangeRatesController extends FetchChangeRatesController
 /**
  * Demonstrates both injection paths provided by ControllerDbInjectionTrait:
  *
- *  1. App path  — real controller ctor + Klein App service layer
+ *  1. App path  — real controller ctor + Jagua App service layer
  *  2. Reflection path — neutered-ctor subclass, property set via reflection
  */
 class ControllerDbInjectionTraitDemoTest extends AbstractTest

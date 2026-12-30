@@ -2,10 +2,10 @@
 
 namespace Controller\API\App;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Validators\LoginValidator;
 
-class LaraController extends KleinController
+class LaraController extends JaguaController
 {
     protected function registerValidators(): void
     {

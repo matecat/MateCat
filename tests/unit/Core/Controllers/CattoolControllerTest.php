@@ -4,11 +4,13 @@ namespace Matecat\Core\Controllers;
 
 use Controller\Exceptions\RenderTerminatedException;
 use Controller\Views\CattoolController;
-use Klein\Request;
-use Klein\Response;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Matecat\TestHelpers\ControllerSeedFragments;
 use Model\DataAccess\Database;
+use Model\Engines\EngineDAO;
+use Model\Engines\Structs\LaraStruct;
 use Model\Exceptions\NotFoundException;
 use Model\FeaturesBase\FeatureSet;
 use Model\Jobs\JobStruct;
@@ -100,6 +102,7 @@ class CattoolControllerTest extends AbstractTest
 
         $this->requestStub = new Request();
         $this->responseMock = $this->createMock(Response::class);
+        $this->responseMock->method('status')->willReturn(new \Matecat\Jagua\HttpStatus(200));
 
         $this->setProp('request', $this->requestStub);
         $this->setProp('response', $this->responseMock);
@@ -136,11 +139,8 @@ class CattoolControllerTest extends AbstractTest
     private function setRequestParams(array $named): void
     {
         $serverParams = ['REQUEST_URI' => '/translate/x/y/en-it', 'REQUEST_METHOD' => 'GET'];
-        $this->requestStub = new Request([], [], [], $serverParams, [], null);
         // paramsNamed() is the source read by validateTheRequest()
-        foreach ($named as $key => $value) {
-            $this->requestStub->paramsNamed()->set($key, $value);
-        }
+        $this->requestStub = (new Request([], [], [], $serverParams, [], null))->withParamsNamed($named);
         $this->setProp('request', $this->requestStub);
     }
 
@@ -228,6 +228,41 @@ class CattoolControllerTest extends AbstractTest
         $this->assertIsArray($result);
         $this->assertSame(1, $result['id']);
         $this->assertArrayHasKey('name', $result);
+    }
+
+    /**
+     * The job page is opened by translators and revisers who are not the engine owner: the owner's
+     * credentials must not reach the page config.
+     */
+    #[Test]
+    public function getActiveEngine_never_exposes_the_owner_credentials(): void
+    {
+        $lara = LaraStruct::getStruct();
+        $lara->name = 'Lara';
+        $lara->uid = $this->userId(self::BASE);
+        $lara->type = 'MT';
+        $lara->active = true;
+        $lara->extra_parameters = [
+            'Lara-AccessKeyId' => 'lara-id-' . self::BASE,
+            'Lara-AccessKeySecret' => 'lara-secret-' . self::BASE,
+        ];
+
+        $dao = new EngineDAO(obtainTestDatabase());
+        $created = $dao->create($lara);
+
+        try {
+            $result = $this->invokePrivate('getActiveEngine', [(int)$created->id]);
+
+            $this->assertSame($created->id, $result['id']);
+            $this->assertSame('Lara', $result['engine_type']);
+            $this->assertSame([], $result['extra']);
+            $json = (string)json_encode($result);
+            $this->assertStringNotContainsString('lara-id-' . self::BASE, $json);
+            $this->assertStringNotContainsString('lara-secret-' . self::BASE, $json);
+        } finally {
+            $dao->delete($created);
+            $dao->destroyCache($created);
+        }
     }
 
     #[Test]
@@ -392,13 +427,15 @@ class CattoolControllerTest extends AbstractTest
     {
         // On the request rather than in $_SERVER: the render path reads the URI from the request it
         // was given, so there is no global to restore afterwards.
-        $this->requestStub->server()->set(
-            'REQUEST_URI',
-            '/translate/CtrlTestProject/en-it/' . $this->jobId(self::BASE) . '-jobpw'
-        );
-
-        $this->requestStub->paramsNamed()->set('jid', (string) $this->jobId(self::BASE));
-        $this->requestStub->paramsNamed()->set('password', 'jobpw');
+        $this->requestStub = (new Request(
+            [],
+            [],
+            [],
+            ['REQUEST_URI' => '/translate/CtrlTestProject/en-it/' . $this->jobId(self::BASE) . '-jobpw'],
+            [],
+            null
+        ))->withParamsNamed(['jid' => (string) $this->jobId(self::BASE), 'password' => 'jobpw']);
+        $this->setProp('request', $this->requestStub);
 
         // renderView() resolves the seeded chunk, assembles the full template
         // variable map via setView(), then enters the render/decorator
@@ -498,8 +535,10 @@ class CattoolControllerTest extends AbstractTest
         $previousUri = $_SERVER['REQUEST_URI'] ?? null;
         $_SERVER['REQUEST_URI'] = $pathPrefix . $jid . '-' . $password;
 
-        $this->requestStub->paramsNamed()->set('jid', $jid);
-        $this->requestStub->paramsNamed()->set('password', $password);
+        $this->requestStub = $this->requestStub->withParamsNamed(
+            ['jid' => $jid, 'password' => $password] + $this->requestStub->paramsNamed()->all()
+        );
+        $this->setProp('request', $this->requestStub);
 
         try {
             $this->controller->renderView();

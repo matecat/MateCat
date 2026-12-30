@@ -3,7 +3,7 @@
 namespace Matecat\Core\Controllers\Traits;
 
 use Controller\Traits\TimeLoggerTrait;
-use Klein\Request;
+use Matecat\Jagua\Request;
 use Matecat\TestHelpers\AbstractTest;
 use Model\Users\UserStruct;
 use PHPUnit\Framework\Attributes\Test;

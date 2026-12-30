@@ -5,7 +5,7 @@ import SegmentUtils from '../../../utils/segmentUtils'
 import CommonUtils from '../../../utils/commonUtils'
 import OfflineUtils from '../../../utils/offlineUtils'
 import Speech2Text from '../../../utils/speech2text'
-import DraftMatecatUtils from './DraftMatecatUtils'
+import SegmentStringUtils from '../../../utils/segmentText/segmentStringUtils'
 import {addClassToSegment} from '../../../actions/segmentClassActions'
 import {
   replaceEditAreaTextContent,
@@ -30,11 +30,14 @@ import CatToolStore from '../../../stores/CatToolStore'
 import {
   decodeTagsToUnicodeChar,
   encodeTagsFromUnicodeChar,
-} from './DraftMatecatUtils/tagUtils'
+} from '../../../utils/segmentText/tagUtils'
 
 // How long a requested segment waits for its SSE result before it can be
 // requested again. Under load the queue is slow, not empty: a short timeout
 // re-enqueues the same segment and adds to the load.
+// Keep it equal to WorkerClient::USER_REQUEST_TTL_SECONDS: the backend drops a
+// request not started within that time. One started just before can still
+// answer after the segment was requested again.
 export const CONTRIBUTION_PENDING_TIMEOUT_MS = 60000
 
 let TranslationMatches = {
@@ -99,7 +102,7 @@ let TranslationMatches = {
         translation = currentContribution.translation
         if (SegmentUtils.checkCurrentSegmentTPEnabled(segmentObj)) {
           if (parseInt(match) !== 100) {
-            translation = DraftMatecatUtils.removeTagsFromText(translation)
+            translation = SegmentStringUtils.removeTagsFromText(translation)
           } else {
             disableTPOnSegment(segmentObj)
           }

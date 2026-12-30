@@ -1,6 +1,6 @@
 <?php
 
-use Klein\Klein;
+use Matecat\Jagua\Router;
 use PHPUnit\Framework\MockObject\MockObject;
 use Utils\ActiveMQ\AMQHandler;
 use Utils\ActiveMQ\WorkerClient;
@@ -91,26 +91,40 @@ function disableAmqWorkerClientHelper(): void
     );
 }
 
-function route()
+/**
+ * Test version of the route() helper of router.php: it registers the [class, method] callback on the
+ * global $router, as router.php does, and names the route after it. Jagua does not load the class of a
+ * lazy callback until the route runs. RouteOverlapTest reads the routes this way.
+ *
+ * Jagua refuses two routes with the same name, and one handler can serve several routes: for example
+ * ProjectCreationStatusController::get answers /creation_status under two prefixes. A "#n" suffix,
+ * the registration order, keeps each name unique: "Controller\API\V2\ProjectCreationStatusController::get #42".
+ *
+ * @param array{0: class-string, 1: string} $callback
+ */
+function route(string $path, string $method, array $callback): void
 {
-    // fake function for router command in Matecat
+    global $router;
+    static $count = 0;
+    $count++;
+    $router->respond($method, $path, $callback, name: ltrim($callback[0], '\\') . '::' . $callback[1] . ' #' . $count);
 }
 
 /**
  * We are not inside a TestUnit, we can't simply invoke
  *
  * <code>
- *     $this->getMockBuilder(Klein::class)->getMock()
+ *     $this->getMockBuilder(Router::class)->getMock()
  * </code>
  *
  * We have to manually instantiate a MockObject Generator
  *
  * @return MockObject
  */
-function mockKleinFramework(): MockObject
+function mockJaguaFramework(): MockObject
 {
     return (new PHPUnit\Framework\MockObject\Generator\Generator())->testDouble(
-        Klein::class,
+        Router::class,
         true
     );
 }

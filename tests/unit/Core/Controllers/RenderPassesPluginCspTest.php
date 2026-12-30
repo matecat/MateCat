@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Matecat\Core\Controllers;
 
-use Controller\Abstracts\BaseKleinViewController;
-use Klein\Response;
+use Controller\Abstracts\BaseJaguaViewController;
+use Matecat\Jagua\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Model\FeaturesBase\FeatureSet;
 use Model\FeaturesBase\Hook\Event\Filter\ContentSecurityPolicySourcesEvent;
@@ -16,7 +16,7 @@ use Utils\Registry\AppConfig;
 use Utils\Templating\PHPTALWithAppend;
 
 /**
- * Runs the real BaseKleinViewController::render(), so the test fails if render() stops handing the plugins'
+ * Runs the real BaseJaguaViewController::render(), so the test fails if render() stops handing the plugins'
  * sources to the template: the other CSP tests set `x_plugin_csp` themselves or override render().
  */
 class RenderPassesPluginCspTest extends AbstractTest
@@ -50,7 +50,7 @@ class RenderPassesPluginCspTest extends AbstractTest
             $body = $html;
         });
 
-        $class = new ReflectionClass(BaseKleinViewController::class);
+        $class = new ReflectionClass(BaseJaguaViewController::class);
         $class->getProperty('view')->setValue($controller, $view);
         $class->getProperty('response')->setValue($controller, $response);
 
@@ -64,7 +64,7 @@ class RenderPassesPluginCspTest extends AbstractTest
     }
 }
 
-class CspRenderView extends BaseKleinViewController
+class CspRenderView extends BaseJaguaViewController
 {
     public function renderView(): void
     {

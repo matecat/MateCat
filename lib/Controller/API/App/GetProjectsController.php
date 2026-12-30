@@ -2,7 +2,7 @@
 
 namespace Controller\API\App;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Validators\LoginValidator;
 use Exception;
 use InvalidArgumentException;
@@ -19,7 +19,7 @@ use TypeError;
 use Utils\Constants\JobStatus;
 use Utils\Constants\Teams;
 
-class GetProjectsController extends KleinController
+class GetProjectsController extends JaguaController
 {
 
     protected function registerValidators(): void

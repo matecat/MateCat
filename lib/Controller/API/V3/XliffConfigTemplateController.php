@@ -2,12 +2,13 @@
 
 namespace Controller\API\V3;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Validators\LoginValidator;
 use Exception;
-use Klein\Exceptions\LockedResponseException;
-use Klein\Exceptions\ResponseAlreadySentException;
-use Klein\Response;
+use InvalidArgumentException;
+use Matecat\Jagua\Exceptions\LockedResponseException;
+use Matecat\Jagua\Exceptions\ResponseAlreadySentException;
+use Matecat\Jagua\Response;
 use Model\Xliff\XliffConfigTemplateDao;
 use PDOException;
 use Utils\Registry\AppConfig;
@@ -16,7 +17,7 @@ use Utils\Validator\JSONSchema\Errors\JsonValidatorGenericException;
 use Utils\Validator\JSONSchema\JSONValidator;
 use Utils\Validator\JSONSchema\JSONValidatorObject;
 
-class XliffConfigTemplateController extends KleinController
+class XliffConfigTemplateController extends JaguaController
 {
     private ?XliffConfigTemplateDao $xliffConfigTemplateDao = null;
 
@@ -52,6 +53,7 @@ class XliffConfigTemplateController extends KleinController
      * @throws \DivisionByZeroError
      * @throws LockedResponseException
      * @throws ResponseAlreadySentException
+     * @throws InvalidArgumentException
      */
     public function all(): Response
     {
@@ -84,6 +86,7 @@ class XliffConfigTemplateController extends KleinController
      * @throws \TypeError
      * @throws LockedResponseException
      * @throws ResponseAlreadySentException
+     * @throws InvalidArgumentException
      */
     public function get(): Response
     {
@@ -116,6 +119,7 @@ class XliffConfigTemplateController extends KleinController
      * @throws \TypeError
      * @throws LockedResponseException
      * @throws ResponseAlreadySentException
+     * @throws InvalidArgumentException
      */
     public function create(): Response
     {
@@ -229,6 +233,7 @@ class XliffConfigTemplateController extends KleinController
      * @throws \TypeError
      * @throws LockedResponseException
      * @throws ResponseAlreadySentException
+     * @throws InvalidArgumentException
      */
     public function delete(): Response
     {
@@ -258,6 +263,7 @@ class XliffConfigTemplateController extends KleinController
     /**
      * @return Response
      * @throws \RuntimeException
+     * @throws InvalidArgumentException
      */
     public function schema(): Response
     {

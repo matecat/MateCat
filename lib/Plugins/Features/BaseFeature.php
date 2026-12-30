@@ -3,8 +3,8 @@
 namespace Plugins\Features;
 
 use Exception;
-use Klein\Klein;
 use LogicException;
+use Matecat\Jagua\Router;
 use Model\DataAccess\IDatabase;
 use Model\FeaturesBase\BasicFeatureStruct;
 use Psr\Log\LoggerInterface;
@@ -199,12 +199,12 @@ abstract class BaseFeature implements IBaseFeature
     }
 
     /**
-     * @param Klein $klein
+     * @param Router $router
      *
      * @return void
      * @see \Model\FeaturesBase\PluginsLoader::loadRoutes
      */
-    public static function loadRoutes(Klein $klein)
+    public static function loadRoutes(Router $router)
     {
     }
 

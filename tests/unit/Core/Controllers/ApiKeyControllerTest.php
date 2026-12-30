@@ -5,8 +5,8 @@ namespace Matecat\Core\Controllers;
 use Controller\API\App\ApiKeyController;
 use Controller\API\Commons\Exceptions\AuthenticationError;
 use Controller\API\Commons\Exceptions\NotFoundException;
-use Klein\Request;
-use Klein\Response;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Model\ApiKeys\ApiKeyStruct;
 use Model\DataAccess\Database;
@@ -86,6 +86,7 @@ class ApiKeyControllerTest extends AbstractTest
 
         $this->requestStub  = new Request();
         $this->responseMock = $this->createMock(Response::class);
+        $this->responseMock->method('status')->willReturn(new \Matecat\Jagua\HttpStatus(200));
 
         $this->reflector->getProperty('request')->setValue($this->controller, $this->requestStub);
         $this->reflector->getProperty('response')->setValue($this->controller, $this->responseMock);
@@ -237,8 +238,6 @@ class ApiKeyControllerTest extends AbstractTest
                 return true;
             }));
 
-        $this->responseMock->method('status')->willReturn(new \Klein\HttpStatus(200));
-
         $this->controller->create();
 
         $this->assertInstanceOf(ApiKeyStruct::class, $captured);
@@ -255,7 +254,6 @@ class ApiKeyControllerTest extends AbstractTest
     public function create_throws_not_found_when_user_already_has_a_key(): void
     {
         $this->seedApiKey('ctrlkey_dup_9017000', 'dupsecret');
-        $this->responseMock->method('status')->willReturn(new \Klein\HttpStatus(200));
 
         $this->expectException(NotFoundException::class);
         $this->expectExceptionMessage('The user has not a valid API key');

@@ -2,13 +2,14 @@
 
 namespace Controller\API\App;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Validators\LoginValidator;
-use Klein\Response;
+use InvalidArgumentException;
+use Matecat\Jagua\Response;
 use RuntimeException;
 use Utils\Registry\AppConfig;
 
-class ContextUrlSchemaController extends KleinController
+class ContextUrlSchemaController extends JaguaController
 {
     protected function registerValidators(): void
     {
@@ -17,6 +18,7 @@ class ContextUrlSchemaController extends KleinController
 
     /**
      * @throws RuntimeException
+     * @throws InvalidArgumentException
      */
     public function schema(): Response
     {

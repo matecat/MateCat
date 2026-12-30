@@ -9,7 +9,7 @@
 
 namespace Controller\Views;
 
-use Controller\Abstracts\BaseKleinViewController;
+use Controller\Abstracts\BaseJaguaViewController;
 use Controller\Abstracts\IController;
 use Controller\API\Commons\Validators\ProjectAccessValidator;
 use Controller\API\Commons\ViewValidators\ViewLoginRedirectValidator;
@@ -28,7 +28,7 @@ use Utils\Templating\PHPTalBoolean;
 use Utils\Templating\PHPTalMap;
 use Utils\Tools\Utils;
 
-class AnalyzeController extends BaseKleinViewController implements IController
+class AnalyzeController extends BaseJaguaViewController implements IController
 {
 
     private ?ProjectDao $projectDao = null;

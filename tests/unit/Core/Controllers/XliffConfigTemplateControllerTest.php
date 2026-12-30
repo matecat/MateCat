@@ -4,9 +4,9 @@ namespace Matecat\Core\Controllers;
 
 use Controller\API\V3\XliffConfigTemplateController;
 use Exception;
-use Klein\DataCollection\HeaderDataCollection;
-use Klein\Request;
-use Klein\Response;
+use Matecat\Jagua\DataCollection\ReadOnlyDataCollection;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Model\Users\UserStruct;
 use Model\Xliff\XliffConfigTemplateDao;
@@ -59,6 +59,7 @@ class XliffConfigTemplateControllerTest extends AbstractTest
 
         $this->requestStub = $this->createMock(Request::class);
         $this->responseMock = $this->createMock(Response::class);
+        $this->responseMock->method('status')->willReturn(new \Matecat\Jagua\HttpStatus(200));
 
         $this->daoMock = $this->createMock(XliffConfigTemplateDao::class);
 
@@ -89,15 +90,13 @@ class XliffConfigTemplateControllerTest extends AbstractTest
 
     private function setJsonContentType(): void
     {
-        $headers = $this->createMock(HeaderDataCollection::class);
-        $headers->method('get')->with('Content-Type')->willReturn('application/json');
+        $headers = new ReadOnlyDataCollection(['Content-Type' => 'application/json']);
         $this->requestStub->method('headers')->willReturn($headers);
     }
 
     private function setNonJsonContentType(): void
     {
-        $headers = $this->createMock(HeaderDataCollection::class);
-        $headers->method('get')->with('Content-Type')->willReturn('text/plain');
+        $headers = new ReadOnlyDataCollection(['Content-Type' => 'text/plain']);
         $this->requestStub->method('headers')->willReturn($headers);
     }
 
@@ -499,9 +498,7 @@ class XliffConfigTemplateControllerTest extends AbstractTest
     #[Test]
     public function deleteReturnsIdOnSuccess(): void
     {
-        $paramsNamed = $this->createMock(\Klein\DataCollection\DataCollection::class);
-        $paramsNamed->method('get')->with('id')->willReturn('42');
-        $this->requestStub->method('paramsNamed')->willReturn($paramsNamed);
+        $this->requestStub->method('paramsNamed')->willReturn(new ReadOnlyDataCollection(['id' => '42']));
 
         $this->daoMock->expects($this->once())
             ->method('remove')
@@ -518,9 +515,7 @@ class XliffConfigTemplateControllerTest extends AbstractTest
     #[Test]
     public function deleteReturns404WhenCountIsZero(): void
     {
-        $paramsNamed = $this->createMock(\Klein\DataCollection\DataCollection::class);
-        $paramsNamed->method('get')->with('id')->willReturn('999');
-        $this->requestStub->method('paramsNamed')->willReturn($paramsNamed);
+        $this->requestStub->method('paramsNamed')->willReturn(new ReadOnlyDataCollection(['id' => '999']));
 
         $this->daoMock->method('remove')->willReturn(0);
 
@@ -536,9 +531,7 @@ class XliffConfigTemplateControllerTest extends AbstractTest
     {
         $this->setControllerUser(null);
 
-        $paramsNamed = $this->createMock(\Klein\DataCollection\DataCollection::class);
-        $paramsNamed->method('get')->with('id')->willReturn('1');
-        $this->requestStub->method('paramsNamed')->willReturn($paramsNamed);
+        $this->requestStub->method('paramsNamed')->willReturn(new ReadOnlyDataCollection(['id' => '1']));
 
         $this->expectException(TypeError::class);
         $this->expectExceptionMessage('User not authenticated');

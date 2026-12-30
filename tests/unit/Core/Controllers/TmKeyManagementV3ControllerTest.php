@@ -4,9 +4,9 @@ namespace Matecat\Core\Controllers;
 
 use Controller\API\Commons\Validators\LoginValidator;
 use Controller\API\V3\TmKeyManagementController;
-use Klein\HttpStatus;
-use Klein\Request;
-use Klein\Response;
+use Matecat\Jagua\HttpStatus;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Matecat\TestHelpers\ControllerSeedFragments;
 use Model\DataAccess\Database;
@@ -219,7 +219,7 @@ class TmKeyManagementV3ControllerTest extends AbstractTest
     #[Test]
     public function getByUser_catch_branch_returns_errors_payload_with_500_status(): void
     {
-        $status = $this->createMock(HttpStatus::class);
+        $status = new HttpStatus(200);
         $this->responseMock->method('status')->willReturn($status);
 
         $capturedError = null;
@@ -245,6 +245,7 @@ class TmKeyManagementV3ControllerTest extends AbstractTest
         $this->assertIsArray($capturedError);
         $this->assertArrayHasKey('errors', $capturedError);
         $this->assertSame(['boom-during-success-json'], $capturedError['errors']);
+        $this->assertSame(500, $status->getCode());
     }
 
     // ─── registerValidators (covers the production hook body) ───

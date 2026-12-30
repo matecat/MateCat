@@ -4,8 +4,8 @@ namespace Matecat\Core\Controllers;
 
 use Controller\API\App\GetTagProjectionController;
 use InvalidArgumentException;
-use Klein\Request;
-use Klein\Response;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Matecat\TestHelpers\ControllerSeedFragments;
 use Model\Exceptions\NotFoundException;

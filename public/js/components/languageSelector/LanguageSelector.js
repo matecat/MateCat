@@ -80,7 +80,12 @@ const LanguageSelector = (props) => {
       if (keyCode === 27) {
         latestRef.current.onClose()
       }
-      if (event.key === 'Enter' && !latestRef.current.querySearch) {
+      // Enter on a focused button runs that button, not the confirmation
+      if (
+        event.key === 'Enter' &&
+        !latestRef.current.querySearch &&
+        !event.target.closest?.('button')
+      ) {
         latestRef.current.onConfirm()
       }
     }
@@ -181,31 +186,27 @@ const LanguageSelector = (props) => {
     >
       <div className="matecat-modal-content" onClick={preventDismiss}>
         <div className="matecat-modal-header">
-          <span className={'modal-title'}>Target languages</span>
+          <h2>Target languages</h2>
+          {fromLanguage && (
+            <p className="matecat-modal-supporting">
+              From: {fromLanguage.name}
+            </p>
+          )}
           <Button
             type={BUTTON_TYPE.ICON}
             size={BUTTON_SIZE.ICON_STANDARD}
             mode={BUTTON_MODE.GHOST}
+            className="matecat-modal-close"
             onClick={onClose}
           >
-            <IconClose size={20} />
+            <IconClose size={24} />
           </Button>
         </div>
 
         <div className="matecat-modal-body">
           <div className="matecat-modal-subheader">
-            <div className={'language-from'}>
-              <div className={'first-column'}>
-                <span className={'label'}>From:</span>
-              </div>
-              <div>
-                <span>{fromLanguage && fromLanguage.name}</span>
-              </div>
-            </div>
             <div className={'language-to'}>
-              <div className={'first-column'}>
-                <span className={'label'}>To:</span>
-              </div>
+              <span className={'label'}>To</span>
               <div className={'language-search'}>
                 <LanguageSelectorSearch
                   languagesList={languagesList}
@@ -218,10 +219,8 @@ const LanguageSelector = (props) => {
             </div>
             {recentyUsedLanguages.length > 0 && (
               <div className="recently-used">
-                <div className="first-column">
-                  <span className="label">Recently used:</span>
-                </div>
-                <div className="second-column">
+                <span className="label">Recently used:</span>
+                <div className="recently-used-list">
                   {recentyUsedLanguages.map((list, index) => (
                     <div
                       className="list-badge"
@@ -244,7 +243,8 @@ const LanguageSelector = (props) => {
               <div className="button-all-languages">
                 <Button
                   type={BUTTON_TYPE.DEFAULT}
-                  mode={BUTTON_MODE.OUTLINE}
+                  mode={BUTTON_MODE.GHOST}
+                  size={BUTTON_SIZE.SMALL}
                   onClick={onResetResults}
                 >
                   <FlipBackwardIcon />
@@ -266,55 +266,25 @@ const LanguageSelector = (props) => {
 
         <div className="matecat-modal-footer">
           <div className="selected-counter">
-            {selectedLanguages && selectedLanguages.length > 0 ? (
-              <span className={'uncheck-all'} onClick={onReset}>
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="12"
-                  height="12"
-                  viewBox="0 0 12 12"
-                >
-                  <g
-                    fill="#00AEE4"
-                    fillRule="nonzero"
-                    stroke="#00AEE4"
-                    strokeWidth="1"
-                    transform="translate(-5 -5) translate(5 5)"
-                  >
-                    <rect
-                      width="13"
-                      height="1"
-                      x="-0.5"
-                      y="5.5"
-                      rx="0.5"
-                      transform="rotate(45 6 6)"
-                    >
-                      {' '}
-                    </rect>
-                    <rect
-                      width="13"
-                      height="1"
-                      x="-0.5"
-                      y="5.5"
-                      rx="0.5"
-                      transform="rotate(-45 6 6)"
-                    >
-                      {' '}
-                    </rect>
-                  </g>
-                </svg>
-              </span>
-            ) : null}
-            <span className={'badge'}>
-              {selectedLanguages && selectedLanguages.length}
-            </span>
             <span className={'label'}>
-              {`Language${selectedLanguages?.length === 0 || selectedLanguages?.length > 1 ? 's' : ''}`}{' '}
-              selected
+              {`${selectedLanguages ? selectedLanguages.length : 0} language${selectedLanguages?.length === 1 ? '' : 's'} selected`}
             </span>
+            {selectedLanguages && selectedLanguages.length > 0 ? (
+              <button type="button" className={'uncheck-all'} onClick={onReset}>
+                Clear all
+              </button>
+            ) : null}
           </div>
-          <div className="">
-            <Button type={BUTTON_TYPE.PRIMARY} onClick={onConfirm}>
+          <div className="footer-actions">
+            <Button
+              type={BUTTON_TYPE.DEFAULT}
+              mode={BUTTON_MODE.GHOST}
+              tabIndex={0}
+              onClick={onClose}
+            >
+              Cancel
+            </Button>
+            <Button type={BUTTON_TYPE.PRIMARY} tabIndex={0} onClick={onConfirm}>
               Confirm
             </Button>
           </div>
@@ -322,13 +292,6 @@ const LanguageSelector = (props) => {
       </div>
     </div>
   )
-}
-
-LanguageSelector.defaultProps = {
-  selectedLanguagesFromDropdown: false,
-  fromLanguage: true,
-  onClose: true,
-  onConfirm: true,
 }
 
 export default LanguageSelector

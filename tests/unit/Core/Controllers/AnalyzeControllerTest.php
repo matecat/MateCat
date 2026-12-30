@@ -5,9 +5,9 @@ namespace Matecat\Core\Controllers;
 use Controller\API\Commons\ViewValidators\ViewLoginRedirectValidator;
 use Controller\Exceptions\RenderTerminatedException;
 use Controller\Views\AnalyzeController;
-use Klein\DataCollection\DataCollection;
-use Klein\Request;
-use Klein\Response;
+use Matecat\Jagua\DataCollection\ReadOnlyDataCollection;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Matecat\TestHelpers\ControllerSeedFragments;
 use Model\DataAccess\Database;
@@ -161,8 +161,7 @@ class AnalyzeControllerTest extends AbstractTest
     /** @param array<string, mixed> $params */
     private function setNamedParams(array $params): void
     {
-        $paramsNamed = $this->createStub(DataCollection::class);
-        $paramsNamed->method('all')->willReturn($params);
+        $paramsNamed = new ReadOnlyDataCollection($params);
         $this->requestStub->method('paramsNamed')->willReturn($paramsNamed);
     }
 

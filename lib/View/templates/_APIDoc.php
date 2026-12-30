@@ -2,7 +2,7 @@
 
 
 use Controller\Views\CustomPageView;
-use Klein\App;
+use Matecat\Jagua\App;
 use Matecat\Locales\LanguageDomains;
 use Matecat\Locales\Languages;
 use Model\FeaturesBase\FeatureSet;
@@ -34,7 +34,7 @@ $csp = str_replace('${x_self_ajax_location_hosts}', $x_self_ajax_location_hosts,
 $featureSet = new FeatureSet(Bootstrap::getDatabase());
 
 // This page is not rendered by a controller, so it fills the plugin placeholders itself, the way
-// BaseKleinViewController::render() does: the platform hosts come from a plugin, not from the template.
+// BaseJaguaViewController::render() does: the platform hosts come from a plugin, not from the template.
 $pluginCsp = $featureSet->dispatch(new ContentSecurityPolicySourcesEvent())->getSources();
 $csp = preg_replace_callback(
     '#\$\{x_plugin_csp/([a-z-]+) \| nothing\}#',

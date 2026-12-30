@@ -8,7 +8,7 @@
 
 namespace Controller\API\V2;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Exceptions\AuthorizationError;
 use Controller\API\Commons\Validators\ChunkPasswordValidator;
 use Controller\API\Commons\Validators\LoginValidator;
@@ -21,7 +21,7 @@ use Utils\Constants\SourcePages;
 use Utils\Constants\TranslationStatus;
 
 
-class MarkAllSegmentStatusController extends KleinController
+class MarkAllSegmentStatusController extends JaguaController
 {
     use ChunkNotFoundHandlerTrait;
 

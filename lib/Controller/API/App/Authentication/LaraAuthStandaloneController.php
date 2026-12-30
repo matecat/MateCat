@@ -2,16 +2,16 @@
 
 namespace Controller\API\App\Authentication;
 
-use Controller\Abstracts\AbstractStatefulKleinController;
+use Controller\Abstracts\AbstractStatefulJaguaController;
 use Controller\API\App\Authentication\Traits\LaraAuthTrait;
 use Controller\API\Commons\Validators\LoginValidator;
 use DomainException;
 use Exception;
-use Klein\App;
-use Klein\Request;
-use Klein\Response;
-use Klein\ServiceProvider;
 use Lara\LaraException;
+use Matecat\Jagua\App;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
+use Matecat\Jagua\ServiceProvider;
 use Model\Engines\EngineDAO;
 use Model\Engines\Structs\EngineStruct;
 use Utils\Engines\Lara;
@@ -19,7 +19,7 @@ use Utils\Logger\LoggerFactory;
 use Utils\Registry\AppConfig;
 use Utils\TaskRunner\Commons\ContextList;
 
-class LaraAuthStandaloneController extends AbstractStatefulKleinController
+class LaraAuthStandaloneController extends AbstractStatefulJaguaController
 {
     use LaraAuthTrait;
 

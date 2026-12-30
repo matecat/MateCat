@@ -2,13 +2,13 @@
 
 namespace Controller\API\App;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Validators\ChunkPasswordValidator;
 use Controller\API\Commons\Validators\LoginValidator;
 use Controller\Services\RateLimiterService;
 use Exception;
 use InvalidArgumentException;
-use Klein\Response;
+use Matecat\Jagua\Response;
 use Matecat\Locales\InvalidLanguageException;
 use Matecat\Locales\Languages;
 use Swaggest\JsonSchema\InvalidValue;
@@ -23,7 +23,7 @@ use Utils\Validator\JSONSchema\Errors\JsonValidatorGenericException;
 use Utils\Validator\JSONSchema\JSONValidator;
 use Utils\Validator\JSONSchema\JSONValidatorObject;
 
-class AIAssistantController extends KleinController
+class AIAssistantController extends JaguaController
 {
     const string AI_ASSISTANT_EXPLAIN_MEANING = 'AI_ASSISTANT_EXPLAIN_MEANING';
 

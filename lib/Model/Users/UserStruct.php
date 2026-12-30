@@ -12,7 +12,6 @@ use Model\Teams\TeamDao;
 use Model\Teams\TeamStruct;
 use ReflectionException;
 use RuntimeException;
-use stdClass;
 use TypeError;
 use Utils\Tools\Utils;
 
@@ -273,20 +272,8 @@ class UserStruct extends AbstractDaoSilentStruct implements IDaoStruct
             $data[$record->key] = $record->getValue();
         }
 
-        $mandatory = [
-            'dictation' => 0,
-            'show_whitespace' => 0,
-            'guess_tags' => 1,
-            'lexiqa' => 1,
-            'character_counter' => 0,
-            'ai_assistant' => 0,
-            'cross_language_matches' => new stdClass(),
-        ];
-
-        foreach ($mandatory as $key => $value) {
-            if (!isset($data[$key])) {
-                $data[$key] = is_numeric($value) ? (int)$value : $value;
-            }
+        foreach (UserPreference::cases() as $preference) {
+            $data[$preference->value] ??= $preference->defaultValue();
         }
 
         return $data;

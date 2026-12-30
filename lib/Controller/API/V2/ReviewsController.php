@@ -2,7 +2,7 @@
 
 namespace Controller\API\V2;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Exceptions\ValidationError;
 use Controller\API\Commons\Validators\ProjectAccessValidator;
 use Controller\API\Commons\Validators\ProjectPasswordValidator;
@@ -18,7 +18,7 @@ use PDOException;
 use Plugins\Features\RevisionFactory;
 use TypeError;
 
-class ReviewsController extends KleinController
+class ReviewsController extends JaguaController
 {
     /**
      * @var ProjectStruct $project

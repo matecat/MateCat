@@ -1,4 +1,3 @@
-import React from 'react'
 import {SCHEMA_KEYS} from '../../hooks/useProjectTemplates'
 
 export const SETTINGS_PANEL_TABS = {
@@ -53,15 +52,9 @@ export const TEMPLATE_PROPS_BY_TAB = {
 
 export const DEFAULT_ENGINE_MEMORY = {
   id: 1,
-  name: 'ModernMT Lite',
-  description: (
-    <div
-      dangerouslySetInnerHTML={{
-        __html:
-          'Smart machine translation that learns from your corrections for enhanced quality and productivity thanks to ModernMT\'s basic features. To unlock all features, <a target="_blank" href="https://www.modernmt.com/pricing#translators">click here</a>.',
-      }}
-    />
-  ),
+  name: 'Lara (free)',
+  description:
+    'Free version of Lara that adapts to your translation memories and learns from your corrections. For even better quality, upgrade to Lara to unlock glossaries, different translation styles and alternative translations. <a href="https://app.laratranslate.com/pricing" target="_blank" rel="noopener noreferrer">Click here</a>.',
   default: true,
   engine_type: 'MMTLite',
 }

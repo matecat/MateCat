@@ -2,13 +2,13 @@
 
 namespace Matecat\Core\Controllers;
 
+use InvalidArgumentException;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
 use Model\DataAccess\Database;
 use Controller\API\App\DeleteContributionController;
 use Controller\API\Commons\Exceptions\NotFoundException;
 use Controller\API\Commons\Validators\LoginValidator;
-use InvalidArgumentException;
-use Klein\Request;
-use Klein\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Model\FeaturesBase\FeatureSet;
 use Model\Jobs\JobDao;

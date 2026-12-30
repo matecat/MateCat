@@ -2,7 +2,7 @@
 
 namespace Controller\Views;
 
-use Controller\Abstracts\BaseKleinViewController;
+use Controller\Abstracts\BaseJaguaViewController;
 use Controller\Abstracts\IController;
 use Controller\API\Commons\Validators\ProjectPasswordValidator;
 use Controller\API\Commons\Validators\TeamAccessValidator;
@@ -18,7 +18,7 @@ use ReflectionException;
  * Time: 20.37
  *
  */
-class ActivityLogController extends BaseKleinViewController implements IController
+class ActivityLogController extends BaseJaguaViewController implements IController
 {
 
     protected function registerValidators(): void

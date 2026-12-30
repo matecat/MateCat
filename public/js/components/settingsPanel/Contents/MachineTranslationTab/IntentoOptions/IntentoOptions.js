@@ -28,16 +28,22 @@ export const IntentoOptions = ({id, isCattoolPage}) => {
   useEffect(() => {
     let cleanup = false
 
-    getIntentoRouting(id).then((data) => {
-      if (!cleanup) {
-        const items = Object.values(data)
-        setRoutings(
-          items
-            .map((item) => ({...item, id: item.name}))
-            .sort((a) => (a.id === 'smart_routing' ? -1 : 1)),
-        )
-      }
-    })
+    // The routing list is fetched with the engine owner's API key, so only the engine owner may
+    // fetch it: anyone else is refused and keeps the providers alone.
+    if (!config.ownerIsMe) return
+
+    getIntentoRouting(id)
+      .then((data) => {
+        if (!cleanup) {
+          const items = Object.values(data)
+          setRoutings(
+            items
+              .map((item) => ({...item, id: item.name}))
+              .sort((a) => (a.id === 'smart_routing' ? -1 : 1)),
+          )
+        }
+      })
+      .catch(() => {})
 
     return () => (cleanup = true)
   }, [id])

@@ -2,9 +2,9 @@
 
 namespace Matecat\Core\Controller\API\Commons\Validators;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Validators\ChunkPasswordValidator;
-use Klein\Request;
+use Matecat\Jagua\Request;
 use Matecat\TestHelpers\AbstractTest;
 use Model\Exceptions\NotFoundException;
 use Model\Jobs\JobStruct;
@@ -17,7 +17,7 @@ use RuntimeException;
  * Minimal controller exposing the seams ChunkPasswordValidator touches:
  * getRequest() and getParams() (the validator ctor reads getParams()).
  */
-class ChunkPasswordValidatorTestController extends KleinController
+class ChunkPasswordValidatorTestController extends JaguaController
 {
     public function __construct()
     {
@@ -46,7 +46,7 @@ class ChunkPasswordValidatorTest extends AbstractTest
         $this->seedTestData();
 
         $this->controller = new ChunkPasswordValidatorTestController();
-        $this->ctrlRef = new ReflectionClass(KleinController::class);
+        $this->ctrlRef = new ReflectionClass(JaguaController::class);
         $this->setCtrlProp('database', obtainTestDatabase());
     }
 
@@ -178,6 +178,27 @@ class ChunkPasswordValidatorTest extends AbstractTest
     }
 
     // ─── neither translate nor review password matches => NotFoundException ───
+
+    /**
+     * The validator reads the job with no cache by default: a password changed after a first check must
+     * stop the old one at once.
+     */
+    #[Test]
+    public function an_old_password_stops_working_as_soon_as_it_changes(): void
+    {
+        $this->configureRequest([
+            'id_job' => (string) self::JOB_ID,
+            'password' => self::JOB_PASSWORD,
+        ]);
+        (new ChunkPasswordValidator($this->controller))->validate();
+
+        obtainTestDatabase()->getConnection()->exec(
+            "UPDATE jobs SET password = 'cpw9932000new' WHERE id = " . self::JOB_ID
+        );
+
+        $this->expectException(NotFoundException::class);
+        (new ChunkPasswordValidator($this->controller))->validate();
+    }
 
     #[Test]
     public function throws_not_found_when_no_password_matches(): void

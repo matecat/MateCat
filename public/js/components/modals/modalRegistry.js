@@ -8,6 +8,8 @@ import SuccessModal from './SuccessModal'
 import OnBoarding from '../onBoarding/OnBoarding'
 import {DownloadAlertModal} from './DownloadAlertModal'
 import AlertModal from './AlertModal'
+import WarningModal from './WarningModal'
+import DeleteModal from './DeleteModal'
 import RevisionFeedbackModal from './RevisionFeedbackModal'
 import CopySourceModal from './CopySourceModal'
 import {UnlockAllSegmentsModal} from './UnlockAllSegmentsModal'
@@ -23,6 +25,8 @@ const modalRegistry = {
   [MODAL_KEY.ONBOARDING]: OnBoarding,
   [MODAL_KEY.DOWNLOAD_ALERT]: DownloadAlertModal,
   [MODAL_KEY.ALERT]: AlertModal,
+  [MODAL_KEY.WARNING]: WarningModal,
+  [MODAL_KEY.DELETE]: DeleteModal,
   [MODAL_KEY.REVISION_FEEDBACK]: RevisionFeedbackModal,
   [MODAL_KEY.COPY_SOURCE]: CopySourceModal,
   [MODAL_KEY.UNLOCK_ALL_SEGMENTS]: UnlockAllSegmentsModal,

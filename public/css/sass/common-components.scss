@@ -80,7 +80,27 @@
 }
 
 .matecat-modal-content .message-modal {
-  padding: 25px 0;
+  padding: 0 0 32px;
+
+  .modal-grid {
+    gap: 32px;
+  }
+
+  .modal-grid__body,
+  .modal-grid .matecat-modal-body,
+  .modal-grid__body p,
+  .modal-grid .matecat-modal-body p {
+    margin: 0;
+    min-height: unset;
+    font-size: variables.$font-size-small;
+    line-height: 20px;
+    color: colors.$modalSupportingText;
+  }
+
+  .buttons-container,
+  .modal-grid__footer {
+    gap: 8px;
+  }
 }
 
 .matecat-modal-content .modal-buttons {

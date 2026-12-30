@@ -1,6 +1,7 @@
 import React from 'react'
 import {render, screen} from '@testing-library/react'
 import {AlertDeleteResourceProjectTemplates} from './AlertDeleteResourceProjectTemplates'
+import WarningModal from './WarningModal'
 
 test('renders content and the list of involved project templates', () => {
   const {container} = render(
@@ -32,4 +33,10 @@ test('renders no list when no project templates are involved', () => {
   )
 
   expect(container.querySelector('ul')).not.toBeInTheDocument()
+})
+
+test('shows the warning icon next to the title, like WarningModal', () => {
+  expect(AlertDeleteResourceProjectTemplates.headerIcon).toBe(
+    WarningModal.headerIcon,
+  )
 })

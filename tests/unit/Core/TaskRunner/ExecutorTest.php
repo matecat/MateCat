@@ -5,6 +5,7 @@ namespace Matecat\Core\TaskRunner;
 use Exception;
 use Matecat\TestHelpers\AbstractTest;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
 use ReflectionClass;
@@ -15,7 +16,6 @@ use Utils\ActiveMQ\AMQHandler;
 use Utils\AsyncTasks\Workers\TestFixtureWorker;
 use Utils\Logger\LoggerFactory;
 use Utils\TaskRunner\Commons\AbstractElement;
-use Model\DataAccess\Database;
 use Model\DataAccess\IDatabase;
 use Utils\TaskRunner\Commons\AbstractWorker;
 use Utils\TaskRunner\Commons\Context;
@@ -598,6 +598,138 @@ class ExecutorTest extends AbstractTest
 
         $this->assertSame(3, $queueElement->reQueueNum);
         $this->assertTrue($stompClient->disconnected);
+    }
+
+    #[Test]
+    public function test_ackAndRequeue_passes_the_expiry_of_a_first_delivery(): void
+    {
+        $future = (time() + 60) * 1000;
+
+        $this->assertRequeuedWithExpiry(['MESSAGE' => '', 'expires' => (string)$future], $future);
+    }
+
+    #[Test]
+    public function test_ackAndRequeue_passes_the_original_expiry_not_the_one_the_scheduler_moved(): void
+    {
+        // After a delayed requeue the broker scheduler moves "expires" forward by the delay
+        $original = (time() + 30) * 1000;
+        $moved = $original + 8000;
+
+        $this->assertRequeuedWithExpiry(
+            ['MESSAGE' => '', 'expires' => (string)$moved, AMQHandler::ORIGINAL_EXPIRES_HEADER => (string)$original],
+            $original
+        );
+    }
+
+    #[Test]
+    public function test_ackAndRequeue_passes_no_expiry_for_a_message_that_never_expires(): void
+    {
+        // ActiveMQ sends "expires:0" on every message sent without an expiry
+        $this->assertRequeuedWithExpiry(['MESSAGE' => '', 'expires' => '0'], 0);
+    }
+
+    /**
+     * @return array<string, array{int, int}>
+     */
+    public static function framesNotWorthRequeueing(): array
+    {
+        return [
+            'already expired' => [-1, 2],
+            // The 7th requeue waits 64 seconds
+            'expires before the delayed copy arrives' => [10, 6],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('framesNotWorthRequeueing')]
+    public function test_ackAndRequeue_acks_a_frame_that_expires_before_its_requeue_without_requeueing_it(int $expiresInSeconds, int $reQueueNum): void
+    {
+        $executor = $this->createTestableExecutor();
+
+        $mockPublisher = $this->createMock(AMQHandler::class);
+        $mockPublisher->expects($this->never())->method('reQueue');
+        $ref = new ReflectionClass($executor);
+        $ref->getProperty('_testPublisherOverride')->setValue($executor, $mockPublisher);
+
+        $this->mockAmqHandler->expects($this->once())->method('ack');
+
+        $frame = new Frame('MESSAGE', ['MESSAGE' => '', 'expires' => (string)((time() + $expiresInSeconds) * 1000)], '{}');
+        $queueElement = new QueueElement(['classLoad' => TestDummyWorker::class, 'params' => []]);
+        $queueElement->reQueueNum = $reQueueNum;
+
+        $method = new ReflectionMethod(Executor::class, '_ackAndRequeue');
+        $method->invoke($executor, $frame, $queueElement);
+
+        $this->assertSame($reQueueNum, $queueElement->reQueueNum);
+    }
+
+    /**
+     * @param array<string, string> $headers
+     */
+    private function assertRequeuedWithExpiry(array $headers, int $expectedExpiresMs): void
+    {
+        $executor = $this->createTestableExecutor();
+
+        $mockPublisher = $this->createMock(AMQHandler::class);
+        $mockPublisher->method('getClient')->willReturn($this->createMockStompClient());
+        $mockPublisher->expects($this->once())->method('reQueue')
+            ->with($this->anything(), $this->anything(), $this->anything(), $expectedExpiresMs);
+
+        $ref = new ReflectionClass($executor);
+        $ref->getProperty('_testPublisherOverride')->setValue($executor, $mockPublisher);
+
+        $frame = new Frame('MESSAGE', $headers, '{}');
+        $queueElement = new QueueElement(['classLoad' => TestDummyWorker::class, 'params' => []]);
+
+        $method = new ReflectionMethod(Executor::class, '_ackAndRequeue');
+        $method->invoke($executor, $frame, $queueElement);
+    }
+
+    // ─── expiry tests ───────────────────────────────────────────────────────────
+
+    /**
+     * Each row: the "expires" header and the original-expiry header, as seconds from now
+     * (null: "expires:0", the value ActiveMQ sends without an expiry / original header absent),
+     * and whether the frame is dropped.
+     *
+     * @return array<string, array{?int, ?int, bool}>
+     */
+    public static function expiryFrames(): array
+    {
+        return [
+            'expired'                                    => [-1, null, true],
+            // The scheduler moved "expires" into the future, but the request expired when first sent
+            'requeued, original expiry passed'           => [60, -1, true],
+            'requeued, original expiry still ahead'      => [90, 60, false],
+            'not expired yet'                            => [60, null, false],
+            'never expires'                              => [null, null, false],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('expiryFrames')]
+    public function test_readAMQFrame_drops_only_an_expired_frame(?int $expiresIn, ?int $originalExpiresIn, bool $dropped): void
+    {
+        $executor = $this->createTestableExecutor();
+
+        $headers = ['MESSAGE' => '', 'expires' => $expiresIn === null ? '0' : (string)((time() + $expiresIn) * 1000)];
+        if ($originalExpiresIn !== null) {
+            $headers[AMQHandler::ORIGINAL_EXPIRES_HEADER] = (string)((time() + $originalExpiresIn) * 1000);
+        }
+        $frame = new Frame('MESSAGE', $headers, json_encode(['classLoad' => TestDummyWorker::class, 'params' => []]));
+        $this->mockAmqHandler->expects($this->once())->method('read')->willReturn($frame);
+        $this->mockAmqHandler->expects($dropped ? $this->once() : $this->never())->method('ack');
+
+        $method = new ReflectionMethod(Executor::class, '_readAMQFrame');
+
+        if ($dropped) {
+            $this->expectException(FrameException::class);
+            $this->expectExceptionMessage('expired frame dropped');
+        }
+
+        $result = $method->invoke($executor);
+
+        $this->assertSame($frame, $result[0]);
     }
 
     // ─── main() tests ───────────────────────────────────────────────────────────

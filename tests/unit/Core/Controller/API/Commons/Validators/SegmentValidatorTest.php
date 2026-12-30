@@ -2,10 +2,10 @@
 
 namespace Matecat\Core\Controller\API\Commons\Validators;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Exceptions\NotFoundException;
 use Controller\API\Commons\Validators\SegmentValidator;
-use Klein\Request;
+use Matecat\Jagua\Request;
 use Matecat\TestHelpers\AbstractTest;
 use Model\DataAccess\Database;
 use PHPUnit\Framework\Attributes\Test;
@@ -13,9 +13,9 @@ use ReflectionClass;
 
 /**
  * Minimal controller stub exposing the seams SegmentValidator touches:
- * getRequest() (from KleinController) and getParams().
+ * getRequest() (from JaguaController) and getParams().
  */
-class SegmentValidatorTestController extends KleinController
+class SegmentValidatorTestController extends JaguaController
 {
     public function __construct()
     {
@@ -48,7 +48,7 @@ class SegmentValidatorTest extends AbstractTest
         $this->seedTestData();
 
         $this->controller = new SegmentValidatorTestController();
-        $this->ctrlRef    = new ReflectionClass(KleinController::class);
+        $this->ctrlRef    = new ReflectionClass(JaguaController::class);
 
         // Provide a minimal request so Base::__construct() does not fail.
         $this->setCtrlProp(

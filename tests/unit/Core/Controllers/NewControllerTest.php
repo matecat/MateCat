@@ -5,9 +5,9 @@ namespace Matecat\Core\Controllers;
 use Controller\API\V1\NewController;
 use Exception;
 use InvalidArgumentException;
-use Klein\App;
-use Klein\Request;
-use Klein\Response;
+use Matecat\Jagua\App;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Model\DataAccess\Database;
 use Model\DataAccess\IDatabase;
@@ -718,7 +718,7 @@ class NewControllerTest extends AbstractTest
         $userProp->setValue($controller, $user);
         $fsProp = new ReflectionProperty($controller, 'featureSet');
         $fsProp->setValue($controller, new FeatureSet($this->createStub(\Model\DataAccess\IDatabase::class)));
-        $dbProp = (new ReflectionClass(\Controller\Abstracts\KleinController::class))->getProperty('database');
+        $dbProp = (new ReflectionClass(\Controller\Abstracts\JaguaController::class))->getProperty('database');
         $dbProp->setAccessible(true);
         $dbProp->setValue($controller, $this->createStub(\Model\DataAccess\IDatabase::class));
 

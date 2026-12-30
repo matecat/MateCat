@@ -9,14 +9,15 @@ use Controller\Abstracts\AbstractDownloadController;
 use Controller\API\Commons\Exceptions\ExternalServiceException;
 use Controller\API\V2\DownloadController;
 use Controller\Exceptions\RenderTerminatedException;
-use Controller\Traits\KleinResponseFileStream;
+use Controller\Traits\JaguaResponseFileStream;
 use Exception;
 use Google_Client;
 use Google_Service_Drive_DriveFile;
-use Klein\Request;
-use Klein\Response;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
 use Matecat\SimpleS3\Client as S3Client;
 use Matecat\TestHelpers\AbstractTest;
+use Matecat\TestHelpers\CapturesNamedLogs;
 use Matecat\TestHelpers\ControllerSeedFragments;
 use Model\ActivityLog\ActivityLogStruct;
 use Model\ConnectedServices\GDrive\RemoteFileService;
@@ -73,7 +74,7 @@ class TestableDownloadController extends DownloadController
 {
     public ?AbstractFilesStorage $storage = null;
     public ?Filters $filters = null;
-    public ?KleinResponseFileStream $stream = null;
+    public ?JaguaResponseFileStream $stream = null;
     public ?RemoteFileService $remoteService = null;
 
     public function __construct()
@@ -90,7 +91,7 @@ class TestableDownloadController extends DownloadController
         return $this->filters ?? parent::createFilters();
     }
 
-    protected function createFileStream(): KleinResponseFileStream
+    protected function createFileStream(): JaguaResponseFileStream
     {
         return $this->stream ?? parent::createFileStream();
     }
@@ -104,7 +105,7 @@ class TestableDownloadController extends DownloadController
 /**
  * Keeps what a download sends instead of writing it to the response.
  */
-class RecordingFileStream extends KleinResponseFileStream
+class RecordingFileStream extends JaguaResponseFileStream
 {
     public ?string $body = null;
     public ?string $mimeType = null;
@@ -129,6 +130,7 @@ class RecordingFileStream extends KleinResponseFileStream
 class DownloadControllerTest extends AbstractTest
 {
     use ControllerSeedFragments;
+    use CapturesNamedLogs;
 
     private const int BASE = 9_029_000;
 
@@ -192,6 +194,8 @@ class DownloadControllerTest extends AbstractTest
         [AppConfig::$GOOGLE_OAUTH_CLIENT_APP_NAME, AppConfig::$GOOGLE_OAUTH_CLIENT_ID, AppConfig::$GOOGLE_OAUTH_CLIENT_SECRET] = $this->googleConfig;
         $this->deleteTree($this->fixtureDir);
         $this->cleanTestData();
+        // DownloadController::index() calls set_time_limit(180), which would bound the rest of the suite
+        set_time_limit(0);
         parent::tearDown();
     }
 
@@ -732,24 +736,37 @@ class DownloadControllerTest extends AbstractTest
         $this->assertIsString($result);
     }
 
-    // ─── outputResultForRemoteFiles (private, echoes JSON from injected remoteFiles) ───
+    // ─── outputResultForRemoteFiles (private, sends JSON from injected remoteFiles) ───
 
     /**
      * @throws Throwable
      */
     #[Test]
-    public function outputResultForRemoteFilesEchoesJsonUrls(): void
+    public function outputResultForRemoteFilesSendsJsonUrls(): void
     {
         $this->setProp('remoteFiles', [
             9029020 => ['webViewLink' => 'https://drive.example/a'],
             9029021 => ['webViewLink' => 'https://drive.example/b'],
         ]);
+        $this->setProp('downloadToken', 'token_gdrive');
+        $response = new Response();
+        $this->setProp('response', $response);
 
         ob_start();
-        $this->invokePrivate('outputResultForRemoteFiles');
-        $output = ob_get_clean();
+        // The response sends its headers; under PHPUnit the output has already started.
+        set_error_handler(static fn (int $errno, string $errstr): bool => str_contains($errstr, 'Cannot modify header information'), E_WARNING);
+        try {
+            $this->invokePrivate('outputResultForRemoteFiles');
+        } finally {
+            restore_error_handler();
+            $output = ob_get_clean();
+        }
 
-        $decoded = json_decode((string)$output, true);
+        // The token cookie is set before the response is sent, and the body is the JSON of the links.
+        $this->assertNull($this->reflector->getProperty('downloadToken')->getValue($this->controller));
+        $this->assertSame('application/json', $response->headers()->get('Content-Type'));
+
+        $decoded = json_decode($response->body(), true);
         $this->assertIsArray($decoded);
         $this->assertCount(2, $decoded['urls']);
         $this->assertSame(9029020, $decoded['urls'][0]['localId']);
@@ -823,6 +840,9 @@ class DownloadControllerTest extends AbstractTest
 
     private ?string $activityBody = null;
 
+    /** When set, publishing the activity throws it, as a broker that is down would. */
+    private ?Throwable $activityFailure = null;
+
     /** @var list<array<int|string, array<string, mixed>>> what each call to the converter received */
     private array $sentToFilters = [];
 
@@ -844,6 +864,9 @@ class DownloadControllerTest extends AbstractTest
 
         $handler = $this->createStub(AMQHandler::class);
         $handler->method('publishToQueues')->willReturnCallback(function (string $queue, Message $message): bool {
+            if ($this->activityFailure !== null) {
+                throw $this->activityFailure;
+            }
             $this->activityBody = (string)$message->getBody();
 
             return true;
@@ -1572,11 +1595,37 @@ class DownloadControllerTest extends AbstractTest
         });
         $this->controller->remoteService = $service;
 
-        $output = $this->runDownload([]);
+        $response = new Response();
+        $this->setProp('response', $response);
+        $this->runDownload([]);
 
         $this->assertSame(['remote_translation' => 'converted-' . $this->fileId(self::BASE)], $uploaded);
-        $this->assertSame('{"urls":[{"localId":9029020,"alternateLink":"https:\/\/drive.example\/translation"}]}', $output);
+        $this->assertSame('{"urls":[{"localId":9029020,"alternateLink":"https:\/\/drive.example\/translation"}]}', $response->body());
+        $this->assertSame('application/json', $response->headers()->get('Content-Type'));
         $this->assertNull($this->stream()->body);
+    }
+
+    /**
+     * @throws Throwable
+     */
+    #[Test]
+    public function indexStillAnswersTheGDriveLinkWhenTheActivityLogFails(): void
+    {
+        $this->seedGDriveFiles();
+        $this->useFiles([$this->fileRow($this->fileId(self::BASE), 'report.docx', $this->writeXliff('report.docx.sdlxliff'))]);
+        $this->useConverter();
+        $service = $this->createStub(RemoteFileService::class);
+        $service->method('updateFile')->willReturn(new Google_Service_Drive_DriveFile(['webViewLink' => 'https://drive.example/translation']));
+        $this->controller->remoteService = $service;
+        $this->activityFailure = new RuntimeException('broker down');
+        $log = $this->captureLog('exception_handler');
+
+        $response = new Response();
+        $this->setProp('response', $response);
+        $this->runDownload([]);
+
+        $this->assertSame('{"urls":[{"localId":9029020,"alternateLink":"https:\/\/drive.example\/translation"}]}', $response->body());
+        $this->assertTrue($log->hasWarningThatContains('Download activity not logged for job ' . $this->jobId(self::BASE) . ': broker down'));
     }
 
     /**
@@ -1612,9 +1661,12 @@ class DownloadControllerTest extends AbstractTest
         ]);
         $this->controller->remoteService = $service;
 
-        $output = $this->runDownload(['original' => '1']);
+        $response = new Response();
+        $this->setProp('response', $response);
+        $this->runDownload(['original' => '1']);
 
-        $this->assertSame('{"urls":[{"localId":9029021,"alternateLink":"https:\/\/drive.example\/original"}]}', $output);
+        $this->assertSame('{"urls":[{"localId":9029021,"alternateLink":"https:\/\/drive.example\/original"}]}', $response->body());
+        $this->assertSame('application/json', $response->headers()->get('Content-Type'));
     }
 
     /**

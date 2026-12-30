@@ -2,7 +2,7 @@
 
 namespace Controller\API\App;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Exceptions\ExternalServiceException;
 use Controller\API\Commons\Validators\LoginValidator;
 use Exception;
@@ -19,7 +19,7 @@ use Utils\Engines\MyMemory;
 use Utils\Logger\LoggerFactory;
 use Utils\Tools\Utils;
 
-class GetTagProjectionController extends KleinController
+class GetTagProjectionController extends JaguaController
 {
 
     protected function registerValidators(): void

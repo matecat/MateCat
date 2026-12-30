@@ -139,6 +139,7 @@ export const ModalWindow = () => {
               closeOnOutsideClick: compProps.closeOnOutsideClick,
               styleBody,
               isCloseButtonDisabled,
+              headerIcon: InjectedComponent?.headerIcon,
             },
             <InjectedComponent {...compProps} />,
           )}

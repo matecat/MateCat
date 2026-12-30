@@ -24,7 +24,7 @@ import {AiAlternatives} from './ToolbarFeatures/Ai/AiAlternatives'
 import {AiFeedback} from './ToolbarFeatures/Ai/AiFeedback'
 import Star from '../../../img/icons/Star'
 import useResizeObserver from '../../hooks/useResizeObserver'
-import {hasCompressibleTags} from './utils/DraftMatecatUtils/compressibleTagUtils'
+import {hasCompressibleTags} from '../../utils/segmentText/compressibleTagUtils'
 import CatToolStore from '../../stores/CatToolStore'
 import CatToolActions from '../../actions/CatToolActions'
 import CatToolConstants from '../../constants/CatToolConstants'
@@ -42,15 +42,10 @@ export const SegmentTargetToolbar = ({
   missingTagsInTarget,
   addMissingSourceTagsToTarget,
 }) => {
-  const [compressed, setCompressed] = useState(
-    CatToolStore.isTagsCompressed(),
-  )
+  const [compressed, setCompressed] = useState(CatToolStore.isTagsCompressed())
   useEffect(() => {
     const handler = () => setCompressed(CatToolStore.isTagsCompressed())
-    CatToolStore.addListener(
-      CatToolConstants.TOGGLE_TAGS_COMPRESSED,
-      handler,
-    )
+    CatToolStore.addListener(CatToolConstants.TOGGLE_TAGS_COMPRESSED, handler)
     return () =>
       CatToolStore.removeListener(
         CatToolConstants.TOGGLE_TAGS_COMPRESSED,
@@ -101,7 +96,7 @@ export const SegmentTargetToolbar = ({
     canRemoveTags || canCopyMissingTags || canToggleTagsCompression
 
   const items = [
-    ...(config.active_engine?.engine_type === 'Lara'
+    ...(config.active_engine?.engine_type === 'Lara' && !config.isReview
       ? [
           {
             group: 0,

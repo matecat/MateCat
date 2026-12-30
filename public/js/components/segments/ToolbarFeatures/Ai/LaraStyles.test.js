@@ -38,7 +38,6 @@ beforeAll(() => {
   global.config = {
     ...global.config,
     id_job: '42',
-    isReview: false,
   }
 })
 
@@ -65,16 +64,6 @@ const renderComponent = (segment, props = {}) =>
   )
 
 describe('LaraStyles', () => {
-  test('renders nothing when config.isReview is true', () => {
-    global.config.isReview = true
-    const {container} = renderComponent({
-      status: 'DRAFT',
-      contributions: {},
-    })
-    expect(container).toBeEmptyDOMElement()
-    global.config.isReview = false
-  })
-
   test('is disabled when segment has no contributions', () => {
     renderComponent({status: 'DRAFT', contributions: undefined})
     expect(screen.getByRole('button')).toBeDisabled()

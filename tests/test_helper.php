@@ -33,9 +33,9 @@ spl_autoload_register(static function (string $class): void {
     }
 }, prepend: true);
 
-global $klein;
+global $router;
 try {
-    $klein = mockKleinFramework();
+    $router = mockJaguaFramework();
     disableAmqWorkerClientHelper();
     setupSignalHandler();
 } catch (Throwable $ignore) {

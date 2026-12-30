@@ -26,11 +26,18 @@ const renderWithContext = (props = {}, setStep = jest.fn()) =>
   )
 
 describe('PasswordReset - change password mode (newPassword=false)', () => {
-  test('labels every field and leaves no placeholder inside the inputs', () => {
+  test('labels every field and shows a placeholder in each input', () => {
     renderWithContext()
-    const labels = ['Current password', 'New password', 'Confirm new password']
-    labels.forEach((label) => {
-      expect(screen.getByLabelText(label)).not.toHaveAttribute('placeholder')
+    const fields = {
+      'Current password': 'Enter your current password',
+      'New password': 'Enter a new password',
+      'Confirm new password': 'Repeat the new password',
+    }
+    Object.entries(fields).forEach(([label, placeholder]) => {
+      expect(screen.getByLabelText(label)).toHaveAttribute(
+        'placeholder',
+        placeholder,
+      )
     })
   })
 
@@ -38,13 +45,9 @@ describe('PasswordReset - change password mode (newPassword=false)', () => {
 
   test('renders current, new and confirm password fields', () => {
     renderWithContext()
-    expect(
-      screen.getByLabelText('Current password'),
-    ).toBeInTheDocument()
+    expect(screen.getByLabelText('Current password')).toBeInTheDocument()
     expect(screen.getByLabelText('New password')).toBeInTheDocument()
-    expect(
-      screen.getByLabelText('Confirm new password'),
-    ).toBeInTheDocument()
+    expect(screen.getByLabelText('Confirm new password')).toBeInTheDocument()
   })
 
   test('shows a mismatch error when confirm password does not match', async () => {
@@ -58,10 +61,8 @@ describe('PasswordReset - change password mode (newPassword=false)', () => {
     fireEvent.change(screen.getByLabelText('Confirm new password'), {
       target: {value: 'different1234!'},
     })
-    fireEvent.click(screen.getByRole('button', {name: 'Reset'}))
-    expect(
-      await screen.findByText("Passwords don't match"),
-    ).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', {name: 'Reset password'}))
+    expect(await screen.findByText("Passwords don't match")).toBeInTheDocument()
   })
 
   test('calls resetPasswordUser and shows success on valid submit', async () => {
@@ -76,7 +77,7 @@ describe('PasswordReset - change password mode (newPassword=false)', () => {
     fireEvent.change(screen.getByLabelText('Confirm new password'), {
       target: {value: VALID_PASSWORD},
     })
-    fireEvent.click(screen.getByRole('button', {name: 'Reset'}))
+    fireEvent.click(screen.getByRole('button', {name: 'Reset password'}))
     expect(
       await screen.findByText(/Your password has been changed/),
     ).toBeInTheDocument()
@@ -101,7 +102,7 @@ describe('PasswordReset - change password mode (newPassword=false)', () => {
     fireEvent.change(screen.getByLabelText('Confirm new password'), {
       target: {value: VALID_PASSWORD},
     })
-    fireEvent.click(screen.getByRole('button', {name: 'Reset'}))
+    fireEvent.click(screen.getByRole('button', {name: 'Reset password'}))
     expect(
       await screen.findByText('Wrong current password'),
     ).toBeInTheDocument()
@@ -119,18 +120,52 @@ describe('PasswordReset - change password mode (newPassword=false)', () => {
     fireEvent.change(screen.getByLabelText('Confirm new password'), {
       target: {value: VALID_PASSWORD},
     })
-    fireEvent.click(screen.getByRole('button', {name: 'Reset'}))
+    fireEvent.click(screen.getByRole('button', {name: 'Reset password'}))
     fireEvent.click(await screen.findByRole('button', {name: 'Close'}))
     expect(ModalsActions.onCloseModal).toHaveBeenCalled()
   })
 })
 
-describe('PasswordReset - set new password mode (newPassword=true)', () => {
-  test('labels every field and leaves no placeholder inside the inputs', () => {
+describe('PasswordReset - change password mode header and cancel', () => {
+  test('shows the reset password title without supporting text', () => {
+    renderWithContext()
+    expect(
+      screen.getByRole('heading', {name: 'Reset password'}),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByText('Choose a new password for your Matecat account.'),
+    ).not.toBeInTheDocument()
+  })
+
+  test('"Cancel" closes the modal', () => {
+    renderWithContext()
+    fireEvent.click(screen.getByRole('button', {name: 'Cancel'}))
+    expect(ModalsActions.onCloseModal).toHaveBeenCalled()
+  })
+
+  test('set new password mode has no "Cancel" button', () => {
     renderWithContext({newPassword: true})
-    const labels = ['New password', 'Confirm new password']
-    labels.forEach((label) => {
-      expect(screen.getByLabelText(label)).not.toHaveAttribute('placeholder')
+    expect(
+      screen.queryByRole('button', {name: 'Cancel'}),
+    ).not.toBeInTheDocument()
+  })
+})
+
+describe('PasswordReset - set new password mode (newPassword=true)', () => {
+  test('shows the new password title and a placeholder in each input', () => {
+    renderWithContext({newPassword: true})
+    expect(
+      screen.getByRole('heading', {name: 'Set a new password'}),
+    ).toBeInTheDocument()
+    const fields = {
+      'New password': 'Enter a new password',
+      'Confirm new password': 'Repeat the new password',
+    }
+    Object.entries(fields).forEach(([label, placeholder]) => {
+      expect(screen.getByLabelText(label)).toHaveAttribute(
+        'placeholder',
+        placeholder,
+      )
     })
   })
 
@@ -138,9 +173,7 @@ describe('PasswordReset - set new password mode (newPassword=true)', () => {
 
   test('does not render the current password field', () => {
     renderWithContext({newPassword: true})
-    expect(
-      screen.queryByLabelText('Current password'),
-    ).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Current password')).not.toBeInTheDocument()
     expect(screen.getByLabelText('New password')).toBeInTheDocument()
   })
 
@@ -153,7 +186,7 @@ describe('PasswordReset - set new password mode (newPassword=true)', () => {
     fireEvent.change(screen.getByLabelText('Confirm new password'), {
       target: {value: VALID_PASSWORD},
     })
-    fireEvent.click(screen.getByRole('button', {name: 'Reset'}))
+    fireEvent.click(screen.getByRole('button', {name: 'Reset password'}))
     expect(
       await screen.findByText(/Your password has been changed/),
     ).toBeInTheDocument()
@@ -174,7 +207,7 @@ describe('PasswordReset - set new password mode (newPassword=true)', () => {
     fireEvent.change(screen.getByLabelText('Confirm new password'), {
       target: {value: VALID_PASSWORD},
     })
-    fireEvent.click(screen.getByRole('button', {name: 'Reset'}))
+    fireEvent.click(screen.getByRole('button', {name: 'Reset password'}))
     fireEvent.click(
       await screen.findByRole('button', {name: 'Back to sign in'}),
     )

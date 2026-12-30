@@ -5,8 +5,8 @@ namespace Matecat\Core\Controllers;
 use Controller\API\V2\ChangeProjectNameController;
 use Exception;
 use InvalidArgumentException;
-use Klein\Request;
-use Klein\Response;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Matecat\TestHelpers\ControllerSeedFragments;
 use Model\FeaturesBase\FeatureSet;
@@ -69,9 +69,7 @@ class ChangeProjectNameControllerTest extends AbstractTest
 
         $this->requestStub = new Request();
         $this->responseMock = $this->createMock(Response::class);
-        $httpStatus = $this->createMock(\Klein\HttpStatus::class);
-        $httpStatus->method('setCode')->willReturnSelf();
-        $this->responseMock->method('status')->willReturn($httpStatus);
+        $this->responseMock->method('status')->willReturn(new \Matecat\Jagua\HttpStatus(200));
 
         $this->setProp('request', $this->requestStub);
         $this->setProp('response', $this->responseMock);
@@ -360,7 +358,7 @@ class ChangeProjectNameControllerTest extends AbstractTest
         $register = $this->reflector->getMethod('registerValidators');
         $register->invoke($this->controller);
 
-        $validatorsProp = (new ReflectionClass(\Controller\Abstracts\KleinController::class))
+        $validatorsProp = (new ReflectionClass(\Controller\Abstracts\JaguaController::class))
             ->getProperty('validators');
         /** @var array<\Controller\API\Commons\Validators\Base> $validators */
         $validators = $validatorsProp->getValue($this->controller);
@@ -390,7 +388,7 @@ class ChangeProjectNameControllerTest extends AbstractTest
 
         $this->reflector->getMethod('registerValidators')->invoke($this->controller);
 
-        $validatorsProp = (new ReflectionClass(\Controller\Abstracts\KleinController::class))
+        $validatorsProp = (new ReflectionClass(\Controller\Abstracts\JaguaController::class))
             ->getProperty('validators');
         /** @var array<\Controller\API\Commons\Validators\Base> $validators */
         $validators = $validatorsProp->getValue($this->controller);

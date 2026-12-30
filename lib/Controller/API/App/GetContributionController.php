@@ -2,7 +2,7 @@
 
 namespace Controller\API\App;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use DomainException;
 use Controller\API\Commons\Exceptions\AuthenticationError;
 use Controller\API\Commons\Validators\ChunkPasswordValidator;
@@ -40,7 +40,7 @@ use Utils\TaskRunner\Exceptions\ReQueueException;
 use Utils\Subfiltering\IcuCompliantHandlers;
 use Utils\TmKeyManagement\Filter;
 
-class GetContributionController extends KleinController
+class GetContributionController extends JaguaController
 {
     protected JobStruct $chunk;
 

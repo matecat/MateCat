@@ -3,7 +3,7 @@ import React from 'react'
 
 const FatalErrorModal = ({text}) => (
   <div className="fatal-error-modal">
-    <p>{text}</p>
+    <p className="matecat-modal-supporting">{text}</p>
   </div>
 )
 FatalErrorModal.propTypes = {

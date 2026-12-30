@@ -28,9 +28,9 @@ interface IController
     /**
      * @param FeatureSet $featureSet
      *
-     * @return KleinController
+     * @return JaguaController
      */
-    public function setFeatureSet(FeatureSet $featureSet): KleinController;
+    public function setFeatureSet(FeatureSet $featureSet): JaguaController;
 
     public function isView(): bool;
 

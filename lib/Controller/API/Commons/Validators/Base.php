@@ -3,9 +3,9 @@
 namespace Controller\API\Commons\Validators;
 
 use Closure;
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Exception;
-use Klein\Request;
+use Matecat\Jagua\Request;
 use Throwable;
 
 abstract class Base
@@ -16,7 +16,7 @@ abstract class Base
      */
     protected Request $request;
 
-    protected KleinController $controller;
+    protected JaguaController $controller;
 
     /**
      * @var Closure[]
@@ -33,10 +33,10 @@ abstract class Base
      */
     protected array $args = [];
 
-    public function __construct(KleinController $kleinController, mixed ...$args)
+    public function __construct(JaguaController $jaguaController, mixed ...$args)
     {
-        $this->request = $kleinController->getRequest();
-        $this->controller = $kleinController;
+        $this->request = $jaguaController->getRequest();
+        $this->controller = $jaguaController;
         $this->args = $args;
     }
 

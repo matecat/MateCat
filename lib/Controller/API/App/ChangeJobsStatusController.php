@@ -2,7 +2,7 @@
 
 namespace Controller\API\App;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Validators\LoginValidator;
 use Exception;
 use Model\Exceptions\NotFoundException;
@@ -13,7 +13,7 @@ use ReflectionException;
 use Utils\Constants\JobStatus;
 use Utils\Tools\Utils;
 
-class ChangeJobsStatusController extends KleinController
+class ChangeJobsStatusController extends JaguaController
 {
 
     protected function registerValidators(): void

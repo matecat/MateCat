@@ -234,7 +234,7 @@ class AbstractRevisionFeatureTest extends AbstractTest
     #[Test]
     public function loadRoutesCanBeInvokedStatically(): void
     {
-        ConcreteTestRevisionFeature::loadRoutes(new \Klein\Klein());
+        ConcreteTestRevisionFeature::loadRoutes(new \Matecat\Jagua\Router());
         $this->assertTrue(true);
     }
 

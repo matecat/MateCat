@@ -5,7 +5,7 @@ use Controller\API\Commons\Exceptions\ValidationError;
 use Controller\Exceptions\RenderTerminatedException;
 use Controller\Views\CustomPageView;
 use Exceptions\BootstrapTerminatedException;
-use Klein\Exceptions\ResponseAlreadySentException;
+use Matecat\Jagua\Exceptions\ResponseAlreadySentException;
 use Model\DataAccess\Database;
 use Model\DataAccess\IDatabase;
 use Model\FeaturesBase\PluginsLoader;

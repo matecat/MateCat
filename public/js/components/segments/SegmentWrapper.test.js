@@ -2,31 +2,22 @@ import React from 'react'
 import {render, screen} from '@testing-library/react'
 
 const mockCheckCurrentSegmentTPEnabled = jest.fn(() => false)
-const mockMarkText = jest.fn((text) => `marked:${text}`)
+const MARKS = [{start: 0, end: 3, className: 'searchMarker'}]
+const mockGetSearchMarks = jest.fn(() => MARKS)
 const mockRemoveTagsFromText = jest.fn((text) => `stripped:${text}`)
 
-jest.mock('./SegmentSource', () => ({
+jest.mock('../editor/matecat/SourceEditor', () => ({
   __esModule: true,
-  default: ({segment}) => <div data-testid="segment-source">{segment.sid}</div>,
+  default: ({segment, value}) => (
+    <div data-testid="source-editor" data-value={value}>
+      {segment.sid}
+    </div>
+  ),
 }))
 
 jest.mock('./SegmentTarget', () => ({
   __esModule: true,
   default: ({segment}) => <div data-testid="segment-target">{segment.sid}</div>,
-}))
-
-jest.mock('./SimpleEditor', () => ({
-  __esModule: true,
-  default: ({text, isTarget, isRtl, className}) => (
-    <div
-      data-testid="simple-editor"
-      data-is-target={String(isTarget)}
-      data-is-rtl={String(isRtl)}
-      data-class-name={className}
-    >
-      {text}
-    </div>
-  ),
 }))
 
 jest.mock('../../utils/segmentUtils', () => ({
@@ -39,16 +30,21 @@ jest.mock('../../utils/segmentUtils', () => ({
 
 jest.mock('../header/cattol/search/searchUtils', () => ({
   __esModule: true,
-  default: {markText: (...args) => mockMarkText(...args)},
+  default: {getSearchMarks: (...args) => mockGetSearchMarks(...args)},
 }))
 
-jest.mock('./utils/DraftMatecatUtils', () => ({
+jest.mock('../../utils/segmentText/segmentStringUtils', () => ({
   __esModule: true,
   default: {removeTagsFromText: (...args) => mockRemoveTagsFromText(...args)},
 }))
 
 import SegmentWrapper from './SegmentWrapper'
 import {SegmentContext} from './SegmentContext'
+import {ApplicationWrapperContext} from '../common/ApplicationWrapper/ApplicationWrapperContext'
+import {setTagSignatureMiddleware} from '../../utils/segmentText/tagModel'
+
+// Spaces as plain text, as with the show-whitespace switch off
+setTagSignatureMiddleware('space', () => false)
 
 function makeSegment(overrides = {}) {
   return {
@@ -61,12 +57,16 @@ function makeSegment(overrides = {}) {
   }
 }
 
-function renderWrapper(segment, props = {}) {
-  return render(
+const tree = (segment, props, metadata) => (
+  <ApplicationWrapperContext.Provider value={{userInfo: {metadata}}}>
     <SegmentContext.Provider value={{segment}}>
       <SegmentWrapper {...props} />
-    </SegmentContext.Provider>,
-  )
+    </SegmentContext.Provider>
+  </ApplicationWrapperContext.Provider>
+)
+
+function renderWrapper(segment, props = {}, metadata = {}) {
+  return render(tree(segment, props, metadata))
 }
 
 beforeEach(() => {
@@ -74,54 +74,96 @@ beforeEach(() => {
     ...window.config,
     isSourceRTL: false,
     isTargetRTL: true,
+    source_code: 'en-US',
+    target_code: 'it-IT',
   }
   mockCheckCurrentSegmentTPEnabled.mockReset()
   mockCheckCurrentSegmentTPEnabled.mockReturnValue(false)
-  mockMarkText.mockClear()
+  mockGetSearchMarks.mockClear()
   mockRemoveTagsFromText.mockClear()
 })
 
 describe('SegmentWrapper on an opened segment', () => {
-  test('renders the source editor', () => {
+  test('renders the source editor on the source text', () => {
     renderWrapper(makeSegment({opened: true}))
-    expect(screen.getByTestId('segment-source').textContent).toBe('42')
+    expect(screen.getByTestId('source-editor')).toHaveAttribute(
+      'data-value',
+      'source text',
+    )
     expect(screen.queryByTestId('segment-target')).toBeNull()
+  })
+
+  test('with tag projection on, the source editor shows the source without tags', () => {
+    mockCheckCurrentSegmentTPEnabled.mockReturnValue(true)
+    renderWrapper(makeSegment({opened: true}))
+    expect(screen.getByTestId('source-editor')).toHaveAttribute(
+      'data-value',
+      'stripped:source text',
+    )
   })
 
   test('renders the target editor when isTarget is set', () => {
     renderWrapper(makeSegment({opened: true}), {isTarget: true})
     expect(screen.getByTestId('segment-target').textContent).toBe('42')
-    expect(screen.queryByTestId('segment-source')).toBeNull()
+    expect(screen.queryByTestId('source-editor')).toBeNull()
   })
 })
 
 describe('SegmentWrapper on a closed segment', () => {
-  test('renders the read-only source through SimpleEditor', () => {
+  test('renders the read-only source in the source language', () => {
     const {container} = renderWrapper(makeSegment())
 
     const wrapper = container.querySelector('#segment-42-source')
     expect(wrapper).not.toBeNull()
     expect(wrapper.className).toBe('source item')
 
-    const editor = screen.getByTestId('simple-editor')
-    expect(editor.textContent).toBe('source text')
-    expect(editor.dataset.isTarget).toBe('undefined')
-    expect(editor.dataset.isRtl).toBe('false')
-    expect(editor.dataset.className).toBe('')
+    const text = screen.getByText('source text')
+    expect(text).toHaveAttribute('lang', 'en-US')
+    expect(text).not.toHaveClass('targetarea')
   })
 
-  test('renders the read-only target through SimpleEditor', () => {
+  test('renders the read-only target in the target language', () => {
     const {container} = renderWrapper(makeSegment(), {isTarget: true})
 
     const wrapper = container.querySelector('#segment-42-target')
     expect(wrapper).not.toBeNull()
     expect(wrapper.className).toBe('target item')
 
-    const editor = screen.getByTestId('simple-editor')
-    expect(editor.textContent).toBe('target text')
-    expect(editor.dataset.isTarget).toBe('true')
-    expect(editor.dataset.isRtl).toBe('true')
-    expect(editor.dataset.className).toBe('targetarea editarea')
+    const text = screen.getByText('target text')
+    expect(text).toHaveAttribute('lang', 'it-IT')
+    expect(text).toHaveClass('targetarea', 'editarea')
+  })
+
+  test('shows the text decoded and the tags as chips', () => {
+    renderWrapper(
+      makeSegment({segment: 'L&apos;a &amp;nbsp; <g id="1">tag</g>##$_A0$##'}),
+    )
+
+    expect(screen.getByText("L'a &nbsp;", {exact: false})).toBeInTheDocument()
+    const chips = screen.getAllByText(/^\u200B1\u200B$/, {
+      selector: '.tag > .tag-text',
+    })
+    expect(chips).toHaveLength(2)
+    // the nbsp is the editor's mark, not a chip
+    expect(
+      screen.getByLabelText('Non-breaking space (U+00A0)'),
+    ).not.toHaveClass('tag')
+  })
+
+  test("marks the spaces as soon as the user's show whitespace option changes", () => {
+    const segment = makeSegment({segment: 'a b'})
+    const spaceMarks = () =>
+      screen.queryAllByText((_, el) =>
+        el.classList.contains('special-char-space'),
+      ).length
+    const {rerender} = renderWrapper(segment, {}, {show_whitespace: 0})
+    expect(spaceMarks()).toBe(0)
+
+    rerender(tree(segment, {}, {show_whitespace: 1}))
+    expect(spaceMarks()).toBe(1)
+
+    rerender(tree(segment, {}, {show_whitespace: 0}))
+    expect(spaceMarks()).toBe(0)
   })
 
   test('strips tags when tag projection is enabled for the segment', () => {
@@ -129,23 +171,59 @@ describe('SegmentWrapper on a closed segment', () => {
     renderWrapper(makeSegment())
 
     expect(mockRemoveTagsFromText).toHaveBeenCalledWith('source text')
-    expect(screen.getByTestId('simple-editor').textContent).toBe(
-      'stripped:source text',
+    expect(screen.getByText('stripped:source text')).toBeInTheDocument()
+  })
+
+  test('marks the search hits found on the visible text, not the markup', () => {
+    renderWrapper(
+      makeSegment({inSearch: true, segment: 'a &amp; <x id="1"/>b'}),
+    )
+
+    expect(mockGetSearchMarks).toHaveBeenCalledWith('a & \uFFFCb', true, '42', [
+      expect.any(String),
+    ])
+    expect(screen.getByText('a &', {selector: 'mark'})).toHaveClass(
+      'searchMarker',
     )
   })
 
-  test('marks the search hits when the segment is in search', () => {
-    renderWrapper(makeSegment({inSearch: true}))
-
-    expect(mockMarkText).toHaveBeenCalledWith('source text', true, '42')
-    expect(screen.getByTestId('simple-editor').textContent).toBe(
-      'marked:source text',
+  test('counts the hits in tag labels but draws only the text ones: the chip is left unmarked', () => {
+    const label = 'name'
+    mockGetSearchMarks.mockReturnValueOnce([
+      {start: 0, end: 1, className: 'searchMarker', tag: true},
+      {start: 2, end: 6, className: 'searchMarker currSearchItem'},
+    ])
+    renderWrapper(
+      makeSegment({
+        inSearch: true,
+        segment: `<ph id="mtc_1" equiv-text="base64:${btoa(label)}"/> name`,
+      }),
     )
+
+    expect(mockGetSearchMarks).toHaveBeenCalledWith('\uFFFC name', true, '42', [
+      label,
+    ])
+    const marks = screen.getAllByText(/./, {selector: 'mark'})
+    expect(marks).toHaveLength(1)
+    expect(marks[0]).toHaveTextContent('name')
+    expect(marks[0]).toHaveClass('searchMarker currSearchItem')
   })
 
   test('marks the target search hits with isSource false', () => {
     renderWrapper(makeSegment({inSearch: true}), {isTarget: true})
 
-    expect(mockMarkText).toHaveBeenCalledWith('target text', false, '42')
+    expect(mockGetSearchMarks).toHaveBeenCalledWith(
+      'target text',
+      false,
+      '42',
+      [],
+    )
+  })
+
+  test('marks nothing when the segment is not in search', () => {
+    renderWrapper(makeSegment())
+
+    expect(mockGetSearchMarks).not.toHaveBeenCalled()
+    expect(screen.queryByText(/.*/, {selector: 'mark'})).not.toBeInTheDocument()
   })
 })

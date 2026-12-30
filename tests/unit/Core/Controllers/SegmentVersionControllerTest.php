@@ -5,8 +5,8 @@ namespace Matecat\Core\Controllers;
 use Controller\API\Commons\Validators\LoginValidator;
 use Controller\API\Commons\Validators\SegmentValidator;
 use Controller\API\V2\SegmentVersionController;
-use Klein\Request;
-use Klein\Response;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Matecat\TestHelpers\ControllerSeedFragments;
 use Model\DataAccess\Database;
@@ -257,7 +257,7 @@ class SegmentVersionControllerTest extends AbstractTest
     #[Test]
     public function registerValidators_appends_login_and_segment_validators(): void
     {
-        // Build a real (non-Testable) controller without invoking the klein
+        // Build a real (non-Testable) controller without invoking the JaguaController
         // constructor, then drive the real registerValidators() so its body is
         // exercised (the Testable subclass overrides it with an empty stub).
         $real = $this->reflector->newInstanceWithoutConstructor();

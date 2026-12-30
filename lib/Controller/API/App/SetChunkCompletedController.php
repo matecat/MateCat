@@ -2,7 +2,7 @@
 
 namespace Controller\API\App;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Validators\ChunkPasswordValidator;
 use Controller\API\Commons\Validators\LoginValidator;
 use Controller\Features\ProjectCompletion\CompletionEventStruct;
@@ -18,7 +18,7 @@ use TypeError;
 use Utils\Constants\SourcePages;
 use Utils\Tools\Utils;
 
-class SetChunkCompletedController extends KleinController
+class SetChunkCompletedController extends JaguaController
 {
     protected JobStruct $chunk;
 

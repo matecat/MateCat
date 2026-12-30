@@ -1,4 +1,5 @@
 @use 'tokens/colors';
+@use 'commons/variables';
 
 .label-with-tooltip {
   position: absolute;
@@ -18,6 +19,9 @@
 }
 
 .label-with-tooltip-bottom {
+  // Anchored by its top edge, below the label
+  transform: translate(-50%, 0);
+
   &:before {
     position: absolute;
     left: 50%;
@@ -35,12 +39,15 @@
 }
 
 .label-with-tooltip-content {
-  border-radius: 4px;
-  padding: 4px 8px;
+  border-radius: variables.$border-radius-default;
+  padding: 5px 10px;
   background-color: colors.$white;
   box-shadow: 0 0 16px rgba(colors.$black, 0.25);
   color: colors.$grey700;
   white-space: normal;
+  // An email or a URL has no break point: let it wrap anywhere, so it can wrap
+  // within the max-width that LabelWithTooltip sets to keep it inside the viewport
+  overflow-wrap: anywhere;
   font-size: 14px;
   font-weight: normal;
 }

@@ -7,8 +7,8 @@ use Controller\API\Commons\JobRestructureLock;
 use Controller\API\V2\ChangePasswordController;
 use Exception;
 use InvalidArgumentException;
-use Klein\Request;
-use Klein\Response;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Matecat\TestHelpers\ControllerSeedFragments;
 use Matecat\TestHelpers\FakeLockRedisClient;
@@ -89,6 +89,7 @@ class ChangePasswordControllerTest extends AbstractTest
 
         $this->requestStub = new Request();
         $this->responseMock = $this->createMock(Response::class);
+        $this->responseMock->method('status')->willReturn(new \Matecat\Jagua\HttpStatus(200));
 
         $this->setProp('request', $this->requestStub);
         $this->setProp('response', $this->responseMock);

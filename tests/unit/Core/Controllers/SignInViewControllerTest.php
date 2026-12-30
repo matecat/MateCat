@@ -13,7 +13,7 @@ use Utils\Session\ArraySessionStore;
 
 /**
  * Sentinel exception thrown by the stub instead of exercising the real
- * header()/exit side effects of BaseKleinViewController::redirectToWantedUrl().
+ * header()/exit side effects of BaseJaguaViewController::redirectToWantedUrl().
  */
 class SignInRedirectToWantedUrlSimulatedException extends RuntimeException
 {

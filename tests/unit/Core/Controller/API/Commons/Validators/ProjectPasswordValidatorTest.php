@@ -2,9 +2,9 @@
 
 namespace Matecat\Core\Controller\API\Commons\Validators;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Validators\ProjectPasswordValidator;
-use Klein\Request;
+use Matecat\Jagua\Request;
 use Matecat\TestHelpers\AbstractTest;
 use Model\Exceptions\NotFoundException;
 use Model\Projects\ProjectStruct;
@@ -16,7 +16,7 @@ use ReflectionClass;
  * The validator reads the public $params property directly (ctor + _validate)
  * and the Base ctor reads getRequest(); nothing else is needed.
  */
-class ProjectPasswordValidatorTestController extends KleinController
+class ProjectPasswordValidatorTestController extends JaguaController
 {
     public function __construct()
     {
@@ -43,7 +43,7 @@ class ProjectPasswordValidatorTest extends AbstractTest
         $this->seedTestData();
 
         $this->controller = new ProjectPasswordValidatorTestController();
-        $this->ctrlRef = new ReflectionClass(KleinController::class);
+        $this->ctrlRef = new ReflectionClass(JaguaController::class);
 
         $this->setCtrlProp('request', new Request(
             [], [], [], ['REQUEST_URI' => '/api/v2/projects', 'REQUEST_METHOD' => 'GET']

@@ -9,7 +9,7 @@
 
 namespace Controller\Views;
 
-use Controller\Abstracts\BaseKleinViewController;
+use Controller\Abstracts\BaseJaguaViewController;
 use Controller\API\Commons\ViewValidators\ViewLoginRedirectValidator;
 use Controller\Views\TemplateDecorator\Arguments\CatDecoratorArguments;
 use Exception;
@@ -52,7 +52,7 @@ use Utils\Templating\PHPTalString;
 use Utils\Tools\CatUtils;
 use Utils\Tools\Utils;
 
-class CattoolController extends BaseKleinViewController
+class CattoolController extends BaseJaguaViewController
 {
 
     protected function registerValidators(): void

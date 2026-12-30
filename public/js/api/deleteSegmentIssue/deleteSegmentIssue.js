@@ -22,6 +22,8 @@ export const deleteSegmentIssue = async ({
     {
       method: 'DELETE',
       credentials: 'include',
+      // The issue panel sends pending deletions while the page is being left
+      keepalive: true,
     },
   )
   if (!response.ok) {

@@ -1,6 +1,6 @@
 import React from 'react'
 import {render, screen, fireEvent} from '@testing-library/react'
-import JobMetadataModal from './JobMetadataModal'
+import JobMetadataModal, {splitLabelledNotes} from './JobMetadataModal'
 
 global.ResizeObserver = class ResizeObserver {
   observe() {}
@@ -58,9 +58,11 @@ test('renders a single current file with instructions and sanitized references',
 
   expect(
     screen.getByText(
-      'Please read the following notes and references carefully:',
+      'Please read the following notes and references carefully.',
     ),
-  ).toBeInTheDocument()
+  ).toHaveClass('matecat-modal-supporting')
+  expect(screen.getByText('Instructions')).toHaveClass('file-notes-label')
+  expect(screen.getByText('Reference')).toHaveClass('file-notes-label')
   expect(container.querySelector('.instructions-container')).toHaveTextContent(
     'Follow these steps',
   )
@@ -72,6 +74,26 @@ test('renders a single current file with instructions and sanitized references',
   )
 })
 
+test('shows only the entries a file has', () => {
+  render(
+    <JobMetadataModal
+      currentFile={1}
+      showCurrent={true}
+      files={[
+        {
+          id: 1,
+          file_name: 'only-ref.docx',
+          metadata: {instructions: null, 'mtc:references': 'Figma file'},
+        },
+      ]}
+    />,
+  )
+
+  expect(screen.queryByText('Instructions')).not.toBeInTheDocument()
+  expect(screen.getByText('Reference')).toBeInTheDocument()
+  expect(screen.getByText('Figma file')).toHaveClass('file-notes-value')
+})
+
 test('expanding a file accordion toggles the currentFile state', () => {
   render(<JobMetadataModal files={files} showCurrent={false} />)
 
@@ -79,6 +101,59 @@ test('expanding a file accordion toggles the currentFile state', () => {
   fireEvent.click(title)
 
   expect(screen.getByText('Follow these steps')).toBeInTheDocument()
+})
+
+test('an open file shows its instructions and reference as labelled entries', () => {
+  render(<JobMetadataModal files={files} showCurrent={false} />)
+
+  fireEvent.click(screen.getByText('first.docx'))
+
+  expect(screen.getByText('Instructions')).toHaveClass('file-notes-label')
+  expect(screen.getByText('Reference')).toHaveClass('file-notes-label')
+  expect(screen.getByText('Follow these steps')).toBeInTheDocument()
+  expect(screen.getByText(/bad link/)).toHaveClass('file-notes-value')
+})
+
+describe('instructions written as labelled paragraphs', () => {
+  // As the translated plugin composes them for JSONT2 file parts, with the
+  // markdown of the instructions nested in their paragraph
+  const labelled =
+    '<p><b>ID order: </b>demo_order_1<br/></p>' +
+    '<p><b>Instructions: </b><p>Keep product names in English.</p>\n<br/></p>' +
+    '<p><b>Reference: </b>Phrases from Figma<br/></p>'
+
+  test('split into one note per label, the colon dropped', () => {
+    const notes = splitLabelledNotes(labelled)
+
+    expect(notes.map(({label}) => label)).toEqual([
+      'ID order',
+      'Instructions',
+      'Reference',
+    ])
+    expect(notes[0].html).toBe('demo_order_1')
+    expect(notes[1].html).toBe('<p>Keep product names in English.</p>')
+    expect(notes[2].html).toBe('Phrases from Figma')
+  })
+
+  test('render as labelled entries in the single file notes', () => {
+    render(
+      <JobMetadataModal
+        showCurrent={true}
+        currentFile={1}
+        files={[{id: 1, file_name: 'part', metadata: {instructions: labelled}}]}
+      />,
+    )
+
+    expect(screen.getByText('ID order')).toHaveClass('file-notes-label')
+    expect(screen.getByText('demo_order_1')).toHaveClass('instructions-text')
+    expect(screen.getByText('Reference')).toHaveClass('file-notes-label')
+    expect(screen.queryByText(/ID order:/)).not.toBeInTheDocument()
+  })
+
+  test('instructions that do not open with a label stay one note', () => {
+    expect(splitLabelledNotes('<p>Plain text</p>')).toBeNull()
+    expect(splitLabelledNotes('<p><b>Bold</b> but no colon</p>')).toBeNull()
+  })
 })
 
 const fileWith = (metadata) => ({
@@ -302,4 +377,20 @@ describe('JobMetadataModal', () => {
       expect(screen.getByText('Second')).toBeInTheDocument()
     })
   })
+})
+
+test('tells the user to read the file instructions before translating', () => {
+  render(
+    <JobMetadataModal
+      files={[
+        {id: 1, file_name: 'a.docx', metadata: {instructions: 'Keep names'}},
+      ]}
+    />,
+  )
+
+  expect(
+    screen.getByText(
+      'Read the instructions for each file before you start translating.',
+    ),
+  ).toBeInTheDocument()
 })

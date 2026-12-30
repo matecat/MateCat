@@ -2,7 +2,7 @@
 
 namespace Controller\API\Commons\Validators;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Exceptions\AuthorizationError;
 use Exception;
 use Model\Projects\ProjectStruct;
@@ -27,12 +27,12 @@ class ProjectAccessValidator extends Base
      * action states who it is being authorized for. Login state stays a property of the request and is
      * still read from the controller.
      *
-     * @param KleinController $controller The KleinController object.
+     * @param JaguaController $controller The JaguaController object.
      * @param ProjectStruct $project The ProjectStruct object.
      * @param UserStruct $user The user whose standing over the project is being decided.
      * @param int $ttl
      */
-    public function __construct(KleinController $controller, ProjectStruct $project, UserStruct $user, int $ttl = 60 * 10)
+    public function __construct(JaguaController $controller, ProjectStruct $project, UserStruct $user, int $ttl = 60 * 10)
     {
         parent::__construct($controller);
         $this->project = $project;

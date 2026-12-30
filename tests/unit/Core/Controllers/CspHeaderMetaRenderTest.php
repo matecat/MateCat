@@ -14,7 +14,7 @@ use Utils\Templating\PHPTALWithAppend;
 /**
  * Renders the real `CSP-HeaderMeta.html` macro the way a page does: through PHPTAL, from a template in
  * `lib/View`, with the relative macro path every page uses and the `x_plugin_csp` map that
- * BaseKleinViewController::render() sets from the plugins.
+ * BaseJaguaViewController::render() sets from the plugins.
  *
  * The guarantee under test is that a plugin can only widen the policy: the directives and the sources the
  * template grants stay exactly as they are, and a plugin's sources are appended to the directive it names.

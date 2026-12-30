@@ -2,20 +2,21 @@
 
 namespace Controller\API\App;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Exceptions\NotFoundException;
 use Controller\API\Commons\Validators\InternalUserValidator;
 use Controller\API\Commons\Validators\LoginValidator;
 use Exception;
-use Klein\Exceptions\LockedResponseException;
-use Klein\Exceptions\ResponseAlreadySentException;
+use InvalidArgumentException;
+use Matecat\Jagua\Exceptions\LockedResponseException;
+use Matecat\Jagua\Exceptions\ResponseAlreadySentException;
 use Model\ApiKeys\ApiKeyDao;
 use Model\ApiKeys\ApiKeyStruct;
 use PDOException;
 use Throwable;
 use Utils\Tools\Utils;
 
-class ApiKeyController extends KleinController
+class ApiKeyController extends JaguaController
 {
 
     protected function registerValidators(): void
@@ -68,6 +69,7 @@ class ApiKeyController extends KleinController
      * @throws NotFoundException
      * @throws PDOException
      * @throws ResponseAlreadySentException
+     * @throws InvalidArgumentException
      */
     public function show(): void
     {

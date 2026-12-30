@@ -2,10 +2,10 @@
 
 namespace Matecat\Core\Controller\API\V2;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\V2\UserController;
-use Klein\Request;
-use Klein\Response;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Matecat\TestHelpers\RealSqlDaoTestTrait;
 use Model\DataAccess\IDatabase;
@@ -23,7 +23,7 @@ class TestableV2UserController extends UserController
 
     public function initWith(Request $request, Response $response, UserStruct $user, IDatabase $database): void
     {
-        $ref = new ReflectionClass(KleinController::class);
+        $ref = new ReflectionClass(JaguaController::class);
         $ref->getProperty('request')->setValue($this, $request);
         $ref->getProperty('response')->setValue($this, $response);
         $ref->getProperty('user')->setValue($this, $user);

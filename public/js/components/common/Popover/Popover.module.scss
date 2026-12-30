@@ -28,6 +28,12 @@
   }
 }
 
+// The popover is white even when opened from the dark header, whose ghost
+// buttons hover in white: restore the default dark tint inside it
+.popover-component-popover button[class*='ghost'] {
+  --btnBgColorGhostHover: #{colors.$black100};
+}
+
 .popover-component-popover {
   position: absolute;
   z-index: 4;

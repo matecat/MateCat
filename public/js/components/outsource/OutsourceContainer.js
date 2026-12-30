@@ -42,6 +42,10 @@ const OutsourceContainer = ({
   const handleDocumentClick = useCallback(
     (evt) => {
       evt.stopPropagation()
+      const wasTriggeredFromDatePicker =
+        document.getElementById('datepicker-portal')?.contains(evt.target) ??
+        false
+
       if (
         containerRef.current &&
         !containerRef.current.contains(evt.target) &&
@@ -49,7 +53,8 @@ const OutsourceContainer = ({
           evt.target.classList.contains(cls),
         ) &&
         !evt.target.closest('.dropdown__list') &&
-        !evt.target.closest('.outsource-container')
+        !evt.target.closest('.outsource-container') &&
+        !wasTriggeredFromDatePicker
       ) {
         onClickOutside(evt)
       }
@@ -100,6 +105,9 @@ const OutsourceContainer = ({
       {openOutsource || showTranslatorBox ? (
         <CSSTransition
           key={idJobLabel}
+          // Without nodeRef the transition looks its node up with findDOMNode,
+          // which React 19 removed: opening the panel would throw.
+          nodeRef={containerRef}
           classNames="transitionOutsource"
           timeout={{enter: 500, exit: 300}}
         >

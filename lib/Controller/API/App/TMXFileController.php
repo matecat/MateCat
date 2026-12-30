@@ -2,7 +2,7 @@
 
 namespace Controller\API\App;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Validators\LoginValidator;
 use Exception;
 use InvalidArgumentException;
@@ -17,7 +17,7 @@ use Utils\TMS\TMSFile;
 use Utils\TMS\TMSService;
 use Utils\Validation\UserSuppliedName;
 
-class TMXFileController extends KleinController
+class TMXFileController extends JaguaController
 {
 
     protected function registerValidators(): void

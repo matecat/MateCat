@@ -8,21 +8,25 @@
 
 namespace Controller\API\V2;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Validators\ChunkPasswordValidator;
 use Controller\API\Commons\Validators\LoginValidator;
 use Controller\Traits\ChunkNotFoundHandlerTrait;
+use InvalidArgumentException;
+use Model\Exceptions\NotFoundException;
 use Model\LQA\EntryCommentDao;
 use Model\LQA\EntryDao;
 use RuntimeException;
 use View\API\V2\Json\SegmentTranslationIssue as JsonFormatter;
 
-class ChunkTranslationIssueController extends KleinController
+class ChunkTranslationIssueController extends JaguaController
 {
     use ChunkNotFoundHandlerTrait;
 
     /**
      * @throws RuntimeException
+     * @throws InvalidArgumentException
+     * @throws NotFoundException
      */
     public function index(): void
     {

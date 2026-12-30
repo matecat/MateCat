@@ -5,11 +5,11 @@ namespace Matecat\Core\Controllers;
 use Controller\API\Commons\Exceptions\NotFoundException;
 use Controller\API\Commons\Exceptions\ValidationError;
 use Controller\API\V3\ProjectTemplateController;
+use Matecat\Jagua\DataCollection\ReadOnlyDataCollection;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
 use Model\DataAccess\IDatabase;
 use Exception;
-use Klein\DataCollection\HeaderDataCollection;
-use Klein\Request;
-use Klein\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Model\Projects\ProjectTemplateDao;
 use Model\Projects\ProjectTemplateStruct;
@@ -86,15 +86,13 @@ class ProjectTemplateControllerTest extends AbstractTest
 
     private function setJsonContentType(): void
     {
-        $headers = $this->createMock(HeaderDataCollection::class);
-        $headers->method('get')->with('Content-Type')->willReturn('application/json');
+        $headers = new ReadOnlyDataCollection(['Content-Type' => 'application/json']);
         $this->requestStub->method('headers')->willReturn($headers);
     }
 
     private function setNonJsonContentType(): void
     {
-        $headers = $this->createMock(HeaderDataCollection::class);
-        $headers->method('get')->with('Content-Type')->willReturn('text/plain');
+        $headers = new ReadOnlyDataCollection(['Content-Type' => 'text/plain']);
         $this->requestStub->method('headers')->willReturn($headers);
     }
 

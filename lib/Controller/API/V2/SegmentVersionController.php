@@ -2,7 +2,7 @@
 
 namespace Controller\API\V2;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Validators\JobPasswordValidator;
 use Controller\API\Commons\Validators\LoginValidator;
 use Controller\API\Commons\Validators\SegmentValidator;
@@ -15,7 +15,7 @@ use ReflectionException;
 use View\API\V2\Json\SegmentVersion;
 
 
-class SegmentVersionController extends KleinController
+class SegmentVersionController extends JaguaController
 {
     use ChunkNotFoundHandlerTrait;
 

@@ -5,8 +5,8 @@ namespace Matecat\Core\Controllers;
 use Controller\API\Commons\Exceptions\NotFoundException as ApiNotFoundException;
 use Controller\API\Commons\Validators\Base as ValidatorBase;
 use Controller\API\V3\TeamsProjectsController;
-use Klein\Request;
-use Klein\Response;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Matecat\TestHelpers\ControllerSeedFragments;
 use Model\DataAccess\Database;
@@ -436,12 +436,11 @@ class TeamsProjectsV3ControllerTest extends AbstractTest
             'step'    => 20,
         ]);
 
-        $statusMock = $this->createMock(\Klein\HttpStatus::class);
-        $statusMock->expects($this->once())->method('setCode')->with(204);
+        $status = new \Matecat\Jagua\HttpStatus(200);
 
         $this->responseMock->expects($this->once())
             ->method('status')
-            ->willReturn($statusMock);
+            ->willReturn($status);
 
         $this->responseMock->expects($this->once())
             ->method('json')
@@ -454,5 +453,6 @@ class TeamsProjectsV3ControllerTest extends AbstractTest
             }));
 
         $this->controller->getPaginated();
+        $this->assertSame(204, $status->getCode());
     }
 }

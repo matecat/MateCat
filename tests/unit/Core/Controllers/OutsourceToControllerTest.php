@@ -4,8 +4,8 @@ namespace Matecat\Core\Controllers;
 
 use Controller\API\App\OutsourceToController;
 use InvalidArgumentException;
-use Klein\Request;
-use Klein\Response;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Model\FeaturesBase\FeatureSet;
 use Model\Users\UserStruct;
@@ -16,7 +16,7 @@ use Utils\Logger\MatecatLogger;
 use Utils\OutsourceTo\Translated;
 
 /**
- * Testable subclass: empty constructor bypasses Klein DI wiring so properties
+ * Testable subclass: empty constructor bypasses Jagua DI wiring so properties
  * can be injected via reflection, and the external quote-service seam
  * (getOutsourceService) is overridden to avoid any live outbound HTTP call.
  */

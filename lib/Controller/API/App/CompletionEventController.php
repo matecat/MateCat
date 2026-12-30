@@ -9,7 +9,7 @@
 
 namespace Controller\API\App;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Validators\ChunkPasswordValidator;
 use Controller\API\Commons\Validators\LoginValidator;
 use Exception;
@@ -21,7 +21,7 @@ use Model\Jobs\JobStruct;
 use Model\Projects\ProjectDao;
 use Throwable;
 
-class CompletionEventController extends KleinController
+class CompletionEventController extends JaguaController
 {
 
     /**

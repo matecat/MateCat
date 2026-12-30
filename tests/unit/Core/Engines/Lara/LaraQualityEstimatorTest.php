@@ -10,6 +10,7 @@ use Lara\QualityEstimationResult;
 use Matecat\TestHelpers\AbstractTest;
 use Model\DataAccess\IDatabase;
 use Model\Engines\Structs\EngineStruct;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Psr\Log\LoggerInterface;
 use TypeError;
@@ -80,6 +81,18 @@ class LaraQualityEstimatorTest extends AbstractTest
     }
 
     #[Test]
+    public function scoreIfRequestedAsksForThePurfectModelOfTheProject(): void
+    {
+        // qe_model_version is an int in MTQEWorkflowParams: Lara gets it as the header string.
+        $this->config['mt_qe_engine_id'] = 3;
+
+        $estimator = $this->estimator($this->laraEngine($this->scoringClient('3')), $this->createStub(LoggerInterface::class));
+        $estimator->scoreIfRequested($this->mtEngine(), $this->response, $this->config);
+
+        self::assertSame(0.83, $this->response->matches[0]->score);
+    }
+
+    #[Test]
     public function scoreIfRequestedSkipsWhenIncludeScoreIsOff(): void
     {
         $this->config['include_score'] = false;
@@ -97,16 +110,6 @@ class LaraQualityEstimatorTest extends AbstractTest
         $this->assertSkipped();
 
         self::assertNull($this->response->matches[0]->score);
-    }
-
-    #[Test]
-    public function scoreIfRequestedSkipsEnginesWithBuiltInQualityEstimation(): void
-    {
-        $this->response->matches = [$this->match(['score' => 0.95])];
-
-        $this->assertSkipped($this->mtEngine(builtInQualityEstimation: true));
-
-        self::assertSame(0.95, $this->response->matches[0]->score);
     }
 
     #[Test]
@@ -137,6 +140,50 @@ class LaraQualityEstimatorTest extends AbstractTest
         $this->assertSkipped();
 
         self::assertNull($this->response->matches[0]->score);
+    }
+
+    /**
+     * Translations that hold no words, only blanks: ASCII ones, a form feed, and Unicode spaces
+     * trim() does not remove.
+     *
+     * @return array<string, array{string}>
+     */
+    public static function blankTranslations(): array
+    {
+        return [
+            'spaces, tab and newline' => [" \t\n "],
+            'form feed' => ["\f"],
+            'no-break space' => ["\u{00A0}"],
+            'ideographic space' => ["\u{3000}"],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('blankTranslations')]
+    public function scoreIfRequestedSkipsATranslationOfOnlyBlanks(string $translation): void
+    {
+        $this->response->matches = [$this->match(['raw_translation' => $translation])];
+
+        $this->assertSkipped();
+
+        self::assertNull($this->response->matches[0]->score);
+    }
+
+    #[Test]
+    public function scoreIfRequestedScoresATranslationWithSurroundingBlanksAsItIs(): void
+    {
+        $this->response->matches = [$this->match(['raw_translation' => ' mt translation '])];
+
+        // The blanks only decide whether to score: Lara gets the translation unchanged.
+        $client = $this->createMock(LaraClient::class);
+        $client->expects($this->once())->method('qualityEstimation')
+            ->with('en-US', 'it-IT', 'source segment', ' mt translation ', '2')
+            ->willReturn(new QualityEstimationResult(0.83));
+
+        $estimator = $this->estimator($this->laraEngine($client), $this->createStub(LoggerInterface::class));
+        $estimator->scoreIfRequested($this->mtEngine(), $this->response, $this->config);
+
+        self::assertSame(0.83, $this->response->matches[0]->score);
     }
 
     #[Test]
@@ -247,11 +294,11 @@ class LaraQualityEstimatorTest extends AbstractTest
     /**
      * A client that must score the base case once, with 0.83.
      */
-    private function scoringClient(): LaraClient
+    private function scoringClient(string $purfectVersion = '2'): LaraClient
     {
         $client = $this->createMock(LaraClient::class);
         $client->expects($this->once())->method('qualityEstimation')
-            ->with('en-US', 'it-IT', 'source segment', 'mt translation')
+            ->with('en-US', 'it-IT', 'source segment', 'mt translation', $purfectVersion)
             ->willReturn(new QualityEstimationResult(0.83));
 
         return $client;
@@ -260,10 +307,9 @@ class LaraQualityEstimatorTest extends AbstractTest
     /**
      * A non-Lara MT engine on the base record.
      */
-    private function mtEngine(bool $builtInQualityEstimation = false): EngineInterface
+    private function mtEngine(): EngineInterface
     {
         $mtEngine = $this->createStub(EngineInterface::class);
-        $mtEngine->method('hasBuiltInQualityEstimation')->willReturn($builtInQualityEstimation);
         $mtEngine->method('getEngineRecord')->willReturn($this->record);
 
         return $mtEngine;

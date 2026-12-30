@@ -102,7 +102,7 @@ class Upload
     }
 
     /**
-     * Normalises a raw $_FILES array (or Klein files array) into a flat UploadElement
+     * Normalises a raw $_FILES array (or Jagua files array) into a flat UploadElement
      * regardless of whether single or multiple files were submitted per input name.
      *
      * @param array<string, mixed> $filesToUpload Raw files array (e.g. from $_FILES or $request->files()->all()).

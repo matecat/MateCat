@@ -2,9 +2,9 @@
 
 namespace Matecat\Core\Controller\API\Commons\Validators;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Validators\Base;
-use Klein\Request;
+use Matecat\Jagua\Request;
 use Matecat\TestHelpers\AbstractTest;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionClass;
@@ -12,9 +12,9 @@ use RuntimeException;
 
 /**
  * Minimal controller stub exposing getRequest() with the empty ctor seam
- * Base::__construct() needs (it calls $kleinController->getRequest()).
+ * Base::__construct() needs (it calls $jaguaController->getRequest()).
  */
-class BaseTestController extends KleinController
+class BaseTestController extends JaguaController
 {
     public function __construct()
     {
@@ -68,7 +68,7 @@ class BaseTest extends AbstractTest
         parent::setUp();
 
         $this->controller = new BaseTestController();
-        $ctrlRef = new ReflectionClass(KleinController::class);
+        $ctrlRef = new ReflectionClass(JaguaController::class);
         $p = $ctrlRef->getProperty('request');
         $p->setAccessible(true);
         $p->setValue(

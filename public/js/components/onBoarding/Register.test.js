@@ -53,11 +53,20 @@ const fillValidForm = () => {
 }
 
 describe('Register', () => {
-  test('labels every field and leaves no placeholder inside the inputs', () => {
+  test('labels every field and shows a placeholder inside each input', () => {
     renderWithContext()
-    const labels = ['Name', 'Surname', 'Email', 'Password', 'Confirm password']
-    labels.forEach((label) => {
-      expect(screen.getByLabelText(label)).not.toHaveAttribute('placeholder')
+    const placeholders = {
+      Name: 'Name',
+      Surname: 'Surname',
+      Email: 'Enter your email',
+      Password: 'Create a password',
+      'Confirm password': 'Repeat your password',
+    }
+    Object.entries(placeholders).forEach(([label, placeholder]) => {
+      expect(screen.getByLabelText(label)).toHaveAttribute(
+        'placeholder',
+        placeholder,
+      )
     })
   })
 
@@ -89,7 +98,9 @@ describe('Register', () => {
     expect(
       await screen.findByText('Please agree to the Terms of Service'),
     ).toBeInTheDocument()
-    expect(screen.getAllByText('This field is mandatory').length).toBeGreaterThan(0)
+    expect(
+      screen.getAllByText('This field is mandatory').length,
+    ).toBeGreaterThan(0)
   })
 
   test('shows a validation error when password is too short', async () => {
@@ -151,7 +162,9 @@ describe('Register', () => {
     renderWithContext()
     fillValidForm()
     fireEvent.click(screen.getByRole('button', {name: 'Create account'}))
-    expect(await screen.findByText('Email already registered')).toBeInTheDocument()
+    expect(
+      await screen.findByText('Email already registered'),
+    ).toBeInTheDocument()
   })
 
   test('shows a generic error message when rejection has no message', async () => {

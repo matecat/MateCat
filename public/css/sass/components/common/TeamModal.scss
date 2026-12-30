@@ -1,224 +1,285 @@
 @use '../../tokens/colors';
 @use 'commons/variables';
 
-.team-modal {
-  display: flex;
-  flex-direction: column;
-  padding: 30px;
-  gap: 30px;
-  height: 685px;
+// Create team and manage team share the field, member and avatar styles
+.matecat-modal-content .message-modal.team-modal-create,
+.matecat-modal-content .message-modal.team-modal-manage {
+  outline: none;
 
-  .team-name-container .team-name-error,
-  .team-invite-error {
-    margin: 8px 0 0;
+  .modal-grid {
+    gap: 24px;
+  }
+
+  .modal-grid__body {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  // The supporting text sits 8px under the title, 24px above the first field
+  .matecat-modal-supporting {
+    margin-bottom: 8px;
+  }
+
+  .team-form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    > label {
+      margin: 0;
+      font-size: variables.$font-size-small;
+      font-weight: variables.$font-weight-medium;
+      line-height: 20px;
+      color: colors.$modalTitle;
+    }
+  }
+
+  .team-form-input {
+    box-sizing: border-box;
+    width: 100%;
+    height: 40px;
+    background-color: rgba(colors.$grey1300, 0.07);
+    font-size: variables.$font-size-small;
+    line-height: 20px;
+    color: colors.$modalTitle;
+
+    &::placeholder {
+      color: colors.$grey400;
+    }
+
+    // Border only on hover and focus
+    &:not(:hover):not(:focus) {
+      border-color: transparent;
+    }
+  }
+
+  // Hovering a label also puts its input in :hover: keep the border for the input itself
+  .team-form-field:has(> label:hover) .team-form-input:not(:focus) {
+    border-color: transparent;
+  }
+
+  .team-name-error {
+    margin: 0;
     color: colors.$redDefault;
     font-size: 12px;
     line-height: 16px;
   }
 
-  .team-name-container {
-    align-items: center;
-    justify-content: space-between;
-
-    .container-input {
-      display: flex;
-      gap: 5px;
-
-      input[type='text'] {
-        width: auto;
-        flex-grow: 1;
-        margin-right: 5px;
-      }
-    }
-
-    .container-button-edit {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      height: 40px;
-    }
-
-    .button-edit {
-      transition: none !important;
-      &:hover {
-        background-color: unset !important;
-        color: colors.$black !important;
-      }
-    }
-  }
-
-  .button-invite {
-    margin-left: auto;
-    margin-top: 10px;
-  }
-
-  .search-members {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin: 8px 0 24px 0;
-    padding: 0 6px;
-    font-size: 15px;
-    color: colors.$black;
-    transition: 0.6s;
-    outline-offset: 0;
+  // EmailsBadge is a CSS module: its box is the first child of its root
+  .team-form-members > div > div:first-child {
     border: 1px solid colors.$grey200;
     border-radius: variables.$border-radius-default;
+    padding: 8px 12px;
+    background-color: rgba(colors.$grey1300, 0.07);
+    font-size: variables.$font-size-small;
 
     &:hover {
-      border-color: colors.$grey400;
-      background-color: white;
+      border: 1px solid colors.$grey400;
     }
 
-    &:focus-within,
-    &:active {
-      border-color: colors.$grey400;
-      box-shadow: inset 0 0 0 1px colors.$grey400;
-      background-color: white;
+    &:focus-within {
+      outline: 1px solid colors.$grey400;
     }
 
-    > svg {
-      color: colors.$grey600;
-    }
-
-    > input {
-      flex-grow: 1;
-      background: unset;
-      outline: none !important;
-      border: none !important;
-      padding-left: 0 !important;
-    }
-
-    .reset_button {
-      display: flex;
-      cursor: pointer;
-      margin-right: 2px;
-
-      > svg {
-        color: colors.$grey700;
-      }
-    }
-
-    .reset_button--hidden {
-      visibility: hidden;
-    }
-
-    .reset_button--visible {
-      visibility: visible;
+    // Border only on hover and focus
+    &:not(:hover):not(:focus-within) {
+      border-color: transparent;
     }
   }
 
-  .no-result {
-    font-size: variables.$font-size-xsmall;
-    color: colors.$grey700;
-    padding: 7px;
-  }
-
-  .members-list {
-    height: 170px;
-    overflow-y: auto;
-    padding-right: 5px;
-
-    > ul {
-      list-style-type: none;
-      padding: 0;
-
-      > li {
-        margin-bottom: 10px;
-      }
-    }
-
-    .removing-user-message {
-      color: colors.$grey500;
-    }
-
-    .remove-user-button {
-      margin-left: auto;
-    }
-
-    .container-confirm-form {
-      display: flex;
-      gap: 5px;
-      margin-left: auto;
-    }
-
-    .pending-member-remove {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-left: auto;
-
-      > span {
-        color: colors.$grey500;
-        font-size: variables.$font-size-xsmall;
-      }
-    }
-  }
-
-  .member-item {
+  .team-form-member {
     display: flex;
     align-items: center;
-    height: 40px;
-    gap: 10px;
+    gap: 12px;
   }
 
-  .member-avatar {
+  .team-form-avatar {
     display: flex;
+    flex-shrink: 0;
     align-items: center;
     justify-content: center;
     width: 40px;
-    max-width: 40px;
     height: 40px;
-    background-color: colors.$grey300;
     border-radius: 50%;
-    vertical-align: middle;
-    text-align: center;
+    background-color: colors.$grey100;
+    color: colors.$grey600;
     font-size: variables.$font-size-small;
-    font-weight: bold;
+    font-weight: variables.$font-weight-medium;
+    object-fit: cover;
   }
 
-  .member-info {
+  .team-form-member-info {
     display: flex;
     flex-direction: column;
+    min-width: 0;
+    font-size: variables.$font-size-small;
+    line-height: 20px;
+    color: colors.$modalSupportingText;
 
-    > :first-child {
-      font-weight: bold;
+    > :first-child:not(:last-child) {
+      font-weight: variables.$font-weight-medium;
+      color: colors.$modalTitle;
     }
-
-    > :not(:first-child) {
-      font-size: variables.$font-size-xsmall;
-      color: colors.$grey500;
-    }
-  }
-
-  h5 {
-    margin-bottom: 10px;
-  }
-
-  .submit-team-button {
-    margin-left: auto;
-    width: 80px;
   }
 }
 
-.team-modal-input {
-  width: 100%;
-  height: 40px;
-  padding: 0 10px;
-  border: 1px solid colors.$grey200;
-  border-radius: variables.$border-radius-default;
-  background-color: white;
-
-  &:focus {
-    outline: none;
-    border-color: colors.$blue300;
-  }
+.matecat-modal-content
+  .message-modal.team-modal-create
+  .team-form-members
+  > div
+  > div:first-child {
+  height: 128px;
+  min-height: 128px;
 }
 
-.team-modal-create {
-  height: 485px;
+.matecat-modal-content .message-modal.team-modal-manage {
+  .team-form-field .team-name-error {
+    margin-top: 0;
+  }
 
-  > p {
+  // Team name: read-only with a pencil, an input with Confirm and cancel while editing
+  .team-name-view {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+  }
+
+  .team-name-value {
+    font-size: variables.$font-size-small;
+    line-height: 20px;
+    color: colors.$modalTitle;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .team-name-edit {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    .team-form-input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    > button {
+      flex-shrink: 0;
+    }
+  }
+
+  // Invite button under the emails box, on the right
+  .team-invite {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .team-members {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 8px;
+  }
+
+  .team-members-title {
     margin: 0;
+    font-size: variables.$font-size-base;
+    font-weight: variables.$font-weight-medium;
+    line-height: 24px;
+    color: colors.$modalTitle;
+  }
+
+  .team-search {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid colors.$grey400;
+    border-radius: 8px;
+    background-color: rgba(colors.$grey1300, 0.07);
+    color: colors.$grey600;
+
+    // Border only on hover and focus, like the other fields
+    &:not(:hover):not(:focus-within) {
+      border-color: transparent;
+    }
+
+    > svg {
+      flex-shrink: 0;
+    }
+
+    > input {
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      // With no padding the caret sits on the input's edge and is clipped
+      padding: 0 0 0 2px;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-size: variables.$font-size-small;
+      color: colors.$modalTitle;
+
+      &::placeholder {
+        color: colors.$grey400;
+      }
+    }
+  }
+
+  // The list scrolls instead of growing the modal
+  .team-members-scroll {
+    max-height: 196px;
+    overflow-y: auto;
+  }
+
+  .team-members-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    & + .team-members-list {
+      margin-top: 12px;
+    }
+  }
+
+  .team-form-member {
+    min-height: 40px;
+
+    .team-form-member-info {
+      flex: 1;
+    }
+  }
+
+  .removing-user-message {
+    flex: 1;
+    font-size: variables.$font-size-small;
+    line-height: 20px;
+    color: colors.$modalSupportingText;
+  }
+
+  .team-member-actions {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .team-member-status {
+    font-size: variables.$font-size-small;
+    color: colors.$modalSupportingText;
+  }
+
+  // Block, so its padding counts in the list height instead of overflowing it
+  .no-result {
+    display: block;
+    padding: 8px 0;
+    font-size: variables.$font-size-small;
+    color: colors.$modalSupportingText;
   }
 }

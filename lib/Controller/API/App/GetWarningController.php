@@ -2,7 +2,7 @@
 
 namespace Controller\API\App;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Exceptions\AuthenticationError;
 use Controller\API\Commons\Validators\LoginValidator;
 use DomainException;
@@ -32,7 +32,7 @@ use Model\Projects\ProjectDao;
 use View\API\V2\Json\QAGlobalWarning;
 use View\API\V2\Json\QALocalWarning;
 
-class GetWarningController extends KleinController
+class GetWarningController extends JaguaController
 {
 
     protected function registerValidators(): void

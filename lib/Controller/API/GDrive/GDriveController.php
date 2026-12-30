@@ -3,14 +3,14 @@
 namespace Controller\API\GDrive;
 
 use Aws\S3\Exception\S3Exception;
-use Controller\Abstracts\AbstractStatefulKleinController;
+use Controller\Abstracts\AbstractStatefulJaguaController;
 use Controller\Abstracts\Authentication\CookieManager;
 use Controller\Exceptions\RenderTerminatedException;
 use Exception;
 use Google_Service_Exception;
 use InvalidArgumentException;
-use Klein\Exceptions\LockedResponseException;
-use Klein\Exceptions\ResponseAlreadySentException;
+use Matecat\Jagua\Exceptions\LockedResponseException;
+use Matecat\Jagua\Exceptions\ResponseAlreadySentException;
 use Matecat\Locales\InvalidLanguageException;
 use Matecat\Locales\Languages;
 use Model\ConnectedServices\GDrive\Session;
@@ -23,7 +23,7 @@ use Utils\Constants\ConversionHandlerStatus;
 use Utils\Registry\AppConfig;
 use Utils\Tools\Utils;
 
-class GDriveController extends AbstractStatefulKleinController
+class GDriveController extends AbstractStatefulJaguaController
 {
 
     const string GDRIVE_LIST_COOKIE_NAME = 'gdrive_files_to_be_listed';
@@ -229,6 +229,7 @@ class GDriveController extends AbstractStatefulKleinController
     /**
      * @throws LockedResponseException
      * @throws ResponseAlreadySentException
+     * @throws InvalidArgumentException
      */
     private function finalize(): void
     {
@@ -296,6 +297,7 @@ class GDriveController extends AbstractStatefulKleinController
     /**
      * @throws LockedResponseException
      * @throws ResponseAlreadySentException
+     * @throws InvalidArgumentException
      */
     private function doResponse(): void
     {

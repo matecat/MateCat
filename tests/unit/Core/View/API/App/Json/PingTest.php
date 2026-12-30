@@ -2,9 +2,9 @@
 
 namespace Matecat\Core\View\API\App\Json;
 
-use Controller\Abstracts\KleinController;
-use Klein\DataCollection\ServerDataCollection;
-use Klein\Request;
+use Controller\Abstracts\JaguaController;
+use Matecat\Jagua\DataCollection\ReadOnlyDataCollection;
+use Matecat\Jagua\Request;
 use Matecat\TestHelpers\AbstractTest;
 use Model\Users\UserStruct;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -13,14 +13,14 @@ use View\API\App\Json\Ping;
 #[CoversClass(Ping::class)]
 class PingTest extends AbstractTest
 {
-    private function makeController(bool $loggedIn = false, ?UserStruct $user = null): KleinController
+    private function makeController(bool $loggedIn = false, ?UserStruct $user = null): JaguaController
     {
-        $serverData = new ServerDataCollection(['REQUEST_URI' => '/api/v1/ping']);
+        $serverData = new ReadOnlyDataCollection(['REQUEST_URI' => '/api/v1/ping']);
 
         $request = $this->createStub(Request::class);
         $request->method('server')->willReturn($serverData);
 
-        $controller = $this->createStub(KleinController::class);
+        $controller = $this->createStub(JaguaController::class);
         $controller->method('getRequest')->willReturn($request);
         $controller->method('isLoggedIn')->willReturn($loggedIn);
         $controller->method('getTimer')->willReturn(0.123);

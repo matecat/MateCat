@@ -23,6 +23,8 @@ const RevisionFeedbackModal = (props) => {
         CatToolActions.addNotification(notification)
       })
       .catch(() => {
+        // Let the reviewer try again
+        setSending(false)
         var notification = {
           title: 'Feedback not sent',
           text: 'An error occurred while sending feedback please try again or contact support.',
@@ -43,56 +45,40 @@ const RevisionFeedbackModal = (props) => {
     }
   }
 
-  let sendLabel = props.feedback ? 'Modify' : 'Submit'
+  const sendLabel = props.feedback ? 'Modify' : 'Submit'
   return (
-    <div className="feedback-modal">
-      <div className="matecat-modal-top">
-        <h5>Leave your feedback</h5>
-      </div>
+    <div className="message-modal feedback-modal">
       <div className="matecat-modal-middle">
-        <div className="matecat-modal-text">
-          {props.revisionNumber === 1 ? (
-            <span>
-              Please leave some feedback for the translator on the job quality.
-            </span>
-          ) : (
-            <span>
-              Please leave some feedback for the reviser on the job quality.
-            </span>
-          )}
-        </div>
-        <div className="matecat-modal-textarea">
-          <textarea
-            value={feedback}
-            style={{width: '100%', height: '100px', resize: 'none', padding: 4}}
-            placeholder="Leave your feedback here"
-            onChange={onChange}
-          />
-        </div>
-      </div>
-      <div className="matecat-modal-bottom">
-        <div className="modal-buttons">
-          <Button
-            mode={BUTTON_MODE.OUTLINE}
-            onClick={() => ModalsActions.onCloseModal()}
-          >
-            {props.feedback ? 'Close' : "I'll do it later"}
-          </Button>
-
-          {sending ? (
-            <Button type={BUTTON_TYPE.PRIMARY} disabled={true}>
-              <span className="button-loader show" style={{left: '280px'}} />
+        <div className="modal-grid">
+          <div className="modal-grid__body">
+            <p className="matecat-modal-supporting">
+              Please leave some feedback for the{' '}
+              {props.revisionNumber === 1 ? 'translator' : 'reviser'} on the job
+              quality.
+            </p>
+            <textarea
+              className="feedback-modal-textarea"
+              value={feedback}
+              placeholder="Leave your feedback here"
+              onChange={onChange}
+            />
+          </div>
+          <div className="modal-grid__footer">
+            <Button
+              type={BUTTON_TYPE.DEFAULT}
+              mode={BUTTON_MODE.GHOST}
+              onClick={() => ModalsActions.onCloseModal()}
+            >
+              {props.feedback ? 'Close' : "I'll do it later"}
+            </Button>
+            <Button
+              type={BUTTON_TYPE.PRIMARY}
+              disabled={sending || !buttonEnabled}
+              onClick={() => sendFeedback()}
+            >
               {sendLabel}
             </Button>
-          ) : !buttonEnabled ? (
-            <Button type={BUTTON_TYPE.PRIMARY} disabled={true}>
-              {sendLabel}
-            </Button>
-          ) : (
-            <Button type={BUTTON_TYPE.PRIMARY} onClick={() => sendFeedback()}>
-              {sendLabel}
-            </Button>
-          )}
+          </div>
         </div>
       </div>
     </div>

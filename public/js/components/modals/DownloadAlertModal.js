@@ -1,11 +1,7 @@
 import React from 'react'
-import {
-  Button,
-  BUTTON_MODE,
-  BUTTON_SIZE,
-  BUTTON_TYPE,
-} from '../common/Button/Button'
+import {Button, BUTTON_MODE, BUTTON_TYPE} from '../common/Button/Button'
 import ModalsActions from '../../actions/ModalsActions'
+import WarningModal from './WarningModal'
 
 export const DownloadAlertModal = ({
   successCallback,
@@ -16,7 +12,7 @@ export const DownloadAlertModal = ({
     <div className="message-modal download-alert-modal">
       <div className="matecat-modal-middle">
         <div className={'modal-grid'}>
-          <div className="modal-grid__body" style={{fontSize: '18px'}}>
+          <div className="modal-grid__body">
             The translation has issues (e.g. missing tags or over‑length text)
             that may cause failed downloads, missing placeholders, or lost
             formatting.
@@ -49,7 +45,6 @@ export const DownloadAlertModal = ({
             <Button
               type={BUTTON_TYPE.DEFAULT}
               mode={BUTTON_MODE.OUTLINE}
-              size={BUTTON_SIZE.MEDIUM}
               onClick={() => {
                 ModalsActions.onCloseModal()
                 cancelCallback()
@@ -61,7 +56,6 @@ export const DownloadAlertModal = ({
               {config.ownerIsMe && (
                 <Button
                   type={BUTTON_TYPE.PRIMARY}
-                  size={BUTTON_SIZE.MEDIUM}
                   onClick={() => {
                     ModalsActions.onCloseModal()
                     successCallbackWithoutErrors()
@@ -73,7 +67,6 @@ export const DownloadAlertModal = ({
 
               <Button
                 type={BUTTON_TYPE.PRIMARY}
-                size={BUTTON_SIZE.MEDIUM}
                 onClick={() => {
                   ModalsActions.onCloseModal()
                   successCallback()
@@ -88,3 +81,6 @@ export const DownloadAlertModal = ({
     </div>
   )
 }
+
+// Shown by ModalContainer next to the title: the same warning icon as WarningModal
+DownloadAlertModal.headerIcon = WarningModal.headerIcon

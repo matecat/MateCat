@@ -13,9 +13,10 @@
 @use 'modals/SuccessModal';
 @use 'modals/FatalErrorModal';
 @use 'modals/ShortCutsModal';
-@use 'modals/CopySourceModal';
 @use 'modals/AlertModal';
+@use 'modals/RevisionFeedbackModal';
 @use 'modals/ConfirmDeleteResourceProjectTemplates';
+@use 'modals/ReplaceAllModal';
 @use 'modals/ModalContainer';
 @use 'components/NotificationBox';
 @use 'common-components';

@@ -2,7 +2,7 @@
 
 namespace Controller\API\V3;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Exceptions\NotFoundException;
 use Controller\API\Commons\Validators\LoginValidator;
 use Controller\API\Commons\Validators\ProjectPasswordValidator;
@@ -10,7 +10,7 @@ use Exception;
 use Model\Analysis\Status;
 use Model\Projects\ProjectDao;
 
-class StatusController extends KleinController
+class StatusController extends JaguaController
 {
 
     /**

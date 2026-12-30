@@ -8,7 +8,7 @@
 
 namespace Controller\API\V2;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\Commons\Validators\ChunkPasswordValidator;
 use Controller\API\Commons\Validators\LoginValidator;
 use Controller\Traits\ChunkNotFoundHandlerTrait;
@@ -18,7 +18,7 @@ use Plugins\Features\TranslationVersions\Model\TranslationVersionDao;
 use View\API\V2\Json\SegmentVersion;
 
 
-class ChunkTranslationVersionController extends KleinController
+class ChunkTranslationVersionController extends JaguaController
 {
     use ChunkNotFoundHandlerTrait;
 

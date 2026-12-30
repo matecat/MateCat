@@ -7,12 +7,12 @@ namespace Matecat\Core\Controller\API\App\Authentication;
 use Utils\Session\ArraySessionStore;
 use Utils\Session\SessionStore;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Controller\API\App\Authentication\ForgotPasswordController;
 use Controller\API\Commons\Exceptions\ValidationError;
 use Controller\Services\RateLimiterService;
-use Klein\Request;
-use Klein\Response;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Model\Users\Authentication\PasswordResetModel;
 use Model\Users\Authentication\SignupModel;
@@ -39,7 +39,7 @@ class TestableForgotPasswordController extends ForgotPasswordController
         Response         $response,
         ?RateLimiterService $rateLimiter = null,
     ): void {
-        $ref = new ReflectionClass(KleinController::class);
+        $ref = new ReflectionClass(JaguaController::class);
         $ref->getProperty('request')->setValue($this, $request);
         $ref->getProperty('response')->setValue($this, $response);
         $ref->getProperty('logger')->setValue($this, $this->createStubLogger());
@@ -69,12 +69,12 @@ class TestableForgotPasswordController extends ForgotPasswordController
 
     public function getResponse(): Response
     {
-        return (new ReflectionClass(KleinController::class))->getProperty('response')->getValue($this);
+        return (new ReflectionClass(JaguaController::class))->getProperty('response')->getValue($this);
     }
 
     public function setUser(UserStruct $user): void
     {
-        (new ReflectionClass(KleinController::class))->getProperty('user')->setValue($this, $user);
+        (new ReflectionClass(JaguaController::class))->getProperty('user')->setValue($this, $user);
     }
 
     private function createStubLogger(): MatecatLogger
@@ -259,7 +259,7 @@ class ForgotPasswordControllerTest extends AbstractTest
         ob_start();
         try {
             $this->controller->forgotPassword();
-        } catch (\Klein\Exceptions\ResponseAlreadySentException) {
+        } catch (\Matecat\Jagua\Exceptions\ResponseAlreadySentException) {
         }
         ob_get_clean();
 

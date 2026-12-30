@@ -117,17 +117,10 @@ export const ProjectBar = ({
       files: CatToolStore.getJobFilesInfo(),
       currentFile: id_file,
     }
-    const styleContainer = {
-      minWidth: 600,
-      minHeight: 400,
-      maxWidth: 900,
-    }
-    ModalsActions.showModalComponent(
-      JobMetadataModal,
-      props,
-      'File notes',
-      styleContainer,
-    )
+    ModalsActions.showModalComponent(JobMetadataModal, props, 'File notes', {
+      width: '90%',
+      maxWidth: '720px',
+    })
   }
 
   const currentSegment = segment

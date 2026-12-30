@@ -17,6 +17,14 @@ describe('CopyButton', () => {
     expect(screen.getByRole('button')).toBeInTheDocument()
   })
 
+  it('stays out of the Tab order unless a tabIndex is given', () => {
+    const {rerender} = render(<CopyButton onCopy={() => {}} />)
+    expect(screen.getByRole('button')).toHaveAttribute('tabindex', '-1')
+
+    rerender(<CopyButton onCopy={() => {}} tabIndex={0} />)
+    expect(screen.getByRole('button')).toHaveAttribute('tabindex', '0')
+  })
+
   it('does not show the "Copied to Clipboard!" feedback before being clicked', () => {
     render(<CopyButton onCopy={() => {}} />)
     expect(screen.queryByText('Copied to Clipboard!')).not.toBeInTheDocument()

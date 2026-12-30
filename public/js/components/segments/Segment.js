@@ -14,7 +14,7 @@ import SegmentActions from '../../actions/SegmentActions'
 import SegmentConstants from '../../constants/SegmentConstants'
 import SegmentHeader from './SegmentHeader'
 import SegmentFooter from './SegmentFooter'
-import ReviewExtendedPanel from '../review_extended/ReviewExtendedPanel'
+import {ReviewIssuesPanel} from './ReviewIssues'
 import SegmentUtils from '../../utils/segmentUtils'
 import SegmentFilter from '../header/cattol/segment_filter/segment_filter'
 import SegmentFilterUtils from '../header/cattol/segment_filter/segment_filter'
@@ -26,7 +26,7 @@ import ModalsActions from '../../actions/ModalsActions'
 import {SegmentContext} from './SegmentContext'
 import CatToolConstants from '../../constants/CatToolConstants'
 import CatToolStore from '../../stores/CatToolStore'
-import DraftMatecatUtils from './utils/DraftMatecatUtils'
+import SegmentStringUtils from '../../utils/segmentText/segmentStringUtils'
 import CommentsStore from '../../stores/CommentsStore'
 import {SEGMENTS_STATUS} from '../../constants/Constants'
 import {ApplicationWrapperContext} from '../common/ApplicationWrapper/ApplicationWrapperContext'
@@ -44,6 +44,7 @@ import {
 } from '../common/Button/Button'
 import {TOOLTIP_POSITION} from '../common/Tooltip'
 import {Checkbox, CHECKBOX_SIZE, CHECKBOX_STATE} from '../common/Checkbox'
+import WarningModal from '../modals/WarningModal'
 
 const SegmentComponent = ({
   segment,
@@ -88,8 +89,8 @@ const SegmentComponent = ({
     segment.status &&
     (segment.status.toLowerCase() === 'draft' ||
       segment.status.toLowerCase() === 'new') &&
-    !DraftMatecatUtils.checkXliffTagsInText(segment.translation) &&
-    DraftMatecatUtils.removeTagsFromText(segment.segment) !== ''
+    !SegmentStringUtils.checkXliffTagsInText(segment.translation) &&
+    SegmentStringUtils.removeTagsFromText(segment.segment) !== ''
   const dataAttrTagged =
     tagProjectionEnabled && !segment.tagged ? 'nottagged' : 'tagged'
 
@@ -134,12 +135,16 @@ const SegmentComponent = ({
 
   const alertNotTranslatedYet = useCallback((sid) => {
     setTimeout(() =>
-      ModalsActions.showModalComponent(ConfirmMessageModal, {
-        cancelText: 'Close',
-        successCallback: () => SegmentActions.gotoNextTranslatedSegment(sid),
-        successText: 'Open next translated segment',
-        text: 'This segment is not translated yet.<br /> Only translated segments can be revised.',
-      }),
+      ModalsActions.showModalComponent(
+        ConfirmMessageModal,
+        {
+          cancelText: 'Close',
+          successCallback: () => SegmentActions.gotoNextTranslatedSegment(sid),
+          successText: 'Open next translated segment',
+          text: 'This segment is not translated yet.<br /> Only translated segments can be revised.',
+        },
+        'Segment not translated yet',
+      ),
     )
   }, [])
 
@@ -152,7 +157,11 @@ const SegmentComponent = ({
       },
     }
     setTimeout(() =>
-      ModalsActions.showModalComponent(ConfirmMessageModal, props, 'Warning'),
+      ModalsActions.showModalComponent(
+        WarningModal,
+        props,
+        'No segments to revise',
+      ),
     )
   }, [])
 
@@ -604,15 +613,15 @@ const SegmentComponent = ({
     if (!segment.unlocked && SegmentUtils.isSecondPassLockedSegment(segment)) {
       const props = {
         text: 'You are about to edit a segment that has been approved in the 2nd pass review. The project owner and 2nd pass reviser will be notified.',
-        successText: 'Ok',
+        successText: 'Got it',
         successCallback: function () {
           ModalsActions.onCloseModal()
         },
       }
       ModalsActions.showModalComponent(
-        ConfirmMessageModal,
+        WarningModal,
         props,
-        'Modify locked and approved segment ',
+        'Modify locked and approved segment',
       )
     }
     SegmentActions.setSegmentLocked(segment, fid, !segment.unlocked)
@@ -802,11 +811,11 @@ const SegmentComponent = ({
           segment.opened &&
           (config.isReview || (!config.isReview && segmentHasIssues)) ? (
             <div className="review-balloon-container">
-              {!segment.versions ? null : (
-                <ReviewExtendedPanel
+              {Array.isArray(segment.versions) && (
+                <ReviewIssuesPanel
                   segment={segment}
                   isReview={config.isReview}
-                  selectionObj={selectedTextObj}
+                  selection={selectedTextObj}
                 />
               )}
             </div>

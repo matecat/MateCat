@@ -9,17 +9,17 @@
 
 namespace View\API\App\Json;
 
-use Controller\Abstracts\KleinController;
+use Controller\Abstracts\JaguaController;
 use Utils\Tools\Utils;
 
 class Ping
 {
 
-    protected KleinController $controller;
+    protected JaguaController $controller;
 
-    public function __construct(KleinController $kleinController)
+    public function __construct(JaguaController $jaguaController)
     {
-        $this->controller = $kleinController;
+        $this->controller = $jaguaController;
     }
 
     /**

@@ -72,6 +72,16 @@ describe('ReplaceAllModal', () => {
     expect(screen.getByText('Replace all')).toBeInTheDocument()
   })
 
+  test('describes the locked segments option under its label', () => {
+    render(<ReplaceAllModal search={search} />)
+
+    expect(
+      screen.getByLabelText('Include locked segments'),
+    ).toHaveAccessibleDescription(
+      'Text in locked segments will be replaced too.',
+    )
+  })
+
   test('shows the draft status by default', () => {
     render(<ReplaceAllModal search={search} />)
 
@@ -186,5 +196,23 @@ describe('ReplaceAllModal', () => {
       {text: 'We got an error, please contact support'},
       'Replace all alert',
     )
+  })
+
+  test('leaves the validation alert open and keeps the search results when the replace is refused', () => {
+    SearchUtils.execReplaceAll.mockReturnValue(false)
+    const errors = []
+    const onError = (event) => {
+      event.preventDefault()
+      errors.push(event.error)
+    }
+    window.addEventListener('error', onError)
+    render(<ReplaceAllModal search={search} />)
+
+    fireEvent.click(screen.getByText('Replace all'))
+    window.removeEventListener('error', onError)
+
+    expect(errors).toEqual([])
+    expect(ModalsActions.onCloseModal).not.toHaveBeenCalled()
+    expect(CatToolActions.storeSearchResults).not.toHaveBeenCalled()
   })
 })

@@ -5,8 +5,8 @@ namespace Matecat\Core\Controllers\Api\V2;
 use Controller\API\Commons\Validators\ChunkPasswordValidator;
 use Controller\API\Commons\Validators\LoginValidator;
 use Controller\API\V2\StatsController;
-use Klein\Request;
-use Klein\Response;
+use Matecat\Jagua\Request;
+use Matecat\Jagua\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Matecat\TestHelpers\ControllerSeedFragments;
 use Model\Jobs\JobDao;
@@ -31,7 +31,7 @@ use Throwable;
  * CatUtils::getFastStatsForJob() short-circuits its performance-estimation
  * branch (getLast10TranslatedSegmentIDsInLastHour() returns empty).
  *
- * registerValidators() is exercised end-to-end through a real Klein Request
+ * registerValidators() is exercised end-to-end through a real Jagua Request
  * carrying valid id_job/password params, running LoginValidator and
  * ChunkPasswordValidator's real validate() so the onSuccess closure that
  * assigns $this->chunk actually executes.
@@ -141,7 +141,7 @@ class StatsV2ControllerTest extends AbstractTest
             'password' => self::JOB_PASSWORD,
         ];
         $this->setProp('request', new Request($requestParams));
-        // mirror prod: KleinController merges request params into $this->params, which the
+        // mirror prod: JaguaController merges request params into $this->params, which the
         // validator ctor reads via getParams() (the stub bypasses afterConstruct's merge)
         $this->setProp('params', $requestParams);
 
