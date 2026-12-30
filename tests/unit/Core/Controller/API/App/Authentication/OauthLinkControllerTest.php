@@ -9,10 +9,13 @@ use Matecat\Jagua\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Model\ConnectedServices\Oauth\OauthTokenEncryption;
 use Model\ConnectedServices\Oauth\ProviderUser;
+use Model\DataAccess\IDatabase;
 use Model\Users\Authentication\OAuthSignInModel;
 use Model\Users\Authentication\PendingOauthLink;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
+use ReflectionClass;
+use ReflectionMethod;
 use ReflectionProperty;
 use Utils\Registry\AppConfig;
 use Utils\Session\ArraySessionStore;
@@ -131,5 +134,25 @@ class OauthLinkControllerTest extends AbstractTest
 
         $this->assertTrue($this->confirm('wrong', '')->errorRendered);
         $this->assertTrue($this->confirm(null, '')->errorRendered);
+    }
+
+    #[Test]
+    public function theSignInModelIsBuiltForTheConfirmedAccount(): void
+    {
+        $remoteUser = new ProviderUser();
+        $remoteUser->provider = 'microsoft';
+        $remoteUser->email = 'jane@example.org';
+        $remoteUser->name = 'Jane';
+
+        // The real controller: TestableOauthLinkController overrides the method under test.
+        $controller = (new ReflectionClass(OauthLinkController::class))->newInstanceWithoutConstructor();
+        (new ReflectionProperty(JaguaController::class, 'database'))->setValue($controller, $this->createStub(IDatabase::class));
+        $this->injectSessionStore($controller, $this->session);
+
+        $model = (new ReflectionMethod(OauthLinkController::class, 'createSignInModel'))->invoke($controller, $remoteUser);
+
+        $this->assertInstanceOf(OAuthSignInModel::class, $model);
+        $this->assertSame('jane@example.org', $model->getUser()->email);
+        $this->assertSame('Jane', $model->getUser()->first_name);
     }
 }
