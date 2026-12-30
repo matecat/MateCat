@@ -100,6 +100,7 @@ describe('OnBoarding', () => {
     })
     expect(window.open).toHaveBeenCalled()
     expect(focus).toHaveBeenCalled()
+    expect(window.sessionStorage.getItem('social_login_pending')).not.toBeNull()
   })
 
   test('reloads the page once the social login popup window closes', () => {

@@ -90,12 +90,14 @@ class FacebookProvider extends AbstractProvider
         $fetched = $facebookClient->getResourceOwner($token);
 
         $user = new ProviderUser();
-        $user->email = $fetched->getEmail() ?? throw new \TypeError('Facebook OAuth: email is required');
+        $user->email = $fetched->getEmail() ?? '';
         $user->name = $fetched->getFirstName() ?? throw new \TypeError('Facebook OAuth: name is required');
         $user->lastName = $fetched->getLastName();
         $user->picture = $fetched->getPictureUrl();
         $user->authToken = (string) $token;
         $user->provider = self::PROVIDER_NAME;
+        $user->subject = $fetched->getId() ?? throw new \TypeError('Facebook OAuth: id is required');
+        // $user->emailVerified stays false: Facebook does not say whether the address was confirmed.
 
         return $user;
     }

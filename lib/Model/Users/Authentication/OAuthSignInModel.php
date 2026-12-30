@@ -9,7 +9,10 @@ use Controller\Abstracts\FlashMessage;
 use Defuse\Crypto\Exception\EnvironmentIsBrokenException;
 use Exception;
 use Model\ConnectedServices\Oauth\OauthTokenEncryption;
+use Model\ConnectedServices\Oauth\ProviderUser;
+use Model\DataAccess\IDatabase;
 use Model\Teams\TeamDao;
+use Model\Users\Identity\UserIdentityDao;
 use Model\Users\MetadataDao;
 use Model\Users\RedeemableProject;
 use Model\Users\UserDao;
@@ -33,31 +36,14 @@ class OAuthSignInModel
 {
 
     protected UserStruct $user;
-    protected ?string $profilePictureUrl = null;
-    protected string $provider;
 
-    protected SessionStore $session;
-
-    private UserDao $userDao;
-    private MetadataDao $metadataDao;
-    private TeamDao $teamDao;
-
-    /**
-     * @param string $email
-     * @param string|null $firstName
-     * @param string|null $lastName
-     * @param UserDao $userDao
-     * @param MetadataDao $metadataDao
-     * @param TeamDao $teamDao
-     */
     public function __construct(
-        SessionStore $session,
-        string $email,
-        ?string $firstName,
-        ?string $lastName,
-        UserDao $userDao,
-        MetadataDao $metadataDao,
-        TeamDao $teamDao
+        protected SessionStore $session,
+        private readonly ProviderUser $remoteUser,
+        private readonly UserDao $userDao,
+        private readonly MetadataDao $metadataDao,
+        private readonly TeamDao $teamDao,
+        private readonly UserIdentityDao $identityDao
     ) {
         // Normalised for the same reasons the profile-edit and signup paths normalise: this name
         // reaches the same columns, the same JSON responses and the same email templates. It had no
@@ -67,8 +53,8 @@ class OAuthSignInModel
         // It also has to be cut to fit. `users`.`first_name` is a varchar(100) and Google's provider
         // puts the account's *full* name in it, so overflow is ordinary rather than hostile —
         // refusing would refuse the login.
-        $firstName = CatUtils::stripMaliciousContentFromAName($firstName ?? '');
-        $lastName = CatUtils::stripMaliciousContentFromAName($lastName ?? '');
+        $firstName = CatUtils::stripMaliciousContentFromAName($remoteUser->name);
+        $lastName = CatUtils::stripMaliciousContentFromAName($remoteUser->lastName ?? '');
 
         if ($firstName === '') {
             $firstName = "Anonymous";
@@ -81,26 +67,23 @@ class OAuthSignInModel
         $this->user = new UserStruct([
             'first_name' => $firstName,
             'last_name' => $lastName,
-            'email' => $email
+            'email' => $remoteUser->email
         ]);
-
-        $this->session     = $session;
-        $this->userDao     = $userDao;
-        $this->metadataDao = $metadataDao;
-        $this->teamDao     = $teamDao;
     }
 
     /**
-     * @param string $token
-     *
-     * @throws EnvironmentIsBrokenException
-     * @throws Exception
-     * @throws \TypeError
+     * @throws TypeError
      */
-    public function setAccessToken(string $token): void
+    public static function create(SessionStore $session, ProviderUser $remoteUser, IDatabase $database): self
     {
-        $encoded = json_encode($token) ?: $token;
-        $this->user->oauth_access_token = OauthTokenEncryption::getInstance()->encrypt($encoded);
+        return new self(
+            $session,
+            $remoteUser,
+            new UserDao($database),
+            new MetadataDao($database),
+            new TeamDao($database),
+            new UserIdentityDao($database)
+        );
     }
 
     public function getUser(): UserStruct
@@ -109,13 +92,28 @@ class OAuthSignInModel
     }
 
     /**
+     * Signs in the user this provider account is linked to, whatever its email says now.
+     *
+     * An account that is not linked yet is matched by email, so the email has to be verified. When
+     * it is not, nothing is read or written about the user it names and the answer is false: the
+     * caller has to have the address confirmed first.
+     *
      * @throws ReflectionException
      * @throws Exception
      * @throws TypeError
+     * @throws Throwable see _createNewUser()
      */
     public function signIn(): bool
     {
-        $existingUser = $this->user->email !== null ? $this->userDao->getByEmail($this->user->email) : null;
+        $linkedUser = $this->findLinkedUser();
+
+        if ($linkedUser === null && !$this->remoteUser->emailVerified) {
+            return false;
+        }
+
+        $this->user->oauth_access_token = $this->encryptAccessToken();
+
+        $existingUser = $linkedUser ?? $this->userDao->getByEmail($this->remoteUser->email);
 
         if ($existingUser) {
             $welcome_new_user = !$existingUser->everSignedIn();
@@ -125,11 +123,18 @@ class OAuthSignInModel
             $this->_createNewUser();
         }
 
+        if ($linkedUser === null) {
+            $this->identityDao->link(
+                $this->remoteUser,
+                $this->user->uid ?? throw new RuntimeException('User uid must be set before linking an identity')
+            );
+        }
+
         if ($welcome_new_user) {
             $this->_welcomeNewUser();
         }
 
-        if (!is_null($this->profilePictureUrl)) {
+        if (!is_null($this->remoteUser->picture)) {
             $this->_updateProfilePicture();
         }
 
@@ -142,6 +147,30 @@ class OAuthSignInModel
     }
 
     /**
+     * @throws ReflectionException
+     * @throws Exception
+     */
+    private function findLinkedUser(): ?UserStruct
+    {
+        $identity = $this->identityDao->findByRemoteUser($this->remoteUser);
+
+        // Null too when the linked user has been deleted: the account can then be linked again.
+        return $identity === null ? null : $this->userDao->getByUid($identity->uid);
+    }
+
+    /**
+     * @throws EnvironmentIsBrokenException
+     * @throws Exception
+     * @throws TypeError
+     */
+    private function encryptAccessToken(): string
+    {
+        $token = $this->remoteUser->authToken;
+
+        return OauthTokenEncryption::getInstance()->encrypt(json_encode($token) ?: $token);
+    }
+
+    /**
      * @throws Exception
      * @throws ReflectionException
      * @throws RuntimeException
@@ -150,14 +179,9 @@ class OAuthSignInModel
     protected function _updateProfilePicture(): void
     {
         $uid = $this->user->uid ?? throw new RuntimeException('User uid must be set before updating profile picture');
-        $profilePictureUrl = $this->profilePictureUrl ?? throw new RuntimeException('Profile picture url must be set before updating profile picture');
+        $profilePictureUrl = $this->remoteUser->picture ?? throw new RuntimeException('Profile picture url must be set before updating profile picture');
 
-        $this->metadataDao->set($uid, $this->provider . '_picture', $profilePictureUrl);
-    }
-
-    public function setProfilePicture(?string $pictureUrl = null): void
-    {
-        $this->profilePictureUrl = $pictureUrl;
+        $this->metadataDao->set($uid, $this->remoteUser->provider . '_picture', $profilePictureUrl);
     }
 
     /**
@@ -170,12 +194,7 @@ class OAuthSignInModel
     {
         $uid = $this->user->uid ?? throw new RuntimeException('User uid must be set before updating provider metadata');
 
-        $this->metadataDao->set($uid, 'oauth_provider', $this->provider);
-    }
-
-    public function setProvider(string $provider): void
-    {
-        $this->provider = $provider;
+        $this->metadataDao->set($uid, 'oauth_provider', $this->remoteUser->provider);
     }
 
     /**
@@ -195,19 +214,37 @@ class OAuthSignInModel
 
     /**
      * @throws Exception
+     * @throws TypeError
      */
     protected function _updateExistingUser(UserStruct $existing_user): void
     {
-        $this->user->uid = $existing_user->uid;
-        $this->userDao->updateStruct($this->user, [
-            'fields' => ['oauth_access_token']
+        // A password set at signup is worth nothing until the address is confirmed, and whoever set
+        // it never proved to own the address. The owner is here now: the password must not start
+        // working when they confirm it later.
+        if (
+            $existing_user->email_confirmed_at === null
+            && $existing_user->pass !== null
+            && $this->userDao->dropUnconfirmedPassword((int)$existing_user->uid)
+        ) {
+            $existing_user->pass = null;
+            $existing_user->salt = null;
+            $existing_user->clearAuthToken();
+        }
+
+        // From here on the stored user is the one signing in: its email can differ from the provider's.
+        $existing_user->oauth_access_token = $this->user->oauth_access_token;
+        $this->user = $existing_user;
+
+        // Not the whole user, because the DAO logs the struct it is given.
+        $changes = new UserStruct([
+            'uid' => $this->user->uid,
+            'oauth_access_token' => $this->user->oauth_access_token,
         ]);
+
+        $this->userDao->updateStruct($changes, ['fields' => ['oauth_access_token']]);
+        $this->userDao->destroyCache($this->user);
     }
 
-    /**
-     * @throws Exception
-     * @throws TypeError
-     */
     /**
      * @throws Exception
      * @throws TypeError

@@ -5,8 +5,13 @@ namespace Matecat\Core\Model\Users;
 use Matecat\TestHelpers\AbstractTest;
 use Matecat\TestHelpers\RealSqlDaoTestTrait;
 use Model\Users\AuthTokenScope;
+use Model\ConnectedServices\Oauth\ProviderUser;
+use Model\DataAccess\IDatabase;
+use Model\Users\Identity\UserIdentityDao;
 use Model\Users\UserDao;
 use Model\Users\UserStruct;
+use PDO;
+use PDOException;
 use RuntimeException;
 use PHPUnit\Framework\Attributes\Group;
 
@@ -23,7 +28,7 @@ class UserDaoRealSqlTest extends AbstractTest
     use RealSqlDaoTestTrait;
 
     /** UserDao reads users plus projects/jobs for the two JOIN accessors. */
-    private const array TABLE_DEPS = ['users', 'projects', 'jobs'];
+    private const array TABLE_DEPS = ['user_identities', 'users', 'projects', 'jobs'];
 
     private UserDao $dao;
 
@@ -281,13 +286,65 @@ class UserDaoRealSqlTest extends AbstractTest
     {
         $made = $this->fixtures->makeUser();
 
+        $remoteUser = new ProviderUser();
+        $remoteUser->provider = 'google';
+        $remoteUser->subject = bin2hex(random_bytes(8));
+        $identityDao = new UserIdentityDao($this->realSqlDb());
+        $identityDao->link($remoteUser, (int)$made['uid']);
+
         $struct = new UserStruct();
         $struct->uid = $made['uid'];
         $count = $this->dao->delete($struct);
 
         $this->assertSame(1, $count);
+        $this->assertNull($identityDao->findByRemoteUser($remoteUser));
         $this->flushDaoCache();
         $this->assertNull($this->dao->getByUid($made['uid']));
+    }
+
+    public function testDeleteKeepsTheUserWhenTheLinkedAccountsCannotBeDeleted(): void
+    {
+        $struct = new UserStruct();
+        $struct->uid = (int)$this->fixtures->makeUser()['uid'];
+
+        // The real database, except that the statement on user_identities fails.
+        $real = $this->realSqlDb();
+        $connection = $this->createStub(PDO::class);
+        $connection->method('prepare')->willReturnCallback(
+            fn(string $sql) => str_contains($sql, 'user_identities')
+                ? throw new PDOException('connection lost')
+                : $real->getConnection()->prepare($sql)
+        );
+        $database = $this->createStub(IDatabase::class);
+        $database->method('getConnection')->willReturn($connection);
+        $database->method('transaction')->willReturnCallback($real->transaction(...));
+
+        try {
+            (new UserDao($database))->delete($struct);
+            $this->fail('The failure must reach the caller');
+        } catch (PDOException $e) {
+            $this->assertSame('connection lost', $e->getMessage());
+        }
+
+        $this->assertNotNull($this->dao->getByUid($struct->uid));
+    }
+
+    public function testDropUnconfirmedPasswordSparesAConfirmedUser(): void
+    {
+        $uid = (int)$this->fixtures->makeUser(['pass' => 'signup', 'confirmation_token' => 'tok'])['uid'];
+        $connection = $this->realSqlDb()->getConnection();
+        $row = fn(): array => $connection->query(
+            "SELECT pass, salt, confirmation_token, confirmation_token_created_at FROM users WHERE uid = $uid"
+        )->fetch(PDO::FETCH_ASSOC);
+
+        // What a password reset leaves behind.
+        $connection->exec("UPDATE users SET pass = 'reset', email_confirmed_at = NOW() WHERE uid = $uid");
+        $this->assertFalse($this->dao->dropUnconfirmedPassword($uid));
+        $this->assertSame('reset', $row()['pass']);
+
+        $connection->exec("UPDATE users SET email_confirmed_at = NULL, confirmation_token_created_at = NOW() WHERE uid = $uid");
+        $this->assertTrue($this->dao->dropUnconfirmedPassword($uid));
+        $this->assertSame([null, null, null, null], array_values($row()));
     }
 
     public function testSanitizeCoercesUid(): void

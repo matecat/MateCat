@@ -66,6 +66,20 @@ class CanonicalRoutes
     }
 
     /**
+     * @param string $token
+     * @param array<string, mixed> $options
+     *
+     * @return string
+     * @throws Exception
+     */
+    public static function oauthLinkConfirmation(string $token, array $options = []): string
+    {
+        $host = self::httpHost($options);
+
+        return "$host/api/app/user/oauth_link/$token";
+    }
+
+    /**
      * @param int $id_job
      * @param string $password
      * @param array<string, mixed> $options

@@ -3,9 +3,14 @@
 namespace Matecat\Core\Model\ConnectedServices\Oauth\Google;
 
 use Google_Client;
+use GuzzleHttp\Client;
+use GuzzleHttp\Handler\MockHandler;
+use GuzzleHttp\HandlerStack;
+use GuzzleHttp\Psr7\Response;
 use Matecat\TestHelpers\AbstractTest;
 use Model\ConnectedServices\Oauth\Google\AccessToken;
 use Model\ConnectedServices\Oauth\Google\GoogleProvider;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Utils\Registry\AppConfig;
 
@@ -114,5 +119,39 @@ class GoogleProviderTest extends AbstractTest
 
         $this->assertInstanceOf(AccessToken::class, $token);
         $this->assertSame('ya29.test', $token->getToken());
+    }
+
+    /** @return array<string, array{array<string, mixed>, bool}> */
+    public static function verifiedFlags(): array
+    {
+        return ['verified' => [['verified_email' => true], true], 'not verified' => [['verified_email' => false], false], 'absent' => [[], false]];
+    }
+
+    /** @param array<string, mixed> $flag */
+    #[Test]
+    #[DataProvider('verifiedFlags')]
+    public function getResourceOwnerReadsTheVerifiedFlag(array $flag, bool $verified): void
+    {
+        $userinfo = ['id' => 'g-1', 'email' => 'jane@example.org', 'name' => 'Jane Doe', 'family_name' => 'Doe'] + $flag;
+        $handler = new MockHandler([new Response(200, ['Content-Type' => 'application/json'], json_encode($userinfo, JSON_THROW_ON_ERROR))]);
+
+        $client = new Google_Client();
+        $client->setHttpClient(new Client(['handler' => HandlerStack::create($handler)]));
+
+        $provider = new TestableGoogleProvider();
+        $provider->setMockClient($client);
+
+        $user = $provider->getResourceOwner(new AccessToken([
+            'access_token' => 'g-token',
+            'expires_in' => 3600,
+            'created' => time(),
+            'scope' => 'email',
+            'token_type' => 'Bearer',
+            'id_token' => 'id-token',
+        ]));
+
+        $this->assertSame('jane@example.org', $user->email);
+        $this->assertSame('g-1', $user->subject);
+        $this->assertSame($verified, $user->emailVerified);
     }
 }

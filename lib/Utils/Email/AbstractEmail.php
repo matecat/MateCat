@@ -126,6 +126,7 @@ abstract class AbstractEmail
             'url',
             'password_reset_url',
             'activation_url',
+            'confirmation_url',
             'manageUrl',
             'project_url',
             'segmentUrl',

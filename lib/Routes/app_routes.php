@@ -21,6 +21,7 @@ $router->with('/api/app/user', function () {
 
     route('', 'POST', ['Controller\API\App\Authentication\SignupController', 'create']);
     route('/confirm/[:token]', 'GET', ['Controller\API\App\Authentication\SignupController', 'confirm']);
+    route('/oauth_link/[:token]', 'GET', ['Controller\API\App\Authentication\OauthLinkController', 'confirm']);
     route('/resend_email_confirm', 'POST', ['Controller\API\App\Authentication\SignupController', 'resendConfirmationEmail']);
 
     route('/forgot_password', 'POST', ['Controller\API\App\Authentication\ForgotPasswordController', 'forgotPassword']);
