@@ -47,27 +47,57 @@ class UserDao extends AbstractDao
         LIMIT 1 ";
 
     /**
+     * Deletes a user together with the provider accounts linked to it: both go, or neither does.
+     *
      * @param UserStruct $userStruct
      *
      * @return int
      * @throws PDOException
      * @throws Exception
+     * @throws Throwable
      */
     public function delete(UserStruct $userStruct): int
     {
-        $conn = $this->database->getConnection();
-        $stmt = $conn->prepare(" DELETE FROM users WHERE uid = ?");
-        $stmt->execute([$userStruct->uid]);
-        $deleted = $stmt->rowCount();
+        $deleted = $this->database->transaction(function () use ($userStruct): int {
+            $stmt = $this->database->getConnection()->prepare(" DELETE FROM users WHERE uid = ?");
+            $stmt->execute([$userStruct->uid]);
+            $deleted = $stmt->rowCount();
+
+            if ($deleted > 0) {
+                // Gated on the row count rather than on the struct: a deleted row proves the uid it
+                // matched was a real one, so there is nothing to narrow here.
+                (new UserIdentityDao($this->database))->deleteByUid((int)$userStruct->uid);
+            }
+
+            return $deleted;
+        });
 
         if ($deleted > 0) {
-            // Gated on the row count rather than on the struct: a deleted row proves the uid it
-            // matched was a real one, so there is nothing to narrow here.
-            (new UserIdentityDao($this->database))->deleteByUid((int)$userStruct->uid);
             $this->invalidateUserProfileCache((int)$userStruct->uid);
         }
 
         return $deleted;
+    }
+
+    /**
+     * Drops the password, and any pending token, of a user who never confirmed the email address.
+     *
+     * The database checks the confirmation while writing: a password reset can confirm the address
+     * after the caller read the user, and the password it set must survive.
+     *
+     * @return bool whether anything was dropped
+     * @throws PDOException
+     */
+    public function dropUnconfirmedPassword(int $uid): bool
+    {
+        $stmt = $this->database->getConnection()->prepare(
+            'UPDATE users
+             SET pass = NULL, salt = NULL, confirmation_token = NULL, confirmation_token_created_at = NULL
+             WHERE uid = ? AND email_confirmed_at IS NULL'
+        );
+        $stmt->execute([$uid]);
+
+        return $stmt->rowCount() > 0;
     }
 
     /**

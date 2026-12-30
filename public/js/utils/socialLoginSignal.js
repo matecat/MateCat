@@ -10,11 +10,17 @@ const FINISHED_KEY = 'social_login_finished'
 const PENDING_KEY = 'social_login_pending'
 
 /**
+ * How long a tab waits. A login window closed halfway leaves the mark behind, and an old mark must
+ * not reload the tab when a login finishes in another one.
+ */
+const PENDING_TTL_MS = 30 * 60 * 1000
+
+/**
  * Marks this tab as waiting. The mark is per tab and survives a reload.
  */
 export const startSocialLogin = () => {
   try {
-    window.sessionStorage.setItem(PENDING_KEY, '1')
+    window.sessionStorage.setItem(PENDING_KEY, String(Date.now()))
   } catch {
     // Storage is full or blocked: the page still reloads when the window closes.
   }
@@ -40,11 +46,12 @@ export const reloadOnce = () => {
  */
 export const onSocialLoginFinished = (callback) => {
   const listener = ({key}) => {
-    if (key !== FINISHED_KEY || !window.sessionStorage.getItem(PENDING_KEY)) {
-      return
-    }
+    if (key !== FINISHED_KEY) return
+
+    const startedAt = Number(window.sessionStorage.getItem(PENDING_KEY))
     window.sessionStorage.removeItem(PENDING_KEY)
-    callback()
+
+    if (Date.now() - startedAt < PENDING_TTL_MS) callback()
   }
   window.addEventListener('storage', listener)
 

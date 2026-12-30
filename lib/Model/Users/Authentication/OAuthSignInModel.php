@@ -218,29 +218,30 @@ class OAuthSignInModel
      */
     protected function _updateExistingUser(UserStruct $existing_user): void
     {
-        $fields = ['oauth_access_token'];
-
         // A password set at signup is worth nothing until the address is confirmed, and whoever set
         // it never proved to own the address. The owner is here now: the password must not start
         // working when they confirm it later.
-        if ($existing_user->email_confirmed_at === null && $existing_user->pass !== null) {
+        if (
+            $existing_user->email_confirmed_at === null
+            && $existing_user->pass !== null
+            && $this->userDao->dropUnconfirmedPassword((int)$existing_user->uid)
+        ) {
             $existing_user->pass = null;
             $existing_user->salt = null;
             $existing_user->clearAuthToken();
-            array_push($fields, 'pass', 'salt', 'confirmation_token', 'confirmation_token_created_at');
         }
 
         // From here on the stored user is the one signing in: its email can differ from the provider's.
         $existing_user->oauth_access_token = $this->user->oauth_access_token;
         $this->user = $existing_user;
 
-        // Not the whole user, because the DAO logs the struct it is given. The other $fields are null.
+        // Not the whole user, because the DAO logs the struct it is given.
         $changes = new UserStruct([
             'uid' => $this->user->uid,
             'oauth_access_token' => $this->user->oauth_access_token,
         ]);
 
-        $this->userDao->updateStruct($changes, ['fields' => $fields]);
+        $this->userDao->updateStruct($changes, ['fields' => ['oauth_access_token']]);
         $this->userDao->destroyCache($this->user);
     }
 

@@ -44,8 +44,8 @@ class OauthLinkController extends AbstractStatefulKleinController
 
     /**
      * The page the user was after when asked to log in. Pages store it as a path without the leading
-     * slash, signup as a full URL. Anything that is not on this host is taken as a path, so that it
-     * cannot lead away from it.
+     * slash, signup as a full URL, or as the bare host. Anything that is not on this host is taken as a
+     * path, so that it cannot lead away from it.
      *
      * @throws Exception
      */
@@ -59,7 +59,20 @@ class OauthLinkController extends AbstractStatefulKleinController
             return $root;
         }
 
-        return str_starts_with($wantedUrl, $root) ? $wantedUrl : $root . $wantedUrl;
+        // The scheme is left out of the comparison: a page behind a proxy can report the other one.
+        $host = rtrim($this->withoutScheme($root), '/');
+        $wanted = $this->withoutScheme($wantedUrl);
+
+        if ($wanted === $host || str_starts_with($wanted, $host . '/')) {
+            return $root . ltrim(substr($wanted, strlen($host)), '/');
+        }
+
+        return $root . $wantedUrl;
+    }
+
+    private function withoutScheme(string $url): string
+    {
+        return (string)preg_replace('#^https?://#i', '', $url);
     }
 
     /**

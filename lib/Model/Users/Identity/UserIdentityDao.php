@@ -42,8 +42,9 @@ class UserIdentityDao extends AbstractDao
     }
 
     /**
-     * Links a provider account to a user. An existing link is moved: the caller only gets here when
-     * the account is not linked, or is linked to a user who no longer exists.
+     * Links a provider account to a user. An existing link is moved only when its user no longer
+     * exists. The database checks it while writing, because another login may have linked the account
+     * after the caller looked.
      *
      * @throws Exception
      */
@@ -57,7 +58,14 @@ class UserIdentityDao extends AbstractDao
         $identity->identity_key = self::identityKey($remoteUser);
         $identity->created_at = Utils::mysqlTimestamp(time());
 
-        $this->insertStruct($identity, ['on_duplicate_update' => ['uid' => 'value']]);
+        // On a duplicate this changes nothing: the key is written over itself.
+        $this->insertStruct($identity, ['on_duplicate_update' => ['identity_key' => 'value']]);
+
+        $this->database->getConnection()->prepare(
+            'UPDATE user_identities LEFT JOIN users ON users.uid = user_identities.uid
+             SET user_identities.uid = :uid
+             WHERE user_identities.identity_key = :identity_key AND users.uid IS NULL'
+        )->execute(['uid' => $uid, 'identity_key' => $identity->identity_key]);
     }
 
     /**
