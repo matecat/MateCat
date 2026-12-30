@@ -101,6 +101,9 @@ class OauthLinkControllerTest extends AbstractTest
         return [
             'path' => ['translate/foo/en-it/1-abc', $root . 'translate/foo/en-it/1-abc'],
             'full URL' => [$root . 'manage', $root . 'manage'],
+            'full URL with a query' => [$root . 'manage?page=2', $root . 'manage?page=2'],
+            'bare host' => [rtrim($root, '/'), $root],
+            'other scheme' => [preg_replace('#^https?#', str_starts_with($root, 'https') ? 'http' : 'https', $root) . 'manage', $root . 'manage'],
             'empty' => ['', CanonicalRoutes::appRoot()],
             'other host' => ['https://example.org/x', $root . 'https://example.org/x'],
             'look-alike host' => [AppConfig::$HTTPHOST . '.example.org/', $root . AppConfig::$HTTPHOST . '.example.org/'],
