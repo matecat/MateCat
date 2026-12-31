@@ -21,18 +21,21 @@ use Model\Engines\Structs\EngineStruct;
 use Model\TmKeyManagement\MemoryKeyStruct;
 use Model\Users\UserStruct;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\MockObject\MockObject;
 use ReflectionProperty;
 use RuntimeException;
 use stdClass;
 use Throwable;
 use Utils\Constants\Constants;
 use Utils\Constants\EngineConstants;
+use Utils\Engines\AbstractEngine;
 use Utils\Engines\Lara;
 use Utils\Engines\Lara\HeaderField;
 use Utils\Engines\Lara\Headers;
 use Utils\Engines\Lara\HttpClientInterface;
 use Utils\Engines\Lara\LaraClient;
 use Utils\Engines\Results\MyMemory\GetMemoryResponse;
+use Utils\Logger\MatecatLogger;
 use Model\Projects\MetadataDao;
 use Model\Projects\ProjectsMetadataMarshaller;
 use Utils\Redis\RedisHandler;
@@ -811,32 +814,105 @@ class LaraEngineTest extends AbstractTest
      * @throws Exception
      */
     #[Test]
-    public function updateReturnsFalseWhenLaraAddTranslationThrows(): void
+    public function updateReturnsFalseAndLogsAnErrorWhenLaraAddTranslationThrows(): void
     {
-        $httpClient = new TestHttpClient();
+        $this->engineWhoseAddTranslationThrows(new Exception('network failure'));
+        $logger = $this->injectMockLogger();
+        $logger->expects(self::never())->method('warning');
+        $logger->expects(self::once())
+            ->method('error')
+            ->with([
+                'LARA REQUEST FAILED' => 'PUT https://api.laratranslate.com/memories/content',
+                'exception' => Exception::class,
+                'code' => 0,
+                'message' => 'network failure',
+                'tuid' => '123:456',
+                'keys' => ['ext_my_k1'],
+                'source' => 'en-US',
+                'target' => 'it-IT',
+            ]);
+
+        self::assertFalse($this->engine->update($this->updateConfig()));
+    }
+    /**
+     * Regression: a Lara API error (here 401, revoked credentials) was swallowed without a log line,
+     * so a user's contributions could fail for days with nothing to grep for.
+     *
+     * @throws Exception
+     */
+    #[Test]
+    public function updateReturnsFalseAndLogsAWarningWithTheHttpCodeWhenLaraRejectsTheRequest(): void
+    {
+        $this->engineWhoseAddTranslationThrows(new LaraApiException(401, 'AuthenticationException', 'Unauthorized'));
+        $logger = $this->injectMockLogger();
+        $logger->expects(self::never())->method('error');
+        $logger->expects(self::once())
+            ->method('warning')
+            ->with([
+                'LARA REQUEST FAILED' => 'PUT https://api.laratranslate.com/memories/content',
+                'exception' => LaraApiException::class,
+                'code' => 401,
+                'message' => 'Unauthorized',
+                'tuid' => '123:456',
+                'keys' => ['ext_my_k1'],
+                'source' => 'en-US',
+                'target' => 'it-IT',
+            ]);
+
+        self::assertFalse($this->engine->update($this->updateConfig()));
+    }
+    /**
+     * @throws Exception
+     */
+    #[Test]
+    public function updateLogsTheTuidWhenItSkipsForMissingKeysOrUrLatnPk(): void
+    {
+        $this->engine->setMockClient($this->createStub(LaraClient::class));
+        $logger = $this->injectMockLogger();
+        $logger->expects(self::exactly(2))
+            ->method('debug')
+            ->with(self::callback(static fn(array $entry): bool => ($entry['tuid'] ?? null) === '123:456'));
+
+        self::assertTrue($this->engine->update(['keys' => [], 'tuid' => '123:456']));
+        self::assertTrue($this->engine->update(['keys' => ['k1'], 'target' => 'ur-Latn-PK', 'tuid' => '123:456']));
+    }
+    private function engineWhoseAddTranslationThrows(Exception $exception): void
+    {
         $memories = $this->getMockBuilder(Memories::class)
             ->disableOriginalConstructor()
             ->onlyMethods(['addTranslation'])
             ->getMock();
         $memories->expects(self::once())
             ->method('addTranslation')
-            ->willThrowException(new Exception('network failure'));
+            ->willThrowException($exception);
         $client = $this->createStub(LaraClient::class);
-        $client->method('getHttpClient')->willReturn($httpClient);
+        $client->method('getHttpClient')->willReturn(new TestHttpClient());
         $client->memories = $memories;
         $this->engine->setMockClient($client);
-        $result = $this->engine->update([
+    }
+    private function injectMockLogger(): MatecatLogger&MockObject
+    {
+        $logger = $this->createMock(MatecatLogger::class);
+        (new ReflectionProperty(AbstractEngine::class, 'logger'))->setValue($this->engine, $logger);
+
+        return $logger;
+    }
+    /**
+     * @return array<string, mixed>
+     */
+    private function updateConfig(): array
+    {
+        return [
             'keys' => ['k1'],
             'source' => 'en-US',
             'target' => 'it-IT',
             'segment' => 'source segment',
             'translation' => 'translated segment',
-            'tuid' => 'tuid-1',
+            'tuid' => '123:456',
             'context_before' => 'before',
             'context_after' => 'after',
             'translation_origin' => 'matecat',
-        ]);
-        self::assertFalse($result);
+        ];
     }
     #[Test]
     public function headersAndHeaderFieldExposeExpectedValues(): void
