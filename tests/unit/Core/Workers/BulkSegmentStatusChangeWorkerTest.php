@@ -2,6 +2,7 @@
 
 namespace Matecat\Core\Workers;
 
+use ArrayObject;
 use Exception;
 use Matecat\TestHelpers\AbstractTest;
 use Model\DataAccess\AbstractDaoObjectStruct;
@@ -16,9 +17,12 @@ use Model\Users\UserDao;
 use Model\Users\UserStruct;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\MockObject\MockObject;
 use Plugins\Features\TranslationEvents\Model\TranslationEvent;
 use Plugins\Features\TranslationEvents\TranslationEventsHandler;
+use Stomp\Exception\ConnectionException;
 use Utils\ActiveMQ\AMQHandler;
+use Utils\ActiveMQ\BulkActionCompletedMessage;
 use Utils\AsyncTasks\Workers\BulkSegmentStatusChangeWorker;
 use Utils\Constants\SourcePages;
 use Utils\Registry\AppConfig;
@@ -51,6 +55,8 @@ class BulkSegmentStatusChangeWorkerTest extends AbstractTest
         $chunk = new JobStruct();
         $chunk->id = 1;
         $chunk->password = 'abc';
+        $chunk->job_first_segment = 1;
+        $chunk->job_last_segment = 100;
 
         $project = new ProjectStruct();
         $project->id = 10;
@@ -64,6 +70,7 @@ class BulkSegmentStatusChangeWorkerTest extends AbstractTest
     private function createWorker(
         ?JobStruct $chunk = null,
         bool $userResolves = true,
+        ?TranslationEventsHandler $eventsHandler = null,
     ): BulkSegmentStatusChangeWorker {
         $amq = $this->createStub(AMQHandler::class);
         $userDao = $this->createStub(UserDao::class);
@@ -77,7 +84,7 @@ class BulkSegmentStatusChangeWorkerTest extends AbstractTest
 
         $chunk = $chunk ?? $this->createChunkWithProject();
 
-        $eventsHandler = $this->createStub(TranslationEventsHandler::class);
+        $eventsHandler ??= $this->createStub(TranslationEventsHandler::class);
 
         $worker = $this->getMockBuilder(BulkSegmentStatusChangeWorker::class)
             ->setConstructorArgs([$amq, $dbMock, $userDao])
@@ -131,17 +138,44 @@ class BulkSegmentStatusChangeWorkerTest extends AbstractTest
         );
     }
 
+    /**
+     * Records every message the worker publishes, in order.
+     *
+     * @return ArrayObject<int, array<string, mixed>>
+     */
+    private function recordPublishes(BulkSegmentStatusChangeWorker&MockObject $worker): ArrayObject
+    {
+        $published = new ArrayObject();
+        $worker->method('publishToNodeJsClients')->willReturnCallback(
+            static function (mixed $message) use ($published): void {
+                $published[] = $message;
+            }
+        );
+
+        return $published;
+    }
+
+    /**
+     * Nothing to change still completes the action, so the job room is told, with no segments, and
+     * a tab waiting on it is released. The per-client message stays silent, as it always was.
+     */
     #[Test]
-    public function processReturnsEarlyOnEmptyTranslations(): void
+    public function processAnnouncesAnEmptyCompletionOnEmptyTranslations(): void
     {
         $this->stmtStub->method('fetchAll')->willReturn([]);
 
-        $worker = $this->createWorker();
-        $worker->expects($this->never())->method('publishToNodeJsClients');
+        // Nothing to change: no translation event is saved, so no revision is booked.
+        $eventsHandler = $this->createMock(TranslationEventsHandler::class);
+        $eventsHandler->expects($this->never())->method('save');
+
+        $worker = $this->createWorker(eventsHandler: $eventsHandler);
+        $published = $this->recordPublishes($worker);
 
         $worker->process($this->createQueueElement());
 
-        $this->assertTrue(true);
+        $this->assertCount(1, $published);
+        $this->assertSame(BulkActionCompletedMessage::TYPE, $published[0]['_type']);
+        $this->assertSame([], $published[0]['data']['payload']['segment_ids']);
     }
 
     #[Test]
@@ -158,13 +192,43 @@ class BulkSegmentStatusChangeWorkerTest extends AbstractTest
         $this->stmtStub->method('rowCount')->willReturn(1);
 
         $worker = $this->createWorker();
-        $worker->expects($this->once())->method('publishToNodeJsClients');
+        $published = $this->recordPublishes($worker);
 
         $worker->process($this->createQueueElement());
+
+        $this->assertCount(2, $published);
+
+        [$completed, $legacy] = $published->getArrayCopy();
+        $this->assertSame([
+            '_type' => BulkActionCompletedMessage::TYPE,
+            'data' => [
+                'id_job' => 1,
+                'payload' => [
+                    'action' => BulkActionCompletedMessage::ACTION_BULK_STATUS_CHANGE,
+                    'id_job' => 1,
+                    'job_first_segment' => 1,
+                    'job_last_segment' => 100,
+                    'origin' => hash('sha256', 'client1'),
+                    // 10, 20 and 30 were requested; only 10 has a row in the chunk, so only 10 was written.
+                    'segment_ids' => [10],
+                    'status' => 'TRANSLATED',
+                ],
+            ],
+        ], $completed);
+
+        // The per-client message the editor already listens to keeps its shape, with the written ids.
+        $this->assertSame([
+            '_type' => 'bulk_segment_status_change',
+            'data' => [
+                'id_job' => 1,
+                'id_client' => 'client1',
+                'payload' => ['segment_ids' => [10], 'status' => 'TRANSLATED'],
+            ],
+        ], $legacy);
     }
 
     #[Test]
-    public function processSkipsPublishWhenNoClientId(): void
+    public function processAnnouncesOnlyTheCompletionWhenNoClientId(): void
     {
         $seg = new SegmentTranslationStruct();
         $seg->id_segment = 10;
@@ -177,9 +241,39 @@ class BulkSegmentStatusChangeWorkerTest extends AbstractTest
         $this->stmtStub->method('rowCount')->willReturn(1);
 
         $worker = $this->createWorker();
-        $worker->expects($this->never())->method('publishToNodeJsClients');
+        $published = $this->recordPublishes($worker);
 
         $worker->process($this->createQueueElement(null));
+
+        $this->assertCount(1, $published);
+        $this->assertSame(BulkActionCompletedMessage::TYPE, $published[0]['_type']);
+        $this->assertNull($published[0]['data']['payload']['origin']);
+        $this->assertSame([10], $published[0]['data']['payload']['segment_ids']);
+    }
+
+    /**
+     * The status change is committed when the notification goes out. A broker failure that escaped
+     * would requeue the message and book every revision event a second time.
+     */
+    #[Test]
+    public function processSwallowsABrokerFailureAfterTheCommit(): void
+    {
+        $seg = new SegmentTranslationStruct();
+        $seg->id_segment = 10;
+        $seg->id_job = 1;
+        $seg->status = 'DRAFT';
+        $seg->segment_hash = 'abc';
+
+        $this->stmtStub->method('fetchAll')->willReturn([$seg]);
+        $this->stmtStub->method('execute')->willReturn(true);
+        $this->stmtStub->method('rowCount')->willReturn(1);
+
+        $worker = $this->createWorker();
+        $worker->method('publishToNodeJsClients')->willThrowException(new ConnectionException('Broker unreachable'));
+
+        $worker->process($this->createQueueElement(null));
+
+        $this->addToAssertionCount(1);
     }
 
     #[Test]
