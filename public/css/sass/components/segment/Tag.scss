@@ -1,5 +1,36 @@
 @use '../../tokens/colors';
 @use '../../commons/variables';
+
+// The point at one end of a g or x chip, `$width` wide. It is drawn apart from the body of the chip, so it goes 2px over
+// it (its padding): where they only touch, a light line shows between the two on a fractional pixel (a zoom, a display scale). Its color
+// is the color of its border, which the states of the chip change.
+@mixin point-left-size($width) {
+  left: -$width;
+  border-right-width: $width + 2px;
+  clip-path: polygon(0 50%, $width 0, 100% 0, 100% 100%, $width 100%);
+}
+@mixin point-right-size($width) {
+  right: -$width;
+  border-left-width: $width + 2px;
+  clip-path: polygon(100% 50%, 2px 0, 0 0, 0 100%, 2px 100%);
+}
+@mixin point-left($width) {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-right: 0 solid colors.$blue900;
+  @include point-left-size($width);
+}
+@mixin point-right($width) {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 0 solid colors.$blue900;
+  @include point-right-size($width);
+}
+
 .tag-container {
   position: relative;
   display: inline-block;
@@ -60,56 +91,24 @@
   &.tag-open {
     margin: 0 8px 0 1px;
     &:before {
-      content: '';
-      position: absolute;
-      right: -8px;
-      bottom: 0;
-      width: 0;
-      height: 0;
-      border-left: 8px solid colors.$blue900;
-      border-top: 8px solid transparent;
-      border-bottom: 8px solid transparent;
+      @include point-right(8px);
     }
   }
 
   &.tag-close {
     margin: 0 1px 0 8px;
     &:after {
-      content: '';
-      position: absolute;
-      left: -8px;
-      top: 0;
-      width: 0;
-      height: 0;
-      border-right: 8px solid colors.$blue900;
-      border-top: 8px solid transparent;
-      border-bottom: 8px solid transparent;
+      @include point-left(8px);
     }
   }
 
   &.tag-selfclosed {
     margin: 0 8px 0 8px;
     &:after {
-      content: '';
-      position: absolute;
-      left: -8px;
-      top: 0;
-      width: 0;
-      height: 0;
-      border-right: 8px solid colors.$blue900;
-      border-top: 8px solid transparent;
-      border-bottom: 8px solid transparent;
+      @include point-left(8px);
     }
     &:before {
-      content: '';
-      position: absolute;
-      right: -8px;
-      bottom: 0;
-      width: 0;
-      height: 0;
-      border-left: 8px solid colors.$blue900;
-      border-top: 8px solid transparent;
-      border-bottom: 8px solid transparent;
+      @include point-right(8px);
     }
   }
 
@@ -162,17 +161,10 @@
     }
 
     &:after {
-      left: -7px;
-      border-right-width: 7px;
-      border-top-width: 7.5px;
-      border-bottom-width: 7.5px;
+      @include point-left-size(7px);
     }
     &:before {
-      right: -7px;
-      border-left-width: 7px;
-      border-top-width: 7.5px;
-      border-bottom-width: 7.5px;
-      top: 1px;
+      @include point-right-size(7px);
     }
     &.tag-nbsp {
       font-size: variables.$font-size-xsmall;
@@ -341,6 +333,8 @@
     &:after {
       content: '\21B5';
       top: -7px;
+      bottom: auto;
+      clip-path: none;
       padding: 0 4px;
       font-size: variables.$font-size-xsmall;
       color: colors.$blue500;
