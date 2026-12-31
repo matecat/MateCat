@@ -390,3 +390,16 @@ test('pressing Enter in the last name field submits the change', async () => {
 
   expect(modifyUserInfo).toHaveBeenCalledWith('John', 'Roe')
 })
+
+test('the name fields are text inputs, so they get the default input style', async () => {
+  renderModal()
+
+  await screen.findByText('John Doe')
+  fireEvent.click(screen.getByRole('button', {name: 'Edit name'}))
+
+  const [firstNameInput, lastNameInput] = screen.getAllByRole('textbox')
+  expect(firstNameInput).toHaveValue('John')
+  expect(firstNameInput).toHaveAttribute('type', 'text')
+  expect(lastNameInput).toHaveValue('Doe')
+  expect(lastNameInput).toHaveAttribute('type', 'text')
+})
