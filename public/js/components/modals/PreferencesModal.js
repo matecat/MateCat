@@ -371,12 +371,14 @@ const PreferencesModal = (props) => {
           {modifyUser ? (
             <div className="profile-user-modify">
               <input
+                type="text"
                 ref={inputName}
                 value={firstName}
                 onKeyUp={(e) => e.key === 'Enter' && modifyUserDetails()}
                 onChange={(e) => setFirstName(e.target.value)}
               />
               <input
+                type="text"
                 value={lastName}
                 onKeyUp={(e) => e.key === 'Enter' && modifyUserDetails()}
                 onChange={(e) => setLastName(e.target.value)}
