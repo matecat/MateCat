@@ -230,8 +230,8 @@ class FiltersConfigTemplateDao extends AbstractDao
         $uid = $templateStruct->uid ?? throw new Exception("FiltersConfigTemplateStruct::uid must not be null when updating");
         $name = $templateStruct->name ?? throw new Exception("FiltersConfigTemplateStruct::name must not be null when updating");
 
+        // the owner never changes: `uid` only scopes the row, so an update can never move a template
         $sql = "UPDATE " . self::TABLE . " SET
-            `uid` = :uid,
             `name` = :name,
             `json` = :json,
             `xml` = :xml,
@@ -242,7 +242,7 @@ class FiltersConfigTemplateDao extends AbstractDao
             `dita` = :dita,
             `markdown` = :markdown,
             `modified_at` = :now
-         WHERE id = :id;";
+         WHERE id = :id AND uid = :uid;";
 
         $conn = $this->database->getConnection();
         $stmt = $conn->prepare($sql);

@@ -110,6 +110,12 @@ class PayableRateControllerTest extends AbstractTest
         $this->reflector->getProperty('request')->setValue($this->controller, $request);
     }
 
+    /** VALID_JSON with a `uid`: the owner is the authenticated user, never one in the body */
+    private static function validJsonWithUid(): string
+    {
+        return (string)json_encode(['uid' => 56] + json_decode(self::VALID_JSON, true));
+    }
+
     private function responseMock(): Response&MockObject
     {
         $mock = $this->createMock(Response::class);
@@ -191,6 +197,23 @@ class PayableRateControllerTest extends AbstractTest
 
         $response = $this->responseMock();
         $response->expects(self::once())->method('json')->with($struct);
+
+        $this->controller->create();
+    }
+
+    #[Test]
+    public function create_refuses_a_uid_in_the_body(): void
+    {
+        $this->setRequest([], self::validJsonWithUid(), 'application/json');
+        $dao = $this->createMock(CustomPayableRateDao::class);
+        $dao->expects(self::never())->method('createFromJSON');
+        $this->controller->stubDao = $dao;
+
+        $response = $this->responseMock();
+        $response->expects(self::once())->method('code')->with(400);
+        $response->expects(self::once())
+            ->method('json')
+            ->with(self::callback(static fn(array $data): bool => str_contains(json_encode($data) ?: '', 'uid')));
 
         $this->controller->create();
     }
@@ -284,6 +307,24 @@ class PayableRateControllerTest extends AbstractTest
 
         $response = $this->responseMock();
         $response->expects(self::once())->method('json')->with($edited);
+
+        $this->controller->edit();
+    }
+
+    #[Test]
+    public function edit_refuses_a_uid_in_the_body(): void
+    {
+        $this->setRequest(['id' => '42'], self::validJsonWithUid(), 'application/json');
+        $dao = $this->createMock(CustomPayableRateDao::class);
+        $dao->method('getByIdAndUser')->willReturn(new CustomPayableRateStruct());
+        $dao->expects(self::never())->method('editFromJSON');
+        $this->controller->stubDao = $dao;
+
+        $response = $this->responseMock();
+        $response->expects(self::once())->method('code')->with(400);
+        $response->expects(self::once())
+            ->method('json')
+            ->with(self::callback(static fn(array $data): bool => str_contains(json_encode($data) ?: '', 'uid')));
 
         $this->controller->edit();
     }

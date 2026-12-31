@@ -293,11 +293,11 @@ class FiltersConfigTemplateStruct extends AbstractDaoSilentStruct implements Jso
     }
 
     /**
-     * Hydrate the struct from a JSON string and optional user id.
+     * Hydrate the struct from a JSON string, owned by the given user.
      * Sets default empty DTOs, then fills them from payload if present.
      *
      * @param string $json JSON string.
-     * @param int|null $uid Optional user id to use if not present in JSON.
+     * @param int $uid the authenticated user, always the owner
      *
      * @return FiltersConfigTemplateStruct
      * @throws DomainException
@@ -306,7 +306,7 @@ class FiltersConfigTemplateStruct extends AbstractDaoSilentStruct implements Jso
      *                                  cannot carry, or will not fit the column
      *
      */
-    public function hydrateFromJSON(string $json, ?int $uid = null): FiltersConfigTemplateStruct
+    public function hydrateFromJSON(string $json, int $uid): FiltersConfigTemplateStruct
     {
         $json = json_decode($json, true);
 
@@ -314,11 +314,12 @@ class FiltersConfigTemplateStruct extends AbstractDaoSilentStruct implements Jso
             throw new DomainException("Cannot instantiate a new FiltersConfigStruct. Invalid data provided.", 400);
         }
 
-        if (empty($uid) && empty($json['uid'])) {
+        // the owner is always the authenticated user: a `uid` in the payload is never read
+        if (empty($uid)) {
             throw new DomainException("Cannot instantiate a new FiltersConfigStruct. Invalid user id provided.", 400);
         }
 
-        $this->uid = $json['uid'] ?? $uid;
+        $this->uid = $uid;
         // Here rather than in the controller, so create and update are covered by one call: both
         // hydrate through this method. The schema bounds the length, but only the composed form
         // lets UNIQUE(uid, name) see a clash between two spellings of the same name. The three

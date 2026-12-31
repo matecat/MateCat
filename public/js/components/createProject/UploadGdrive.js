@@ -39,6 +39,7 @@ export const UploadGdrive = () => {
           isSelected,
           isTemporary,
           id,
+          uid,
           created_at,
           modified_at,
           /* eslint-enable */

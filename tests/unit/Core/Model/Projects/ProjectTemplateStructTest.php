@@ -31,7 +31,8 @@ class ProjectTemplateStructTest extends AbstractTest
 
         $this->assertSame($struct, $result);
         $this->assertSame(99, $struct->id);
-        $this->assertSame(77, $struct->uid);
+        // Asana 1219924446372808: the owner is the argument, never the payload's uid (77)
+        $this->assertSame(1, $struct->uid);
         $this->assertSame('Template Name', $struct->name);
         $this->assertTrue($struct->is_default);
         $this->assertSame(10, $struct->id_team);

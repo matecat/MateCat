@@ -419,6 +419,7 @@ const NewProject = () => {
             isSelected,
             isTemporary,
             id,
+            uid,
             created_at,
             modified_at,
             createdAt,

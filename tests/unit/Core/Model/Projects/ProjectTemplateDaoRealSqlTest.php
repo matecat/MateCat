@@ -184,6 +184,53 @@ class ProjectTemplateDaoRealSqlTest extends AbstractTest
         $this->dao->update($struct);
     }
 
+    /**
+     * Asana 1219924446372808: the UPDATE used to SET the struct's uid. The owner now only scopes the row, so an
+     * update carrying another uid touches nothing. Read with raw SQL, for the same cache reason as the remove test.
+     */
+    public function testUpdateNeverMovesTheTemplateToAnotherOwner(): void
+    {
+        $struct = $this->dao->save($this->newStruct('owned'));
+        $this->trackTemplate($struct->id);
+
+        $struct->uid  = $this->uid + 999999;
+        $struct->name = 'stolen';
+        $this->dao->update($struct);
+
+        $stmt = $this->realSqlDb()->getConnection()->prepare("SELECT uid, name FROM project_templates WHERE id = :id");
+        $stmt->execute(['id' => $struct->id]);
+        $row = $stmt->fetch(\PDO::FETCH_ASSOC);
+        self::assertSame($this->uid, (int)$row['uid']);
+        self::assertSame('owned', $row['name']);
+    }
+
+    /**
+     * The owner-scoped UPDATE matches nothing when the uid is not the template's owner. The default reset must not
+     * run for that uid either: it would clear a default this call never touched.
+     */
+    public function testUpdateOfAnotherUsersTemplateKeepsTheCallersDefault(): void
+    {
+        $other     = $this->fixtures->makeUser();
+        $foreign   = $this->newStruct('foreign');
+        $foreign->uid = (int)$other['uid'];
+        $foreign   = $this->dao->save($foreign);
+        $this->trackTemplate($foreign->id);
+
+        $mine = $this->dao->save($this->newStruct('my default', true));
+        $this->trackTemplate($mine->id);
+
+        $foreign->uid        = $this->uid;
+        $foreign->is_default = true;
+        $this->dao->update($foreign);
+
+        $stmt = $this->realSqlDb()->getConnection()->prepare("SELECT id, uid, is_default FROM project_templates WHERE id IN (:a, :b) ORDER BY id");
+        $stmt->execute(['a' => $foreign->id, 'b' => $mine->id]);
+        $rows = array_column($stmt->fetchAll(\PDO::FETCH_ASSOC), null, 'id');
+        self::assertSame((int)$other['uid'], (int)$rows[$foreign->id]['uid']);
+        self::assertFalse((bool)$rows[$foreign->id]['is_default']);
+        self::assertTrue((bool)$rows[$mine->id]['is_default']);
+    }
+
     public function testUpdateDefaultMarksOthersNotDefault(): void
     {
         $first = $this->dao->save($this->newStruct('a', true));

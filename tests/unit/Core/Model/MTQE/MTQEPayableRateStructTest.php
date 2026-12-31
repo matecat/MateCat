@@ -14,8 +14,7 @@ class MTQEPayableRateStructTest extends AbstractTest
         $struct = new MTQEPayableRateStruct();
         $result = $struct->hydrateFromJSON(json_encode([
             'name' => 'Test Rate',
-            'uid' => 42,
-        ]));
+        ]), 42);
 
         $this->assertSame('Test Rate', $result->name);
         $this->assertSame(42, $result->uid);
@@ -27,14 +26,13 @@ class MTQEPayableRateStructTest extends AbstractTest
         $struct = new MTQEPayableRateStruct();
         $result = $struct->hydrateFromJSON(json_encode([
             'name' => 'Full Rate',
-            'uid' => 10,
             'id' => 99,
             'version' => 3,
             'created_at' => '2025-01-01 00:00:00',
             'deleted_at' => '2025-06-01 00:00:00',
             'modified_at' => '2025-03-01 00:00:00',
             'breakdowns' => ['breakdowns' => ['ice' => 5, 'tm_100' => 10]],
-        ]));
+        ]), 10);
 
         $this->assertSame(99, $result->id);
         $this->assertSame(3, $result->version);
@@ -44,7 +42,7 @@ class MTQEPayableRateStructTest extends AbstractTest
         $this->assertInstanceOf(MTQEPayableRateBreakdowns::class, $result->breakdowns);
     }
 
-    public function testHydrateFromJSONWithUidFallback(): void
+    public function testHydrateFromJSONTakesTheOwnerFromTheArgument(): void
     {
         $struct = new MTQEPayableRateStruct();
         $result = $struct->hydrateFromJSON(json_encode(['name' => 'X']), 77);
@@ -52,16 +50,25 @@ class MTQEPayableRateStructTest extends AbstractTest
         $this->assertSame(77, $result->uid);
     }
 
+    public function testHydrateFromJSONNeverReadsThePayloadUid(): void
+    {
+        $struct = new MTQEPayableRateStruct();
+        $result = $struct->hydrateFromJSON(json_encode(['name' => 'X', 'uid' => 56]), 77);
+
+        $this->assertSame(77, $result->uid);
+    }
+
     public function testHydrateFromJSONThrowsOnMissingName(): void
     {
         $this->expectException(DomainException::class);
-        (new MTQEPayableRateStruct())->hydrateFromJSON(json_encode(['uid' => 1]));
+        (new MTQEPayableRateStruct())->hydrateFromJSON(json_encode([]), 1);
     }
 
-    public function testHydrateFromJSONThrowsOnMissingUid(): void
+    public function testHydrateFromJSONThrowsOnMissingOwnerEvenWithAPayloadUid(): void
     {
         $this->expectException(DomainException::class);
-        (new MTQEPayableRateStruct())->hydrateFromJSON(json_encode(['name' => 'X']));
+        $this->expectExceptionMessage('Invalid user id provided');
+        (new MTQEPayableRateStruct())->hydrateFromJSON(json_encode(['name' => 'X', 'uid' => 56]), 0);
     }
 
     public function testHydrateBreakdownsFromJsonString(): void
@@ -94,9 +101,8 @@ class MTQEPayableRateStructTest extends AbstractTest
         $struct = new MTQEPayableRateStruct();
         $struct->hydrateFromJSON(json_encode([
             'name' => 'R',
-            'uid' => 1,
             'breakdowns' => json_encode(['breakdowns' => ['ice' => 3]]),
-        ]));
+        ]), 1);
 
         $this->assertInstanceOf(MTQEPayableRateBreakdowns::class, $struct->breakdowns);
     }

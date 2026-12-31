@@ -240,4 +240,25 @@ class CustomPayableRateDaoRealSqlTest extends AbstractTest
         $this->assertSame('assoc-me', $row['custom_payable_rate_model_name']);
         $this->assertSame(1, (int)$row['custom_payable_rate_model_version']);
     }
+
+    /**
+     * Asana 1219924446372808: the UPDATE used to SET the struct's uid. The owner now only scopes the row, so an
+     * update carrying another uid touches nothing.
+     */
+    #[Test]
+    public function update_never_moves_the_template_to_another_owner(): void
+    {
+        $saved = $this->dao->save($this->newStruct('owned'));
+        $saved->uid  = $this->uid + 1;
+        $saved->name = 'stolen';
+
+        $this->dao->update($saved);
+
+        $row = $this->realSqlDb->getConnection()
+            ->query("SELECT uid, name, version FROM payable_rate_templates WHERE id = {$saved->id}")
+            ->fetch(\PDO::FETCH_ASSOC);
+        $this->assertSame($this->uid, (int)$row['uid']);
+        $this->assertSame('owned', $row['name']);
+        $this->assertSame(1, (int)$row['version']);
+    }
 }

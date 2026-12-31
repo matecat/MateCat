@@ -169,7 +169,8 @@ class CustomPayableRateDao extends AbstractDao
         $id = $customPayableRateStruct->id ?? throw new Exception("CustomPayableRateStruct::id must not be null when updating");
         $uid = $customPayableRateStruct->uid ?? throw new Exception("CustomPayableRateStruct::uid must not be null when updating");
 
-        $sql = "UPDATE " . self::TABLE . " SET `uid` = :uid, `version` = :version, `name` = :name, `breakdowns` = :breakdowns, `modified_at` = :now WHERE id = :id ";
+        // the owner never changes: `uid` only scopes the row, so an update can never move a template
+        $sql = "UPDATE " . self::TABLE . " SET `version` = :version, `name` = :name, `breakdowns` = :breakdowns, `modified_at` = :now WHERE id = :id AND uid = :uid";
 
         $conn = $this->database->getConnection();
         $stmt = $conn->prepare($sql);

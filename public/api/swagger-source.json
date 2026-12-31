@@ -287,7 +287,7 @@
           {
             "name": "filters_extraction_parameters",
             "in": "formData",
-            "description": "Set the filters extraction parameters through a json string",
+            "description": "Set the filters extraction parameters through a json string. The project owner is the authenticated user: a uid key in the json is refused with 400.",
             "required": false,
             "type": "string",
             "example": "{\"name\": \"parameters\": {\"json\": {\"extract_arrays\": true, \"escape_forward_slashes\": false, \"translate_keys\": [\"key\"], \"do_not_translate_keys\": [], \"context_keys\": [], \"character_limit\": []}}}"
@@ -5152,6 +5152,7 @@
           "readOnly": true
         },
         "uid": {
+          "description": "The owner: always the authenticated user. Read-only: a request that sends it is refused with 400.",
           "type": "integer",
           "readOnly": true
         },
@@ -5540,6 +5541,7 @@
           "readOnly": true
         },
         "uid": {
+          "description": "The owner: always the authenticated user. Read-only: a request that sends it is refused with 400.",
           "type": "integer",
           "readOnly": true
         },
@@ -5938,6 +5940,7 @@
           "readOnly": true
         },
         "uid": {
+          "description": "The owner: always the authenticated user. Read-only: a request that sends it is refused with 400.",
           "type": "integer",
           "readOnly": true
         },
