@@ -53,7 +53,6 @@ class AjaxUtilsController extends AbstractStatefulJaguaController
     }
 
     /**
-     * @return void
      * @throws Exception
      */
     public function checkTMKey(): void
@@ -77,7 +76,6 @@ class AjaxUtilsController extends AbstractStatefulJaguaController
     }
 
     /**
-     * @return void
      * @throws Exception
      * @throws RuntimeException
      * @throws TypeError

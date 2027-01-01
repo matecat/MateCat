@@ -13,9 +13,6 @@ use ReflectionException;
 class ProjectAccessValidator extends Base
 {
 
-    /**
-     * @var ProjectStruct
-     */
     private ProjectStruct $project;
     private UserStruct $user;
     private int $ttl;
@@ -30,7 +27,6 @@ class ProjectAccessValidator extends Base
      * @param JaguaController $controller The JaguaController object.
      * @param ProjectStruct $project The ProjectStruct object.
      * @param UserStruct $user The user whose standing over the project is being decided.
-     * @param int $ttl
      */
     public function __construct(JaguaController $controller, ProjectStruct $project, UserStruct $user, int $ttl = 60 * 10)
     {
@@ -62,7 +58,6 @@ class ProjectAccessValidator extends Base
      * match nobody — least of all a caller whose own address is empty. The ?? guards read a struct that
      * was built by hand rather than by the DAO, where a typed property may never have been assigned.
      *
-     * @return void
      * @throws AuthorizationError If a user is not logged-in or if the user does not belong to the team.
      * @throws ReflectionException
      * @throws Exception

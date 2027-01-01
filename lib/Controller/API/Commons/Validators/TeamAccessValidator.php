@@ -17,9 +17,6 @@ use Model\Teams\TeamStruct;
 class TeamAccessValidator extends Base
 {
 
-    /**
-     * @var TeamStruct|null
-     */
     public ?TeamStruct $team = null;
 
     private ?int $idTeam = null;

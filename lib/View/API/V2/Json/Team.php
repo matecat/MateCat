@@ -29,7 +29,6 @@ class Team
     private ClientInterface $redis;
 
     /**
-     * @param UserDao $userDao
      * @param ClientInterface $redis One connection for the whole render. Previously each rendered
      *        team opened its own, since RedisHandler::getConnection() is per-instance — so a user in
      *        N teams cost N connections per payload.

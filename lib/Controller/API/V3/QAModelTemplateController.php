@@ -37,8 +37,6 @@ class QAModelTemplateController extends JaguaController
     }
 
     /**
-     * @param ?string $json
-     *
      * @throws JSONValidatorException
      * @throws JsonValidatorGenericException
      * @throws Exception
@@ -53,7 +51,6 @@ class QAModelTemplateController extends JaguaController
     /**
      * fetch all
      *
-     * @return Response
      * @throws Exception
      * @throws TypeError
      * @throws DivisionByZeroError
@@ -80,7 +77,6 @@ class QAModelTemplateController extends JaguaController
     /**
      * create new template
      *
-     * @return Response
      * @throws LockedResponseException
      * @throws ResponseAlreadySentException
      * @throws TypeError
@@ -124,7 +120,6 @@ class QAModelTemplateController extends JaguaController
     }
 
     /**
-     * @return Response
      * @throws LockedResponseException
      * @throws ResponseAlreadySentException
      * @throws Throwable the delete runs inside a transaction scope, which aborts the transaction on
@@ -159,7 +154,6 @@ class QAModelTemplateController extends JaguaController
     /**
      * edit model
      *
-     * @return Response
      * @throws LockedResponseException
      * @throws ResponseAlreadySentException
      * @throws TypeError
@@ -211,7 +205,6 @@ class QAModelTemplateController extends JaguaController
     /**
      * fetch single
      *
-     * @return Response
      * @throws Exception
      * @throws TypeError
      */
@@ -246,7 +239,6 @@ class QAModelTemplateController extends JaguaController
     /**
      * This is the QA Model JSON schema
      *
-     * @return Response
      * @throws RuntimeException
      * @throws InvalidArgumentException
      */
@@ -258,7 +250,6 @@ class QAModelTemplateController extends JaguaController
     /**
      * Validate a QA Model template
      *
-     * @return Response
      * @throws LockedResponseException
      * @throws ResponseAlreadySentException
      * @throws InvalidArgumentException
@@ -298,7 +289,6 @@ class QAModelTemplateController extends JaguaController
     }
 
     /**
-     * @return string
      * @throws RuntimeException
      */
     private function getQaModelSchema(): string

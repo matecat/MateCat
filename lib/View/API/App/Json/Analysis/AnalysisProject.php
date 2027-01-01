@@ -15,39 +15,18 @@ use Model\Analysis\Constants\ConstantsInterface;
 class AnalysisProject implements JsonSerializable
 {
 
-    /**
-     * @var string
-     */
     protected string $name;
 
-    /**
-     * @var string
-     */
     protected string $status;
 
     /**
      * @var AnalysisJob[]
      */
     protected array $jobs = [];
-    /**
-     * @var AnalysisProjectSummary
-     */
     protected AnalysisProjectSummary $summary;
-    /**
-     * @var string
-     */
     private string $analyzeLink;
-    /**
-     * @var string
-     */
     private string $createDate;
-    /**
-     * @var string
-     */
     protected string $subject;
-    /**
-     * @var string
-     */
     protected string $workflow_type;
 
     public function __construct(string $name, string $status, string $create_date, string $subject, AnalysisProjectSummary $summary, ConstantsInterface $matchConstantsClass)
@@ -60,43 +39,27 @@ class AnalysisProject implements JsonSerializable
         $this->workflow_type = $matchConstantsClass::getWorkflowType();
     }
 
-    /**
-     * @return string
-     */
     public function getStatus(): string
     {
         return $this->status;
     }
 
-    /**
-     * @param string $status
-     *
-     * @return void
-     */
     public function setStatus(string $status): void
     {
         $this->status = $status;
     }
 
-    /**
-     * @return string
-     */
     public function getAnalyzeLink(): string
     {
         return $this->analyzeLink;
     }
 
-    /**
-     * @param string $analyzeLink
-     */
     public function setAnalyzeLink(string $analyzeLink): void
     {
         $this->analyzeLink = $analyzeLink;
     }
 
     /**
-     * @param AnalysisJob $job
-     *
      * @return $this
      */
     public function setJob(AnalysisJob $job): AnalysisProject
@@ -106,21 +69,11 @@ class AnalysisProject implements JsonSerializable
         return $this;
     }
 
-    /**
-     * @param int $id
-     *
-     * @return bool
-     */
     public function hasJob(int $id): bool
     {
         return array_key_exists($id, $this->jobs);
     }
 
-    /**
-     * @param int $id
-     *
-     * @return AnalysisJob
-     */
     public function getJob(int $id): AnalysisJob
     {
         return $this->jobs[$id];
@@ -134,25 +87,16 @@ class AnalysisProject implements JsonSerializable
         return $this->jobs;
     }
 
-    /**
-     * @return AnalysisProjectSummary
-     */
     public function getSummary(): AnalysisProjectSummary
     {
         return $this->summary;
     }
 
-    /**
-     * @return string
-     */
     public function getName(): string
     {
         return $this->name;
     }
 
-    /**
-     * @return string
-     */
     public function getCreateDate(): string
     {
         return $this->createDate;

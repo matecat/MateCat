@@ -30,22 +30,13 @@ use Utils\Validator\GlossaryCSVValidator;
 class GlossaryFilesController extends JaguaController
 {
 
-    /**
-     * @var Request
-     */
     protected Request $request;
 
     protected ?string $name = null;
     protected ?string $tm_key = null;
 
-    /**
-     * @var TMSService
-     */
     protected TMSService $TMService;
 
-    /**
-     * @var string|null
-     */
     public ?string $downloadToken = null;
 
     /**

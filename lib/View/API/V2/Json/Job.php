@@ -49,48 +49,28 @@ use View\API\App\Json\OutsourceConfirmation;
 class Job
 {
 
-    /**
-     * @var ?string
-     */
     protected ?string $status = null;
 
-    /**
-     * @var ChunkReviewDao|null
-     */
     protected ?ChunkReviewDao $chunkReviewDao = null;
 
-    /**
-     * @var UserStruct
-     */
     protected UserStruct $user;
 
-    /**
-     * @var bool
-     */
     protected bool $called_from_api = false;
 
     protected IDatabase $database;
 
-    /**
-     * @param IDatabase $database
-     */
     public function __construct(IDatabase $database)
     {
         $this->database = $database;
         $this->chunkReviewDao = new ChunkReviewDao($database);
     }
 
-    /**
-     * @param string $status
-     */
     public function setStatus(string $status): void
     {
         $this->status = $status;
     }
 
     /**
-     * @param UserStruct $user
-     *
      * @return $this
      */
     public function setUser(UserStruct $user): Job
@@ -101,8 +81,6 @@ class Job
     }
 
     /**
-     * @param bool $called_from_api
-     *
      * @return $this
      */
     public function setCalledFromApi(bool $called_from_api): Job
@@ -113,8 +91,6 @@ class Job
     }
 
     /**
-     * @param JobStruct $jStruct
-     *
      * @return array<int, array<string, mixed>>
      * @throws Exception
      * @throws \TypeError
@@ -135,10 +111,6 @@ class Job
     }
 
     /**
-     * @param JobStruct     $chunk
-     * @param ProjectStruct $project
-     * @param FeatureSet    $featureSet
-     *
      * @return array<string, mixed>
      * @throws Exception
      * @throws \TypeError

@@ -81,10 +81,6 @@ class ChangeProjectNameController extends JaguaController
     }
 
     /**
-     * @param int $id
-     * @param string $password
-     * @param string $name
-     *
      * @throws Exception
      */
     private function changeProjectName(int $id, string $password, string $name): void
@@ -100,9 +96,6 @@ class ChangeProjectNameController extends JaguaController
 
     /**
      * Check if the logged user has the permissions to change the password
-     *
-     * @param ProjectStruct $project
-     * @param UserStruct $user
      *
      * @throws Exception
      */

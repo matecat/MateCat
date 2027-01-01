@@ -11,9 +11,6 @@ use Throwable;
 abstract class Base
 {
 
-    /**
-     * @var Request
-     */
     protected Request $request;
 
     protected JaguaController $controller;
@@ -23,9 +20,6 @@ abstract class Base
      */
     protected array $_validationCallbacks = [];
 
-    /**
-     * @var Closure|null
-     */
     private ?Closure $_failureCallback = null;
 
     /**
@@ -41,7 +35,6 @@ abstract class Base
     }
 
     /**
-     * @return void
      * @throws Exception
      */
     protected abstract function _validate(): void;
@@ -99,9 +92,6 @@ abstract class Base
         }
     }
 
-    /**
-     * @return Request
-     */
     public
     function getRequest(): Request
     {

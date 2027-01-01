@@ -65,9 +65,6 @@ abstract class AbstractDownloadController extends AbstractStatefulJaguaControlle
     }
 
     /**
-     * @param int $ttl
-     *
-     * @return JobStruct
      * @throws ReflectionException
      * @throws Exception
      */
@@ -248,8 +245,6 @@ abstract class AbstractDownloadController extends AbstractStatefulJaguaControlle
     }
 
     /**
-     * @param string $filename
-     *
      * @return $this
      */
     public function setFilename(string $filename): AbstractDownloadController
@@ -259,17 +254,11 @@ abstract class AbstractDownloadController extends AbstractStatefulJaguaControlle
         return $this;
     }
 
-    /**
-     * @return string
-     */
     public function getFilename(): string
     {
         return $this->_filename;
     }
 
-    /**
-     * @return ProjectStruct
-     */
     public function getProject(): ProjectStruct
     {
         return $this->project;
@@ -368,9 +357,6 @@ abstract class AbstractDownloadController extends AbstractStatefulJaguaControlle
     }
 
     /**
-     * @param ProjectStruct $project
-     *
-     * @return string
      * @throws ReflectionException
      * @throws Exception
      */
@@ -457,21 +443,12 @@ abstract class AbstractDownloadController extends AbstractStatefulJaguaControlle
      * Removes characters that could break out of the quoted Content-Disposition
      * filename value (double quote, backslash, CR, LF, NUL) — prevents header
      * injection / disposition-parameter smuggling via user-controlled filenames.
-     *
-     * @param string $filename
-     *
-     * @return string
      */
     public static function sanitizeContentDispositionFilename(string $filename): string
     {
         return str_replace(['"', '\\', "\r", "\n", "\0"], '', $filename);
     }
 
-    /**
-     * @param string $filename
-     *
-     * @return string
-     */
     public static function forceOcrExtension(string $filename): string
     {
         // With no option every field is there.

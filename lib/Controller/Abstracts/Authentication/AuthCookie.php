@@ -121,7 +121,6 @@ class AuthCookie
      *
      * @param UserStruct $user The user object containing user details.
      *
-     * @return void
      * @throws ReflectionException
      * @throws Exception
      * @throws TypeError
@@ -414,7 +413,6 @@ class AuthCookie
     /**
      * Destroy authentication: retire the token pair from the ring, drop the cookie, end the session.
      *
-     * @return void
      * @throws ReflectionException
      * @throws Exception
      * @throws TypeError

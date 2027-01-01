@@ -32,21 +32,10 @@ use RuntimeException;
 class QualitySummary
 {
 
-    /**
-     * @var JobStruct
-     */
     protected JobStruct $chunk;
-    /**
-     * @var ProjectStruct
-     */
     protected ProjectStruct $project;
     protected IDatabase $database;
 
-    /**
-     * @param JobStruct $chunk
-     * @param ProjectStruct $project
-     * @param IDatabase $database
-     */
     public function __construct(JobStruct $chunk, ProjectStruct $project, IDatabase $database)
     {
         $this->chunk = $chunk;
@@ -74,8 +63,6 @@ class QualitySummary
     }
 
     /**
-     * @param ChunkReviewStruct $chunkReview
-     *
      * @return array<string, mixed>
      * @throws Exception
      * @throws ReflectionException
@@ -118,22 +105,10 @@ class QualitySummary
     }
 
     /**
-     * @param int                                                                   $source_page
-     * @param JobStruct                                                             $jStruct
-     * @param ?string                                                               $quality_overall
      * @param array<int|string, array{name: string, founds: array<string, int>}>    $reviseIssues
-     * @param float                                                                 $score
      * @param list<array<string, mixed>>                                            $categories
-     * @param float|null                                                            $total_issues_weight
-     * @param int                                                                   $total_reviewed_words_count
      * @param array{type: string, options: array{limit: float}}|true                $passfail
-     * @param float                                                                 $total_tte
-     * @param bool|null                                                             $is_pass
-     * @param int|null                                                            $model_version
      * @param int|null                                                              $model_id
-     * @param string|null                                                           $model_label
-     * @param int|null                                                              $model_template_id
-     * @param string|null                                                           $chunkReviewPassword
      *
      * @return array<string, mixed>
      * @throws DomainException
@@ -191,10 +166,6 @@ class QualitySummary
     }
 
     /**
-     * @param JobStruct         $jStruct
-     * @param ProjectStruct     $project
-     * @param ChunkReviewStruct $chunkReview
-     *
      * @return list<mixed>
      * @throws Exception
      */

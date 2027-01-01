@@ -33,7 +33,6 @@ class QualityReportController extends BaseJaguaViewController implements IContro
 
     /**
      * @throws Exception
-     * @return void
      */
     public function renderView(): void
     {

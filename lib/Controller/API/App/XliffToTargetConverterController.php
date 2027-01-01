@@ -98,8 +98,6 @@ class XliffToTargetConverterController extends JaguaController
      * Moves the uploaded xliff to a `.xlf` path and returns it.
      *
      * Protected seam so the upload mechanics can be substituted in unit tests.
-     *
-     * @return string
      */
     protected function prepareUploadedXliff(): string
     {
@@ -112,8 +110,6 @@ class XliffToTargetConverterController extends JaguaController
 
     /**
      * Protected seam so the conversion engine can be substituted in unit tests.
-     *
-     * @return Filters
      */
     protected function createFilters(): Filters
     {

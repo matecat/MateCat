@@ -18,13 +18,9 @@ use Utils\Tools\CatUtils;
 class StatsController extends JaguaController
 {
 
-    /**
-     * @var ?JobStruct
-     */
     protected ?JobStruct $chunk = null;
 
     /**
-     * @return void
      * @throws Exception
      * @throws TypeError
      * @throws DivisionByZeroError

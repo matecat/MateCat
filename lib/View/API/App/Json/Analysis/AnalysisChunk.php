@@ -24,41 +24,20 @@ use Utils\Url\JobUrlBuilder;
 class AnalysisChunk implements JsonSerializable
 {
 
-    /**
-     * @var AnalysisJobSummary
-     */
     protected AnalysisJobSummary $summary;
 
     /**
      * @var AnalysisFile[]
      */
     protected array $files = [];
-    /**
-     * @var JobStruct
-     */
     protected JobStruct $chunkStruct;
-    /**
-     * @var string
-     */
     protected string $projectName;
-    /**
-     * @var UserStruct
-     */
     protected UserStruct $user;
 
     protected IDatabase $database;
 
-    /**
-     * @var int
-     */
     protected int $total_raw = 0;
-    /**
-     * @var float
-     */
     protected float $total_equivalent = 0;
-    /**
-     * @var float
-     */
     protected float $total_industry = 0;
 
     /**
@@ -75,8 +54,6 @@ class AnalysisChunk implements JsonSerializable
     }
 
     /**
-     * @param AnalysisFile $file
-     *
      * @return $this
      */
     public function setFile(AnalysisFile $file): AnalysisChunk
@@ -107,27 +84,16 @@ class AnalysisChunk implements JsonSerializable
         ];
     }
 
-    /**
-     * @return JobStruct
-     */
     public function getChunkStruct(): JobStruct
     {
         return $this->chunkStruct;
     }
 
-    /**
-     * @return string|null
-     */
     public function getPassword(): ?string
     {
         return $this->chunkStruct->password;
     }
 
-    /**
-     * @param int|string $id
-     *
-     * @return bool
-     */
     public function hasFile(int|string $id): bool
     {
         return array_key_exists($id, $this->files);
@@ -188,39 +154,21 @@ class AnalysisChunk implements JsonSerializable
         return $tmKeys;
     }
 
-    /**
-     * @return AnalysisJobSummary
-     */
     public function getSummary(): AnalysisJobSummary
     {
         return $this->summary;
     }
 
-    /**
-     * @param int $raw
-     *
-     * @return void
-     */
     public function incrementRaw(int $raw): void
     {
         $this->total_raw += $raw;
     }
 
-    /**
-     * @param float $equivalent
-     *
-     * @return void
-     */
     public function incrementEquivalent(float $equivalent): void
     {
         $this->total_equivalent += $equivalent;
     }
 
-    /**
-     * @param float $industry
-     *
-     * @return void
-     */
     public function incrementIndustry(float $industry): void
     {
         $this->total_industry += $industry;

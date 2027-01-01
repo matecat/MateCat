@@ -15,18 +15,9 @@ use Model\Analysis\Constants\ConstantsInterface;
 class AnalysisMatch implements JsonSerializable
 {
 
-    /**
-     * @var int
-     */
     protected int $raw = 0;
-    /**
-     * @var float
-     */
     protected float $equivalent = 0;
 
-    /**
-     * @var string
-     */
     protected string $type;
 
     /**
@@ -38,9 +29,6 @@ class AnalysisMatch implements JsonSerializable
     }
 
     /**
-     * @param string $name
-     * @param ConstantsInterface $matchConstantsClass
-     *
      * @throws \RuntimeException
      */
     protected function __construct(string $name, ConstantsInterface $matchConstantsClass)
@@ -66,8 +54,6 @@ class AnalysisMatch implements JsonSerializable
     }
 
     /**
-     * @param int $raw
-     *
      * @return $this
      */
     public function setRaw(int $raw): AnalysisMatch
@@ -78,8 +64,6 @@ class AnalysisMatch implements JsonSerializable
     }
 
     /**
-     * @param float $equivalent
-     *
      * @return $this
      */
     public function setEquivalent(float $equivalent): AnalysisMatch
@@ -89,37 +73,21 @@ class AnalysisMatch implements JsonSerializable
         return $this;
     }
 
-    /**
-     * @param int $raw
-     *
-     * @return void
-     */
     public function incrementRaw(int $raw): void
     {
         $this->raw += $raw;
     }
 
-    /**
-     * @param float $equivalent
-     *
-     * @return void
-     */
     public function incrementEquivalent(float $equivalent): void
     {
         $this->equivalent += $equivalent;
     }
 
-    /**
-     * @return int
-     */
     public function getRaw(): int
     {
         return $this->raw;
     }
 
-    /**
-     * @return float
-     */
     public function getEquivalent(): float
     {
         return $this->equivalent;

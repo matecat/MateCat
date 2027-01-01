@@ -23,14 +23,8 @@ use Utils\Registry\AppConfig;
 class DownloadQRController extends JaguaController
 {
 
-    /**
-     * @var string
-     */
     private string $format;
 
-    /**
-     * @var int
-     */
     private int $segmentsPerFile;
 
     /**
@@ -80,9 +74,6 @@ class DownloadQRController extends JaguaController
         $this->downloadFile($this->fileMimeType(), $prefix . date('YmdHis') . '.' . $this->format, $filePath);
     }
 
-    /**
-     * @return string
-     */
     private function fileMimeType(): string
     {
         if ($this->format === 'json') {
@@ -101,8 +92,6 @@ class DownloadQRController extends JaguaController
     }
 
     /**
-     * @param JobStruct $chunk
-     *
      * @return string|false
      * @throws Exception
      * @throws DivisionByZeroError
@@ -156,12 +145,8 @@ class DownloadQRController extends JaguaController
     }
 
     /**
-     * @param QualityReportSegmentModel $qrSegmentModel
-     * @param int $step
-     * @param int $refSegment
      * @param list<list<int>> $ids
      *
-     * @return void
      * @throws Exception
      */
     private function buildArrayOfSegmentIds(QualityReportSegmentModel $qrSegmentModel, int $step, int $refSegment, array &$ids): void
@@ -180,7 +165,6 @@ class DownloadQRController extends JaguaController
     }
 
     /**
-     * @param QualityReportSegmentModel $qrSegmentModel
      * @param list<int>                 $segments_ids
      *
      * @return list<array<int, mixed>>
@@ -376,8 +360,6 @@ class DownloadQRController extends JaguaController
     /**
      * @param list<array<int, mixed>> $data
      * @param list<string>            $categoryIssues
-     *
-     * @return false|string
      */
     private function createXMLFile(array $data, array $categoryIssues = []): false|string
     {
@@ -490,8 +472,6 @@ class DownloadQRController extends JaguaController
     /**
      * @param list<array<int, mixed>> $data
      * @param list<string>            $categoryIssues
-     *
-     * @return false|string
      */
     private function createJsonFile(array $data, array $categoryIssues = []): false|string
     {
@@ -555,10 +535,6 @@ class DownloadQRController extends JaguaController
 
     /**
      * Download a file
-     *
-     * @param string $mimeType
-     * @param string $filename
-     * @param string $filePath
      *
      * @throws RenderTerminatedException
      */

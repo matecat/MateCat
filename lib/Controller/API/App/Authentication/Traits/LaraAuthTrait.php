@@ -77,7 +77,6 @@ trait LaraAuthTrait
      * @param int    $engineId The Lara engine ID to authenticate against.
      * @param string $tmKeys   Comma-separated TM key IDs (can be empty).
      *
-     * @return void
      * @throws LaraException
      * @throws Exception
      */
@@ -116,9 +115,6 @@ trait LaraAuthTrait
      * Exposed as a protected seam so tests can override engine resolution
      * without touching the global EnginesFactory static dependency.
      *
-     * @param int $engineId
-     *
-     * @return Lara
      * @throws Exception
      */
     protected function resolveLaraEngine(int $engineId): Lara

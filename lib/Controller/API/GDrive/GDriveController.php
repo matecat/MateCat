@@ -34,9 +34,6 @@ class GDriveController extends AbstractStatefulJaguaController
     private bool $isAsyncReq = true;
     private bool $isImportingSuccessful = true;
 
-    /**
-     * @var Session
-     */
     private Session $gdriveUserSession;
 
     /**
@@ -127,7 +124,6 @@ class GDriveController extends AbstractStatefulJaguaController
     }
 
     /**
-     * @return string
      * @throws InvalidLanguageException
      */
     private function getValidSourceLanguage(): string
@@ -145,7 +141,6 @@ class GDriveController extends AbstractStatefulJaguaController
     }
 
     /**
-     * @return string
      * @throws InvalidLanguageException
      */
     private function getValidTargetLanguages(): string
@@ -195,11 +190,6 @@ class GDriveController extends AbstractStatefulJaguaController
         }
     }
 
-    /**
-     * @param Exception $e
-     *
-     * @return string
-     */
     private function getExceptionMessage(Exception $e): string
     {
         $rawMessage = $e->getMessage();
@@ -309,11 +299,6 @@ class GDriveController extends AbstractStatefulJaguaController
         ]);
     }
 
-    /**
-     * @param $message
-     *
-     * @return string
-     */
     private function formatErrorMessage(string $message): string
     {
         if ($message == "This file is too large to be exported.") {

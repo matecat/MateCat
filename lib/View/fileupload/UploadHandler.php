@@ -139,8 +139,6 @@ class UploadHandler
     }
 
     /**
-     * @param string $fileName
-     *
      * @throws Exception
      */
     protected static function _validateFileName(string $fileName): void
@@ -151,8 +149,6 @@ class UploadHandler
     }
 
     /**
-     * @param string $token
-     *
      * @throws Exception
      */
     protected static function _validateToken(string $token): void
@@ -439,9 +435,6 @@ class UploadHandler
      *
      * Returns false in case of failure
      *
-     * @param string $filename
-     *
-     * @return string|false
      * @throws LogicException
      */
     private function getMimeContentType(string $filename): string|false

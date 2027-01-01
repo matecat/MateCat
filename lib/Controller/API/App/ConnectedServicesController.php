@@ -26,14 +26,8 @@ use View\API\App\Json\ConnectedService;
 class ConnectedServicesController extends AbstractStatefulJaguaController
 {
 
-    /**
-     * @var ?ConnectedServiceStruct
-     */
     protected ?ConnectedServiceStruct $connectedServiceStruct = null;
 
-    /**
-     * @return void
-     */
     protected function registerValidators(): void
     {
         $this->appendValidator(new LoginValidator($this));

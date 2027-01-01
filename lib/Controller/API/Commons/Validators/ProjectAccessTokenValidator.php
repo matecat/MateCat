@@ -23,9 +23,6 @@ use ReflectionException;
  */
 class ProjectAccessTokenValidator extends Base
 {
-    /**
-     * @var ?ProjectStruct
-     */
     private ?ProjectStruct $project = null;
 
     private int $id_project;
@@ -55,7 +52,6 @@ class ProjectAccessTokenValidator extends Base
     }
 
     /**
-     * @return void
      * @throws ReflectionException
      * @throws NotFoundException
      * @throws Exception
@@ -73,25 +69,16 @@ class ProjectAccessTokenValidator extends Base
         $this->controller->params['password'] = $this->project->password;
     }
 
-    /**
-     * @return ?ProjectStruct
-     */
     public function getProject(): ?ProjectStruct
     {
         return $this->project;
     }
 
-    /**
-     * @return int
-     */
     public function getIdProject(): int
     {
         return $this->id_project;
     }
 
-    /**
-     * @return string
-     */
     public function getAccessToken(): string
     {
         return $this->accessToken;

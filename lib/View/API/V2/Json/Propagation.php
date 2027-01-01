@@ -15,8 +15,6 @@ class Propagation
 
     /**
      * Propagation constructor.
-     *
-     * @param PropagationTotalStruct $propagation_PropagationTotalStruct
      */
     public function __construct(PropagationTotalStruct $propagation_PropagationTotalStruct)
     {

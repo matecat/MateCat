@@ -18,55 +18,22 @@ use Utils\Tools\CatUtils;
 class AnalysisJob implements JsonSerializable
 {
 
-    /**
-     * @var int
-     */
     protected int $id;
     /**
      * @var AnalysisChunk[]
      */
     protected array $chunks = [];
 
-    /**
-     * @var int
-     */
     protected int $total_raw = 0;
-    /**
-     * @var float
-     */
     protected float $total_equivalent = 0;
-    /**
-     * @var float
-     */
     protected float $total_industry = 0;
-    /**
-     * @var string
-     */
     protected string $projectName;
-    /**
-     * @var string
-     */
     protected string $source;
-    /**
-     * @var string
-     */
     protected string $target;
-    /**
-     * @var string
-     */
     protected string $sourceName;
-    /**
-     * @var string
-     */
     protected string $targetName;
-    /**
-     * @var bool
-     */
     protected bool $outsourceAvailable = true;
 
-    /**
-     * @var object
-     */
     protected object $payable_rates;
 
     /**
@@ -91,10 +58,6 @@ class AnalysisJob implements JsonSerializable
     }
 
     /**
-     * @param int $id
-     * @param string $source
-     * @param string $target
-     *
      * @throws Exception
      */
     public function __construct(int $id, string $source, string $target)
@@ -109,8 +72,6 @@ class AnalysisJob implements JsonSerializable
     }
 
     /**
-     * @param AnalysisChunk $chunk
-     *
      * @return $this
      */
     public function setChunk(AnalysisChunk $chunk): AnalysisJob
@@ -128,81 +89,47 @@ class AnalysisJob implements JsonSerializable
         return $this->chunks;
     }
 
-    /**
-     * @param string $password
-     *
-     * @return bool
-     */
     public function hasChunk(string $password): bool
     {
         return array_key_exists($password, $this->chunks);
     }
 
-    /**
-     * @return int
-     */
     public function getId(): int
     {
         return $this->id;
     }
 
-    /**
-     * @param int $raw
-     *
-     * @return void
-     */
     public function incrementRaw(int $raw): void
     {
         $this->total_raw += $raw;
     }
 
-    /**
-     * @param float $equivalent
-     *
-     * @return void
-     */
     public function incrementEquivalent(float $equivalent): void
     {
         $this->total_equivalent += $equivalent;
     }
 
-    /**
-     * @param float $industry
-     *
-     * @return void
-     */
     public function incrementIndustry(float $industry): void
     {
         $this->total_industry += $industry;
     }
 
-    /**
-     * @return string
-     */
     public function getSource(): string
     {
         return $this->source;
     }
 
-    /**
-     * @return string
-     */
     public function getTarget(): string
     {
         return $this->target;
     }
 
-    /**
-     * @return string
-     */
     public function getLangPair(): string
     {
         return $this->source . "|" . $this->target;
     }
 
     /**
-     * @param bool $outsourceAvailable
-     *
      * @return $this
      */
     public function setOutsourceAvailable(bool $outsourceAvailable): AnalysisJob
@@ -213,8 +140,6 @@ class AnalysisJob implements JsonSerializable
     }
 
     /**
-     * @param object $payable_rates
-     *
      * @return $this
      */
     public function setPayableRates(object $payable_rates): AnalysisJob

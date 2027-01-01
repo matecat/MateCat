@@ -33,7 +33,6 @@ class JobsTranslatorsController extends JaguaController
 {
 
     /**
-     * @var JobStruct
      * @see JobsTranslatorsController::registerValidators method
      */
     protected JobStruct $jStruct;

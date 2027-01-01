@@ -14,21 +14,12 @@ use JsonSerializable;
 class AnalysisFileMetadata implements JsonSerializable
 {
 
-    /**
-     * @var string
-     */
     protected string $key = "";
 
-    /**
-     * @var string
-     */
     protected string $value = "";
 
     /**
      * AnalysisFileMetadata constructor.
-     *
-     * @param string $key
-     * @param string $value
      */
     public function __construct(string $key, string $value)
     {

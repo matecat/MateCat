@@ -28,13 +28,9 @@ use View\API\V2\Json\Project;
 class ProjectsController extends JaguaController
 {
 
-    /**
-     * @var ProjectStruct
-     */
     private ProjectStruct $project;
 
     /**
-     * @return void
      * @throws ReflectionException
      * @throws Exception
      * @throws \TypeError
@@ -178,7 +174,6 @@ class ProjectsController extends JaguaController
      *     the validated project to the `$project` property. Otherwise, rethrows the exception.
      * - Appends a `LoginValidator` and the `ProjectPasswordValidator` to the list of validators.
      *
-     * @return void
      * @throws Throwable If the project is not found and no valid access token is provided.
      * @throws Exception For other validation failures or unexpected errors.
      */

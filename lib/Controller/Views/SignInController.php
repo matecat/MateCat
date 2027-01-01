@@ -13,7 +13,6 @@ class SignInController extends BaseJaguaViewController
     /**
      * Renders the appropriate view based on the user's session and login status.
      *
-     * @return never
      * @throws Exception
      */
     public function renderView(): never

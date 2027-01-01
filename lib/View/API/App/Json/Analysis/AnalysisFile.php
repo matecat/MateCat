@@ -15,36 +15,18 @@ use Model\Analysis\Constants\ConstantsInterface;
 class AnalysisFile implements MatchContainerInterface, JsonSerializable
 {
 
-    /**
-     * @var int
-     */
     protected int $id;
-    /**
-     * @var string
-     */
     protected string $name = "";
 
     /**
      * @var AnalysisMatch[]
      */
     protected array $matches = [];
-    /**
-     * @var string
-     */
     protected string $original_name;
-    /**
-     * @var string|null
-     */
     protected ?string $id_file_part;
 
-    /**
-     * @var int
-     */
     protected int $total_raw = 0;
 
-    /**
-     * @var float
-     */
     protected float $total_equivalent = 0;
 
     /**
@@ -57,7 +39,6 @@ class AnalysisFile implements MatchContainerInterface, JsonSerializable
      * @param string|null          $id_file_part
      * @param string               $name
      * @param string               $original_name
-     * @param ConstantsInterface   $matchConstantsClass
      * @param array<\Model\Files\MetadataStruct|object> $metadata
      *
      * @throws \TypeError
@@ -105,47 +86,26 @@ class AnalysisFile implements MatchContainerInterface, JsonSerializable
         ];
     }
 
-    /**
-     * @return int
-     */
     public function getId(): int
     {
         return $this->id;
     }
 
-    /**
-     * @param string $matchName
-     *
-     * @return AnalysisMatch
-     */
     public function getMatch(string $matchName): AnalysisMatch
     {
         return $this->matches[$matchName];
     }
 
-    /**
-     * @return string
-     */
     public function getName(): string
     {
         return $this->name;
     }
 
-    /**
-     * @param int $raw
-     *
-     * @return void
-     */
     public function incrementRaw(int $raw): void
     {
         $this->total_raw += $raw;
     }
 
-    /**
-     * @param float $equivalent
-     *
-     * @return void
-     */
     public function incrementEquivalent(float $equivalent): void
     {
         $this->total_equivalent += $equivalent;

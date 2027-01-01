@@ -23,8 +23,6 @@ class EngineOwnershipValidator extends Base
     private AbstractEngine $engine;
 
     /**
-     * @param JaguaController $controller
-     * @param int $engineId
      * @param class-string<T> $engineClass
      */
     public function __construct(JaguaController $controller, int $engineId, string $engineClass)

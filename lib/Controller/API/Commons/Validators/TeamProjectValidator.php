@@ -15,9 +15,6 @@ use Model\Projects\ProjectStruct;
 class TeamProjectValidator extends Base
 {
 
-    /**
-     * @var ProjectStruct
-     */
     protected ProjectStruct $project;
 
     /**
@@ -30,11 +27,6 @@ class TeamProjectValidator extends Base
         }
     }
 
-    /**
-     * @param ProjectStruct $project
-     *
-     * @return TeamProjectValidator
-     */
     public function setProject(ProjectStruct $project): TeamProjectValidator
     {
         $this->project = $project;

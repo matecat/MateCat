@@ -25,7 +25,6 @@ class TranslatedCallbackController extends AbstractController
      * Redirect page to review the order
      *
      * @see AbstractController::$review_order_page
-     * @var string
      */
     protected string $review_order_page = 'https://signin.translated.net/review.php';
 
@@ -33,7 +32,6 @@ class TranslatedCallbackController extends AbstractController
      * Token key name for the authentication return
      *
      * @see AbstractController::$tokenName
-     * @var string
      */
     protected string $tokenName = 'tk';
 
@@ -41,18 +39,11 @@ class TranslatedCallbackController extends AbstractController
      * Key that holds extra info
      *
      * @see extraInfoName::$extra_info
-     * @var string
      */
     protected string $dataKeyName = 'data_key';
 
-    /**
-     * @var int|null
-     */
     protected ?int $id_vendor = TranslatedConfirmationStruct::VENDOR_ID;
 
-    /**
-     * @var string|null
-     */
     protected ?string $vendor_name = TranslatedConfirmationStruct::VENDOR_NAME;
 
 }

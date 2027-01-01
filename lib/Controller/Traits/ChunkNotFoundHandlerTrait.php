@@ -12,16 +12,9 @@ use ReflectionException;
 trait ChunkNotFoundHandlerTrait
 {
 
-    /**
-     * @var JobStruct
-     */
     protected JobStruct $chunk;
 
     /**
-     * @param int $id_job
-     * @param string $password
-     *
-     * @return ?JobStruct
      * @throws ReflectionException
      * @throws Exception
      */

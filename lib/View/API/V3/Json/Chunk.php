@@ -52,8 +52,6 @@ class Chunk extends \View\API\V2\Json\Chunk
     }
 
     /**
-     * @param JobStruct $chunk
-     *
      * @return array<string, mixed>
      *
      * @throws Exception
@@ -74,10 +72,6 @@ class Chunk extends \View\API\V2\Json\Chunk
     }
 
     /**
-     * @param JobStruct      $chunk
-     * @param ProjectStruct  $project
-     * @param FeatureSet     $featureSet
-     *
      * @return array<string, mixed>
      *
      * @throws Exception
@@ -161,8 +155,6 @@ class Chunk extends \View\API\V2\Json\Chunk
 
     /**
      * @param ChunkReviewStruct[] $chunk_reviews
-     *
-     * @return Chunk
      */
     public function setChunkReviews(array $chunk_reviews): Chunk
     {
@@ -172,8 +164,6 @@ class Chunk extends \View\API\V2\Json\Chunk
     }
 
     /**
-     * @param JobStruct           $chunk
-     * @param ProjectStruct       $project
      * @param ChunkReviewStruct[] $chunkReviewsList
      *
      * @return array<string, mixed>
@@ -186,8 +176,6 @@ class Chunk extends \View\API\V2\Json\Chunk
     }
 
     /**
-     * @param int $chunk_id
-     *
      * @return array{total: int, t: int, r1: int, r2: int}
      *
      * @throws DomainException
@@ -210,7 +198,6 @@ class Chunk extends \View\API\V2\Json\Chunk
     }
 
     /**
-     * @param ChunkReviewStruct    $chunk_review
      * @param array<string, mixed> $result
      *
      * @return array<string, mixed>

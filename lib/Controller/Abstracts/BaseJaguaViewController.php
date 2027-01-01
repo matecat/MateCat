@@ -81,7 +81,6 @@ abstract class BaseJaguaViewController extends AbstractStatefulJaguaController i
      * Concrete controllers build their view (setView) and emit it (render).
      * May terminate the request (`never`) — a covariant-compatible return type.
      *
-     * @return void
      * @throws Exception
      */
     public function renderView(): void
@@ -90,11 +89,6 @@ abstract class BaseJaguaViewController extends AbstractStatefulJaguaController i
     }
 
     /**
-     * @param Request $request
-     * @param Response $response
-     * @param ServiceProvider|null $service
-     * @param App|null $app
-     *
      * @throws Exception
      * @throws TypeError
      */
@@ -106,11 +100,8 @@ abstract class BaseJaguaViewController extends AbstractStatefulJaguaController i
     }
 
     /**
-     * @param string $template_name
      * @param array<string, mixed> $params
-     * @param int $code
      *
-     * @return void
      * @throws Exception
      */
     public function setView(string $template_name, array $params = [], int $code = 200): void
@@ -217,10 +208,6 @@ abstract class BaseJaguaViewController extends AbstractStatefulJaguaController i
     }
 
     /**
-     * @param int|null $code
-     *
-     * @return never
-     *
      * @throws LockedResponseException
      * @throws RenderTerminatedException
      * @throws AuthenticationError

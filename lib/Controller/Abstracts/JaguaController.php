@@ -31,14 +31,8 @@ abstract class JaguaController implements IController
     protected bool $useSession = false;
     protected bool $isView = false;
 
-    /**
-     * @var Request
-     */
     protected Request $request;
 
-    /**
-     * @var Response
-     */
     protected Response $response;
     protected ?ServiceProvider $service = null;
     protected ?App $app = null;
@@ -49,9 +43,6 @@ abstract class JaguaController implements IController
      */
     protected array $validators = [];
 
-    /**
-     * @var ApiKeyStruct|null
-     */
     protected ?ApiKeyStruct $api_record = null;
 
     /**
@@ -59,24 +50,16 @@ abstract class JaguaController implements IController
      */
     public array $params = [];
 
-    /**
-     * @var FeatureSet
-     */
     protected FeatureSet $featureSet;
 
     protected MatecatLogger $logger;
 
-    /**
-     * @return FeatureSet
-     */
     public function getFeatureSet(): FeatureSet
     {
         return $this->featureSet;
     }
 
     /**
-     * @param FeatureSet $featureSet
-     *
      * @return $this
      */
     public function setFeatureSet(FeatureSet $featureSet): JaguaController
@@ -103,10 +86,6 @@ abstract class JaguaController implements IController
      * Every JSON endpoint in this app is namespaced under `/api/`; every page route is not.
      * RouterCallbacks::onHttpError() uses this as a fallback for a URL that matched no route at all,
      * where no controller ever ran to set {@see isView()} from an actual instance.
-     *
-     * @param string $pathname
-     *
-     * @return bool
      */
     public static function isApiPath(string $pathname): bool
     {
@@ -114,10 +93,6 @@ abstract class JaguaController implements IController
     }
 
     /**
-     * @param Request $request
-     * @param Response $response
-     * @param ?ServiceProvider $service
-     * @param ?App $app
      * @throws ReflectionException
      * @throws Exception
      * @throws TypeError
@@ -173,8 +148,6 @@ abstract class JaguaController implements IController
     }
 
     /**
-     * @param string $method
-     *
      * @throws Exception|Throwable
      */
     public function respond(string $method): void
@@ -228,7 +201,6 @@ abstract class JaguaController implements IController
 
     /**
      * Override this method to inject dependencies, DB, Dao, etc.
-     * @return void
      */
     protected function initDependencies(): void
     {
@@ -236,7 +208,6 @@ abstract class JaguaController implements IController
 
     /**
      * Override this method to register validators.
-     * @return void
      */
     protected function registerValidators(): void
     {
@@ -254,9 +225,6 @@ abstract class JaguaController implements IController
     {
     }
 
-    /**
-     * @return bool
-     */
     protected function isJsonRequest(): bool
     {
         return str_starts_with($this->request->headers()->get('Content-Type'), 'application/json');

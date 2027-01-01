@@ -15,15 +15,10 @@ use Matecat\Jagua\Response;
 class JaguaResponseFileStream
 {
 
-    /**
-     * @var Response
-     */
     protected Response $response;
 
     /**
      * JaguaResponseFileStream constructor.
-     *
-     * @param Response $response
      */
     public function __construct(Response $response)
     {

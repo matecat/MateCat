@@ -22,9 +22,6 @@ class SegmentVersion
     private array $data;
     private bool $with_issues;
 
-    /**
-     * @var JobStruct
-     */
     private JobStruct $chunk;
 
     private ?MetadataDao $metadataDao;
@@ -32,11 +29,8 @@ class SegmentVersion
     /**
      * SegmentVersionController constructor.
      *
-     * @param JobStruct $chunk
      * @param AbstractDaoObjectStruct[] $data
      * @param bool $with_issues
-     * @param FeatureSet $featureSet
-     * @param MetadataDao|null $metadataDao
      */
     public function __construct(JobStruct $chunk, array $data, ?bool $with_issues, FeatureSet $featureSet, ?MetadataDao $metadataDao = null)
     {
@@ -151,8 +145,6 @@ class SegmentVersion
     }
 
     /**
-     * @param AbstractDaoObjectStruct $version
-     *
      * @return array<string, mixed>
      * @throws Exception
      */

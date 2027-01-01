@@ -47,9 +47,6 @@ class ApiKeyController extends JaguaController
         $this->response->json($generatedKey);
     }
 
-    /**
-     * @return ApiKeyStruct
-     */
     private function createApiKeyStruct(): ApiKeyStruct
     {
         return new ApiKeyStruct([

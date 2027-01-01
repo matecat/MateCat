@@ -34,8 +34,6 @@ abstract class AbstractController extends BaseJaguaViewController
      * It can be NULL if the review/confirm procedure already occurred on the external Service website
      *
      * because of this controller will not used, else it MUST be filled
-     *
-     * @var string
      */
     protected string $review_order_page = '';
 
@@ -43,22 +41,16 @@ abstract class AbstractController extends BaseJaguaViewController
      * The name of the key that transports the authentication token.
      *
      * MUST BE SET IN Concrete Class
-     *
-     * @var string
      */
     protected string $tokenName = '';
 
     /**
      * The token authentication from remote service Login
-     *
-     * @var string
      */
     protected string $tokenAuth;
 
     /**
      * Key that holds extra info
-     *
-     * @var string
      */
     protected string $dataKeyName = '';
 
@@ -69,23 +61,13 @@ abstract class AbstractController extends BaseJaguaViewController
      */
     protected $data_key_content;
 
-    /**
-     * @var \Utils\Shop\Cart
-     */
     protected Cart $shop_cart;
 
-    /**
-     * @var int|null
-     */
     protected ?int $id_vendor = ConfirmationStruct::VENDOR_ID;
 
-    /**
-     * @var string|null
-     */
     protected ?string $vendor_name = ConfirmationStruct::VENDOR_NAME;
 
     /**
-     * @return void
      * @throws LogicException
      * @throws TypeError
      */

@@ -28,24 +28,14 @@ use Utils\Constants\SourcePages;
 
 class ChunkPasswordValidator extends Base
 {
-    /**
-     * @var ?JobStruct
-     */
     protected ?JobStruct $chunk = null;
 
-    /**
-     * @var ?ChunkReviewStruct
-     */
     protected ?ChunkReviewStruct $chunkReview = null;
 
     protected int $id_job;
     protected string $password;
     private int $ttl;
 
-    /**
-     * @param JaguaController $controller
-     * @param int             $ttl
-     */
     public function __construct(JaguaController $controller, int $ttl = 0)
     {
         parent::__construct($controller);
@@ -68,7 +58,6 @@ class ChunkPasswordValidator extends Base
     }
 
     /**
-     * @return void
      * @throws Exception
      * @throws NotFoundException
      * @throws PDOException
@@ -132,9 +121,6 @@ class ChunkPasswordValidator extends Base
         return $this->chunk;
     }
 
-    /**
-     * @return int
-     */
     public function getJobId(): int
     {
         return $this->id_job;

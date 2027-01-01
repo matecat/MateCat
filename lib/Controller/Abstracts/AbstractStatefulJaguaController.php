@@ -21,11 +21,6 @@ abstract class AbstractStatefulJaguaController extends JaguaController implement
     protected bool $useSession = true;
 
     /**
-     * @param Request $request
-     * @param Response $response
-     * @param ServiceProvider|null $service
-     * @param App|null $app
-     *
      * @throws Exception
      * @throws TypeError
      */

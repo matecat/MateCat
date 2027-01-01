@@ -22,19 +22,11 @@ use TypeError;
 class ProjectValidator extends Base
 {
 
-    /**
-     * @var ?UserStruct
-     */
     private ?UserStruct $user = null;
 
-    /**
-     * @var int
-     */
     private int $id_project;
 
     /**
-     * @param UserStruct $user
-     *
      * @return $this
      */
     public function setUser(UserStruct $user): ProjectValidator
@@ -57,15 +49,9 @@ class ProjectValidator extends Base
         return $this;
     }
 
-    /**
-     * @var ?ProjectStruct
-     */
     private ?ProjectStruct $project = null;
     private ?string $feature = null;
 
-    /**
-     * @param ProjectStruct $project
-     */
     public function setProject(ProjectStruct $project): void
     {
         $this->project = $project;
@@ -125,7 +111,6 @@ class ProjectValidator extends Base
     }
 
     /**
-     * @return bool
      * @throws AuthenticationError
      * @throws RuntimeException
      */

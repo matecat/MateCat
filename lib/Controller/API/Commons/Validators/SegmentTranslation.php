@@ -12,13 +12,9 @@ use ReflectionException;
 class SegmentTranslation extends Base
 {
 
-    /**
-     * @var SegmentTranslationStruct|null
-     */
     public ?SegmentTranslationStruct $translation = null;
 
     /**
-     * @return void
      * @throws Exception
      * @throws NotFoundException
      * @throws PDOException

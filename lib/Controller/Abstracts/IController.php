@@ -16,20 +16,12 @@ use Model\Users\UserStruct;
 interface IController
 {
 
-    /**
-     * @return null|UserStruct
-     */
     public function getUser(): ?UserStruct;
 
     public function isLoggedIn(): bool;
 
     public function getFeatureSet(): FeatureSet;
 
-    /**
-     * @param FeatureSet $featureSet
-     *
-     * @return JaguaController
-     */
     public function setFeatureSet(FeatureSet $featureSet): JaguaController;
 
     public function isView(): bool;

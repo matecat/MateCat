@@ -25,11 +25,6 @@ class QALocalWarning extends QAWarning
 
     /**
      * QALocalWarning constructor.
-     *
-     * @param QA $QA
-     * @param int $idSegment
-     * @param int $idProject
-     * @param MateCatFilter $filter
      */
     public function __construct(QA $QA, int $idSegment, int $idProject, MateCatFilter $filter)
     {

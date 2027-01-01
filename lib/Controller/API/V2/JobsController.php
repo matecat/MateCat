@@ -30,9 +30,6 @@ class JobsController extends JaguaController
 {
     use ChunkNotFoundHandlerTrait;
 
-    /**
-     * @var ProjectStruct
-     */
     private ProjectStruct $project;
 
     protected JobDao $jobDao;
@@ -99,8 +96,6 @@ class JobsController extends JaguaController
     }
 
     /**
-     * @param string $status
-     *
      * @throws ReflectionException
      * @throws Throwable
      */

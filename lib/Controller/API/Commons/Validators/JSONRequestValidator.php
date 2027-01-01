@@ -8,7 +8,6 @@ class JSONRequestValidator extends Base
 {
 
     /**
-     * @return void
      * @throws Exception
      */
     protected function _validate(): void

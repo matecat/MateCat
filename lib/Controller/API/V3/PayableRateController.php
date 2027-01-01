@@ -48,7 +48,6 @@ class PayableRateController extends JaguaController
     }
 
     /**
-     * @return Response
      * @throws DivisionByZeroError
      * @throws LockedResponseException
      * @throws ResponseAlreadySentException
@@ -79,7 +78,6 @@ class PayableRateController extends JaguaController
     }
 
     /**
-     * @return Response
      * @throws LockedResponseException
      * @throws ResponseAlreadySentException
      * @throws TypeError
@@ -125,7 +123,6 @@ class PayableRateController extends JaguaController
     }
 
     /**
-     * @return Response
      * @throws LockedResponseException
      * @throws ResponseAlreadySentException
      * @throws InvalidArgumentException
@@ -155,7 +152,6 @@ class PayableRateController extends JaguaController
     }
 
     /**
-     * @return Response
      * @throws LockedResponseException
      * @throws ResponseAlreadySentException
      * @throws TypeError
@@ -207,7 +203,6 @@ class PayableRateController extends JaguaController
     }
 
     /**
-     * @return Response
      * @throws LockedResponseException
      * @throws ResponseAlreadySentException
      * @throws InvalidArgumentException
@@ -236,7 +231,6 @@ class PayableRateController extends JaguaController
     /**
      * This is the Payable Rate Model JSON schema
      *
-     * @return Response
      * @throws LockedResponseException
      * @throws ResponseAlreadySentException
      * @throws InvalidArgumentException
@@ -249,7 +243,6 @@ class PayableRateController extends JaguaController
     /**
      * Validate a Payable Rate Model template
      *
-     * @return Response
      * @throws LockedResponseException
      * @throws ResponseAlreadySentException
      * @throws TypeError
@@ -301,9 +294,6 @@ class PayableRateController extends JaguaController
         }
     }
 
-    /**
-     * @return string
-     */
     private function getPayableRateModelSchema(): string
     {
         return file_get_contents(AppConfig::$ROOT . '/inc/validation/schema/payable_rate.json') ?: '';
@@ -321,8 +311,6 @@ class PayableRateController extends JaguaController
     }
 
     /**
-     * @param string $json
-     *
      * @throws JSONValidatorException
      * @throws JsonValidatorGenericException
      * @throws Exception

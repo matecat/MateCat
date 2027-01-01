@@ -24,14 +24,8 @@ use Throwable;
 class CompletionEventController extends JaguaController
 {
 
-    /**
-     * @var JobStruct
-     */
     protected JobStruct $chunk;
 
-    /**
-     * @var ChunkCompletionEventStruct
-     */
     protected ChunkCompletionEventStruct $event;
 
     /**

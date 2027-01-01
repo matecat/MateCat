@@ -34,19 +34,10 @@ class SegmentAnalysisController extends JaguaController
 {
     const int MAX_PER_PAGE = 200;
 
-    /**
-     * @var ProjectStruct
-     */
     private ProjectStruct $project;
 
-    /**
-     * @var ProjectDao
-     */
     private ProjectDao $projectDao;
 
-    /**
-     * @var SegmentDisabledService
-     */
     private SegmentDisabledService $segmentDisabledService;
 
     protected function registerValidators(): void

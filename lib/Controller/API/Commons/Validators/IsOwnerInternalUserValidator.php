@@ -28,7 +28,6 @@ class IsOwnerInternalUserValidator extends Base
     }
 
     /**
-     * @return void
      * @throws AuthorizationError
      * @throws AuthenticationError
      * @throws Exception

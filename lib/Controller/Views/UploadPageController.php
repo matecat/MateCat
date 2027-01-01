@@ -115,8 +115,6 @@ class UploadPageController extends BaseJaguaViewController
      */
     /**
      * @param string $guid
-     *
-     * @return void
      */
     private function initUploadDir(string $guid): void
     {
@@ -126,9 +124,6 @@ class UploadPageController extends BaseJaguaViewController
         }
     }
 
-    /**
-     * @return int
-     */
     private function countSupportedFileTypes(): int
     {
         $count = 0;

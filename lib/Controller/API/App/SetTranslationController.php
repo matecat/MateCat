@@ -121,24 +121,12 @@ class SetTranslationController extends AbstractStatefulJaguaController
 
     protected int $id_job = 0;
 
-    /**
-     * @var JobStruct
-     */
     protected JobStruct $chunk;
 
-    /**
-     * @var SegmentStruct|null
-     */
     protected ?SegmentStruct $segment = null;  // this comes from DAO
 
-    /**
-     * @var MateCatFilter
-     */
     protected MateCatFilter $filter;
 
-    /**
-     * @var ?VersionHandlerInterface
-     */
     protected ?VersionHandlerInterface $VersionsHandler = null;
 
     protected function registerValidators(): void
@@ -368,7 +356,6 @@ class SetTranslationController extends AbstractStatefulJaguaController
      * @param string $errJson Serialized QA warnings (or empty string)
      * @param QA $check The QA checker instance
      *
-     * @return PropagationResult
      * @throws Exception
      * @throws TypeError
      * @throws DivisionByZeroError
@@ -495,11 +482,6 @@ class SetTranslationController extends AbstractStatefulJaguaController
      *
      * IMPORTANT: setTranslationCommitted MUST be called BEFORE filterSetTranslationResult.
      *
-     * @param SegmentTranslationStruct $newTranslation
-     * @param SegmentTranslationStruct $oldTranslation
-     * @param PropagationResult $propagationTotal
-     * @param QA $check
-     *
      * @return array<string, mixed>
      * @throws AuthenticationError
      * @throws EndQueueException
@@ -564,12 +546,8 @@ class SetTranslationController extends AbstractStatefulJaguaController
      * Phase 19-20: Check Redis job completeness, add propagation totals to result,
      * and evaluate the TM contribution for this translation.
      *
-     * @param SegmentTranslationStruct $newTranslation
-     * @param SegmentTranslationStruct $oldTranslation
-     * @param PropagationResult $propagationTotal
      * @param array<string, mixed> $result Passed by reference — adds 'propagation' key
      *
-     * @return void
      * @throws AuthenticationError
      * @throws EndQueueException
      * @throws NotFoundException
@@ -776,7 +754,6 @@ class SetTranslationController extends AbstractStatefulJaguaController
     /**
      * Throws if the segment is disabled for translation.
      *
-     * @return void
      * @throws RuntimeException If the segment is disabled.
      * @throws ReflectionException
      * @throws Exception
@@ -790,9 +767,6 @@ class SetTranslationController extends AbstractStatefulJaguaController
         }
     }
 
-    /**
-     * @return bool
-     */
     private function isSplittedSegment(): bool
     {
         return !empty($this->data['split_statuses'][0]) && !empty($this->data['split_num']);
@@ -871,9 +845,6 @@ class SetTranslationController extends AbstractStatefulJaguaController
     }
 
     /**
-     * @param string $segment
-     * @param string $translation
-     * @return QA
      * @throws Exception
      */
     protected function setQaChecks(string $segment, string $translation): QA
@@ -911,8 +882,6 @@ class SetTranslationController extends AbstractStatefulJaguaController
 
     /**
      * Throws exception if status is not valid.
-     *
-     * @param string $status
      *
      * @throws Exception
      */
@@ -972,7 +941,6 @@ class SetTranslationController extends AbstractStatefulJaguaController
     }
 
     /**
-     * @return SegmentTranslationStruct
      * @throws ReflectionException
      * @throws Exception
      */
@@ -1025,11 +993,6 @@ class SetTranslationController extends AbstractStatefulJaguaController
      *      - NEW
      *      - DRAFT
      *      - TRANSLATED
-     *
-     * @param SegmentTranslationStruct $new_translation
-     * @param ShapelessConcreteStruct $old_suggestion
-     *
-     * @return bool
      */
     private function canUpdateSuggestion(SegmentTranslationStruct $new_translation, ShapelessConcreteStruct $old_suggestion): bool
     {
@@ -1140,8 +1103,6 @@ class SetTranslationController extends AbstractStatefulJaguaController
      * This method returns a representation of the saved translation which
      * should be as much as possible compliant with the future API v2.
      *
-     * @param SegmentTranslationStruct $saved_translation
-     *
      * @return array<string, mixed>
      * @throws Exception
      */
@@ -1157,9 +1118,6 @@ class SetTranslationController extends AbstractStatefulJaguaController
     }
 
     /**
-     * @param SegmentTranslationStruct $_Translation
-     * @param SegmentTranslationStruct $old_translation
-     *
      * @throws AuthenticationError
      * @throws EndQueueException
      * @throws NotFoundException

@@ -32,24 +32,13 @@ class Project
      */
     protected array $data = [];
 
-    /**
-     * @var string|null
-     */
     protected ?string $status = null;
 
-    /**
-     * @var bool
-     */
     protected bool $called_from_api = false;
 
-    /**
-     * @var ?UserStruct
-     */
     protected ?UserStruct $user = null;
 
     /**
-     * @param UserStruct $user
-     *
      * @return $this
      */
     public function setUser(UserStruct $user): Project
@@ -60,8 +49,6 @@ class Project
     }
 
     /**
-     * @param bool $called_from_api
-     *
      * @return $this
      */
     public function setCalledFromApi(bool $called_from_api): Project
@@ -78,9 +65,7 @@ class Project
     protected ProjectDao $projectDao;
 
     /**
-     * @param IDatabase $database
      * @param ProjectStruct[] $data
-     * @param string|null $search_status
      */
     public function __construct(
         IDatabase $database,
@@ -95,8 +80,6 @@ class Project
     }
 
     /**
-     * @param ProjectStruct $project
-     *
      * @return array<string, mixed>
      * @throws ReflectionException
      * @throws Exception

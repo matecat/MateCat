@@ -37,15 +37,10 @@ class SegmentTranslationIssueController extends AbstractStatefulJaguaController 
 
     use ChunkNotFoundHandlerTrait;
 
-    /**
-     * @var SegmentTranslationIssueValidator
-     */
     private SegmentTranslationIssueValidator $validator;
 
     /**
      * The chunk review resolved from the password this request authenticated with.
-     *
-     * @var ChunkReviewStruct
      */
     private ChunkReviewStruct $chunkReview;
 
@@ -314,11 +309,6 @@ class SegmentTranslationIssueController extends AbstractStatefulJaguaController 
     }
 
     /**
-     * @param int $id_job
-     * @param string $password
-     * @param EntryStruct $issue
-     *
-     * @return TranslationIssueModel
      * @throws Exception
      * @throws \TypeError
      */
@@ -365,8 +355,6 @@ class SegmentTranslationIssueController extends AbstractStatefulJaguaController 
      * client-declared revision_number proves nothing about which phase the caller may write to
      * (GHSA-7q94-2fmr-3p42). The parameter is no longer read anywhere: a client that still sends
      * it is ignored.
-     *
-     * @return int
      */
     private function credentialSourcePage(): int {
         return $this->chunk->getSourcePage() ?: SourcePages::SOURCE_PAGE_TRANSLATE;

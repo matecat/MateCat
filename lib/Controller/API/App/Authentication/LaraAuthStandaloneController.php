@@ -24,11 +24,6 @@ class LaraAuthStandaloneController extends AbstractStatefulJaguaController
     use LaraAuthTrait;
 
     /**
-     * @param Request              $request
-     * @param Response             $response
-     * @param ServiceProvider|null $service
-     * @param App|null             $app
-     *
      * @throws Exception
      * @throws \TypeError
      */
@@ -48,7 +43,6 @@ class LaraAuthStandaloneController extends AbstractStatefulJaguaController
      * Exposed as a protected seam so the wiring can be unit-tested without
      * invoking the heavy parent constructor (session, validators, DB).
      *
-     * @return void
      * @throws Exception
      * @throws \TypeError
      */
@@ -68,7 +62,6 @@ class LaraAuthStandaloneController extends AbstractStatefulJaguaController
      * Handles Lara authentication without a job context.
      * Resolves the first active Lara engine from the database and authenticates with empty TM keys.
      *
-     * @return void
      * @throws LaraException
      * @throws Exception
      */
@@ -85,7 +78,6 @@ class LaraAuthStandaloneController extends AbstractStatefulJaguaController
     /**
      * Finds the first active Lara engine in the database.
      *
-     * @return int
      * @throws Exception
      */
     protected function resolveActiveLaraEngineId(): int
@@ -111,7 +103,6 @@ class LaraAuthStandaloneController extends AbstractStatefulJaguaController
      * Exposed as a protected seam so tests can override the DAO without
      * touching the database connection directly.
      *
-     * @return EngineDAO
      * @throws Exception
      */
     protected function getEngineDAO(): EngineDAO

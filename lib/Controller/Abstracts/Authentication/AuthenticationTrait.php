@@ -35,13 +35,7 @@ trait AuthenticationTrait
     protected bool $userIsLogged;
     protected UserStruct $user;
 
-    /**
-     * @var ?string
-     */
     protected ?string $api_key = null;
-    /**
-     * @var ?string
-     */
     protected ?string $api_secret = null;
 
 
@@ -112,12 +106,6 @@ trait AuthenticationTrait
         $this->api_record = $auth->getApiRecord();
     }
 
-    /**
-     * @return void
-     */
-    /**
-     * @return void
-     */
     protected function setAuthKeysIfExists(): void
     {
         /** @var array<string, string> $headers */
@@ -137,9 +125,6 @@ trait AuthenticationTrait
         return $this->userIsLogged;
     }
 
-    /**
-     * @return UserStruct
-     */
     public function getUser(): UserStruct
     {
         return $this->user;

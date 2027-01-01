@@ -48,8 +48,6 @@ class ProjectUrls
     }
 
     /**
-     * @param bool $keyAssoc
-     *
      * @return array<string, mixed>
      * @throws Exception
      * @throws ReflectionException

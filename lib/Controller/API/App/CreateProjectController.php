@@ -456,8 +456,6 @@ class CreateProjectController extends AbstractStatefulJaguaController
     /**
      * Check if MT engine (except MyMemory) belongs to the user
      *
-     * @param int|null $mt_engine
-     *
      * @return array{mt_engine: int, engine: AbstractEngine|null}
      * @throws InvalidArgumentException
      * @throws TypeError
@@ -524,9 +522,6 @@ class CreateProjectController extends AbstractStatefulJaguaController
     }
 
     /**
-     * @param int|null $public_tm_penalty
-     *
-     * @return int|null
      * @throws InvalidArgumentException
      */
     private function validatePublicTMPenalty(?int $public_tm_penalty = null): ?int
@@ -539,10 +534,6 @@ class CreateProjectController extends AbstractStatefulJaguaController
     }
 
     /**
-     * @param Languages $lang_handler
-     * @param string|false|null $source_lang
-     *
-     * @return string
      * @throws InvalidArgumentException
      */
     private function validateSourceLang(Languages $lang_handler, string|false|null $source_lang): string
@@ -561,10 +552,6 @@ class CreateProjectController extends AbstractStatefulJaguaController
     }
 
     /**
-     * @param Languages $lang_handler
-     * @param string|false|null $target_lang
-     *
-     * @return string
      * @throws InvalidArgumentException
      */
     private function validateTargetLangs(Languages $lang_handler, string|false|null $target_lang): string
@@ -595,9 +582,6 @@ class CreateProjectController extends AbstractStatefulJaguaController
     /**
      * Validate `lara_glossaries` string
      *
-     * @param string|false|null $lara_glossaries
-     *
-     * @return string|null
      * @throws InvalidArgumentException
      */
     private function validateLaraGlossaries(string|false|null $lara_glossaries = null): ?string
@@ -625,7 +609,6 @@ class CreateProjectController extends AbstractStatefulJaguaController
      * @param null $qa_model_template
      * @param null $qa_model_template_id
      *
-     * @return QAModelTemplateStruct|null
      * @throws Exception
      * @throws TypeError
      */
@@ -675,7 +658,6 @@ class CreateProjectController extends AbstractStatefulJaguaController
      * @param null $payable_rate_template
      * @param null $payable_rate_template_id
      *
-     * @return CustomPayableRateStruct|null
      * @throws Exception
      * @throws TypeError
      */
@@ -764,8 +746,6 @@ class CreateProjectController extends AbstractStatefulJaguaController
     }
 
     /**
-     * @param string|null $mandatory_issues
-     *
      * @return array<string>|null
      * @throws InvalidArgumentException
      */
@@ -793,8 +773,6 @@ class CreateProjectController extends AbstractStatefulJaguaController
     }
 
     /**
-     * @param int $mt_engine
-     *
      * @return array<int|string, mixed>
      * @throws Exception
      */
@@ -809,9 +787,6 @@ class CreateProjectController extends AbstractStatefulJaguaController
     }
 
     /**
-     * @param string|false|null $id_team
-     *
-     * @return TeamStruct
      * @throws Exception
      */
     private function setTeam(string|false|null $id_team = null): TeamStruct
@@ -848,7 +823,6 @@ class CreateProjectController extends AbstractStatefulJaguaController
      * @param AbstractEngine $engine MT engine instance (for getConfigurationParameters())
      * @param array<string, mixed>|null $gdriveSession GDrive session data read through the session store, or null
      *
-     * @return ProjectStructure
      * @throws TypeError
      * @throws DomainException
      */

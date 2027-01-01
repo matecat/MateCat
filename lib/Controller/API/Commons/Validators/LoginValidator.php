@@ -16,7 +16,6 @@ class LoginValidator extends Base
 {
 
     /**
-     * @return void
      * @throws AuthenticationError
      */
     public function _validate(): void

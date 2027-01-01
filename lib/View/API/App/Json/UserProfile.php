@@ -24,9 +24,7 @@ class UserProfile
 {
 
     /**
-     * @param UserStruct $user
      * @param TeamStruct[] $teams
-     * @param UserDao $userDao
      * @param ClientInterface $redis Threaded down to Team so one connection serves every rendered
      *        team, instead of one per team.
      * @param ConnectedServiceStruct[]|null $servicesStruct

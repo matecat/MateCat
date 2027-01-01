@@ -21,12 +21,6 @@ class CatDecoratorArguments implements ArgumentInterface
     private bool $isRevision;
     private WordCountStruct $wordCountStruct;
 
-    /**
-     * @param JobStruct $job
-     * @param bool $isRevision
-     * @param WordCountStruct $wordCountStruct
-     * @param ChunkReviewStruct|null $chunkReview
-     */
     public function __construct(JobStruct $job, bool $isRevision, WordCountStruct $wordCountStruct, ?ChunkReviewStruct $chunkReview = null)
     {
         $this->job = $job;

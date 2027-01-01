@@ -78,14 +78,10 @@ class ChangePasswordController extends JaguaController
     }
 
     /**
-     * @param UserStruct $user
-     * @param string $res
-     * @param int $id
      * @param string $actual_pwd The current password of the resource being changed. For a job it may
      *                           be either the translate password or the review password of one
      *                           phase, and that choice — not a client-declared revision_number —
      *                           decides which password is rotated (GHSA-7q94-2fmr-3p42).
-     * @param string $new_password
      *
      * @throws ConflictError when a split, merge or another password change holds the job
      * @throws Exception
@@ -227,9 +223,6 @@ class ChangePasswordController extends JaguaController
 
     /**
      * Check if the logged user has the permissions to change the password
-     *
-     * @param ProjectStruct $project
-     * @param UserStruct $user
      *
      * @throws Exception
      */

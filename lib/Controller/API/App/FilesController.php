@@ -16,9 +16,6 @@ use ReflectionException;
 class FilesController extends AbstractStatefulJaguaController
 {
 
-    /**
-     * @var JobStruct
-     */
     protected JobStruct $chunk;
 
     /**
@@ -47,8 +44,6 @@ class FilesController extends AbstractStatefulJaguaController
     }
 
     /**
-     * @param int $filePartId
-     *
      * @throws ReflectionException
      * @throws NotFoundException
      * @throws Exception
@@ -76,8 +71,6 @@ class FilesController extends AbstractStatefulJaguaController
     }
 
     /**
-     * @param int $fileId
-     *
      * @throws ReflectionException
      * @throws NotFoundException
      * @throws Exception
@@ -101,8 +94,6 @@ class FilesController extends AbstractStatefulJaguaController
     }
 
     /**
-     * @param mixed $value
-     *
      * @throws InvalidArgumentException
      */
     private function validateInteger(mixed $value): void
