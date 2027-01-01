@@ -239,7 +239,7 @@ class SegmentMetadataDao extends AbstractDao
         }
 
         return array_map(
-            static fn(array $structs) => new SegmentMetadataCollection($structs),
+            static fn(array $structs): SegmentMetadataCollection => new SegmentMetadataCollection($structs),
             $grouped
         );
     }

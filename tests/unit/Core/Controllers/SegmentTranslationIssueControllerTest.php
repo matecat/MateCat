@@ -829,7 +829,7 @@ class SegmentTranslationIssueControllerTest extends AbstractTest
 
         $request = $this->createStub(Request::class);
         $request->method('param')->willReturnCallback(
-            static fn(string $key) => match ($key) {
+            static fn(string $key): int|string|null => match ($key) {
                 'id_job' => self::JOB_ID,
                 'password' => self::JOB_PASSWORD,
                 default => null,

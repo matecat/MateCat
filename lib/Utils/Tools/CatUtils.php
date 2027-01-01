@@ -900,7 +900,7 @@ class CatUtils
 
         $idJobs = array_unique($idJobs);
         /** @var array<int, int> $idJobs */
-        $idJobs = array_values(array_filter($idJobs, fn($value) => $value !== null));
+        $idJobs = array_values(array_filter($idJobs, fn($value): bool => $value !== null));
 
         return $this->jobDao->getSegmentTranslationsCount($idJobs);
     }

@@ -183,7 +183,7 @@ class HotSwapTest extends AbstractTest
         $jobDao = $this->createMock(JobDao::class);
         $jobDao->method('getNotDeletedByProjectId')->willReturn([$jobStruct]);
         $jobDao->expects($this->once())->method('updateStruct')->with(
-            $this->callback(fn(JobStruct $js) => $js->id_mt_engine === 5 && $js->id_tms === 3),
+            $this->callback(fn(JobStruct $js): bool => $js->id_mt_engine === 5 && $js->id_tms === 3),
             $this->equalTo(['fields' => ['id_tms', 'id_mt_engine']])
         );
 

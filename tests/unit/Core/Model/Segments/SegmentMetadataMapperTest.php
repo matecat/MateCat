@@ -78,7 +78,7 @@ class SegmentMetadataMapperTest extends AbstractTest
 
         self::assertCount(3, $result);
 
-        $keys = array_map(fn(SegmentMetadataStruct $s) => $s->meta_key, iterator_to_array($result));
+        $keys = array_map(fn(SegmentMetadataStruct $s): string => $s->meta_key, iterator_to_array($result));
         self::assertContains('id_request', $keys);
         self::assertContains('id_content', $keys);
         self::assertContains('sizeRestriction', $keys);

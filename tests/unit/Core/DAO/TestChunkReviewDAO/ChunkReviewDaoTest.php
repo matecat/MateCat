@@ -1044,7 +1044,7 @@ class ChunkReviewDaoTest extends AbstractTest
         $this->stmtStub->method('execute')->willReturn(true);
         $this->stmtStub->method('fetchAll')->willReturnCallback(
             // Echo back whatever setDefaults() generated, the way the database would.
-            fn() => [new ChunkReviewStruct([
+            fn(): array => [new ChunkReviewStruct([
                 'id'              => 43,
                 'id_project'      => 1,
                 'id_job'          => 2,

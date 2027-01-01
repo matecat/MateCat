@@ -108,7 +108,7 @@ class JobsTranslatorsDaoRealSqlTest extends AbstractTest
 
         $this->assertIsArray($rows);
         $this->assertCount(2, $rows);
-        $passwords = array_map(fn(JobsTranslatorsStruct $s) => $s->job_password, $rows);
+        $passwords = array_map(fn(JobsTranslatorsStruct $s): string => $s->job_password, $rows);
         $this->assertContains($this->passwordA, $passwords);
         $this->assertContains($this->passwordB, $passwords);
     }

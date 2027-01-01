@@ -400,7 +400,7 @@ class OauthResponseHandlerControllerTest extends AbstractTest
         [$dbMock, $pdoMock, $stmtMock] = $this->createDatabaseMock(inTransaction: true);
 
         $dbMock->method('buildInsertStatement')->willReturnCallback(
-            fn(string $table, array $attrs) => [
+            fn(string $table, array $attrs): array => [
                 'INSERT INTO `' . $table . '` (`' . implode('`, `', array_keys($attrs)) . '`) VALUES (:' . implode(', :', array_keys($attrs)) . ')',
                 [],
             ]

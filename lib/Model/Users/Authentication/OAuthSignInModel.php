@@ -12,6 +12,7 @@ use Model\ConnectedServices\Oauth\OauthTokenEncryption;
 use Model\ConnectedServices\Oauth\ProviderUser;
 use Model\DataAccess\IDatabase;
 use Model\Teams\TeamDao;
+use Model\Teams\TeamStruct;
 use Model\Users\Identity\UserIdentityDao;
 use Model\Users\MetadataDao;
 use Model\Users\RedeemableProject;
@@ -209,7 +210,7 @@ class OAuthSignInModel
         $this->user->create_date = Utils::mysqlTimestamp(time());
         $this->user->uid = $this->userDao->insertStruct($this->user) ?: throw new RuntimeException('User uid must be set after OAuth insert');
 
-        $this->teamDao->getDatabaseHandler()->transaction(fn() => $this->teamDao->createPersonalTeam($this->user));
+        $this->teamDao->getDatabaseHandler()->transaction(fn(): TeamStruct => $this->teamDao->createPersonalTeam($this->user));
     }
 
     /**

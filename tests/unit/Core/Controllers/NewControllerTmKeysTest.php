@@ -80,7 +80,7 @@ class NewControllerTmKeysTest extends AbstractTest
     #[Test]
     public function validateTmAndKeys_too_many_keys_throws(): void
     {
-        $keys = implode(',', array_map(fn ($i) => "key$i", range(1, 16)));
+        $keys = implode(',', array_map(fn ($i): string => "key$i", range(1, 16)));
 
         $this->expectException(Exception::class);
         $this->expectExceptionMessage('Too much keys provided');

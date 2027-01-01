@@ -182,7 +182,7 @@ class MetadataDaoTest extends AbstractTest
         $this->dao->delete(self::UID_1, 'del_key');
 
         $fetched = $this->dao->getAllByUid(self::UID_1);
-        $matching = array_filter($fetched, fn(MetadataStruct $s) => $s->key === 'del_key');
+        $matching = array_filter($fetched, fn(MetadataStruct $s): bool => $s->key === 'del_key');
         $this->assertCount(0, $matching);
     }
 

@@ -218,7 +218,7 @@ class SegmentTranslationDao extends AbstractDao
             $rowCount += $stmt->rowCount();
         }
 
-        foreach (array_unique(array_map(fn(SegmentTranslationStruct $row) => (int)$row->id_job, $translation_struct)) as $id_job) {
+        foreach (array_unique(array_map(fn(SegmentTranslationStruct $row): int => (int)$row->id_job, $translation_struct)) as $id_job) {
             (new WarningDao($this->database))->destroyCachesByJobId($id_job);
         }
 

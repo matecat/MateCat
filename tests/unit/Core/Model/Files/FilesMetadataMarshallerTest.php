@@ -52,7 +52,7 @@ class FilesMetadataMarshallerTest extends AbstractTest
             'context-url',
         ];
 
-        $actual = array_map(fn(FilesMetadataMarshaller $case) => $case->value, FilesMetadataMarshaller::cases());
+        $actual = array_map(fn(FilesMetadataMarshaller $case): string => $case->value, FilesMetadataMarshaller::cases());
 
         self::assertSame($expected, $actual);
     }

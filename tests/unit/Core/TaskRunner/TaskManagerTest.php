@@ -601,7 +601,7 @@ class TaskManagerTest extends AbstractTest
         $mgr->cleanShutDown();
 
         $this->assertSame(0, $this->getRunningPids($mgr));
-        $disconnectCalls = array_filter($redis->calls, fn($c) => $c[0] === 'disconnect');
+        $disconnectCalls = array_filter($redis->calls, fn($c): bool => $c[0] === 'disconnect');
         $this->assertCount(1, $disconnectCalls);
     }
 

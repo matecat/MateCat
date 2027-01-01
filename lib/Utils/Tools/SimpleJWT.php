@@ -99,7 +99,7 @@ class SimpleJWT implements ArrayAccess, JsonSerializable, Stringable
         // Filter out null/empty entries from the storage payload (only keep non-empty sections).
         $_storage['payload'] = array_filter(
             $this->storage['payload'],
-            fn($value) => !is_null($value) && $value !== ''
+            fn($value): bool => !is_null($value) && $value !== ''
         );
 
         // Set standard JWT claims in the payload.

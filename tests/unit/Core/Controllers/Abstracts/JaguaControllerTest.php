@@ -10,6 +10,7 @@ use Model\DataAccess\Database;
 use Controller\API\Commons\Validators\Base;
 use Controller\Exceptions\MissingDatabaseException;
 use Matecat\TestHelpers\AbstractTest;
+use Model\DataAccess\IDatabase;
 use Model\FeaturesBase\FeatureSet;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
@@ -145,7 +146,7 @@ class JaguaControllerTest extends AbstractTest
         $request = new Request([], [], [], ['HTTP_CONTENT_TYPE' => 'text/html']);
         $response = new Response();
         $app = new App();
-        $app->register('getDatabase', static fn() => obtainTestDatabase());
+        $app->register('getDatabase', static fn(): IDatabase => obtainTestDatabase());
         $controller = new class ($request, $response, null, $app) extends JaguaController {
             protected bool $useSession = false;
             protected function identifyUser(?bool $useSession = true): void { $this->userIsLogged = false; }
@@ -162,7 +163,7 @@ class JaguaControllerTest extends AbstractTest
         $request = new Request([], [], [], ['HTTP_CONTENT_TYPE' => 'application/json']);
         $response = new Response();
         $app = new App();
-        $app->register('getDatabase', static fn() => obtainTestDatabase());
+        $app->register('getDatabase', static fn(): IDatabase => obtainTestDatabase());
         $controller = new class ($request, $response, null, $app) extends JaguaController {
             protected bool $useSession = false;
             protected function identifyUser(?bool $useSession = true): void { $this->userIsLogged = false; }
@@ -231,7 +232,7 @@ class JaguaControllerTest extends AbstractTest
         $request = Request::createFromGlobals();
         $response = new Response();
         $app = new App();
-        $app->register('getDatabase', static fn() => obtainTestDatabase());
+        $app->register('getDatabase', static fn(): IDatabase => obtainTestDatabase());
 
         return new class ($request, $response, null, $app) extends JaguaController {
             protected bool $useSession = false;

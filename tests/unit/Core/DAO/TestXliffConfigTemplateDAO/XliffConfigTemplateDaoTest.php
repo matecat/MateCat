@@ -116,7 +116,7 @@ class XliffConfigTemplateDaoTest extends AbstractTest
         $list = $this->dao->getByUid($this->uid);
 
         $this->assertNotEmpty($list);
-        $ids = array_map(fn(XliffConfigTemplateStruct $s) => $s->id, $list);
+        $ids = array_map(fn(XliffConfigTemplateStruct $s): int => $s->id, $list);
         $this->assertContains($c1->id, $ids);
         $this->assertContains($c2->id, $ids);
     }

@@ -67,7 +67,7 @@ class MembershipDaoRealSqlTest extends AbstractTest
         $teams = $this->dao->findUserTeams($this->user());
 
         $this->assertIsArray($teams);
-        $ids = array_map(fn(TeamStruct $t) => (int)$t->id, $teams);
+        $ids = array_map(fn(TeamStruct $t): int => (int)$t->id, $teams);
         $this->assertContains($this->teamId, $ids);
     }
 

@@ -194,7 +194,7 @@ class SegmentTranslationDaoRealSqlTest extends AbstractTest
         }
 
         $colNames = array_keys($cols);
-        $sql      = 'INSERT INTO segment_translations (' . implode(',', $colNames) . ') VALUES (' . implode(',', array_map(fn($c) => ":$c", $colNames)) . ')';
+        $sql      = 'INSERT INTO segment_translations (' . implode(',', $colNames) . ') VALUES (' . implode(',', array_map(fn($c): string => ":$c", $colNames)) . ')';
         $stmt     = $this->realSqlDb->getConnection()->prepare($sql);
         $stmt->execute($cols);
     }

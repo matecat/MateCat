@@ -1091,7 +1091,7 @@ class FastAnalysisTest extends AbstractTest
     {
         // Happy path: lock acquired + BUSY set → the project stays in the returned batch and its
         // _fPid processing lock is NOT released.
-        [$daemon, $redis] = $this->daemonLockingOneProject(fn () => 1);
+        [$daemon, $redis] = $this->daemonLockingOneProject(fn (): int => 1);
 
         $result = $this->invoke($daemon, '_lockNextProjectToAnalyze');
 
@@ -1107,7 +1107,7 @@ class FastAnalysisTest extends AbstractTest
         // batch. Leaving it in hands main() a still-NEW, now-unlocked project → lockless analysis
         // here plus concurrent re-pickup by another daemon (double analysis / counter pollution).
         [$daemon, $redis] = $this->daemonLockingOneProject(
-            fn () => throw new PDOException('master write failed')
+            fn (): never => throw new PDOException('master write failed')
         );
 
         $result = $this->invoke($daemon, '_lockNextProjectToAnalyze');
@@ -1127,7 +1127,7 @@ class FastAnalysisTest extends AbstractTest
         // \TypeError/\Error from the DAO path would otherwise escape → the _fPid lock is never
         // released and the project is stranded NEW-but-locked for the full 24h TTL.
         [$daemon, $redis] = $this->daemonLockingOneProject(
-            fn () => throw new \TypeError('unexpected type from DAO')
+            fn (): never => throw new \TypeError('unexpected type from DAO')
         );
 
         $result = $this->invoke($daemon, '_lockNextProjectToAnalyze');
@@ -1222,7 +1222,7 @@ class FastAnalysisTest extends AbstractTest
         // R1: the lock must be taken with one atomic SET … NX EX, never setnx + a separate expire
         // (a crash between the two would leave _fPid with no TTL → the project locked until a
         // manual Redis delete).
-        [$daemon, $redis] = $this->daemonLockingOneProject(fn () => 1); // acquired + BUSY ok
+        [$daemon, $redis] = $this->daemonLockingOneProject(fn (): int => 1); // acquired + BUSY ok
 
         $this->invoke($daemon, '_lockNextProjectToAnalyze');
 
@@ -1236,7 +1236,7 @@ class FastAnalysisTest extends AbstractTest
     #[Test]
     public function lockProjectForgetsTheTokensOfThePreviousBatch(): void
     {
-        [$daemon, $redis] = $this->daemonLockingOneProject(fn () => 1);
+        [$daemon, $redis] = $this->daemonLockingOneProject(fn (): int => 1);
         $this->setProp($daemon, 'processingLockTokens', [7 => 'token-of-the-previous-batch']);
 
         $this->invoke($daemon, '_lockNextProjectToAnalyze');
@@ -1250,7 +1250,7 @@ class FastAnalysisTest extends AbstractTest
     {
         // NX fails (another daemon already holds the lock) → SET returns null → the project is
         // dropped from the batch and nothing is released (we never acquired it).
-        [$daemon, $redis] = $this->daemonLockingOneProject(fn () => 1);
+        [$daemon, $redis] = $this->daemonLockingOneProject(fn (): int => 1);
         $redis->setReturn = null; // NX failed
 
         $result = $this->invoke($daemon, '_lockNextProjectToAnalyze');
@@ -1411,7 +1411,7 @@ class FastAnalysisTest extends AbstractTest
     #[DataProvider('mtQueueHoldProvider')]
     public function lockProjectHoldsMtProjectsOnlyWhenNoMtQueueCanTakeThem(array $queues, ?array $loads, bool $holds): void
     {
-        [$daemon] = $this->daemonLockingOneProject(fn () => 1, $queues);
+        [$daemon] = $this->daemonLockingOneProject(fn (): int => 1, $queues);
         $daemon->loadsScript = $loads === null ? null : [$loads];
 
         $this->invoke($daemon, '_lockNextProjectToAnalyze');
@@ -1435,7 +1435,7 @@ class FastAnalysisTest extends AbstractTest
     #[Test]
     public function lockProjectSelectsTheProjectCreateDate(): void
     {
-        [$daemon] = $this->daemonLockingOneProject(fn () => 1);
+        [$daemon] = $this->daemonLockingOneProject(fn (): int => 1);
 
         $this->invoke($daemon, '_lockNextProjectToAnalyze');
 
@@ -1450,7 +1450,7 @@ class FastAnalysisTest extends AbstractTest
     #[Test]
     public function lockNextProjectToAnalyzeTakesOneProjectAtATime(): void
     {
-        [$daemon] = $this->daemonLockingOneProject(fn () => 1);
+        [$daemon] = $this->daemonLockingOneProject(fn (): int => 1);
 
         $this->invoke($daemon, '_lockNextProjectToAnalyze');
 
@@ -1461,7 +1461,7 @@ class FastAnalysisTest extends AbstractTest
     public function lockProjectReadsTheMtQueueLoadsBeforeItsTransaction(): void
     {
         $p4 = ['queue_name' => 'analysis_queue_P4', 'max_executors' => 30, 'max_queued_segments' => 25000];
-        [$daemon] = $this->daemonLockingOneProject(fn () => 1, ['P4' => $p4]);
+        [$daemon] = $this->daemonLockingOneProject(fn (): int => 1, ['P4' => $p4]);
         $daemon->loadsScript = [[self::mtLoad('P4', $p4, 25000)]];
 
         $this->invoke($daemon, '_lockNextProjectToAnalyze');
@@ -1574,7 +1574,7 @@ class FastAnalysisTest extends AbstractTest
 
         $projectDao = $this->createStub(ProjectDao::class);
         $projectDao->method('changeProjectStatusIfNotDone')->willReturn(1);
-        $projectDao->method('findById')->willReturnCallback(fn (int $pid) => $this->makeProjectStruct($pid));
+        $projectDao->method('findById')->willReturnCallback(fn (int $pid): ProjectStruct => $this->makeProjectStruct($pid));
         $fa->getProperty('projectDao')->setValue($probe, $projectDao);
 
         $probe->featureSetStub  = $this->createStub(FeatureSet::class);

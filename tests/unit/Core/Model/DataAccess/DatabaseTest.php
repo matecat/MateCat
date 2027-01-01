@@ -537,7 +537,7 @@ class DatabaseTest extends AbstractTest
     public function onCommitSwallowsAFailingBestEffortCallback(): void
     {
         $this->db->begin();
-        $this->db->onCommit(static fn() => throw new RuntimeException('redis down'));
+        $this->db->onCommit(static fn(): never => throw new RuntimeException('redis down'));
 
         $this->db->commit();
 
@@ -553,7 +553,7 @@ class DatabaseTest extends AbstractTest
     public function onCommitRethrowsAFailingCriticalCallback(): void
     {
         $this->db->begin();
-        $this->db->onCommit(static fn() => throw new RuntimeException('redis down'), true);
+        $this->db->onCommit(static fn(): never => throw new RuntimeException('redis down'), true);
 
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('redis down');
@@ -566,7 +566,7 @@ class DatabaseTest extends AbstractTest
         $ran = false;
 
         $this->db->begin();
-        $this->db->onCommit(static fn() => throw new RuntimeException('redis down'), true);
+        $this->db->onCommit(static fn(): never => throw new RuntimeException('redis down'), true);
         $this->db->onCommit(function () use (&$ran): void {
             $ran = true;
         });
@@ -585,8 +585,8 @@ class DatabaseTest extends AbstractTest
     public function onCommitRethrowsTheFirstCriticalFailureWhenSeveralFail(): void
     {
         $this->db->begin();
-        $this->db->onCommit(static fn() => throw new RuntimeException('first'), true);
-        $this->db->onCommit(static fn() => throw new RuntimeException('second'), true);
+        $this->db->onCommit(static fn(): never => throw new RuntimeException('first'), true);
+        $this->db->onCommit(static fn(): never => throw new RuntimeException('second'), true);
 
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('first');

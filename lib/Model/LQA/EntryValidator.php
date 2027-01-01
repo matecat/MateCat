@@ -66,7 +66,7 @@ class EntryValidator
     public function getErrorMessages(): array
     {
         return array_values(array_map(function ($item) {
-            return implode(' ', array_filter($item, fn($v) => $v !== null));
+            return implode(' ', array_filter($item, fn($v): bool => $v !== null));
         }, $this->errors));
     }
 

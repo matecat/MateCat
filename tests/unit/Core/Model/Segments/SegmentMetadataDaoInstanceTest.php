@@ -151,7 +151,7 @@ class SegmentMetadataDaoInstanceTest extends AbstractTest
         $this->assertIsArray($results);
         $this->assertCount(2, $results);
 
-        $segmentIds = array_map(fn(SegmentMetadataStruct $s) => (int)$s->id_segment, $results);
+        $segmentIds = array_map(fn(SegmentMetadataStruct $s): int => (int)$s->id_segment, $results);
         $this->assertContains(self::SEGMENT_ID_1, $segmentIds);
         $this->assertContains(self::SEGMENT_ID_2, $segmentIds);
     }

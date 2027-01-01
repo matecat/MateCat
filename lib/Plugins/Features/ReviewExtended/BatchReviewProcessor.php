@@ -63,9 +63,9 @@ class BatchReviewProcessor
         ?Closure $chunkReviewModelFactory = null,
     ) {
         $this->reviewedWordCountModelFactory = $reviewedWordCountModelFactory
-            ?? fn(TranslationEvent $event, CounterModel $counter, array $reviews) => new ReviewedWordCountModel($event, $counter, $reviews, $this->chunkReviewDao->getDatabaseHandler());
+            ?? fn(TranslationEvent $event, CounterModel $counter, array $reviews): ReviewedWordCountModel => new ReviewedWordCountModel($event, $counter, $reviews, $this->chunkReviewDao->getDatabaseHandler());
         $this->chunkReviewModelFactory = $chunkReviewModelFactory
-            ?? fn(ChunkReviewStruct $cr) => new ChunkReviewModel($cr, $this->chunkReviewDao->getDatabaseHandler());
+            ?? fn(ChunkReviewStruct $cr): ChunkReviewModel => new ChunkReviewModel($cr, $this->chunkReviewDao->getDatabaseHandler());
     }
 
     /**

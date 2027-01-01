@@ -583,7 +583,7 @@ class UploadTest extends AbstractTest
         mkdir($upload->getUploadPath() . DIRECTORY_SEPARATOR . 'report.txt', 0775, true);
 
         $files  = ['doc' => $this->makeFakeUpload('report.txt', 'data')];
-        $result = $this->withoutWarnings(fn() => $upload->uploadFiles($files));
+        $result = $this->withoutWarnings(fn(): UploadElement => $upload->uploadFiles($files));
 
         $this->assertIsArray($result->doc->error);
         $this->assertStringContainsString("Failed to store file 'report.txt' on server.", $result->doc->error['message']);
@@ -608,7 +608,7 @@ class UploadTest extends AbstractTest
         // The tmp file lives in the parent dir, so dropping the session dir only breaks the destination
         rmdir($upload->getUploadPath());
 
-        $result = $this->withoutWarnings(fn() => $upload->uploadFiles(['doc' => $fakeUpload]));
+        $result = $this->withoutWarnings(fn(): UploadElement => $upload->uploadFiles(['doc' => $fakeUpload]));
 
         $this->assertIsArray($result->doc->error);
         $this->assertStringContainsString("Failed to set permissions on file. 'report.txt'", $result->doc->error['message']);

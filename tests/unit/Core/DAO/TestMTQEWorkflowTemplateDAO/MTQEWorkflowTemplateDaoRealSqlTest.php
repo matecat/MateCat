@@ -116,7 +116,7 @@ class MTQEWorkflowTemplateDaoRealSqlTest extends AbstractTest
         $rows = $this->dao->getByUid($this->uid, 0);
 
         $this->assertCount(2, $rows);
-        $names = array_map(static fn(MTQEWorkflowTemplateStruct $s) => $s->name, $rows);
+        $names = array_map(static fn(MTQEWorkflowTemplateStruct $s): string => $s->name, $rows);
         sort($names);
         $this->assertSame(['wf-a', 'wf-b'], $names);
 

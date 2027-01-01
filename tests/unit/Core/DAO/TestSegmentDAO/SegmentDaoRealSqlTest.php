@@ -199,7 +199,7 @@ class SegmentDaoRealSqlTest extends AbstractTest
         ], array_intersect_key($extra, array_flip(['translation_date'])));
 
         $colNames = array_keys($cols);
-        $place    = array_map(fn($c) => ":$c", $colNames);
+        $place    = array_map(fn($c): string => ":$c", $colNames);
         $sql      = 'INSERT INTO segment_translations (' . implode(',', $colNames) . ') VALUES (' . implode(',', $place) . ')';
         $stmt     = $this->realSqlDb->getConnection()->prepare($sql);
         $stmt->execute($cols);
@@ -284,7 +284,7 @@ class SegmentDaoRealSqlTest extends AbstractTest
         $this->assertNotEmpty($rows);
         $this->assertContainsOnlyInstancesOf(SegmentStruct::class, $rows);
         // all created segments fall within [first,last]; expect all 5.
-        $ids = array_map(fn(SegmentStruct $s) => $s->id, $rows);
+        $ids = array_map(fn(SegmentStruct $s): int => $s->id, $rows);
         foreach ($this->segIds as $sid) {
             $this->assertContains($sid, $ids);
         }
@@ -754,7 +754,7 @@ class SegmentDaoRealSqlTest extends AbstractTest
 
         $this->assertNotEmpty($rows);
         $this->assertContainsOnlyInstancesOf(QualityReportSegmentStruct::class, $rows);
-        $sids = array_map(fn(QualityReportSegmentStruct $s) => (int)$s->sid, $rows);
+        $sids = array_map(fn(QualityReportSegmentStruct $s): int => (int)$s->sid, $rows);
         $this->assertContains($this->segIds[0], $sids);
     }
 

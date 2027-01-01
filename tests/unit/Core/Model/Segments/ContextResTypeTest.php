@@ -82,7 +82,7 @@ class ContextResTypeTest extends AbstractTest
             'x-attribute_name_value',
         ];
 
-        $actual = array_map(fn(ContextResType $case) => $case->value, ContextResType::cases());
+        $actual = array_map(fn(ContextResType $case): string => $case->value, ContextResType::cases());
 
         self::assertSame($expected, $actual);
     }

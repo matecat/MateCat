@@ -622,7 +622,7 @@ class AbstractRevisionFeatureTest extends AbstractTest
         $stmt->execute([$idJob]);
 
         return array_map(
-            fn(array $row) => ['password' => (string)$row['password'], 'source_page' => (int)$row['source_page']],
+            fn(array $row): array => ['password' => (string)$row['password'], 'source_page' => (int)$row['source_page']],
             $stmt->fetchAll(PDO::FETCH_ASSOC)
         );
     }

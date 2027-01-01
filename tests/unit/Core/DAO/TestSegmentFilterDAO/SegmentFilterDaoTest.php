@@ -109,7 +109,7 @@ class SegmentFilterDaoTest extends AbstractTest
         $dao = new SegmentFilterDao(obtainTestDatabase());
         $results = $dao->findSegmentIdsBySimpleFilter($this->chunk, $filter);
 
-        $ids = array_map(fn($r) => (int)$r->id, $results);
+        $ids = array_map(fn($r): int => (int)$r->id, $results);
 
         foreach ($ids as $id) {
             $this->assertLessThanOrEqual($this->maxVisibleSegmentId(), $id);
@@ -125,7 +125,7 @@ class SegmentFilterDaoTest extends AbstractTest
         $dao = new SegmentFilterDao(obtainTestDatabase());
         $results = $dao->findSegmentIdsBySimpleFilter($this->chunk, $filter);
 
-        $ids = array_map(fn($r) => (int)$r->id, $results);
+        $ids = array_map(fn($r): int => (int)$r->id, $results);
 
         foreach ($ids as $id) {
             $this->assertLessThanOrEqual($this->maxVisibleSegmentId(), $id);
@@ -143,7 +143,7 @@ class SegmentFilterDaoTest extends AbstractTest
 
         $dao = new SegmentFilterDao(obtainTestDatabase());
         $results = $dao->findSegmentIdsForSample($this->chunk, $filter);
-        $ids = array_map(fn($r) => (int)$r->id, $results);
+        $ids = array_map(fn($r): int => (int)$r->id, $results);
 
         foreach ($ids as $id) {
             $this->assertLessThanOrEqual($this->maxVisibleSegmentId(), $id);
@@ -161,7 +161,7 @@ class SegmentFilterDaoTest extends AbstractTest
 
         $dao = new SegmentFilterDao(obtainTestDatabase());
         $results = $dao->findSegmentIdsForSample($this->chunk, $filter);
-        $ids = array_map(fn($r) => (int)$r->id, $results);
+        $ids = array_map(fn($r): int => (int)$r->id, $results);
 
         foreach ($ids as $id) {
             $this->assertLessThanOrEqual($this->maxVisibleSegmentId(), $id);
@@ -179,7 +179,7 @@ class SegmentFilterDaoTest extends AbstractTest
 
         $dao = new SegmentFilterDao(obtainTestDatabase());
         $results = $dao->findSegmentIdsForSample($this->chunk, $filter);
-        $ids = array_map(fn($r) => (int)$r->id, $results);
+        $ids = array_map(fn($r): int => (int)$r->id, $results);
 
         $this->assertNotEmpty($ids);
         foreach ($ids as $id) {
@@ -196,7 +196,7 @@ class SegmentFilterDaoTest extends AbstractTest
 
         $dao = new SegmentFilterDao(obtainTestDatabase());
         $results = $dao->findSegmentIdsForSample($this->chunk, $filter);
-        $ids = array_map(fn($r) => (int)$r->id, $results);
+        $ids = array_map(fn($r): int => (int)$r->id, $results);
 
         $this->assertNotEmpty($ids);
         foreach ($ids as $id) {
@@ -213,7 +213,7 @@ class SegmentFilterDaoTest extends AbstractTest
 
         $dao = new SegmentFilterDao(obtainTestDatabase());
         $results = $dao->findSegmentIdsForSample($this->chunk, $filter);
-        $ids = array_map(fn($r) => (int)$r->id, $results);
+        $ids = array_map(fn($r): int => (int)$r->id, $results);
 
         foreach ($ids as $id) {
             $this->assertLessThanOrEqual($this->maxVisibleSegmentId(), $id);
@@ -480,7 +480,7 @@ class SegmentFilterDaoTest extends AbstractTest
 
         $dao = new SegmentFilterDao(obtainTestDatabase());
         $results = $dao->findSegmentIdsForSample($this->chunk, $filter);
-        $ids = array_map(fn($r) => (int)$r->id, $results);
+        $ids = array_map(fn($r): int => (int)$r->id, $results);
 
         $this->assertCount(5, $ids);
     }
@@ -533,9 +533,9 @@ class SegmentFilterDaoTest extends AbstractTest
         ]);
 
         $dao = new SegmentFilterDao(obtainTestDatabase());
-        $ids = array_map(fn($r) => (int)$r->id, $dao->findSegmentIdsForSample($this->chunk, $filter));
+        $ids = array_map(fn($r): int => (int)$r->id, $dao->findSegmentIdsForSample($this->chunk, $filter));
 
-        $expected = array_map(fn(int $offset) => $this->baseSegmentId + $offset, $expectedOffsets);
+        $expected = array_map(fn(int $offset): int => $this->baseSegmentId + $offset, $expectedOffsets);
         $this->assertSame($expected, $ids);
     }
 
@@ -580,7 +580,7 @@ class SegmentFilterDaoTest extends AbstractTest
 
         $dao = new SegmentFilterDao(obtainTestDatabase());
 
-        return array_map(fn($r) => (int)$r->id, $dao->findSegmentIdsForSample($this->chunk, $filter));
+        return array_map(fn($r): int => (int)$r->id, $dao->findSegmentIdsForSample($this->chunk, $filter));
     }
 
     /**

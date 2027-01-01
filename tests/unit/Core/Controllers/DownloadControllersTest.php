@@ -18,6 +18,7 @@ use Matecat\TestHelpers\AbstractTest;
 use Model\DataAccess\Database;
 use Matecat\TestHelpers\ControllerSeedFragments;
 use Model\ActivityLog\ActivityLogStruct;
+use Model\DataAccess\IDatabase;
 use Model\Exceptions\NotFoundException;
 use Model\FeaturesBase\FeatureSet;
 use Model\FilesStorage\AbstractFilesStorage;
@@ -950,7 +951,7 @@ class DownloadControllersTest extends AbstractTest
     private function dbApp(): App
     {
         $app = new App();
-        $app->register('getDatabase', static fn() => obtainTestDatabase());
+        $app->register('getDatabase', static fn(): IDatabase => obtainTestDatabase());
 
         return $app;
     }

@@ -121,7 +121,7 @@ class MTQEPayableRateTemplateDaoRealSqlTest extends AbstractTest
         $rows = $this->dao->getByUid($this->uid, 0);
 
         $this->assertCount(2, $rows);
-        $names = array_map(static fn(MTQEPayableRateStruct $s) => $s->name, $rows);
+        $names = array_map(static fn(MTQEPayableRateStruct $s): string => $s->name, $rows);
         sort($names);
         $this->assertSame(['rate-a', 'rate-b'], $names);
 

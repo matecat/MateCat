@@ -5,6 +5,7 @@ namespace Model\Users\Authentication;
 use Controller\API\Commons\Exceptions\ValidationError;
 use Exception;
 use Model\Teams\TeamDao;
+use Model\Teams\TeamStruct;
 use Model\Users\AuthTokenScope;
 use Model\Users\UserDao;
 use Model\Users\UserStruct;
@@ -84,7 +85,7 @@ class SignupModel
             $this->__prepareNewUser();
             $this->user->uid = $this->userDao->insertStruct($this->user) ?: throw new RuntimeException('User uid must be set after signup insert');
 
-            $this->teamDao->getDatabaseHandler()->transaction(fn() => $this->teamDao->createPersonalTeam($this->user));
+            $this->teamDao->getDatabaseHandler()->transaction(fn(): TeamStruct => $this->teamDao->createPersonalTeam($this->user));
 
             // Outside the scope: the mail is the one effect signup cannot take back, so it waits
             // until the team it announces is committed.

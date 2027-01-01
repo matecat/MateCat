@@ -146,7 +146,7 @@ readonly class ProjectMetadataService
          *  - The subfiltering-handlers key mirrored from JobsMetadataMarshaller
          */
         $allowedKeys = array_unique(array_merge(
-            array_map(fn(ProjectsMetadataMarshaller $case) => $case->value, ProjectsMetadataMarshaller::cases()),
+            array_map(fn(ProjectsMetadataMarshaller $case): string => $case->value, ProjectsMetadataMarshaller::cases()),
             $extraKeys,
             [JobsMetadataMarshaller::SUBFILTERING_HANDLERS->value]
         ));
@@ -158,7 +158,7 @@ readonly class ProjectMetadataService
         }
 
         if (!empty($options)) {
-            $stringOptions = array_map(static fn($value) => (string)$value, $options);
+            $stringOptions = array_map(static fn($value): string => (string)$value, $options);
             $this->dao->bulkSet(
                 (int)$projectStructure->id_project,
                 $stringOptions

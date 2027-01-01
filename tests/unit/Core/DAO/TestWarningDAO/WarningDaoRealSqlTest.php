@@ -130,7 +130,7 @@ class WarningDaoRealSqlTest extends AbstractTest
 
         // The same segments /warnings lists, so the count and the endpoint never disagree.
         $listed = array_map(
-            fn(GlobalWarningStruct $g) => (int)$g->id_segment,
+            fn(GlobalWarningStruct $g): int => (int)$g->id_segment,
             $this->dao->getWarningsByJobIdAndPassword($this->jobId, $this->password)
         );
         sort($listed);
@@ -253,7 +253,7 @@ class WarningDaoRealSqlTest extends AbstractTest
 
         $this->assertCount(2, $rows);
         $this->assertContainsOnlyInstancesOf(GlobalWarningStruct::class, $rows);
-        $segIds = array_map(fn(GlobalWarningStruct $g) => (int)$g->id_segment, $rows);
+        $segIds = array_map(fn(GlobalWarningStruct $g): int => (int)$g->id_segment, $rows);
         $this->assertContains($this->firstSeg + 1, $segIds);
         $this->assertContains($this->firstSeg + 2, $segIds);
     }

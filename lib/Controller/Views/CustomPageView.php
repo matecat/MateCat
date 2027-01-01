@@ -21,7 +21,7 @@ class CustomPageView extends BaseJaguaViewController
     public function __construct(IDatabase $database)
     {
         $app = new App();
-        $app->register('getDatabase', fn() => $database);
+        $app->register('getDatabase', fn(): IDatabase => $database);
         parent::__construct(Request::createFromGlobals(), new Response(), null, $app);
     }
 
