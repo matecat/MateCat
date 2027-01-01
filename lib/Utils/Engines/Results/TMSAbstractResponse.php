@@ -22,31 +22,19 @@ abstract class TMSAbstractResponse
      */
     public string|array $responseDetails = "";
 
-    /**
-     * @var mixed
-     */
     public mixed $responseData = [];
     public bool $mtLangSupported = true;
 
-    /**
-     * @var ErrorResponse|null
-     */
     public ?ErrorResponse $error = null;
 
     protected string $_rawResponse = "";
 
-    /**
-     * @var ?FeatureSet
-     */
     protected ?FeatureSet $featureSet = null;
 
     /**
      * @param array<string, mixed>|int|null $result
-     * @param FeatureSet $featureSet
      * @param array<string, mixed>|null $dataRefMap
-     * @param int|null $id_project
      *
-     * @return static
      * @throws \TypeError
      */
     public static function getInstance(mixed $result, FeatureSet $featureSet, ?array $dataRefMap = [], ?int $id_project = null): static

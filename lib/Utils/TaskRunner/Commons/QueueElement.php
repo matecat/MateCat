@@ -18,21 +18,16 @@ class QueueElement extends AbstractElement
 
     /**
      * Worker class definition to be loaded by Executor
-     * @var string
      */
     public string $classLoad;
 
     /**
      * Data needed to execute the work
-     *
-     * @var Params
      */
     public Params $params;
 
     /**
      * Number of times the element is re-queued
-     *
-     * @var int
      */
     public int $reQueueNum = 0;
 

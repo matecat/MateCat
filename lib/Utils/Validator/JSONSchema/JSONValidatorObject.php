@@ -26,7 +26,6 @@ class JSONValidatorObject implements ValidatorObjectInterface
     }
 
     /**
-     * @return mixed|null
      * @throws Exception
      */
     public function decode(): mixed
@@ -42,7 +41,6 @@ class JSONValidatorObject implements ValidatorObjectInterface
     }
 
     /**
-     * @return mixed|null
      * @throws Exception
      */
     public function getValue(bool $associative = false): mixed
@@ -61,8 +59,6 @@ class JSONValidatorObject implements ValidatorObjectInterface
     }
 
     /**
-     * @param object $object
-     *
      * @return array<string, mixed>
      */
     private function toArray(object $object): array

@@ -8,15 +8,10 @@ use Utils\Registry\AppConfig;
 
 class OpenAIClient implements TranslationEvaluatorClientInterface, ContextExplainerClientInterface
 {
-    /**
-     * @var OpenAi
-     */
     private OpenAi $openAi;
 
     /**
      * Client constructor.
-     *
-     * @param OpenAi $openAi
      */
     public function __construct(OpenAi $openAi)
     {

@@ -34,37 +34,29 @@ class Context implements Stringable
 
     /**
      * The name for the queue on AMQ
-     * @var string
      */
     public string $queue_name;
 
     /**
      * Name of the set of processes in which every pid will be put by TaskManager
-     * @var string
      */
     public string $pid_set_name;
 
     /**
      * Number of the processes actually tied to that queue
-     * @var int
      */
     public int $pid_list_len = 0;
 
     /**
      * Max processes that must be tied the queue
-     * @var int
      */
     public int $max_executors = 0;
 
     /**
      * Default Logger name
-     * @var string
      */
     public string $loggerName = 'Executor.log';
 
-    /**
-     * @var string $redis_key
-     */
     public string $redis_key;
 
     /**
@@ -202,8 +194,6 @@ class Context implements Stringable
      *
      * @param array<string, mixed> $context
      *
-     * @return self
-     *
      * @throws TypeError
      */
     public static function buildFromArray(array $context): Context
@@ -213,8 +203,6 @@ class Context implements Stringable
 
     /**
      * Magic to string method
-     *
-     * @return string
      */
     public function __toString(): string
     {

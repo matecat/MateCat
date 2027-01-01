@@ -53,7 +53,6 @@ class WhitespaceChecker
      *
      * @param string $sourceSeg The source segment
      * @param string $targetSeg The target segment
-     * @return void
      */
     public function setSegments(string $sourceSeg, string $targetSeg): void
     {
@@ -69,7 +68,6 @@ class WhitespaceChecker
      *
      * @param DOMNodeList<DOMNode> $srcNodeList Source segment DOM nodes
      * @param DOMNodeList<DOMNode> $trgNodeList Target segment DOM nodes
-     * @return void
      */
     public function checkContentConsistency(DOMNodeList $srcNodeList, DOMNodeList $trgNodeList): void
     {

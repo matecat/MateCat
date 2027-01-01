@@ -27,81 +27,40 @@ class SetContributionRequest extends AbstractDaoObjectStruct implements IDaoStru
 
     protected array $cached_results = [];
 
-    /**
-     * @var int
-     */
     public int $id_file;
 
-    /**
-     * @var int
-     */
     public int $id_segment;
 
-    /**
-     * @var bool
-     */
     public bool $fromRevision = false;
 
-    /**
-     * @var string
-     */
     public string $segment = "";
 
-    /**
-     * @var string
-     */
     public string $translation = "";
 
-    /**
-     * @var string
-     */
     public string $oldSegment = "";
 
-    /**
-     * @var string
-     */
     public string $oldTranslation = "";
 
-    /**
-     * @var string
-     */
     public string $context_before = "";
 
-    /**
-     * @var string
-     */
     public string $context_after = "";
 
     /**
      * \AppConfig::$MYMEMORY_API_KEY
-     * @var string
      */
     public string $api_key = "";
 
-    /**
-     * @var int
-     */
     public int $id_job;
 
-    /**
-     * @var string
-     */
     public string $job_password = "";
 
     /**
      * User login info needed to get information about the tm keys of the job
-     * @var int
      */
     public int $uid = 0;
 
-    /**
-     * @var string
-     */
     public string $oldTranslationStatus = TranslationStatus::STATUS_NEW;
 
-    /**
-     * @var bool
-     */
     public bool $propagationRequest = true;
 
     /**
@@ -116,22 +75,14 @@ class SetContributionRequest extends AbstractDaoObjectStruct implements IDaoStru
 
     public bool $contextIsSpice = false;
 
-    /**
-     * @var string
-     */
     public string $translation_origin = InternalMatchesConstants::TM;
 
     /**
      * The original suggestion (draft translation) that was presented to the user
      * before they edited it. Used to send the X-Lara-Engine-Draft-Translation header.
-     *
-     * @var string
      */
     public string $draftTranslation = "";
 
-    /**
-     * @var JobStruct
-     */
     public JobStruct $jobStruct;
 
     /**
@@ -148,8 +99,6 @@ class SetContributionRequest extends AbstractDaoObjectStruct implements IDaoStru
     }
 
     /**
-     * @param ProjectDao $projectDao
-     *
      * @return array<string, mixed>
      * @throws ReflectionException
      */
@@ -165,17 +114,11 @@ class SetContributionRequest extends AbstractDaoObjectStruct implements IDaoStru
         return array_merge($jobStruct->getTMProps($projectDao), $props);
     }
 
-    /**
-     * @return string
-     */
     public function getSessionId(): string
     {
         return md5($this->id_file . '-' . $this->id_job . '-' . $this->job_password);
     }
 
-    /**
-     * @return string
-     */
     public function __toString(): string
     {
         return json_encode($this->toArray()) ?: '{}';

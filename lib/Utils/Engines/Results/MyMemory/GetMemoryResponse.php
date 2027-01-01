@@ -51,7 +51,6 @@ class GetMemoryResponse extends TMSAbstractResponse
     /**
      * @param array<string, mixed> $match
      *
-     * @return Matches
      * @throws TypeError
      */
     private function buildMyMemoryMatch(array $match): Matches
@@ -97,10 +96,7 @@ class GetMemoryResponse extends TMSAbstractResponse
     /**
      * Get matches as array
      *
-     * @param int $layerNum
      * @param array<string, mixed> $dataRefMap
-     * @param string|null $source
-     * @param string|null $target
      * @param array<string, mixed>|null $subfiltering_handlers
      *
      * @return array<int, array<string, mixed>>

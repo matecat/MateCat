@@ -187,13 +187,6 @@ class MatchProcessorService implements MatchSorterInterface
      * This method forces to set source/target languages and wires ICU detection
      * when ICU support is enabled.
      *
-     * @param string $source_seg
-     * @param string $target_seg
-     * @param string $source_lang
-     * @param string $target_lang
-     * @param bool $icuEnabled
-     * @param FeatureSet|null $featureSet
-     * @return PostProcess
      * @throws Exception
      */
     private function initPostProcess(
@@ -222,12 +215,6 @@ class MatchProcessorService implements MatchSorterInterface
         return $check;
     }
 
-    /**
-     * @param string $err_json
-     * @param string $err_json2
-     *
-     * @return false|string
-     */
     private function mergeJsonErrors(string $err_json, string $err_json2): false|string
     {
         if ($err_json === '' and $err_json2 === '') {

@@ -12,10 +12,6 @@ use RuntimeException;
 class CSV
 {
     /**
-     * @param UploadElement $file
-     * @param string $prefix
-     *
-     * @return false|string
      * @throws Exception
      * @throws WriterException
      * @throws RuntimeException

@@ -35,7 +35,6 @@ class CloudWatchHandlerProvider implements ProviderInterface
     }
 
     /**
-     * @param string $name
      * @param array<string, mixed> $configurationParams
      * @return array<string, mixed>
      * @throws InvalidArgumentException

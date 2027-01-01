@@ -40,43 +40,31 @@ abstract class AbstractWorker
 
     /**
      * This process ID
-     *
-     * @var string
      */
     protected string $_workerPid = '0';
 
     /**
      * The context object.
      * It stores the configuration for the worker
-     *
-     * @var Context
      */
     protected Context $_myContext;
 
-    /**
-     * @var AMQHandler
-     */
     protected AMQHandler $_queueHandler;
 
     /**
      * The per-process database handle. One instance per worker process.
      * Defaults to the process-local Database singleton; injectable for tests.
-     *
-     * @var IDatabase
      */
     protected IDatabase $database;
 
     /**
      * Number of times the worker must be retried in case of error
-     *
-     * @var int
      */
     protected int $maxRequeueNum = 100;
 
     /**
      * AbstractWorker constructor.
      *
-     * @param AMQHandler         $queueHandler
      * @param IDatabase          $database Per-process DB handle, supplied by the composition root (Executor/daemon).
      * @param MatecatLogger|null $logger   The queue logger, supplied by the Executor.
      *
@@ -101,25 +89,17 @@ abstract class AbstractWorker
 
     /**
      * Set the caller pid. Needed to log the process ID.
-     *
-     * @param string $_myPid
      */
     public function setPid(string $_myPid): void
     {
         $this->_workerPid = $_myPid;
     }
 
-    /**
-     * @param Context $context
-     */
     public function setContext(Context $context): void
     {
         $this->_myContext = $context;
     }
 
-    /**
-     * @return Context
-     */
     public function getContext(): Context
     {
         return $this->_myContext;
@@ -130,7 +110,6 @@ abstract class AbstractWorker
      *
      * @param $queueElement AbstractElement
      *
-     * @return void
      * @throws EndQueueException
      * @throws ReQueueException
      * @throws EmptyElementException
@@ -153,9 +132,6 @@ abstract class AbstractWorker
     /**
      * Check how many times the element was re-queued and raise an Exception when the limit is reached (100 times)
      *
-     * @param QueueElement $queueElement
-     *
-     * @return void
      * @throws EndQueueException
      */
     protected function _checkForReQueueEnd(QueueElement $queueElement): void
@@ -167,8 +143,6 @@ abstract class AbstractWorker
     }
 
     /**
-     * @param QueueElement $queueElement
-     *
      * @throws EndQueueException
      */
     protected function _endQueueCallback(QueueElement $queueElement): void
@@ -203,8 +177,6 @@ abstract class AbstractWorker
     }
 
     /**
-     * @param mixed $_object
-     *
      * @throws Exception
      */
     protected function publishToNodeJsClients(mixed $_object): void

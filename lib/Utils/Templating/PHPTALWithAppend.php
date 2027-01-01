@@ -50,9 +50,6 @@ class PHPTALWithAppend extends PHPTAL
      * This method populates an array of arrays that can be used
      * to push values on the template so that plugins can append
      * their own JavaScript or assets.
-     *
-     * @param string $name
-     * @param mixed $value
      */
     public function append(string $name, mixed $value): void
     {

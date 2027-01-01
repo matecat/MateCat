@@ -14,29 +14,14 @@ class JobUrls
     const string LABEL_R1 = 'r1';
     const string LABEL_R2 = 'r2';
 
-    /**
-     * @var int
-     */
     private int $jid;
 
-    /**
-     * @var string
-     */
     private string $projectName;
 
-    /**
-     * @var string
-     */
     private string $source;
 
-    /**
-     * @var string
-     */
     private string $target;
 
-    /**
-     * @var ?string
-     */
     private ?string $segmentId;
 
     /**
@@ -52,13 +37,7 @@ class JobUrls
     /**
      * JobUrls constructor.
      *
-     * @param int $jid
-     * @param string $projectName
-     * @param string $source
-     * @param string $target
      * @param array<string, string|null> $passwords
-     * @param string|null $httpHost
-     * @param string|null $segmentId
      */
     public function __construct(
         int $jid,
@@ -78,11 +57,6 @@ class JobUrls
         $this->setUrls($httpHost);
     }
 
-    /**
-     * @param string $label
-     *
-     * @return bool
-     */
     private function isLabelAllowed(string $label): bool
     {
         $allowed = [self::LABEL_T, self::LABEL_R1, self::LABEL_R2];
@@ -92,8 +66,6 @@ class JobUrls
 
     /**
      * set $this->urls from the provided password
-     *
-     * @param string|null $httpHost
      */
     private function setUrls(?string $httpHost = null): void
     {
@@ -134,11 +106,6 @@ class JobUrls
         }
     }
 
-    /**
-     * @param string|null $httpHost
-     *
-     * @return string
-     */
     private function httpHost(?string $httpHost = null): string
     {
         $host = AppConfig::$HTTPHOST;
@@ -156,10 +123,6 @@ class JobUrls
      * - translate
      * - revise
      * - revise(n)
-     *
-     * @param int $sourcePage
-     *
-     * @return string|null
      */
     private function getJobType(int $sourcePage): ?string
     {
@@ -178,25 +141,16 @@ class JobUrls
         return null;
     }
 
-    /**
-     * @return ?string
-     */
     public function getTranslationUrl(): ?string
     {
         return $this->urls[self::LABEL_T] ?? null;
     }
 
-    /**
-     * @return ?string
-     */
     public function getReviseUrl(): ?string
     {
         return $this->urls[self::LABEL_R1] ?? null;
     }
 
-    /**
-     * @return ?string
-     */
     public function getRevise2Url(): ?string
     {
         return $this->urls[self::LABEL_R2] ?? null;
@@ -212,10 +166,6 @@ class JobUrls
 
     /**
      * Get the URL from revision number (null|1|2)
-     *
-     * @param int|null $revisionNumber
-     *
-     * @return string|null
      */
     public function getUrlByRevisionNumber(?int $revisionNumber = null): ?string
     {
@@ -234,17 +184,11 @@ class JobUrls
         return null;
     }
 
-    /**
-     * @return bool
-     */
     public function hasReview(): bool
     {
         return isset($this->urls[self::LABEL_R1]) and !isset($this->urls[self::LABEL_R2]);
     }
 
-    /**
-     * @return bool
-     */
     public function hasSecondPassReview(): bool
     {
         return isset($this->urls[self::LABEL_R2]);

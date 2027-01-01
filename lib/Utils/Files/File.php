@@ -14,9 +14,6 @@ use Model\FilesStorage\AbstractFilesStorage;
 class File
 {
 
-    /**
-     * @param string $filepath
-     */
     public static function create(string $filepath): void
     {
         if (!self::exists($filepath)) {
@@ -24,9 +21,6 @@ class File
         }
     }
 
-    /**
-     * @param string $filepath
-     */
     public static function delete(string $filepath): void
     {
         if (self::exists($filepath)) {
@@ -34,11 +28,6 @@ class File
         }
     }
 
-    /**
-     * @param string $resource
-     *
-     * @return bool
-     */
     public static function exists(string $resource): bool
     {
         return file_exists($resource);

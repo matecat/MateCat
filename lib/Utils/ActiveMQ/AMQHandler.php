@@ -31,18 +31,9 @@ use Utils\TaskRunner\Commons\QueueElement;
 class AMQHandler
 {
 
-    /**
-     * @var RedisHandler
-     */
     protected RedisHandler $redisHandler;
 
-    /**
-     * @var StatefulStomp
-     */
     protected StatefulStomp $statefulStomp;
-    /**
-     * @var Connection
-     */
     protected static Connection $staticStompConnection;
     protected ?string $clientType = null;
 
@@ -96,7 +87,6 @@ class AMQHandler
 
     /**
      * Handle a string for the queue name
-     * @var string|null
      *
      */
     protected ?string $queueName = null;
@@ -104,9 +94,6 @@ class AMQHandler
     /**
      * Singleton implementation of StatefulStomp in a not static constructor
      *
-     * @param string|null $brokerUri
-     * @param bool $usePersistentConnection
-     * @param bool $sync
      * @param StatefulStomp|null $preconfiguredStomp Test-only injection: bypasses all connection setup
      *
      * @throws ConnectionException
@@ -149,9 +136,6 @@ class AMQHandler
         return new self(null, false, false);
     }
 
-    /**
-     * @return Client
-     */
     public function getClient(): Client
     {
         return $this->statefulStomp->getClient();
@@ -167,9 +151,6 @@ class AMQHandler
         $this->statefulStomp->nack($frame);
     }
 
-    /**
-     * @return false|Frame
-     */
     public function read(): Frame|false
     {
         return $this->statefulStomp->read();
@@ -180,7 +161,6 @@ class AMQHandler
      *
      * Get the connection to Redis server and return it
      *
-     * @return Predis\Client
      * @throws ReflectionException
      * @throws Exception
      */
@@ -195,12 +175,7 @@ class AMQHandler
 
     /**
      *
-     * @param string $destination
-     * @param ?string $selector
-     * @param string $ack
      * @param array<string, mixed> $header
-     *
-     * @return int
      */
     public function subscribe(string $destination, ?string $selector = null, string $ack = 'client-individual', array $header = []): int
     {
@@ -210,12 +185,6 @@ class AMQHandler
         return $this->statefulStomp->subscribe('/queue/' . AppConfig::$INSTANCE_ID . "_" . $destination, $selector, $ack, $header);
     }
 
-    /**
-     * @param string $destination
-     * @param Message $message
-     *
-     * @return bool
-     */
     public function publishToQueues(string $destination, Message $message): bool
     {
         $this->clientType = self::CLIENT_TYPE_PUBLISHER;
@@ -239,12 +208,6 @@ class AMQHandler
         $this->statefulStomp->getClient()->disconnect();
     }
 
-    /**
-     * @param string $destination
-     * @param Message $message
-     *
-     * @return bool
-     */
     public function publishToNodeJsClients(string $destination, Message $message): bool
     {
         $this->clientType = self::CLIENT_TYPE_PUBLISHER;
@@ -255,9 +218,6 @@ class AMQHandler
     /**
      * Get the queue Length
      *
-     * @param string|null $queueName
-     *
-     * @return int
      * @throws Exception
      */
     public function getQueueLength(?string $queueName = null): int
@@ -315,9 +275,6 @@ class AMQHandler
     /**
      * Get the number of consumers for this queue
      *
-     * @param string|null $queueName
-     *
-     * @return int
      * @throws Exception
      */
     public function getConsumerCount(?string $queueName = null): int
@@ -336,9 +293,6 @@ class AMQHandler
     /**
      * Called from web interface, manage the Exception
      *
-     * @param ?int $qid
-     *
-     * @return string|null
      * @throws Exception
      */
     public function getActualForQID(?int $qid = null): ?string
@@ -417,9 +371,6 @@ class AMQHandler
     }
 
     /**
-     * @param string $queue_interface_url
-     *
-     * @return mixed
      * @throws JsonException
      * @throws RuntimeException
      * @throws Exception

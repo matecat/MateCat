@@ -19,7 +19,6 @@ class SchemaFileRefProvider implements RemoteRefProvider
     /**
      * @param string $url
      *
-     * @return object
      * @throws RuntimeException
      */
     public function getSchemaData($url): object

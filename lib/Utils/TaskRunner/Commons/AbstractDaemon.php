@@ -30,53 +30,35 @@ abstract class AbstractDaemon
 
     use SignalHandlerTrait;
 
-    /**
-     * @var AMQHandler|null
-     */
     protected ?AMQHandler $queueHandler;
 
     /**
      * Flag for control the instance running status. Setting to false cause the daemon to stop.
-     *
-     * @var bool
      */
     public bool $RUNNING = true;
 
     /**
      * The process id of the daemon
-     *
-     * @var int
      */
     public int $myProcessPid;
 
     /**
      * Sleep time in seconds. To be used as a parameter of sleep()
-     * @var int
      */
     protected static int $sleepTime = 2;
 
-    /**
-     * @var string
-     */
     protected string $_configFile;
 
     /**
      * Optional context index on which the task runner works
-     *
-     * @var string|null
      */
     protected ?string $_contextIndex;
 
     /**
      * Context list definitions
-     *
-     * @var ContextList
      */
     protected ContextList $_queueContextList;
 
-    /**
-     * @var MatecatLogger
-     */
     protected MatecatLogger $logger;
 
     /**
@@ -97,7 +79,6 @@ abstract class AbstractDaemon
      * AbstractDaemon constructor.
      *
      * @param ?string $configFile
-     * @param ?string $contextIndex
      *
      * @throws Exception
      */
@@ -111,9 +92,6 @@ abstract class AbstractDaemon
 
     /**
      * Singleton Pattern, Unique Instance of This  ( Concrete class )
-     *
-     * @param ?string $config_file
-     * @param string|null $queueIndex
      *
      * @return static
      * @throws Exception
@@ -130,20 +108,16 @@ abstract class AbstractDaemon
      * The starting method
      *
      * @param array<mixed>|null $args
-     *
-     * @return void
      */
     abstract public function main(array $args = null): void;
 
     /**
      * Needed to be abstract and static despite the strict standards because it will be called from signal handler
-     * @return void
      */
     abstract public function cleanShutDown(): void;
 
     /**
      * Every cycle reloads and updates Daemon configuration.
-     * @return void
      * @throws Exception
      */
     abstract protected function _updateConfiguration(): void;

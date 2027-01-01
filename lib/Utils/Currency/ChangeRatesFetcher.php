@@ -13,7 +13,6 @@ abstract class ChangeRatesFetcher
 
     /**
      * A JSON containing all change rates (with reference to EUR)
-     * @var String
      */
     protected string $changeRates;
 

@@ -247,7 +247,6 @@ class QA
      * Sets the character count for size restriction validation.
      *
      * @param int|null $characters_count The number of characters in the target segment
-     * @return void
      */
     public function setCharactersCount(?int $characters_count, ?SegmentMetadataStruct $limit = null): void
     {
@@ -271,7 +270,6 @@ class QA
      * which have different whitespace handling rules.
      *
      * @param string|null $source_seg_lang The language code (e.g., 'en-US', 'ja-JP')
-     * @return void
      */
     public function setSourceSegLang(?string $source_seg_lang): void
     {
@@ -297,7 +295,6 @@ class QA
      * which have different whitespace handling rules.
      *
      * @param string|null $target_seg_lang The language code (e.g., 'it-IT', 'zh-CN')
-     * @return void
      */
     public function setTargetSegLang(?string $target_seg_lang): void
     {
@@ -393,7 +390,6 @@ class QA
      * Adds a custom error definition to the error map.
      *
      * @param array{code: int, debug?: string, tip?: string} $errorMap Error definition with code, optional debug message, and tip
-     * @return void
      */
     public function addCustomError(array $errorMap): void
     {
@@ -406,7 +402,6 @@ class QA
      * The error will be categorized as ERROR, WARNING, or INFO based on the code.
      *
      * @param int $errCode One of the ERR_* constants
-     * @return void
      */
     public function addError(int $errCode): void
     {
@@ -699,7 +694,6 @@ class QA
      * @param string $target The target string to check
      * @param bool $performIdCheck Whether to validate tag ID consistency
      * @param bool $performTagPositionsCheck Whether to validate tag ordering
-     * @return void
      */
     public function performTagPositionCheck(
         string $source,
@@ -717,7 +711,6 @@ class QA
      * without adding any validation errors. Useful when you need the
      * normalized output without validation.
      *
-     * @return void
      * @throws DOMException If DOM structure preparation fails
      * @throws Exception
      */
@@ -760,8 +753,6 @@ class QA
      *
      * In XLIFF, bx/ex tags should not be nested inside g tags differently
      * between source and target. This validates the nesting is consistent.
-     *
-     * @return void
      */
     protected function checkBxAndExInsideG(): void
     {
@@ -778,8 +769,6 @@ class QA
      *
      * This ensures all checkers have synchronized copies of the
      * source and target segments for their validation logic.
-     *
-     * @return void
      */
     private function updateCheckerSegments(): void
     {
@@ -794,8 +783,6 @@ class QA
      * The tag checker may modify the target segment during boundary
      * checks (e.g., normalizing trailing whitespace). This syncs
      * those changes back to the main target_seg property.
-     *
-     * @return void
      */
     private function updateTargetFromTagChecker(): void
     {

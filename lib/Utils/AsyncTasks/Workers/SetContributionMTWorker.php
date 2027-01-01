@@ -23,9 +23,6 @@ class SetContributionMTWorker extends SetContributionWorker
 {
 
     /**
-     * @param JobStruct $jobStruct
-     *
-     * @return AbstractEngine
      * @throws EndQueueException
      * @see SetContributionWorker::_loadEngine
      */
@@ -42,7 +39,6 @@ class SetContributionMTWorker extends SetContributionWorker
 
     /**
      * @param array<string, mixed> $config
-     * @param SetContributionRequest $contributionStruct
      *
      * @throws Exception
      * @throws LogicException
@@ -68,8 +64,6 @@ class SetContributionMTWorker extends SetContributionWorker
 
     /**
      * @param array<string, mixed> $config
-     * @param SetContributionRequest $contributionStruct
-     * @param int $id_mt_engine
      *
      * @throws ReQueueException
      * @throws LogicException

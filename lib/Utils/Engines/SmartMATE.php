@@ -170,7 +170,6 @@ class SmartMATE extends AbstractEngine
     /**
      * @param array<string, mixed> $_config
      *
-     * @return GetMemoryResponse
      * @throws Exception
      * @throws TypeError
      */

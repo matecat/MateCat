@@ -9,15 +9,11 @@ class Validator
 
     /**
      * To get array map of QA
-     *
-     * @var QA
      */
     private QA $qa;
 
     /**
      * Validator constructor.
-     *
-     * @param QA $qa
      */
     public function __construct(QA $qa)
     {
@@ -90,8 +86,6 @@ class Validator
 
     /**
      * @param array<Element> $map
-     *
-     * @return bool
      */
     private function doesAMapHaveOneBxOrEx(array $map = []): bool
     {

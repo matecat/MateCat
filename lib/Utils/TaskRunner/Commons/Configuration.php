@@ -14,9 +14,6 @@ use Exception;
 class Configuration
 {
 
-    /**
-     * @var ContextList
-     */
     protected ContextList $_contextList;
 
     protected string $_loggerName;
@@ -25,9 +22,6 @@ class Configuration
     private array $__raw;
 
     /**
-     * @param string $rawConfig
-     * @param string|null $contextIndex
-     *
      * @throws Exception
      * @throws \TypeError
      */

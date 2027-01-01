@@ -15,9 +15,6 @@ use Throwable;
 class WelcomeEmail extends AbstractEmail
 {
 
-    /**
-     * @var UserStruct
-     */
     protected UserStruct $user;
 
     protected ?string $title = 'Welcome to Matecat! Get started with your first project today';

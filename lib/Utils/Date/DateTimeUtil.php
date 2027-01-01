@@ -10,9 +10,6 @@ class DateTimeUtil
 {
 
     /**
-     * @param ?string $date
-     *
-     * @return ?string
      * @throws Exception
      */
     public static function formatIsoDate(?string $date = null): ?string

@@ -17,9 +17,6 @@ class JsonValidatorGenericException extends Exception implements JsonSerializabl
 
     private ?string $error;
 
-    /**
-     * @param string|null $error
-     */
     public function __construct(?string $error = null)
     {
         parent::__construct($error ?? '');

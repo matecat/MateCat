@@ -5,9 +5,6 @@ namespace Utils\LQA\BxExG;
 class Element
 {
 
-    /**
-     * @var ?string
-     */
     public ?string $name = null;
 
     /**
@@ -20,35 +17,21 @@ class Element
      */
     public array $children = [];
 
-    /**
-     * @param Element $anotherElement
-     *
-     * @return bool
-     */
     public function correspondsTo(Element $anotherElement): bool
     {
         return $this->name === $anotherElement->name and $this->attributes === $anotherElement->attributes;
     }
 
-    /**
-     * @return bool
-     */
     public function isG(): bool
     {
         return $this->name === 'g';
     }
 
-    /**
-     * @return bool
-     */
     public function isExOrBx(): bool
     {
         return $this->name === 'ex' or $this->name === 'bx';
     }
 
-    /**
-     * @return int
-     */
     public function getTotalTagsCount(): int
     {
         $count = 1;
@@ -57,11 +40,6 @@ class Element
         return $count;
     }
 
-    /**
-     * @param Element $element
-     *
-     * @return int
-     */
     private function incrementTagsCount(Element $element): int
     {
         $c = 0;
@@ -74,9 +52,6 @@ class Element
         return $c;
     }
 
-    /**
-     * @return bool
-     */
     public function hasNestedBxOrEx(): bool
     {
         return $this->searchForNestedBxOrEx($this->children);
@@ -84,8 +59,6 @@ class Element
 
     /**
      * @param array<Element> $children
-     *
-     * @return bool
      */
     private function searchForNestedBxOrEx(array $children): bool
     {

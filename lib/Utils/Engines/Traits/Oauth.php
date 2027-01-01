@@ -38,7 +38,6 @@ trait Oauth
     /**
      * Check for time to live and refresh cache and token info
      *
-     * @return void
      * @throws Exception
      * @throws TypeError
      */
@@ -96,7 +95,6 @@ trait Oauth
     /**
      * @param array<string, mixed> $_config
      *
-     * @return GetMemoryResponse
      * @throws Exception
      * @throws TypeError
      */

@@ -14,9 +14,6 @@ class ServerCheck
 
     protected static ?ServerCheck $_INSTANCE = null;
 
-    /**
-     * @var UploadParams
-     */
     protected static UploadParams $uploadParams;
 
     protected function __construct()
@@ -63,9 +60,6 @@ class ServerCheck
         return (int)$matches[1];
     }
 
-    /**
-     * @return UploadParams
-     */
     public function getUploadParams(): UploadParams
     {
         return clone self::$uploadParams;

@@ -38,18 +38,12 @@ class Apertium extends AbstractEngine
         }
     }
 
-    /**
-     * @param string $lang
-     *
-     * @return string
-     */
     protected function _fixLangCode(string $lang): string
     {
         return $lang;
     }
 
     /**
-     * @param mixed $rawValue
      * @param array<string, mixed> $parameters
      * @param null $function
      *

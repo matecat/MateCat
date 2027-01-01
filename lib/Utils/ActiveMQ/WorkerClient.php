@@ -34,16 +34,11 @@ class WorkerClient
 
     /** @var array<string, Context> */
     public static array $_QUEUES = [];
-    /**
-     * @var AMQHandler
-     */
     public static AMQHandler $_HANDLER;
 
 
     /**
      * The handler is passed to have a more correct dependency injection
-     *
-     * @param AMQHandler|null $handler
      *
      * @throws Exception
      * @throws TypeError

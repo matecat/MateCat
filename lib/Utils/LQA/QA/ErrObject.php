@@ -41,7 +41,6 @@ class ErrObject implements Stringable
 
     /**
      * Output externally the original debug string, needed for occurrence count
-     * @return string
      */
     public function getOrigDebug(): string
     {
@@ -50,7 +49,6 @@ class ErrObject implements Stringable
 
     /**
      * Outputs externally the error tip
-     * @return string
      */
     public function getTip(): string
     {
@@ -61,8 +59,6 @@ class ErrObject implements Stringable
      * Static instance constructor
      *
      * @param array<string, mixed> $errors
-     *
-     * @return ErrObject
      */
     public static function get(array $errors): ErrObject
     {
@@ -80,7 +76,6 @@ class ErrObject implements Stringable
 
     /**
      * Return string id
-     * @return string
      */
     public function __toString(): string
     {

@@ -9,10 +9,7 @@ class PropagationAnalyser
 {
 
     /**
-     * @param SegmentTranslationStruct $parentSegmentTranslation
      * @param SegmentTranslationStruct[] $arrayOfSegmentTranslationToPropagate
-     *
-     * @return PropagationTotalStruct
      */
     public function analyse(SegmentTranslationStruct $parentSegmentTranslation, array $arrayOfSegmentTranslationToPropagate): PropagationTotalStruct
     {
@@ -50,12 +47,6 @@ class PropagationAnalyser
         return $propagation;
     }
 
-    /**
-     * @param SegmentTranslationStruct $parentSegmentTranslation
-     * @param SegmentTranslationStruct $segmentTranslation
-     *
-     * @return bool
-     */
     private function detectMatchingLocked(SegmentTranslationStruct $parentSegmentTranslation, SegmentTranslationStruct $segmentTranslation): bool
     {
         return ($segmentTranslation->isLocked() and $segmentTranslation->segment_hash === $parentSegmentTranslation->segment_hash);

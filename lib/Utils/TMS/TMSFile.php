@@ -20,12 +20,6 @@ class TMSFile extends stdClass
     private int $position;
     private ?string $uuid = null;
 
-    /**
-     * @param string $file_path
-     * @param string $tm_key
-     * @param string $name
-     * @param int $position
-     */
     public function __construct(string $file_path, string $tm_key, string $name, int $position = 0)
     {
         $this->file_path = $file_path;
@@ -34,49 +28,32 @@ class TMSFile extends stdClass
         $this->position = $position;
     }
 
-    /**
-     * @return string
-     */
     public function getFilePath(): string
     {
         return $this->file_path;
     }
 
-    /**
-     * @return string
-     */
     public function getTmKey(): string
     {
         return $this->tm_key;
     }
 
-    /**
-     * @return string
-     */
     public function getName(): string
     {
         return $this->name;
     }
 
-    /**
-     * @return int
-     */
     public function getPosition(): int
     {
         return $this->position;
     }
 
-    /**
-     * @return string|null
-     */
     public function getUuid(): ?string
     {
         return $this->uuid;
     }
 
     /**
-     * @param string $uuid
-     *
      * @return $this
      */
     public function setUuid(string $uuid): TMSFile

@@ -33,8 +33,6 @@ class EngineService
 
     /**
      * @param array<string, mixed> $config
-     * @param FeatureSet $featureSet
-     * @param int|null $mtPenalty
      *
      * @return array<int, array<string, mixed>>
      * @throws ReQueueException
@@ -75,9 +73,6 @@ class EngineService
 
     /**
      * @param array<string, mixed> $config
-     * @param FeatureSet $featureSet
-     * @param int|null $mtPenalty
-     * @param QueueElement $queueElement
      *
      * @return array<string, mixed>
      * @throws TypeError
@@ -165,8 +160,6 @@ class EngineService
      * - If the "analysis_ignore_101" flag is set, all matches are ignored because we want to ignore everything below equal 101. All matches are restricted.
      *
      * @param array<int, array<string, mixed>> $matches An array of TM matches to be filtered.
-     * @param bool $mt_qe_workflow_enabled
-     * @param MTQEWorkflowParams|null $mt_qe_config
      *
      * @return array<int, array<string, mixed>> The filtered array of TM matches.
      */

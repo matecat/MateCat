@@ -39,8 +39,6 @@ class TaskManager extends AbstractDaemon
 
     /**
      * Number of running processes
-     *
-     * @var int
      */
     protected int $_runningPids = 0;
 
@@ -61,7 +59,6 @@ class TaskManager extends AbstractDaemon
      * TaskManager constructor.
      *
      * @param ?string $configFile
-     * @param ?string $contextIndex
      *
      * @throws Exception
      * @throws TypeError
@@ -95,7 +92,6 @@ class TaskManager extends AbstractDaemon
      *
      * @param array<mixed>|null $args
      *
-     * @return void
      * @throws Exception
      * @throws TypeError
      */
@@ -213,10 +209,6 @@ class TaskManager extends AbstractDaemon
     /**
      * Launch a single process over a queue and register it's pid in the right processes queue
      *
-     * @param int $numProcesses
-     *
-     * @param Context $context
-     *
      * @throws Exception
      */
     protected function _forkProcesses(int $numProcesses, Context $context): void
@@ -278,8 +270,6 @@ class TaskManager extends AbstractDaemon
      * </ul>
      *
      * @param ?Context $queueInfo
-     * @param int $pid
-     * @param int $num
      *
      * @throws ReflectionException
      * @throws Exception

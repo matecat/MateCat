@@ -9,21 +9,12 @@ use Model\FeaturesBase\Hook\Event\Filter\CharacterLengthCountEvent;
 class SizeRestriction
 {
 
-    /**
-     * @var string
-     */
     private string $cleanedString;
 
-    /**
-     * @var FeatureSet
-     */
     private FeatureSet $featureSet;
 
     /**
      * SizeRestriction constructor.
-     *
-     * @param string $string
-     * @param FeatureSet $featureSet
      */
     public function __construct(string $string, FeatureSet $featureSet)
     {
@@ -34,11 +25,6 @@ class SizeRestriction
         $this->featureSet = $featureSet;
     }
 
-    /**
-     * @param string $string
-     *
-     * @return string
-     */
     private function clearStringFromTags(string $string): string
     {
         $cleanedText = preg_replace('#&lt;ph(?:(?!id).)*?id="[^"].*?"(?:(?!equiv-text).)*?equiv-text="base64:((?:(?!&gt;).)*?)"/&gt;#iu', '', $string) ?? $string;
@@ -59,10 +45,6 @@ class SizeRestriction
 
     /**
      * Remove every hidden character like word joiner or half-spaces
-     *
-     * @param string $string
-     *
-     * @return string
      */
     private function removeHiddenCharacters(string $string): string
     {
@@ -73,21 +55,11 @@ class SizeRestriction
         return str_replace("⁠", "", $cleanedText);
     }
 
-    /**
-     * @param int $limit
-     *
-     * @return bool
-     */
     public function checkLimit(int $limit): bool
     {
         return $this->getCleanedStringLength() <= $limit;
     }
 
-    /**
-     * @param int $limit
-     *
-     * @return int
-     */
     public function getCharactersRemaining(int $limit): int
     {
         return $limit - $this->getCleanedStringLength();
@@ -98,8 +70,6 @@ class SizeRestriction
      *
      * CJK characters should be counted as raw UTF-8 bytes.
      * The rest should be counted as UTF-8 characters.
-     *
-     * @return int
      */
     public function getCleanedStringLength(): int
     {

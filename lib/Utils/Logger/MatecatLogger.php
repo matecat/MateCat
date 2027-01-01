@@ -89,8 +89,6 @@ class MatecatLogger implements LoggerInterface
      * Adds a handler to the logger's handler stack.
      *
      * @param HandlerInterface $handler The handler to be added to the logger.
-     *
-     * @return void
      */
     public function pushHandler(HandlerInterface $handler): void
     {
@@ -98,7 +96,6 @@ class MatecatLogger implements LoggerInterface
     }
 
     /**
-     * @param mixed                $message
      * @param array<string, mixed> $context
      */
     public function emergency(mixed $message, array $context = []): void
@@ -107,7 +104,6 @@ class MatecatLogger implements LoggerInterface
     }
 
     /**
-     * @param mixed                $message
      * @param array<string, mixed> $context
      */
     public function alert(mixed $message, array $context = []): void
@@ -116,7 +112,6 @@ class MatecatLogger implements LoggerInterface
     }
 
     /**
-     * @param mixed                $message
      * @param array<string, mixed> $context
      */
     public function critical(mixed $message, array $context = []): void
@@ -125,7 +120,6 @@ class MatecatLogger implements LoggerInterface
     }
 
     /**
-     * @param mixed                $message
      * @param array<string, mixed> $context
      */
     public function error(mixed $message, array $context = []): void
@@ -134,7 +128,6 @@ class MatecatLogger implements LoggerInterface
     }
 
     /**
-     * @param mixed                $message
      * @param array<string, mixed> $context
      */
     public function warning(mixed $message, array $context = []): void
@@ -143,7 +136,6 @@ class MatecatLogger implements LoggerInterface
     }
 
     /**
-     * @param mixed                $message
      * @param array<string, mixed> $context
      */
     public function notice(mixed $message, array $context = []): void
@@ -152,7 +144,6 @@ class MatecatLogger implements LoggerInterface
     }
 
     /**
-     * @param mixed                $message
      * @param array<string, mixed> $context
      */
     public function info(mixed $message, array $context = []): void

@@ -30,8 +30,6 @@ class Cart
 
     /**
      * Unique identifier for the cart
-     *
-     * @var string
      */
     protected string $cartName;
 
@@ -48,9 +46,6 @@ class Cart
      * The singleton pool this class used to keep is gone with it. Callers that need one identity per
      * cart name within a request hold the instance themselves, which also stops a per-user cart from
      * living in static state.
-     *
-     * @param string $cartName
-     * @param SessionStore $session
      */
     public function __construct(string $cartName, SessionStore $session)
     {
@@ -70,8 +65,6 @@ class Cart
 
     /**
      * Add an item to the cart
-     *
-     * @param AbstractItem $item
      *
      * @throws LogicException
      */
@@ -109,10 +102,6 @@ class Cart
 
     /**
      * Check if an item exists in cart by check it's unique id
-     *
-     * @param string $item_id
-     *
-     * @return bool
      */
     public function itemExists(string $item_id): bool
     {
@@ -121,8 +110,6 @@ class Cart
 
     /**
      * Count items in cart
-     *
-     * @return int
      */
     public function countItems(): int
     {
@@ -132,9 +119,6 @@ class Cart
     /**
      * Gat an item from cart bay it's unique id
      *
-     * @param string $item_id
-     *
-     * @return ?AbstractItem
      * @throws RuntimeException
      * @throws LogicException
      */
@@ -149,8 +133,6 @@ class Cart
 
     /**
      * Remove an item from the cart
-     *
-     * @param string $item_id
      */
     public function delItem(string $item_id): void
     {

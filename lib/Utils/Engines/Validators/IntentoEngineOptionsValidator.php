@@ -20,7 +20,6 @@ class IntentoEngineOptionsValidator extends AbstractValidator
 {
     /**
      * @param EngineValidatorObject $object
-     * @return ValidatorObjectInterface|null
      * @throws ReflectionException
      * @throws InvalidArgumentException
      */

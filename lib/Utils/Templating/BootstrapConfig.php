@@ -63,8 +63,6 @@ class BootstrapConfig implements Stringable
     }
 
     /**
-     * @return string
-     *
      * @throws RuntimeException when a value cannot be encoded, malformed UTF-8 being the realistic
      *                          cause. Preferred to emitting an empty document, which would leave the
      *                          page silently unconfigured.
@@ -114,10 +112,6 @@ class BootstrapConfig implements Stringable
      * page never asked for. Only scalars, null and the templating wrappers that implement
      * JsonSerializable are allowed through, and an array only when every element is. This object
      * fails the test itself, which is what keeps the document from containing itself.
-     *
-     * @param mixed $value
-     *
-     * @return bool
      */
     private static function isSerializable(mixed $value): bool
     {

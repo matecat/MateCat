@@ -19,9 +19,6 @@ class  ForgotPasswordEmail extends AbstractEmail
 
     protected ?string $title = 'Password reset';
 
-    /**
-     * @var UserStruct
-     */
     protected UserStruct $user;
 
     public function __construct(UserStruct $user)

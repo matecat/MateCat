@@ -50,11 +50,6 @@ class GlossaryCSVValidator extends AbstractValidator
         return array_values(Utils::removeEmptyStringFromTail($headers));
     }
 
-    /**
-     * @param string $filePath
-     *
-     * @return int
-     */
     public function getNumberOfLanguage(string $filePath): int
     {
         $headers = $this->getHeaders($filePath);
@@ -78,9 +73,6 @@ class GlossaryCSVValidator extends AbstractValidator
 
     /**
      * @param list<string> $headers
-     * @param Languages $languagesHandler
-     *
-     * @return bool
      */
     private function validateLanguages(array $headers, Languages $languagesHandler): bool
     {

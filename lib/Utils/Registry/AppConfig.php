@@ -28,8 +28,6 @@ class AppConfig
     ];
 
     /**
-     * @var string|null $ENV
-     *
      * General server environment settings to define the usage of hard links rather than copy php method
      * must be one of these:
      *
@@ -170,7 +168,6 @@ class AppConfig
     public static ?string $LXQ_PARTNERID = null;
     /**
      * Time zone string that should match the one set in the database.
-     * @var string
      */
     public static string $TIME_ZONE = 'Europe/Rome';
 
@@ -194,7 +191,6 @@ class AppConfig
      * For each translation outsourced to Translated.net (the main Matecat developer),
      * Matecat gets more development budget and bugs fixes and new features get implemented faster.
      * In short: please turn it off only if strictly necessary :)
-     * @var bool
      */
     public static bool $ENABLE_OUTSOURCE = true;
 
@@ -226,13 +222,11 @@ class AppConfig
 
     /**
      * MyMemory Developer email Key for the cattool
-     * @var string
      */
     public static string $MYMEMORY_API_KEY = 'demo@matecat.com';
 
     /**
      * MyMemory Developer email Key for the analysis
-     * @var string
      */
     public static string $MYMEMORY_TM_API_KEY = 'tmanalysis@matecat.com';
 
@@ -244,7 +238,6 @@ class AppConfig
 
     /**
      * Default key used to call the TM Server on an Import TMX panel
-     * @var string
      */
     public static string $DEFAULT_TM_KEY = '';
 
@@ -252,8 +245,6 @@ class AppConfig
      * Holds the value of the LARA pre-shared key.
      *
      * This property stores the actual pre-shared key used for LARA authentication.
-     *
-     * @var string
      */
     public static string $LARA_PRE_SHARED_KEY_HEADER = ''; //TODO: to be removed when Lara will read directly from the internal queue
 
@@ -613,9 +604,6 @@ class AppConfig
     /**
      * Initialize the Class Instance
      *
-     * @param string $rootPath
-     * @param string $envName
-     * @param string $matecatVersion
      * @param array<string, mixed> $configuration
      * @param array<string, mixed> $taskManagerConfiguration
      *

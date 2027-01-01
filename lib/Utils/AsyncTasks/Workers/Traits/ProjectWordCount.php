@@ -27,8 +27,6 @@ trait ProjectWordCount
      *
      * (Used in TMAnalysisWorker and FastAnalysis)
      *
-     * @param int $pid
-     *
      * @return array<int, array<string, mixed>>
      *
      * @throws RuntimeException

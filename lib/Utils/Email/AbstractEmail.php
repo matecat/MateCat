@@ -32,9 +32,6 @@ abstract class AbstractEmail
     abstract protected function _getTemplateVariables(): array;
 
 
-    /**
-     * @return void
-     */
     abstract function send(): void;
 
     protected function _setLayout(string $layout): void
@@ -257,11 +254,6 @@ abstract class AbstractEmail
         return true;
     }
 
-    /**
-     * @param string $messageBody
-     *
-     * @return string
-     */
     protected function _buildTxtMessage(string $messageBody): string
     {
         $messageBody = preg_replace("#<[/]*span[^>]*>#i", "", $messageBody) ?? '';

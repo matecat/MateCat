@@ -17,7 +17,6 @@ trait SignalHandlerTrait
     /**
      * Singleton Pattern, Unique Instance of This  ( Concrete class )
      *
-     * @return void
      * @throws RuntimeException
      */
     public function installHandler(): void
@@ -49,9 +48,6 @@ trait SignalHandlerTrait
 
     /**
      * Posix Signal handling method
-     *
-     * @param int $sig_no
-     * @param mixed $siginfo
      */
     public function sigSwitch(int $sig_no, mixed $siginfo): void
     {

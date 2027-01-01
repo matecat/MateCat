@@ -21,9 +21,6 @@ class MailWorker extends AbstractWorker
 {
 
     /**
-     * @param AbstractElement $queueElement
-     *
-     * @return void
      * @throws EndQueueException
      * @throws Exception
      * @throws ReQueueException

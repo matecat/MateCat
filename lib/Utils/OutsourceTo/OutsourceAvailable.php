@@ -5,10 +5,6 @@ namespace Utils\OutsourceTo;
 
 class OutsourceAvailable
 {
-    /**
-     * @param mixed $outsourceAvailableInfo
-     * @return bool
-     */
     public static function isOutsourceAvailable(mixed $outsourceAvailableInfo): bool
     {
         if (!is_array($outsourceAvailableInfo)) {

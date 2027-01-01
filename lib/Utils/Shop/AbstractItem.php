@@ -112,8 +112,6 @@ abstract class AbstractItem extends ArrayObject
      *                      The value to set.
      *                      </p>
      *
-     * @return void
-     *
      * @throws UnknownPropertyException
      * @throws LogicException
      * @see  $__storage
@@ -143,8 +141,6 @@ abstract class AbstractItem extends ArrayObject
      * @param mixed $key <p>
      *                      The offset to unset.
      *                      </p>
-     *
-     * @return void
      *
      * @throws UnknownPropertyException
      * @link http://php.net/manual/en/arrayaccess.offsetunset.php

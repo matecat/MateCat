@@ -22,19 +22,10 @@ use Throwable;
 class BaseCommentEmail extends AbstractEmail
 {
 
-    /**
-     * @var UserStruct
-     */
     protected UserStruct $user;
 
-    /**
-     * @var CommentStruct
-     */
     protected CommentStruct $comment;
 
-    /**
-     * @var string
-     */
     protected string $url;
 
     protected ShapelessConcreteStruct $project;
@@ -45,13 +36,6 @@ class BaseCommentEmail extends AbstractEmail
 
     /**
      * BaseCommentEmail constructor.
-     *
-     * @param UserStruct $user
-     * @param CommentStruct $comment
-     * @param string $url
-     * @param ShapelessConcreteStruct $project
-     * @param JobStruct $job
-     * @param IDatabase $database
      */
     public function __construct(UserStruct $user, CommentStruct $comment, string $url, ShapelessConcreteStruct $project, JobStruct $job, IDatabase $database)
     {

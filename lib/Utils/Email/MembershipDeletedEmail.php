@@ -18,26 +18,13 @@ class MembershipDeletedEmail extends AbstractEmail
 
     protected ?string $title;
 
-    /**
-     * @var UserStruct
-     */
     protected UserStruct $user;
-    /**
-     * @var UserStruct
-     */
     protected UserStruct $sender;
 
-    /**
-     * @var TeamStruct
-     */
     protected TeamStruct $team;
 
     /**
      * MembershipDeletedEmail constructor.
-     *
-     * @param UserStruct $sender
-     * @param UserStruct $removed_user
-     * @param TeamStruct $team
      */
     public function __construct(UserStruct $sender, UserStruct $removed_user, TeamStruct $team)
     {

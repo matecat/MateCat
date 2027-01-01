@@ -28,8 +28,6 @@ abstract class AbstractProvider
      * Set them appropriately in the constructor.
      *
      * They can be null if an all-in-one login/review/confirm is implemented on the external provider system
-     *
-     * @var string
      */
     protected string $_outsource_login_url_ok = "";
 
@@ -40,8 +38,6 @@ abstract class AbstractProvider
      * Set them appropriately in the constructor.
      *
      * They can be null if an all-in-one login/review/confirm is implemented on the external provider system
-     *
-     * @var string
      */
     protected string $_outsource_login_url_ko = "";
 
@@ -119,8 +115,6 @@ abstract class AbstractProvider
 
     /**
      * Perform Quotes to the selected Provider
-     *
-     * @return void
      */
     abstract public function performQuote(): void;
 
@@ -161,8 +155,6 @@ abstract class AbstractProvider
     /**
      * Set the right project ID for the outsource request
      *
-     * @param int $pid
-     *
      * @return $this
      */
     public function setPid(int $pid): AbstractProvider
@@ -175,8 +167,6 @@ abstract class AbstractProvider
     /**
      * Set the Password for the project
      *
-     * @param string $ppassword
-     *
      * @return $this
      */
     public function setPpassword(string $ppassword): AbstractProvider
@@ -187,8 +177,6 @@ abstract class AbstractProvider
     }
 
     /**
-     * @param FeatureSet|null $features
-     *
      * @return $this
      */
     public function setFeatures(?FeatureSet $features): AbstractProvider
@@ -201,8 +189,6 @@ abstract class AbstractProvider
     }
 
     /**
-     * @param UserStruct|null $user
-     *
      * @return $this
      */
     public function setUser(?UserStruct $user): AbstractProvider
@@ -216,8 +202,6 @@ abstract class AbstractProvider
 
     /**
      * Set the currency for the project
-     *
-     * @param string $currency
      *
      * @return $this
      */
@@ -233,8 +217,6 @@ abstract class AbstractProvider
     /**
      * Set the timezone for the project
      *
-     * @param string $timezone
-     *
      * @return $this
      */
     public function setTimezone(string $timezone): AbstractProvider
@@ -248,8 +230,6 @@ abstract class AbstractProvider
 
     /**
      * Get the url for the return callback on failed login
-     *
-     * @return string
      */
     public function getOutsourceLoginUrlKo(): string
     {
@@ -258,8 +238,6 @@ abstract class AbstractProvider
 
     /**
      * Get the url for the return callback on success login
-     *
-     * @return string
      */
     public function getOutsourceLoginUrlOk(): string
     {

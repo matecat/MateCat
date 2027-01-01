@@ -26,7 +26,6 @@ class IntentoEngineValidator extends AbstractValidator
 
     /**
      * @param EngineValidatorObject $object
-     * @return ValidatorObjectInterface|null
      * @throws Exception
      */
     public function validate(ValidatorObjectInterface $object): ?ValidatorObjectInterface

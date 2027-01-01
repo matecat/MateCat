@@ -10,28 +10,14 @@ use PDOException;
 class ReplaceHistory
 {
 
-    /**
-     * @var int
-     */
     private int $idJob;
 
-    /**
-     * @var ReplaceEventDAOInterface
-     */
     private ReplaceEventDAOInterface $replaceEventDAO;
 
-    /**
-     * @var ReplaceEventIndexDaoInterface
-     */
     private ReplaceEventIndexDaoInterface $replaceEventIndexDAO;
 
     /**
      * ReplaceHistory constructor.
-     *
-     * @param int $idJob
-     * @param ReplaceEventDAOInterface $replaceEventDAO
-     * @param ReplaceEventIndexDaoInterface $replaceEventIndexDAO
-     * @param int $ttl
      */
     public function __construct(int $idJob, ReplaceEventDAOInterface $replaceEventDAO, ReplaceEventIndexDaoInterface $replaceEventIndexDAO, int $ttl = 0)
     {
@@ -46,8 +32,6 @@ class ReplaceHistory
     }
 
     /**
-     * @param int $version
-     *
      * @return ReplaceEventStruct[]
      */
     public function get(int $version): array
@@ -55,19 +39,11 @@ class ReplaceHistory
         return $this->replaceEventDAO->getEvents($this->idJob, $version);
     }
 
-    /**
-     * @return int
-     */
     public function getCursor(): int
     {
         return $this->replaceEventIndexDAO->getActualIndex($this->idJob);
     }
 
-    /**
-     * @param ReplaceEventStruct $eventStruct
-     *
-     * @return int
-     */
     public function save(ReplaceEventStruct $eventStruct): int
     {
         return $this->replaceEventDAO->save($eventStruct);

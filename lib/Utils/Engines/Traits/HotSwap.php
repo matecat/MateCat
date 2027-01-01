@@ -56,8 +56,6 @@ trait HotSwap
      *     }
      *</code>
      *
-     * @param int $project_id
-     *
      * @throws ReflectionException
      * @throws Exception
      * @throws TypeError

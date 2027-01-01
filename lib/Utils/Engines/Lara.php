@@ -63,15 +63,11 @@ class Lara extends AbstractEngine
     /**
      * @inheritdoc
      * @see AbstractEngine::$_isAdaptiveMT
-     * @var bool
      */
     protected bool $_isAdaptiveMT = true;
 
     private ?LaraClient $clientLoaded = null;
 
-    /**
-     * @var bool
-     */
     protected bool $_skipAnalysis = false;
 
     /**
@@ -117,7 +113,6 @@ class Lara extends AbstractEngine
     /**
      * Get the Lara client
      *
-     * @return LaraClient
      * @throws LaraException
      * @throws Exception
      */
@@ -227,7 +222,6 @@ class Lara extends AbstractEngine
      *
      * @param array<string, mixed> $_config
      *
-     * @return GetMemoryResponse
      * @throws ReflectionException
      * @throws LaraException
      * @throws Exception
@@ -509,8 +503,6 @@ class Lara extends AbstractEngine
     }
 
     /**
-     * @param MemoryKeyStruct $memoryKey
-     *
      * @return array<string, mixed>|null
      * @throws LaraException
      * @throws Exception
@@ -599,8 +591,6 @@ class Lara extends AbstractEngine
     /**
      * @param array<string, mixed> $projectRow
      * @param array<int, array<string, mixed>>|null $segments
-     *
-     * @return void
      */
     public function syncMemories(array $projectRow, ?array $segments = []): void
     {
@@ -692,8 +682,6 @@ class Lara extends AbstractEngine
     }
 
     /**
-     * @param string $lara_style
-     * @return string
      * @throws InvalidArgumentException
      */
     public static function validateLaraStyle(string $lara_style): string

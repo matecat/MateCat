@@ -175,8 +175,6 @@ class AIAssistantWorker extends AbstractWorker
      *                       - id_client: The client identifier.
      *                       - id_segment: The segment identifier.
      *
-     * @return void
-     *
      * @throws Exception
      */
     private function feedback(array $payload): void
@@ -330,10 +328,7 @@ class AIAssistantWorker extends AbstractWorker
     }
 
     /**
-     * @param string $type
-     * @param string $message
      * @param array<string, mixed> $payload
-     * @param int|null $errorCode
      *
      * @throws Exception
      */
@@ -344,13 +339,7 @@ class AIAssistantWorker extends AbstractWorker
     }
 
     /**
-     * @param string $type
-     * @param string $idClient
-     * @param string $idSegment
      * @param null|array<mixed>|string $message
-     * @param bool $hasError
-     * @param bool $completed
-     * @param int|null $errorCode
      *
      * @throws Exception
      */
@@ -376,56 +365,30 @@ class AIAssistantWorker extends AbstractWorker
         ]);
     }
 
-    /**
-     * @param string $idSegment
-     * @param int $idJob
-     * @param string $password
-     * @param string $value
-     */
     private function generateLock(string $idSegment, int $idJob, string $password, string $value): void
     {
         $key = $this->getLockKey($idSegment, $idJob, $password);
         $this->redis->set($key, $value);
     }
 
-    /**
-     * @param string $idSegment
-     * @param int $idJob
-     * @param string $password
-     */
     private function destroyLock(string $idSegment, int $idJob, string $password): void
     {
         $key = $this->getLockKey($idSegment, $idJob, $password);
         $this->redis->del([$key]);
     }
 
-    /**
-     * @param string $idSegment
-     * @param int $idJob
-     * @param string $password
-     *
-     * @return string|null
-     */
     private function getLockValue(string $idSegment, int $idJob, string $password): ?string
     {
         $key = $this->getLockKey($idSegment, $idJob, $password);
         return $this->redis->get($key);
     }
 
-    /**
-     * @param string $idSegment
-     * @param int $idJob
-     * @param string $password
-     *
-     * @return string
-     */
     private function getLockKey(string $idSegment, int $idJob, string $password): string
     {
         return $idSegment . '-' . $idJob . '-' . $password;
     }
 
     /**
-     * @return string
      * @throws Exception
      */
     private function generateLockValue(): string

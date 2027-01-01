@@ -48,9 +48,6 @@ abstract class AbstractElement extends stdClass implements ArrayAccess, Stringab
     /**
      * __set() is run when writing data to inaccessible properties
      *
-     * @param string $name
-     * @param mixed $value
-     *
      * @throws UnknownPropertyException
      */
     public function __set(string $name, mixed $value): void
@@ -60,10 +57,6 @@ abstract class AbstractElement extends stdClass implements ArrayAccess, Stringab
 
     /**
      * ArrayAccess interface implementation
-     *
-     * @param mixed $offset
-     *
-     * @return bool
      */
     public function offsetExists(mixed $offset): bool
     {
@@ -72,8 +65,6 @@ abstract class AbstractElement extends stdClass implements ArrayAccess, Stringab
 
     /**
      * ArrayAccess interface implementation
-     *
-     * @param mixed $offset
      *
      * @return null
      */
@@ -90,7 +81,6 @@ abstract class AbstractElement extends stdClass implements ArrayAccess, Stringab
      * ArrayAccess interface implementation
      *
      * @param mixed $offset
-     * @param mixed $value
      *
      * @throws DomainException
      */
@@ -103,8 +93,6 @@ abstract class AbstractElement extends stdClass implements ArrayAccess, Stringab
 
     /**
      * ArrayAccess interface implementation
-     *
-     * @param mixed $offset
      *
      * @throws DomainException
      */
@@ -136,8 +124,6 @@ abstract class AbstractElement extends stdClass implements ArrayAccess, Stringab
 
     /**
      * Magic to string method
-     *
-     * @return string
      */
     public function __toString(): string
     {

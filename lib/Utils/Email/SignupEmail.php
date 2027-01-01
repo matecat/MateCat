@@ -18,9 +18,6 @@ use Utils\Url\CanonicalRoutes;
 class SignupEmail extends AbstractEmail
 {
 
-    /**
-     * @var UserStruct
-     */
     private UserStruct $user;
 
     protected ?string $title = 'Confirm your registration with Matecat';

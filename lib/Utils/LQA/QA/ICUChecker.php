@@ -49,7 +49,6 @@ class ICUChecker
      * Sets the ICU pattern comparator for validation.
      *
      * @param MessagePatternComparator|null $comparator The comparator instance
-     * @return void
      */
     public function setIcuPatternComparator(?MessagePatternComparator $comparator): void
     {
@@ -60,7 +59,6 @@ class ICUChecker
      * Sets whether the source segment contains ICU patterns.
      *
      * @param bool $contains True if source contains ICU patterns
-     * @return void
      */
     public function setSourceContainsIcu(bool $contains): void
     {
@@ -82,8 +80,6 @@ class ICUChecker
      *
      * Uses the MessagePatternComparator to check that plural forms and
      * arguments match between the source and target segments.
-     *
-     * @return void
      */
     public function checkICUMessageConsistency(): void
     {

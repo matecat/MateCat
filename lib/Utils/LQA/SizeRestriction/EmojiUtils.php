@@ -3767,11 +3767,6 @@ class EmojiUtils
         "\x{1F3F4}\x{E0067}\x{E0062}\x{E0077}\x{E006C}\x{E0073}\x{E007F}",
     ];
 
-    /**
-     * @param string $string
-     *
-     * @return int
-     */
     public static function getMatches(string $string): int
     {
         $count = 0;
@@ -3785,11 +3780,6 @@ class EmojiUtils
         return $count;
     }
 
-    /**
-     * @param string $string
-     *
-     * @return bool
-     */
     public static function isEmoji(string $string): bool
     {
         preg_match(self::regex(), $string, $matches);
@@ -3797,9 +3787,6 @@ class EmojiUtils
         return !empty($matches);
     }
 
-    /**
-     * @return string
-     */
     private static function regex(): string
     {
         return '/' . implode("|", self::EMOJI_LIST) . '/iu';

@@ -44,9 +44,6 @@ class BulkSegmentStatusChangeWorker extends AbstractWorker
     }
 
     /**
-     * @param AbstractElement $queueElement
-     *
-     * @return void
      * @throws ReflectionException
      * @throws EndQueueException
      * @throws Exception

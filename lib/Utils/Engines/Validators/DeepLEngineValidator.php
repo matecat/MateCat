@@ -19,7 +19,6 @@ class DeepLEngineValidator extends AbstractValidator
 
     /**
      * @param EngineValidatorObject $object
-     * @return ValidatorObjectInterface|null
      * @throws Exception
      * @throws \TypeError
      */

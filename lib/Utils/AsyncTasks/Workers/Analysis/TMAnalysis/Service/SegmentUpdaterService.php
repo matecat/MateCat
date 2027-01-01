@@ -36,9 +36,6 @@ class SegmentUpdaterService
     }
 
     /**
-     * @param int $idSegment
-     * @param int $idJob
-     * @return int
      * @throws PDOException
      */
     public function forceSetSegmentAnalyzed(int $idSegment, int $idJob): int

@@ -8,15 +8,10 @@ use Swaggest\JsonSchema\Exception\Error;
 
 class JSONValidatorException extends Exception implements JsonSerializable
 {
-    /**
-     * @var Error
-     */
     private Error $error;
 
     /**
      * JSONValidatorException constructor.
-     *
-     * @param Error $error
      */
     public function __construct(Error $error)
     {
@@ -25,8 +20,6 @@ class JSONValidatorException extends Exception implements JsonSerializable
     }
 
     /**
-     * @param string $context
-     *
      * @return array<string, mixed>
      */
     public function getFormattedError(string $context): array
@@ -39,9 +32,6 @@ class JSONValidatorException extends Exception implements JsonSerializable
         ];
     }
 
-    /**
-     * @return string
-     */
     public function getError(): string
     {
         return $this->error->error;
@@ -55,17 +45,11 @@ class JSONValidatorException extends Exception implements JsonSerializable
         return $this->error->schemaPointers;
     }
 
-    /**
-     * @return string
-     */
     public function getDataPointer(): string
     {
         return $this->error->dataPointer;
     }
 
-    /**
-     * @return string
-     */
     public function getProcessingPath(): string
     {
         return $this->error->processingPath;

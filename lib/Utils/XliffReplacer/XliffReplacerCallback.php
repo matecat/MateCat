@@ -26,27 +26,14 @@ class XliffReplacerCallback implements XliffReplacerCallbackInterface
     private ?array $subfilteringCustomHandlers;
 
 
-    /**
-     * @var string
-     */
     private string $sourceLang;
 
-    /**
-     * @var string
-     */
     private string $targetLang;
 
     private FeatureSet $featureSet;
     private JobStruct $jobStruct;
     private IDatabase $database;
 
-    /**
-     * @param FeatureSet $featureSet
-     * @param string $sourceLang
-     * @param string $targetLang
-     * @param JobStruct $jobStruct
-     * @param IDatabase $database
-     */
     public function __construct(FeatureSet $featureSet, string $sourceLang, string $targetLang, JobStruct $jobStruct, IDatabase $database)
     {
         $this->featureSet = $featureSet;

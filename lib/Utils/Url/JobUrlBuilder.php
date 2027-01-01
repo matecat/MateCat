@@ -22,11 +22,8 @@ class JobUrlBuilder
      *
      * Returns null in case of wrong parameters
      *
-     * @param JobStruct $job
-     * @param string $projectName
      * @param array<string, mixed> $options
      *
-     * @return JobUrls
      * @throws \PDOException
      * @throws Exception
      */
@@ -77,11 +74,9 @@ class JobUrlBuilder
      *
      * Returns null in case of wrong parameters
      *
-     * @param JobStruct $job
      * @param array<string, mixed> $options
      * @param ProjectStruct|null $project
      *
-     * @return JobUrls|null
      * @throws ReflectionException
      * @throws \Exception
      */

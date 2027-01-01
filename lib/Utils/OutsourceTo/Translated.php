@@ -263,7 +263,6 @@ class Translated extends AbstractProvider
      *
      *      2- In the second phase, call the vendor with the above jobs and cache al the replies in session
      *
-     * @param string                $subject
      * @param array<string, mixed>  $volAnalysis
      *
      * @throws RuntimeException
@@ -352,7 +351,6 @@ class Translated extends AbstractProvider
      *
      *      2- In the second phase, call the vendor with the above jobs and cache al the replies in session
      *
-     * @param string                $subject
      * @param array<string, mixed>  $volAnalysis
      *
      * @throws RuntimeException
@@ -464,12 +462,9 @@ class Translated extends AbstractProvider
     /**
      * Create a ItemHTSQuoteJob, which wraps a "job already outsourced" vendor reply
      *
-     * @param string                $jpid
      * @param array<string, mixed>  $volAnalysis
-     * @param string                $subject
      * @param array<string, mixed>  $apiCallResult
      *
-     * @return ItemHTSQuoteJob|null
      * @throws LogicException
      */
     private function __prepareOutsourcedJobCart(string $jpid, array $volAnalysis, string $subject, array $apiCallResult): ?ItemHTSQuoteJob
@@ -524,12 +519,9 @@ class Translated extends AbstractProvider
     /**
      * Create a ItemHTSQuoteJob which wraps a quote vendor reply
      *
-     * @param string                $jpid
      * @param array<string, mixed>  $volAnalysis
-     * @param string                $subject
      * @param array<string, mixed>  $apiCallResult
      *
-     * @return ItemHTSQuoteJob
      * @throws LogicException
      */
     private function __prepareQuotedJobCart(string $jpid, array $volAnalysis, string $subject, array $apiCallResult): ItemHTSQuoteJob
@@ -640,11 +632,6 @@ class Translated extends AbstractProvider
      *      - update the parameters
      *      - re-add it to the cache
      *
-     * @param string      $cartId
-     * @param string      $newCurrency
-     * @param string      $newTimezone
-     * @param string|null $newTypeOfService
-     *
      * @throws RuntimeException
      * @throws LogicException
      * @throws TypeError
@@ -673,9 +660,6 @@ class Translated extends AbstractProvider
      *  This function adds the cart element in both of them by calling twice the
      *  Translated::__addCartElementToCart function.
      *  Moreover, the cart element is added to the array of results, $this->_quote_result
-     *
-     * @param ItemHTSQuoteJob $cartElem
-     * @param bool $deleteOnPartialMatch
      *
      * @throws LogicException
      * @throws RuntimeException
@@ -713,10 +697,6 @@ class Translated extends AbstractProvider
      *      all the data about that job (regardless of the delivery date or whether it was outsourced or not) is deleted.
      *
      *
-     * @param ItemHTSQuoteJob $cartElem
-     * @param string          $cartName
-     * @param bool            $deleteOnPartialMatch
-     *
      * @throws LogicException
      * @throws RuntimeException
      * @throws TypeError
@@ -749,8 +729,6 @@ class Translated extends AbstractProvider
      * Set the fixed (desidered) delivery date of the translation.
      * This parameter will be set only when the customer uses the "need it faster" feature
      *
-     * @param string $fixedDelivery
-     *
      * @return $this
      */
     public function setFixedDelivery(string $fixedDelivery): Translated
@@ -764,8 +742,6 @@ class Translated extends AbstractProvider
     /**
      * Set the chosen type of service.
      * These parameters, for the moment, can be only: "premium" or "professional"
-     *
-     * @param string $typeOfService
      *
      * @return $this
      */
@@ -791,8 +767,6 @@ class Translated extends AbstractProvider
 
     /**
      * @param array<string, mixed> $volAnalysis
-     *
-     * @return int
      */
     private function getTotalPayableWords(array $volAnalysis): int
     {
@@ -820,8 +794,6 @@ class Translated extends AbstractProvider
     }
 
     /**
-     * @param int|string           $jid
-     * @param string               $password
      * @param array<string, mixed> $volAnalysis
      *
      * @return array<string, string>

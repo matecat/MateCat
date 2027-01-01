@@ -73,7 +73,6 @@ class TagChecker
      * Sets the parent QA instance for feature set callbacks.
      *
      * @param QA $qa The parent QA instance
-     * @return void
      */
     public function setQAInstance(QA $qa): void
     {
@@ -84,7 +83,6 @@ class TagChecker
      * Sets the feature set for plugin customizations.
      *
      * @param FeatureSet|null $featureSet The feature set instance
-     * @return void
      */
     public function setFeatureSet(?FeatureSet $featureSet): void
     {
@@ -96,7 +94,6 @@ class TagChecker
      *
      * @param string $sourceSeg The source segment
      * @param string $targetSeg The target segment
-     * @return void
      */
     public function setSegments(string $sourceSeg, string $targetSeg): void
     {
@@ -118,7 +115,6 @@ class TagChecker
      * Sets the source segment language code.
      *
      * @param string|null $lang Language code (e.g., 'en-US', 'ja-JP')
-     * @return void
      */
     public function setSourceSegLang(?string $lang): void
     {
@@ -129,7 +125,6 @@ class TagChecker
      * Sets the target segment language code.
      *
      * @param string|null $lang Language code (e.g., 'it-IT', 'zh-CN')
-     * @return void
      */
     public function setTargetSegLang(?string $lang): void
     {

@@ -54,9 +54,6 @@ class GetContributionRequest extends AbstractDaoObjectStruct implements IDaoStru
     /** @var ?list<string> */
     public ?array $context_list_after = null;
 
-    /**
-     * @var string
-     */
     public string $id_client;
 
     /**
@@ -64,29 +61,14 @@ class GetContributionRequest extends AbstractDaoObjectStruct implements IDaoStru
      */
     public ?array $user = [];
 
-    /**
-     * @var string
-     */
     public string $userRole;
 
-    /**
-     * @var int|null
-     */
     public ?int $segmentId = null;
 
-    /**
-     * @var int
-     */
     public int $resultNum = 3;
 
-    /**
-     * @var bool
-     */
     public bool $concordanceSearch = false;
 
-    /**
-     * @var bool
-     */
     public bool $fromTarget = false;
 
     /** @var list<string> */
@@ -114,19 +96,11 @@ class GetContributionRequest extends AbstractDaoObjectStruct implements IDaoStru
 
     ### NOT SERIALIZABLE Private members ###
 
-    /**
-     * @var ?AbstractEngine
-     */
     private ?AbstractEngine $tmEngine = null;
 
-    /**
-     * @var ?AbstractEngine
-     */
     private ?AbstractEngine $mt_engine = null;
 
     /**
-     * @param JobStruct $jobStruct
-     *
      * @return $this
      */
     public function setJobStruct(JobStruct $jobStruct): GetContributionRequest
@@ -137,8 +111,6 @@ class GetContributionRequest extends AbstractDaoObjectStruct implements IDaoStru
     }
 
     /**
-     * @param ProjectStruct $projectStruct
-     *
      * @return $this
      */
     public function setProjectStruct(ProjectStruct $projectStruct): GetContributionRequest
@@ -149,8 +121,6 @@ class GetContributionRequest extends AbstractDaoObjectStruct implements IDaoStru
     }
 
     /**
-     * @param UserStruct $user
-     *
      * @return $this
      */
     public function setUser(UserStruct $user): GetContributionRequest
@@ -172,9 +142,6 @@ class GetContributionRequest extends AbstractDaoObjectStruct implements IDaoStru
     }
 
     /**
-     * @param FeatureSet $featureSet
-     *
-     * @return AbstractEngine
      * @throws Exception
      */
     public function getTMEngine(FeatureSet $featureSet): AbstractEngine
@@ -188,9 +155,6 @@ class GetContributionRequest extends AbstractDaoObjectStruct implements IDaoStru
     }
 
     /**
-     * @param FeatureSet $featureSet
-     *
-     * @return AbstractEngine
      * @throws Exception
      */
     public function getMTEngine(FeatureSet $featureSet): AbstractEngine
@@ -213,9 +177,6 @@ class GetContributionRequest extends AbstractDaoObjectStruct implements IDaoStru
         return new UserStruct($this->user ?? []);
     }
 
-    /**
-     * @return string
-     */
     public function getSessionId(): string
     {
         return md5($this->id_file . '-' . $this->id_job . '-' . $this->password);

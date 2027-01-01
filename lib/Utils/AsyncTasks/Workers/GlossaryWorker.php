@@ -25,9 +25,6 @@ class GlossaryWorker extends AbstractWorker
     const string SEARCH_ACTION = 'search';
 
     /**
-     * @param AbstractElement $queueElement
-     *
-     * @return void
      * @throws Exception
      */
     public function process(AbstractElement $queueElement): void
@@ -479,8 +476,6 @@ class GlossaryWorker extends AbstractWorker
     }
 
     /**
-     * @param FeatureSet $featureSet
-     * @return MyMemory
      * @throws Exception
      */
     private function getEngine(FeatureSet $featureSet): MyMemory
@@ -493,7 +488,6 @@ class GlossaryWorker extends AbstractWorker
     }
 
     /**
-     * @return MyMemory
      * @throws Exception
      */
     protected function getMyMemoryClient(): MyMemory

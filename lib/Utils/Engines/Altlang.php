@@ -44,18 +44,12 @@ class Altlang extends AbstractEngine
         }
     }
 
-    /**
-     * @param string $lang
-     *
-     * @return string
-     */
     protected function _fixLangCode(string $lang): string
     {
         return $lang;
     }
 
     /**
-     * @param mixed $rawValue
      * @param array<string, mixed> $parameters
      * @param null $function
      *
@@ -98,7 +92,6 @@ class Altlang extends AbstractEngine
     /**
      * @param array<string, mixed> $_config
      *
-     * @return GetMemoryResponse
      * @throws AuthenticationError
      * @throws NotFoundException
      * @throws ValidationError
@@ -178,11 +171,6 @@ class Altlang extends AbstractEngine
         return true;
     }
 
-    /**
-     * @param string $code
-     *
-     * @return string
-     */
     private function convertLanguageCode(string $code): string
     {
         $code = str_replace("-", "_", $code);
@@ -195,12 +183,6 @@ class Altlang extends AbstractEngine
         return $code;
     }
 
-    /**
-     * @param string $source
-     * @param string $target
-     *
-     * @return bool
-     */
     private function checkLanguageCombination(string $source, string $target): bool
     {
         $supportedCombinations = [

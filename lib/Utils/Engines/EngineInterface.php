@@ -47,26 +47,12 @@ interface EngineInterface
      */
     public function getConfigStruct();
 
-    /**
-     * @return EngineInterface
-     */
     public function setAnalysis(): EngineInterface;
 
-    /**
-     * @param int $mt_penalty
-     *
-     * @return EngineInterface
-     */
     public function setMTPenalty(int $mt_penalty): EngineInterface;
 
-    /**
-     * @return EngineStruct
-     */
     public function getEngineRecord(): EngineStruct;
 
-    /**
-     * @return bool
-     */
     public function isAdaptiveMT(): bool;
 
     public function isTMS(): bool;
@@ -85,8 +71,6 @@ interface EngineInterface
     public function syncMemories(array $projectRow, ?array $segments = []);
 
     /**
-     * @param MemoryKeyStruct $memoryKey
-     *
      * @return array<string, mixed>|null
      * @throws Exception
      */
@@ -104,8 +88,6 @@ interface EngineInterface
 
     /**
      * Determines if the provided memory belongs to the caller.
-     *
-     * @param MemoryKeyStruct $memoryKey
      *
      * @return array<string, mixed>|null Returns the memory key if the caller owns the memory, null otherwise.
      * @throws Exception

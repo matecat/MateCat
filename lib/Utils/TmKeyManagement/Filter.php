@@ -86,8 +86,6 @@ class Filter
      * I have to get all owner keys that match required filters and all translator keys that match these filters too
      *
      * @param array<string, mixed> $tm_key
-     *
-     * @return bool
      */
     public function byTranslator(array $tm_key): bool
     {
@@ -121,8 +119,6 @@ class Filter
 
     /**
      * @param array<string, mixed> $tm_key
-     *
-     * @return bool
      */
     public function byRevisor(array $tm_key): bool
     {
@@ -157,8 +153,6 @@ class Filter
 
     /**
      * @param array<string, mixed> $tm_key
-     *
-     * @return bool
      */
     public function byOwner(array $tm_key): bool
     {
@@ -172,8 +166,6 @@ class Filter
      * If no grants filter is set, the filtering will be skipped.<br /><br />
      * Grants can be "r", "w", "rw"<br />
      * ---> "rw" means that either "r" and "w" must be true
-     *
-     * @param string $grant_level
      *
      * @return $this
      * @throws Exception
@@ -195,8 +187,6 @@ class Filter
      * Filters can be "tm", "gloss", "tm,gloss"<br />
      * ---> "tm,gloss" means that either "tm" and "gloss" must be true
      *
-     * @param string $type
-     *
      * @return $this
      * @throws Exception
      */
@@ -216,9 +206,6 @@ class Filter
      * If No grant filter is required it returns true
      *
      * @param array<string, mixed> $tm_key
-     * @param string $role
-     *
-     * @return bool
      */
     protected function _hasRightGrants(array $tm_key, string $role): bool
     {
@@ -249,8 +236,6 @@ class Filter
      * If No type filter is required it returns true
      *
      * @param array<string, mixed> $tm_key
-     *
-     * @return bool
      */
     protected function _isTheRightType(array $tm_key): bool
     {

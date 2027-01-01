@@ -41,9 +41,6 @@ class Matches
     public ?array $tm_properties = [];
     public ?string $source_note = null;
 
-    /**
-     * @var FeatureSet|null
-     */
     protected ?FeatureSet $featureSet = null;
 
     public ?string $source = null;
@@ -127,10 +124,7 @@ class Matches
     }
 
     /**
-     * @param int $layerNum
      * @param array<string, mixed> $dataRefMap
-     * @param string|null $source
-     * @param string|null $target
      * @param array<string, mixed>|null $subfiltering_handlers
      *
      * @return array<string, mixed>
@@ -152,12 +146,9 @@ class Matches
     }
 
     /**
-     * @param string $string
-     * @param int $layerNum
      * @param array<string, mixed> $dataRefMap
      * @param array<string, mixed>|null $subfiltering_handlers
      *
-     * @return string
      * @throws Exception
      */
     protected function getLayer(string $string, int $layerNum, array $dataRefMap = [], ?array $subfiltering_handlers = []): string
