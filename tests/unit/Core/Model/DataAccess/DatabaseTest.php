@@ -129,7 +129,7 @@ class DatabaseTest extends AbstractTest
         $this->expectExceptionMessage('test failure');
 
         try {
-            $this->db->transaction(function () {
+            $this->db->transaction(function (): void {
                 throw new Exception('test failure');
             });
         } finally {

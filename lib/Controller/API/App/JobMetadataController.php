@@ -33,7 +33,7 @@ class JobMetadataController extends JaguaController
         $teamValidator = new TeamAccessValidator($this);
 
         $chunkValidator = new ChunkPasswordValidator($this);
-        $chunkValidator->onSuccess(function () use ($chunkValidator, $teamValidator) {
+        $chunkValidator->onSuccess(function () use ($chunkValidator, $teamValidator): void {
             // The chunk is already in hand from the validator that just resolved it, so the job is not
             // read a second time.
             $teamValidator->setIdTeam($this->resolveTeamId($chunkValidator->getChunk()));

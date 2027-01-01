@@ -30,7 +30,7 @@ class ChangeProjectNameController extends JaguaController
         $projectAccessValidator = new ProjectPasswordValidator($this);
         $this->appendValidator(
             $projectAccessValidator->onSuccess(
-                function () use ($projectAccessValidator) {
+                function () use ($projectAccessValidator): void {
                     $this->project = $projectAccessValidator->getProject();
                 }
             )

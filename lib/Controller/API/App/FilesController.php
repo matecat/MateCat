@@ -115,7 +115,7 @@ class FilesController extends AbstractStatefulJaguaController
     protected function registerValidators(): void
     {
         $Validator = (new ChunkPasswordValidator($this));
-        $Validator->onSuccess(function () use ($Validator) {
+        $Validator->onSuccess(function () use ($Validator): void {
             $this->chunk = $Validator->getChunk();
         });
 

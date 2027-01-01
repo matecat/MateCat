@@ -32,7 +32,7 @@ class CopyAllSourceToTargetController extends JaguaController
     {
         $this->appendValidator(new LoginValidator($this));
         $Validator = new ChunkPasswordValidator($this);
-        $Validator->onSuccess(function () use ($Validator) {
+        $Validator->onSuccess(function () use ($Validator): void {
             $this->chunk = $Validator->getChunk();
             if ($this->chunk->isReview()) {
                 throw new DomainException('The source cannot be fully copied to the target while in the revision phase.');

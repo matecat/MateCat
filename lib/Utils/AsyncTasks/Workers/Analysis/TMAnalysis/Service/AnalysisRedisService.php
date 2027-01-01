@@ -101,7 +101,7 @@ class AnalysisRedisService
      */
     public function initializeProjectCounters(int $pid, int $projectSegments, int $numAnalyzed): void
     {
-        $this->redis->transaction(function ($tx) use ($pid, $projectSegments, $numAnalyzed) {
+        $this->redis->transaction(function ($tx) use ($pid, $projectSegments, $numAnalyzed): void {
             // Start each analysis run with an empty idempotency set, otherwise segment ids
             // left over from a previous run of the same project (within the 24h TTL) would
             // make incrementAnalyzedCount skip their increments and undercount this run.

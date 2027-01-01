@@ -183,7 +183,7 @@ class ViewLoginRedirectValidatorTest extends AbstractTest
         $validator = new ViewLoginRedirectValidator($this->controller);
 
         $called = false;
-        $validator->onSuccess(function () use (&$called) {
+        $validator->onSuccess(function () use (&$called): void {
             $called = true;
         });
 
@@ -205,7 +205,7 @@ class ViewLoginRedirectValidatorTest extends AbstractTest
         $validator = new ViewLoginRedirectValidator($this->controller);
 
         $caught = null;
-        $validator->onFailure(function (\Throwable $e) use (&$caught) {
+        $validator->onFailure(function (\Throwable $e) use (&$caught): void {
             $caught = $e;
         });
 

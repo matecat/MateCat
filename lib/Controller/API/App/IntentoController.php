@@ -32,9 +32,9 @@ class IntentoController extends JaguaController
         // @infection-ignore CastInt
         $engineOwnerValidator = new EngineOwnershipValidator($this, (int)filter_var($this->request->param('engineId'), FILTER_SANITIZE_NUMBER_INT), Intento::class);
 
-        $loginValidator->onSuccess(function () use ($engineOwnerValidator) {
+        $loginValidator->onSuccess(function () use ($engineOwnerValidator): void {
             $engineOwnerValidator->validate();
-        })->onSuccess(function () use ($engineOwnerValidator) {
+        })->onSuccess(function () use ($engineOwnerValidator): void {
             $this->intentoEngine = $engineOwnerValidator->getEngine();
         });
 

@@ -198,7 +198,7 @@ class PluginsLoader
     {
         foreach (array_unique(static::getInstance()->VALID_CODES) as $code) {
             try {
-                $router->with('/plugins/' . $code, function () use ($code, $router) {
+                $router->with('/plugins/' . $code, function () use ($code, $router): void {
                     static::getPluginClass($code)::loadRoutes($router);
                 });
             } catch (Throwable $e) {

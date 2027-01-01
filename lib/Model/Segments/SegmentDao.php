@@ -930,7 +930,7 @@ class SegmentDao extends AbstractDao
 
             // create a specific array with segment id as a key
             $segment_list = [];
-            array_walk($list, function ($element) use (&$segment_list) {
+            array_walk($list, function ($element) use (&$segment_list): void {
                 $segment_list[$element['id_segment']] = $element;
             });
             unset($list);

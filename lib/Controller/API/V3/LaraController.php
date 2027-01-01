@@ -19,9 +19,9 @@ class LaraController extends JaguaController
         $loginValidator = new LoginValidator($this);
         $engineOwnerValidator = new EngineOwnershipValidator($this, (int)filter_var($this->request->param('engineId'), FILTER_SANITIZE_NUMBER_INT), Lara::class);
 
-        $loginValidator->onSuccess(function () use ($engineOwnerValidator) {
+        $loginValidator->onSuccess(function () use ($engineOwnerValidator): void {
             $engineOwnerValidator->validate();
-        })->onSuccess(function () use ($engineOwnerValidator) {
+        })->onSuccess(function () use ($engineOwnerValidator): void {
             $this->laraEngine = $engineOwnerValidator->getEngine();
         });
 

@@ -113,7 +113,7 @@ class CleanupUploadDirectoryTest extends AbstractTest
         $fs = $this->createMock(AbstractFilesStorage::class);
         $fs->expects($this->once())
             ->method('deleteQueue')
-            ->willReturnCallback(function ($dir) use (&$capturedDir) {
+            ->willReturnCallback(function ($dir) use (&$capturedDir): void {
                 $capturedDir = $dir;
             });
 

@@ -34,7 +34,7 @@ class DeleteContributionController extends JaguaController
         // not from a client-declared revision_number. ChunkPasswordValidator stamps
         // source_page onto the chunk from whichever password matched.
         $chunkValidator = new ChunkPasswordValidator($this);
-        $chunkValidator->onSuccess(function () use ($chunkValidator) {
+        $chunkValidator->onSuccess(function () use ($chunkValidator): void {
             $this->chunk = $chunkValidator->getChunk();
         });
         $this->appendValidator($chunkValidator);

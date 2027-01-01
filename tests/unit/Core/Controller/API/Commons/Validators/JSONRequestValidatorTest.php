@@ -132,7 +132,7 @@ class JSONRequestValidatorTest extends AbstractTest
 
         $called    = false;
         $validator = new JSONRequestValidator($this->controller);
-        $validator->onSuccess(function () use (&$called) {
+        $validator->onSuccess(function () use (&$called): void {
             $called = true;
         });
         $validator->validate();
@@ -147,7 +147,7 @@ class JSONRequestValidatorTest extends AbstractTest
 
         $caught    = null;
         $validator = new JSONRequestValidator($this->controller);
-        $validator->onFailure(function (Exception $e) use (&$caught) {
+        $validator->onFailure(function (Exception $e) use (&$caught): void {
             $caught = $e;
         });
         $validator->validate();

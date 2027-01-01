@@ -46,7 +46,7 @@ class RenderPassesPluginCspTest extends AbstractTest
 
         $body = '';
         $response = self::createStub(Response::class);
-        $response->method('body')->willReturnCallback(function (string $html) use (&$body) {
+        $response->method('body')->willReturnCallback(function (string $html) use (&$body): void {
             $body = $html;
         });
 

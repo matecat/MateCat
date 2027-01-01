@@ -39,7 +39,7 @@ class InsertFileInstructionsTest extends AbstractTest
 
         $dao = $this->createMock(MetadataDao::class);
         $dao->method('insert')
-            ->willReturnCallback(function ($projectId, $fid, $key, $value) {
+            ->willReturnCallback(function ($projectId, $fid, $key, $value): void {
                 if ($key === 'instructions') {
                     $this->insertedInstructions[] = [$fid, $value];
                 }

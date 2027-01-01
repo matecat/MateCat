@@ -27,7 +27,7 @@ class ProjectCompletionStatus extends JaguaController
         $password = filter_var($this->request->param('password'), FILTER_DEFAULT);
         if (is_string($password) && $password !== '') {
             $projectPasswordValidator = new ProjectPasswordValidator($this);
-            $projectPasswordValidator->onSuccess(function () use ($projectPasswordValidator, $projectValidator) {
+            $projectPasswordValidator->onSuccess(function () use ($projectPasswordValidator, $projectValidator): void {
                 $project = $projectPasswordValidator->getProject() ?? throw new RuntimeException('Project not found');
                 $this->project = $project;
                 $projectValidator->setProject($project);
@@ -41,7 +41,7 @@ class ProjectCompletionStatus extends JaguaController
         $projectValidator->setIdProject($this->request->param('id_project'));
         $projectValidator->setFeature('project_completion');
 
-        $projectValidator->onSuccess(function () use ($projectValidator) {
+        $projectValidator->onSuccess(function () use ($projectValidator): void {
             $this->project = $projectValidator->getProject();
         });
 

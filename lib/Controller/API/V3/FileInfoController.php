@@ -44,7 +44,7 @@ class FileInfoController extends JaguaController
     {
         $this->appendValidator(new LoginValidator($this));
         $Validator = new ChunkPasswordValidator($this);
-        $Validator->onSuccess(function () use ($Validator) {
+        $Validator->onSuccess(function () use ($Validator): void {
             $this->chunk = $Validator->getChunk();
             $this->project = $Validator->getChunk()->getProject(new ProjectDao($this->getDatabase()));
             $this->appendValidator(new ProjectAccessValidator($this, $this->project, $this->getUser()));

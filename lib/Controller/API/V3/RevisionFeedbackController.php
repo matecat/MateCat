@@ -68,7 +68,7 @@ class RevisionFeedbackController extends JaguaController
     {
         $this->appendValidator(new LoginValidator($this));
         $validator = new ChunkPasswordValidator($this);
-        $validator->onSuccess(function () use ($validator) {
+        $validator->onSuccess(function () use ($validator): void {
             $this->chunk = $validator->getChunk();
             $this->chunkReview = $validator->getChunkReview();
         });

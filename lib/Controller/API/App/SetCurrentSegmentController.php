@@ -27,7 +27,7 @@ class SetCurrentSegmentController extends JaguaController
     {
         $this->appendValidator(new LoginValidator($this));
         $chunkValidator = new ChunkPasswordValidator($this);
-        $chunkValidator->onSuccess(function () use ($chunkValidator) {
+        $chunkValidator->onSuccess(function () use ($chunkValidator): void {
             $this->chunk = $chunkValidator->getChunk();
         });
 

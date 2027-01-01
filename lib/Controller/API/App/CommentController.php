@@ -48,7 +48,7 @@ class CommentController extends JaguaController
     {
         $this->appendValidator(new LoginValidator($this));
         $chunkValidator = new ChunkPasswordValidator($this, 60 * 60 * 24);
-        $chunkValidator->onSuccess(function () use ($chunkValidator) {
+        $chunkValidator->onSuccess(function () use ($chunkValidator): void {
             $this->chunk = $chunkValidator->getChunk();
         });
 

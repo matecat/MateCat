@@ -213,7 +213,7 @@ class SegmentValidatorTest extends AbstractTest
         $validator = new SegmentValidator($this->controller);
 
         $called = false;
-        $validator->onSuccess(function () use (&$called) {
+        $validator->onSuccess(function () use (&$called): void {
             $called = true;
         });
 
@@ -236,7 +236,7 @@ class SegmentValidatorTest extends AbstractTest
         $validator = new SegmentValidator($this->controller);
 
         $caught = null;
-        $validator->onFailure(function (\Throwable $e) use (&$caught) {
+        $validator->onFailure(function (\Throwable $e) use (&$caught): void {
             $caught = $e;
         });
 

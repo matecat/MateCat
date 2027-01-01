@@ -10,7 +10,7 @@
 global $router;
 
 // Authentication
-$router->with('/api/app/user', function () {
+$router->with('/api/app/user', function (): void {
     route('', 'GET', ['Controller\API\App\Authentication\UserController', 'show']);
     route('/password/change', 'POST', ['Controller\API\App\Authentication\UserController', 'changePasswordAsLoggedUser']);
 
@@ -42,7 +42,7 @@ route('/api/app/outsource/confirm/[i:id_job]/[:password]', 'POST', ['\Controller
 route('/api/app/heartbeat/ping', 'GET', ['\Controller\API\App\HeartBeat', 'ping']);
 
 // JOBS
-$router->with('/api/app/jobs/[:id_job]/[:password]', function () {
+$router->with('/api/app/jobs/[:id_job]/[:password]', function (): void {
     route('', 'GET', ['\Controller\API\V3\ChunkController', 'show']);
     route('/quality-report', 'GET', ['\Controller\API\App\QualityReportControllerAPI', 'show']); // alias of /api/v2/jobs/[:id_job]/[:password]/quality-report
     route('/quality-report/segments', 'GET', ['Controller\API\App\QualityReportControllerAPI', 'segments_for_ui']); // alias of /api/v2/jobs/[:id_job]/[:password]/quality-report/segments
@@ -68,7 +68,7 @@ $router->with('/api/app/jobs/[:id_job]/[:password]', function () {
 });
 
 // PROJECTS
-$router->with('/api/app/projects/[:id_project]/[:password]', function () {
+$router->with('/api/app/projects/[:id_project]/[:password]', function (): void {
     route('/segment-analysis', 'GET', ['Controller\API\V3\SegmentAnalysisController', 'project']);
     route('/change-name', 'POST', ['Controller\API\V2\ChangeProjectNameController', 'changeName']);
 });
@@ -78,7 +78,7 @@ route('/api/app/projects/[:id_project]/token/[:project_access_token]', 'GET', ['
 route('/api/app/lara/auth', 'GET', ['\Controller\API\App\Authentication\LaraAuthStandaloneController', 'auth']);
 
 // MEMORY KEYS
-$router->with('/api/app/api-key', function () {
+$router->with('/api/app/api-key', function (): void {
     route('/create', 'POST', ['\Controller\API\App\ApiKeyController', 'create']);
     route('/show', 'GET', ['\Controller\API\App\ApiKeyController', 'show']);
     route('/delete', 'DELETE', ['\Controller\API\App\ApiKeyController', 'delete']);
@@ -87,13 +87,13 @@ $router->with('/api/app/api-key', function () {
 route('/api/app/change-password', 'POST', ['Controller\API\V2\ChangePasswordController', 'changePassword']); // ?? this should be in the `jobs` namespace
 
 // MEMORY TM Keys
-$router->with('/api/app/tm-keys', function () {
+$router->with('/api/app/tm-keys', function (): void {
     route('/[:id_job]/[:password]', 'GET', ['\Controller\API\App\TmKeyManagementController', 'getByJob']); // ?? this should be in the `jobs` namespace
     route('/engines/info/[:key]', 'GET', ['\Controller\API\App\TmKeyManagementController', 'getByUserAndKey']);
 });
 
 // Glossary
-$router->with('/api/app/glossary', function () {
+$router->with('/api/app/glossary', function (): void {
     route('/_check', 'POST', ['\Controller\API\App\GlossaryController', 'check']);
     route('/_delete', 'POST', ['\Controller\API\App\GlossaryController', 'delete']);
     route('/_domains', 'POST', ['\Controller\API\App\GlossaryController', 'domains']);
@@ -105,12 +105,12 @@ $router->with('/api/app/glossary', function () {
 });
 
 // Intento
-$router->with('/api/app/intento', function () {
+$router->with('/api/app/intento', function (): void {
     route('/routing/[:engineId]', 'GET', ['\Controller\API\App\IntentoController', 'routingList']);
 });
 
 // MyMemory
-$router->with('/api/app/mymemory', function () {
+$router->with('/api/app/mymemory', function (): void {
     // Glossary entries
     route('/glossary/_check', 'POST', ['\Controller\API\App\GlossaryController', 'check']);
     route('/glossary/_delete', 'POST', ['\Controller\API\App\GlossaryController', 'delete']);
@@ -138,26 +138,26 @@ route('/api/app/ai-assistant', 'POST', ['Controller\API\App\AIAssistantControlle
 route('/api/app/ai-assistant/feedback', 'POST', ['Controller\API\App\AIAssistantController', 'feedback']);
 route('/api/app/ai-assistant/alternative-translations', 'POST', ['Controller\API\App\AIAssistantController', 'alternative_translations']);
 
-$router->with('/api/app/languages', function () {
+$router->with('/api/app/languages', function (): void {
     route('', 'GET', ['\Controller\API\App\SupportedLanguagesController', 'index']);
 });
 
-$router->with('/api/app/files', function () {
+$router->with('/api/app/files', function (): void {
     route('', 'GET', ['\Controller\API\V2\SupportedFilesController', 'index']);
 });
 
 //PAYABLE RATES
-$router->with('/api/app/payable_rate', function () {
+$router->with('/api/app/payable_rate', function (): void {
     route('/default', 'GET', ['\Controller\API\V3\PayableRateController', 'default']);
 });
 
 //QA MODELS
-$router->with('/api/app/qa_model_template', function () {
+$router->with('/api/app/qa_model_template', function (): void {
     route('/default', 'GET', ['\Controller\API\V3\QAModelTemplateController', 'default']);
 });
 
 // PROJECT TEMPLATE
-$router->with('/api/app/project-template', function () {
+$router->with('/api/app/project-template', function (): void {
     route('/default', 'GET', ['\Controller\API\V3\ProjectTemplateController', 'default']);
 });
 

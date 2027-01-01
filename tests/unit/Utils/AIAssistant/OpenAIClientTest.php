@@ -190,7 +190,7 @@ class OpenAIClientTest extends AbstractTest
     public function findContextForAWordDoesNotSendMaxTokens(): void
     {
         $sentOpts = null;
-        $callback = function () {
+        $callback = function (): void {
         };
 
         $openAi = $this->createMock(OpenAi::class);

@@ -402,7 +402,7 @@ class ReviewedWordCountModelTest extends AbstractTest
         $event->method('getIssuesToDelete')->willReturn([$issue]);
         $event->expects($this->once())
             ->method('setChunkReviewForPassFailUpdate')
-            ->willReturnCallback(function (ChunkReviewStruct $chunkReview) use (&$partial) {
+            ->willReturnCallback(function (ChunkReviewStruct $chunkReview) use (&$partial): void {
                 // evaluateChunkReviewEventTransitions() builds a fresh delta struct per iteration instead of
                 // mutating the one handed to buildModel(), so the value under test only exists here.
                 $partial = clone $chunkReview;
@@ -440,7 +440,7 @@ class ReviewedWordCountModelTest extends AbstractTest
         $event->expects($this->never())->method('setFinalRevisionToRemove');
         $event->expects($this->once())
             ->method('setChunkReviewForPassFailUpdate')
-            ->willReturnCallback(function (ChunkReviewStruct $chunkReview) use (&$partial) {
+            ->willReturnCallback(function (ChunkReviewStruct $chunkReview) use (&$partial): void {
                 $partial = clone $chunkReview;
             });
 
@@ -500,7 +500,7 @@ class ReviewedWordCountModelTest extends AbstractTest
         $event->expects($this->never())->method('setFinalRevisionToRemove');
         $event->expects($this->once())
             ->method('setChunkReviewForPassFailUpdate')
-            ->willReturnCallback(function (ChunkReviewStruct $chunkReview) use (&$partial) {
+            ->willReturnCallback(function (ChunkReviewStruct $chunkReview) use (&$partial): void {
                 $partial = clone $chunkReview;
             });
 
@@ -533,7 +533,7 @@ class ReviewedWordCountModelTest extends AbstractTest
         $event->expects($this->never())->method('setFinalRevisionToRemove');
         $event->expects($this->once())
             ->method('setChunkReviewForPassFailUpdate')
-            ->willReturnCallback(function (ChunkReviewStruct $chunkReview) use (&$partial) {
+            ->willReturnCallback(function (ChunkReviewStruct $chunkReview) use (&$partial): void {
                 $partial = clone $chunkReview;
             });
 
@@ -568,7 +568,7 @@ class ReviewedWordCountModelTest extends AbstractTest
         $event->method('getIssuesToDelete')->willReturn([$issue]);
         $event->expects($this->once())
             ->method('setChunkReviewForPassFailUpdate')
-            ->willReturnCallback(function (ChunkReviewStruct $chunkReview) use (&$partial) {
+            ->willReturnCallback(function (ChunkReviewStruct $chunkReview) use (&$partial): void {
                 $partial = clone $chunkReview;
             });
 

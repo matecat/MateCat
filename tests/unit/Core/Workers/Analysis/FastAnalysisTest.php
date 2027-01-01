@@ -995,7 +995,7 @@ class FastAnalysisTest extends AbstractTest
 
             return true;
         });
-        $db->method('close')->willReturnCallback(function () use (&$closedDuringProbe) {
+        $db->method('close')->willReturnCallback(function () use (&$closedDuringProbe): void {
             $closedDuringProbe = true;
         });
 
@@ -1016,7 +1016,7 @@ class FastAnalysisTest extends AbstractTest
 
         $closed = $reconnected = false;
         $db->method('transaction')->willThrowException(new PDOException('master down'));
-        $db->method('close')->willReturnCallback(function () use (&$closed) {
+        $db->method('close')->willReturnCallback(function () use (&$closed): void {
             $closed = true;
         });
         $pdo = $this->createStub(PDO::class);
@@ -1190,7 +1190,7 @@ class FastAnalysisTest extends AbstractTest
     private function capturingLogger(array &$sink): MatecatLogger
     {
         $logger = $this->createStub(MatecatLogger::class);
-        $logger->method('debug')->willReturnCallback(function (string $message) use (&$sink) {
+        $logger->method('debug')->willReturnCallback(function (string $message) use (&$sink): void {
             $sink[] = $message;
         });
 
@@ -1204,7 +1204,7 @@ class FastAnalysisTest extends AbstractTest
     {
         $logger = $this->createStub(MatecatLogger::class);
         $capture = function (string $level) use (&$sink) {
-            return function (mixed $message, array $context = []) use (&$sink, $level) {
+            return function (mixed $message, array $context = []) use (&$sink, $level): void {
                 $sink[] = ['level' => $level, 'message' => $message, 'context' => $context];
             };
         };
