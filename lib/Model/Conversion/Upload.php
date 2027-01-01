@@ -33,8 +33,6 @@ class Upload
 
     /**
      * Returns the upload token string used to identify the session directory.
-     *
-     * @return string
      */
     public function getDirUploadToken(): string
     {
@@ -76,9 +74,7 @@ class Upload
      * Start loading instance
      *
      * @param array<string, mixed> $filesToUpload
-     * @param bool|null $disable_upload_limit
      *
-     * @return UploadElement
      * @throws Exception
      */
     public function uploadFiles(array $filesToUpload, ?bool $disable_upload_limit = false): UploadElement
@@ -136,10 +132,8 @@ class Upload
      * Upload File from request files array
      * $RegistryKeyIndex MUST BE form name Element
      *
-     * @param UploadElement $fileUp
      * @param bool $disable_upload_limit
      *
-     * @return object
      * @throws Exception
      */
     protected function _uploadFile(UploadElement $fileUp, ?bool $disable_upload_limit = false): object
@@ -329,10 +323,6 @@ class Upload
 
     /**
      * Check Mime For Wanted Mime accordingly to $this->setMime
-     *
-     * @param UploadElement $fileUp
-     *
-     * @return bool
      */
     protected function _isRightMime(UploadElement $fileUp): bool
     {
@@ -371,10 +361,6 @@ class Upload
     }
 
     /**
-     * @param UploadElement $fileUp
-     * @param Exception $exn
-     *
-     * @return void
      * @throws Exception
      */
     private function setObjectErrorOrThrowException(UploadElement $fileUp, Exception $exn): void

@@ -53,7 +53,6 @@ class XTRFStatus extends AbstractStatus
     }
 
     /**
-     * @param MatchContainerInterface $values
      * @param array<string, string> $vector
      * @throws \DivisionByZeroError
      * @throws \DateMalformedStringException

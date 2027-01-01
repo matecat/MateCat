@@ -28,14 +28,8 @@ class OauthClient
      */
     private static ?OauthClient $instance = null;
 
-    /**
-     * @var string
-     */
     private string $provider_name = 'Mock';
 
-    /**
-     * @var AbstractProvider
-     */
     private AbstractProvider $provider;
 
     /** @var array<string, class-string<AbstractProvider>> */
@@ -48,10 +42,6 @@ class OauthClient
     ];
 
     /**
-     * @param string|null $provider
-     * @param string|null $redirectUrl
-     *
-     * @return OauthClient
      * @throws TypeError
      */
     public static function getInstance(?string $provider = null, ?string $redirectUrl = null): OauthClient
@@ -68,8 +58,6 @@ class OauthClient
     /**
      * OauthClient constructor.
      *
-     * @param string|null $provider
-     * @param string|null $redirectUrl
      * @throws TypeError
      */
     private function __construct(?string $provider = null, ?string $redirectUrl = null)
@@ -82,9 +70,6 @@ class OauthClient
         $this->provider = $instance;
     }
 
-    /**
-     * @return AbstractProvider
-     */
     public function getProvider(): AbstractProvider
     {
         return $this->provider;

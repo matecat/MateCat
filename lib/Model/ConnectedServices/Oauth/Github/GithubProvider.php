@@ -16,11 +16,6 @@ class GithubProvider extends AbstractProvider
 
     const string PROVIDER_NAME = 'github';
 
-    /**
-     * @param string|null $redirectUrl
-     *
-     * @return Github
-     */
     public function getClient(?string $redirectUrl = null): Github
     {
         return new GithubFinal([
@@ -31,9 +26,6 @@ class GithubProvider extends AbstractProvider
     }
 
     /**
-     * @param string $csrfTokenState
-     *
-     * @return string
      * @throws \InvalidArgumentException
      */
     public function getAuthorizationUrl(string $csrfTokenState): string
@@ -52,9 +44,6 @@ class GithubProvider extends AbstractProvider
     }
 
     /**
-     * @param string $code
-     *
-     * @return AccessToken
      * @throws IdentityProviderException
      * @throws GuzzleException
      * @throws UnexpectedValueException
@@ -72,9 +61,6 @@ class GithubProvider extends AbstractProvider
     }
 
     /**
-     * @param AccessToken $token
-     *
-     * @return ProviderUser
      * @throws GuzzleException
      * @throws IdentityProviderException
      * @throws UnexpectedValueException

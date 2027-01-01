@@ -39,9 +39,6 @@ abstract class AbstractDaoObjectStruct extends stdClass implements IDaoStruct, C
      * undefined properties. Array-access writes use {@see offsetSet()}
      * instead, which routes unknown keys to the overflow map.
      *
-     * @param string $name
-     * @param mixed $value
-     *
      * @throws UnknownPropertyException
      */
     public function __set(string $name, mixed $value): void
@@ -53,9 +50,6 @@ abstract class AbstractDaoObjectStruct extends stdClass implements IDaoStruct, C
     }
 
     /**
-     * @param string $name
-     *
-     * @return mixed
      * @throws UnknownPropertyException
      */
     public function __get(string $name): mixed
@@ -68,10 +62,6 @@ abstract class AbstractDaoObjectStruct extends stdClass implements IDaoStruct, C
     }
 
     /**
-     * @param string $attribute
-     * @param int    $timestamp
-     *
-     * @return void
      * @throws UnknownPropertyException
      */
     public function setTimestamp(string $attribute, int $timestamp): void

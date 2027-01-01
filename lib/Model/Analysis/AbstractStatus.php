@@ -47,8 +47,6 @@ abstract class AbstractStatus
 
     /**
      * Carry the result from Executed Controller Action and returned in JSON format to the Client
-     *
-     * @var ?AnalysisProject
      */
     protected ?AnalysisProject $result = null;
 
@@ -61,17 +59,8 @@ abstract class AbstractStatus
     protected string $status_project = "";
 
     protected FeatureSet $featureSet;
-    /**
-     * @var ProjectStruct
-     */
     protected ProjectStruct $project;
-    /**
-     * @var UserStruct|null
-     */
     protected ?UserStruct $user;
-    /**
-     * @var mixed
-     */
     protected mixed $subject;
 
     protected AnalysisDao $analysisDao;
@@ -80,8 +69,6 @@ abstract class AbstractStatus
 
     /**
      * @param array<mixed> $_project_data
-     * @param FeatureSet $features
-     * @param UserStruct|null $user
      *
      * @throws ReflectionException
      * @throws Exception
@@ -114,7 +101,6 @@ abstract class AbstractStatus
     }
 
     /**
-     * @return AnalysisProject
      * @throws Exception
      */
     public function getResult(): AnalysisProject
@@ -171,11 +157,6 @@ abstract class AbstractStatus
     }
 
     /**
-     * @param string $targetLang
-     * @param string $id_customer
-     * @param int $idJob
-     *
-     * @return bool
      * @throws AuthenticationError
      * @throws EndQueueException
      * @throws NotFoundException
@@ -343,7 +324,6 @@ abstract class AbstractStatus
     }
 
     /**
-     * @return string
      * @throws Exception
      */
     private function getAnalyzeLink(): string

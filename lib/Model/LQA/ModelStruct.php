@@ -51,9 +51,6 @@ class ModelStruct extends AbstractDaoSilentStruct implements IDaoStruct, QAModel
         return $dao->getCategoriesByModel($this);
     }
 
-    /**
-     * @return mixed
-     */
     public function getPassOptions(): mixed
     {
         return json_decode($this->pass_options);

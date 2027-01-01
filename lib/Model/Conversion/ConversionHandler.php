@@ -20,9 +20,6 @@ use Utils\Registry\AppConfig;
 class ConversionHandler
 {
 
-    /**
-     * @var ConvertedFileModel
-     */
     protected ConvertedFileModel $result;
 
     protected string $file_name;
@@ -38,14 +35,8 @@ class ConversionHandler
     public bool $zipExtractionErrorFlag = false;
     protected ?FiltersConfigTemplateStruct $filters_extraction_parameters = null;
 
-    /**
-     * @var FeatureSet
-     */
     public FeatureSet $features;
 
-    /**
-     * @var bool|null
-     */
     protected ?bool $legacy_icu;
 
     protected bool $icu_enabled = false;
@@ -96,8 +87,6 @@ class ConversionHandler
      * Checks whether the file requires conversion to XLIFF via Filters.
      * Returns true if conversion is needed, false if not, or an integer error/warning code
      * if the file format is not supported.
-     *
-     * @return bool|int
      */
     public function fileMustBeConverted(): bool|int
     {
@@ -106,8 +95,6 @@ class ConversionHandler
 
     /**
      * Returns the absolute path to the file in the upload directory.
-     *
-     * @return string
      */
     public function getLocalFilePath(): string
     {
@@ -286,11 +273,6 @@ class ConversionHandler
     }
 
 
-    /**
-     * @param string $filePath
-     *
-     * @return IDto|null
-     */
     private function getRightExtractionParameter(string $filePath): ?IDto
     {
         $extension = AbstractFilesStorage::pathinfo_fix($filePath, PATHINFO_EXTENSION);
@@ -351,11 +333,6 @@ class ConversionHandler
         return $params;
     }
 
-    /**
-     * @param string $message
-     *
-     * @return string
-     */
     private function formatConversionFailureMessage(string $message): string
     {
         $errorPatterns = [
@@ -499,74 +476,46 @@ class ConversionHandler
     }
 
 
-    /**
-     * @return ConvertedFileModel
-     */
     public function getResult(): ConvertedFileModel
     {
         return $this->result;
     }
 
-    /**
-     * @return string
-     */
     public function getFileName(): string
     {
         return $this->file_name;
     }
 
-    /**
-     * @param string $file_name
-     *
-     */
     public function setFileName(string $file_name): void
     {
         $this->file_name = $file_name;
     }
 
-    /**
-     * @param string $source_lang
-     */
     public function setSourceLang(string $source_lang): void
     {
         $this->source_lang = $source_lang;
     }
 
-    /**
-     * @param string $target_lang
-     */
     public function setTargetLang(string $target_lang): void
     {
         $this->target_lang = $target_lang;
     }
 
-    /**
-     * @param string|null $segmentation_rule
-     */
     public function setSegmentationRule(?string $segmentation_rule = null): void
     {
         $this->segmentation_rule = $segmentation_rule;
     }
 
-    /**
-     * @param string $uploadDir
-     */
     public function setUploadDir(string $uploadDir): void
     {
         $this->uploadDir = $uploadDir;
     }
 
-    /**
-     * @param string $errDir
-     */
     public function setErrDir(string $errDir): void
     {
         $this->errDir = $errDir;
     }
 
-    /**
-     * @param string $uploadTokenValue
-     */
     public function setUploadTokenValue(string $uploadTokenValue): void
     {
         $this->uploadTokenValue = $uploadTokenValue;
@@ -581,8 +530,6 @@ class ConversionHandler
     }
 
     /**
-     * @param FeatureSet $features
-     *
      * @return $this
      */
     public function setFeatures(FeatureSet $features): ConversionHandler
@@ -592,17 +539,11 @@ class ConversionHandler
         return $this;
     }
 
-    /**
-     * @param FiltersConfigTemplateStruct|null $filters_extraction_parameters
-     */
     public function setFiltersExtractionParameters(?FiltersConfigTemplateStruct $filters_extraction_parameters = null): void
     {
         $this->filters_extraction_parameters = $filters_extraction_parameters;
     }
 
-    /**
-     * @param bool|null $legacy_icu
-     */
     public function setFiltersLegacyIcu(?bool $legacy_icu = false): void
     {
         $this->legacy_icu = $legacy_icu;

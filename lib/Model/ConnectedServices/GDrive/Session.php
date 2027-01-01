@@ -79,20 +79,11 @@ class Session
     /** @var array<string, mixed>|null */
     protected ?array $token = null;
 
-    /**
-     * @var ?ConnectedServiceStruct
-     */
     protected ?ConnectedServiceStruct $serviceStruct = null;
     private ?RemoteFileDao $remoteFileDao = null;
 
-    /**
-     * @var AbstractFilesStorage
-     */
     protected AbstractFilesStorage $files_storage;
 
-    /**
-     * @var FeatureSet
-     */
     protected FeatureSet $featureSet;
 
     protected ?ConnectedServiceDao $dao = null;
@@ -111,9 +102,6 @@ class Session
      *
      * @param SessionStore|null $session Defaults to the php session store.
      *                                               If null, uses $_SESSION superglobal.
-     * @param IDatabase $database
-     * @param ConnectedServiceDao|null $dao
-     * @param AbstractFilesStorage|null $filesStorage
      * @param UserStruct|null $user The acting user, for the operations that need one.
      *
      *        Read from `$_SESSION['user']` until that key was deleted for holding the password hash.
@@ -163,11 +151,9 @@ class Session
     /**
      * Creates a new instance of the Session class for CLI usage.
      *
-     * @param IDatabase $database
      * @param array<string, mixed> $session
      * @param UserStruct|null $user The acting user; see the constructor's `$user` parameter.
      *
-     * @return Session
      * @throws RuntimeException
      * @throws Exception
      * @throws \TypeError
@@ -183,11 +169,6 @@ class Session
     }
 
     /**
-     * @param string $newSourceLang
-     * @param string|null $newSegmentationRule
-     * @param FiltersConfigTemplateStruct|null $filtersExtractionParameters
-     *
-     * @return bool
      * @throws \TypeError
      */
     public function reConvert(string $newSourceLang, ?string $newSegmentationRule = null, ?FiltersConfigTemplateStruct $filtersExtractionParameters = null): bool
@@ -270,7 +251,6 @@ class Session
     /**
      * Clears the current session by removing specific file list data.
      *
-     * @return void
      * @throws RuntimeException If the method is called from a daemon instance (CLI context).
      *
      */
@@ -300,8 +280,6 @@ class Session
     }
 
     /**
-     * @param UserStruct $user
-     *
      * @return array<string, mixed>|null
      * @throws Exception
      * @throws TypeError
@@ -317,8 +295,6 @@ class Session
     /**
      * Adds files to the session variables.
      *
-     * @param string $fileId
-     * @param string $fileName
      * @param array<string, mixed> $fileHash
      * @throws Exception
      */
@@ -338,19 +314,11 @@ class Session
         $this->persistGDriveSession();
     }
 
-    /**
-     * @return bool
-     */
     public function hasFiles(): bool
     {
         return (isset($this->gDriveSession[self::FILE_LIST]) and count($this->gDriveSession[self::FILE_LIST]) > 0);
     }
 
-    /**
-     * @param string $fileName
-     *
-     * @return string|null
-     */
     public function findFileIdByName(string $fileName): ?string
     {
         if ($this->hasFiles()) {
@@ -372,9 +340,6 @@ class Session
      *
      * The Returned token may still be expired.
      *
-     * @param Google_Client $gClient
-     *
-     * @return Google_Service_Drive|null
      * @throws Exception
      * @throws TypeError
      */
@@ -394,9 +359,6 @@ class Session
     }
 
     /**
-     * @param Google_Client $gClient
-     *
-     * @return RemoteFileService
      * @throws Exception
      * @throws TypeError
      */
@@ -417,12 +379,6 @@ class Session
     }
 
     /**
-     * @param string $fileId
-     * @param string $source
-     * @param string|null $segmentationRule
-     * @param int $filtersTemplate
-     *
-     * @return bool
      * @throws ReflectionException
      * @throws Exception
      * @throws UnexpectedValueException
@@ -475,10 +431,6 @@ class Session
     }
 
     /**
-     * @param string $source
-     * @param string|null $segmentationRule
-     * @param int $filtersTemplate
-     *
      * @throws ReflectionException
      * @throws Exception
      * @throws TypeError
@@ -495,7 +447,6 @@ class Session
     }
 
     /**
-     * @param string $dir
      * @throws UnexpectedValueException
      */
     private function deleteDirectory(string $dir): void
@@ -516,8 +467,6 @@ class Session
 
     /**
      * @param array<string, mixed> $file
-     *
-     * @return string
      */
     private function getCacheFileDir(array $file): string
     {
@@ -535,8 +484,6 @@ class Session
 
     /**
      * @param array<string, mixed> $file
-     *
-     * @return string
      */
     private function getGDriveFilePath(array $file): string
     {
@@ -548,8 +495,6 @@ class Session
 
     /**
      * @param array<string, mixed> $file
-     *
-     * @return string
      */
     private function getGDriveFilePathForS3(array $file): string
     {
@@ -559,13 +504,6 @@ class Session
         return $cacheFileDir . DIRECTORY_SEPARATOR . "orig" . DIRECTORY_SEPARATOR . $fileName;
     }
 
-    /**
-     * @param string $guid
-     * @param string $source_lang
-     * @param string $target_lang
-     * @param string|null $seg_rule
-     * @param FiltersConfigTemplateStruct|null $filters_extraction_parameters
-     */
     public function setConversionParams(string $guid, string $source_lang, string $target_lang, ?string $seg_rule = null, ?FiltersConfigTemplateStruct $filters_extraction_parameters = null): void
     {
         $this->guid = $guid;
@@ -576,10 +514,6 @@ class Session
     }
 
     /**
-     * @param int $fileId
-     * @param string $remoteFileId
-     * @param Google_Client $gClient
-     *
      * @throws Exception
      * @throws TypeError
      */
@@ -592,10 +526,6 @@ class Session
     /**
      *
      * Creates copies of the original remote file there the translation will be saved.
-     *
-     * @param int $id_file
-     * @param int $id_job
-     * @param Google_Client $gClient
      *
      * @throws Exception
      * @throws TypeError
@@ -630,10 +560,6 @@ class Session
     }
 
     /**
-     * @param string $googleFileId
-     * @param Google_Client $gClient
-     *
-     * @return Google_Service_Drive_Permission
      * @throws Exception
      * @throws TypeError
      */
@@ -657,9 +583,6 @@ class Session
     }
 
     /**
-     * @param string $googleFileId
-     * @param Google_Client $gClient
-     *
      * @throws Exception
      * @throws TypeError
      */
@@ -723,9 +646,6 @@ class Session
     }
 
     /**
-     * @param string $fileName
-     *
-     * @return string
      * @throws InvalidArgumentException
      */
     private function sanitizeFileName(string $fileName): string
@@ -738,8 +658,6 @@ class Session
     }
 
     /**
-     * @param string $file_name
-     *
      * @return array<string, mixed>
      * @throws Exception
      * @throws \TypeError

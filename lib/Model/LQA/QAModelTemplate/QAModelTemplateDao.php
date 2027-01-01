@@ -26,10 +26,6 @@ class QAModelTemplateDao extends AbstractDao
     const string paginated_map_key = __CLASS__ . "::getAllPaginated";
 
     /**
-     * @param string $json
-     * @param int|null $uid
-     *
-     * @return QAModelTemplateStruct
      * @throws InvalidValue
      * @throws Exception
      * @throws TypeError
@@ -48,10 +44,6 @@ class QAModelTemplateDao extends AbstractDao
     }
 
     /**
-     * @param QAModelTemplateStruct $QAModelTemplateStruct
-     * @param string $json
-     *
-     * @return QAModelTemplateStruct
      * @throws InvalidValue
      * @throws Exception
      * @throws TypeError
@@ -65,10 +57,6 @@ class QAModelTemplateDao extends AbstractDao
     }
 
     /**
-     * @param int $id
-     * @param int $uid
-     *
-     * @return int
      * @throws PDOException
      * @throws Exception
      * @throws ReflectionException
@@ -142,8 +130,6 @@ class QAModelTemplateDao extends AbstractDao
     }
 
     /**
-     * @param int $uid
-     *
      * @return array<string, mixed>
      * @throws Exception
      */
@@ -213,12 +199,6 @@ class QAModelTemplateDao extends AbstractDao
     }
 
     /**
-     * @param int $uid
-     * @param string $baseRoute
-     * @param int $current
-     * @param int $pagination
-     * @param int $ttl
-     *
      * @return array<string, mixed>
      * @throws ReflectionException
      * @throws Exception
@@ -284,7 +264,6 @@ class QAModelTemplateDao extends AbstractDao
     /**
      * @param array{id?: int, uid?: int} $meta
      *
-     * @return QAModelTemplateStruct|null
      * @throws Exception
      * @throws TypeError
      */
@@ -341,9 +320,6 @@ class QAModelTemplateDao extends AbstractDao
     }
 
     /**
-     * @param QAModelTemplateStruct $modelTemplateStruct
-     *
-     * @return QAModelTemplateStruct
      * @throws Exception
      * @throws TypeError
      * @throws Throwable
@@ -434,9 +410,6 @@ class QAModelTemplateDao extends AbstractDao
     }
 
     /**
-     * @param QAModelTemplateStruct $modelTemplateStruct
-     *
-     * @return QAModelTemplateStruct
      * @throws Exception
      * @throws TypeError
      * @throws Throwable
@@ -568,8 +541,6 @@ class QAModelTemplateDao extends AbstractDao
     }
 
     /**
-     * @param int $uid
-     *
      * @throws ReflectionException
      * @throws Exception
      */

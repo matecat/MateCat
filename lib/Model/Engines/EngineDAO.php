@@ -35,8 +35,6 @@ class EngineDAO extends AbstractDao
      * Build the query,
      * needed for get the exact query when invalidating cache
      *
-     * @param EngineStruct $obj
-     *
      * @return array{0: string, 1: array<string, int|string>}
      * @throws Exception
      */
@@ -86,9 +84,6 @@ class EngineDAO extends AbstractDao
     }
 
     /**
-     * @param EngineStruct $obj
-     *
-     * @return EngineStruct
      * @throws Exception
      * @throws TypeError
      */
@@ -142,8 +137,6 @@ class EngineDAO extends AbstractDao
     }
 
     /**
-     * @param EngineStruct $obj
-     *
      * @return EngineStruct[]
      * @throws Exception
      */
@@ -170,9 +163,6 @@ class EngineDAO extends AbstractDao
     /**
      * Destroy a cached object
      *
-     * @param EngineStruct $obj
-     *
-     * @return bool
      * @throws Exception
      */
     public function destroyCache(EngineStruct $obj): bool
@@ -377,9 +367,6 @@ class EngineDAO extends AbstractDao
     }
 
     /**
-     * @param IDaoStruct $obj
-     *
-     * @return void
      * @throws Exception
      */
     protected function _validateNotNullFields(IDaoStruct $obj): void
@@ -397,7 +384,6 @@ class EngineDAO extends AbstractDao
     /**
      * @param EngineStruct $obj
      *
-     * @return void
      * @throws Exception
      */
     protected function _validatePrimaryKey(IDaoStruct $obj): void

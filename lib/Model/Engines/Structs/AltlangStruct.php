@@ -20,40 +20,19 @@ use Utils\Engines\Altlang;
 class AltlangStruct extends EngineStruct
 {
 
-    /**
-     * @var ?string
-     */
     public ?string $description = "AltLang engine";
 
-    /**
-     * @var ?string
-     */
     public ?string $base_url = "https://api2.prompsit.com";
 
-    /**
-     * @var ?string
-     */
     public ?string $translate_relative_url = "wsprompsit/";
 
-    /**
-     * @var ?string
-     */
     public ?string $contribute_relative_url = "";
 
 
-    /**
-     * @var ?string
-     */
     public ?string $class_load = Altlang::class;
 
-    /**
-     * @var ?int
-     */
     public ?int $google_api_compliant_version = 2;
 
-    /**
-     * @var ?int
-     */
     public ?int $penalty = 14;
 
     

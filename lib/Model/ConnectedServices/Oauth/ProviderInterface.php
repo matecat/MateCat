@@ -20,9 +20,6 @@ interface ProviderInterface
      * Return the authorization URL to call
      * to get the Auth Token
      *
-     * @param string $csrfTokenState
-     *
-     * @return string
      * @throws InvalidArgumentException
      * @throws Exception
      */
@@ -32,9 +29,6 @@ interface ProviderInterface
      * Generate the Auth Token from the code
      * obtained from the authorization URL
      *
-     * @param string $code
-     *
-     * @return AccessToken
      * @throws Exception
      */
     public function getAccessTokenFromAuthCode(string $code): AccessToken;
@@ -43,17 +37,12 @@ interface ProviderInterface
      * Return the user from the OAuth2 provider as
      * ProviderUser instance
      *
-     * @param AccessToken $token
-     *
-     * @return ProviderUser
      * @throws TypeError
      */
     public function getResourceOwner(AccessToken $token): ProviderUser;
 
     /**
      * Get the low-level client (below the abstraction)
-     *
-     * @param string|null $redirectUrl
      *
      */
     public function getClient(?string $redirectUrl = null): mixed;

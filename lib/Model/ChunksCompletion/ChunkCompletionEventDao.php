@@ -91,10 +91,6 @@ class ChunkCompletionEventDao extends AbstractDao
      * @throws PDOException
      */
     /**
-     * @param JobStruct $chunk
-     * @param CompletionEventStruct $params
-     *
-     * @return string
      * @throws PDOException
      * @throws ReflectionException
      */
@@ -171,7 +167,6 @@ class ChunkCompletionEventDao extends AbstractDao
      * @throws Exception
      */
     /**
-     * @param JobStruct $chunk
      * @param array{is_review?: bool} $params
      *
      * @return array<string, mixed>

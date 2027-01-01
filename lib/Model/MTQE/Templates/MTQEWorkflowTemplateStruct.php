@@ -27,13 +27,9 @@ class MTQEWorkflowTemplateStruct extends AbstractDaoSilentStruct implements Json
     public ?string $modified_at = null;
     public ?string $deleted_at = null;
 
-    /**
-     * @var MTQEWorkflowParams|null
-     */
     public ?MTQEWorkflowParams $params = null;
 
     /**
-     * @param string $json
      * @param null $uid
      *
      * @return $this
@@ -88,11 +84,6 @@ class MTQEWorkflowTemplateStruct extends AbstractDaoSilentStruct implements Json
         return $this;
     }
 
-    /**
-     * @param string $jsonParams
-     *
-     * @return MTQEWorkflowTemplateStruct
-     */
     public function hydrateParamsFromJson(string $jsonParams): MTQEWorkflowTemplateStruct
     {
         $rules = json_decode($jsonParams, true);

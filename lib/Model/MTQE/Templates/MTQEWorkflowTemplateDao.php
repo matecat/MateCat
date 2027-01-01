@@ -33,12 +33,6 @@ final class MTQEWorkflowTemplateDao extends AbstractDao
     const string paginated_map_key = __CLASS__ . "::getAllPaginated";
 
     /**
-     * @param int $uid
-     * @param string $baseRoute
-     * @param int $current
-     * @param int $pagination
-     * @param int $ttl
-     *
      * @return array<string, mixed>
      * @throws TypeError
      * @throws ReflectionException
@@ -74,11 +68,6 @@ final class MTQEWorkflowTemplateDao extends AbstractDao
     }
 
     /**
-     * @param int $id
-     * @param int $uid
-     * @param int $ttl
-     *
-     * @return MTQEWorkflowTemplateStruct|null
      * @throws Exception
      * @throws TypeError
      * @throws ReflectionException
@@ -99,9 +88,6 @@ final class MTQEWorkflowTemplateDao extends AbstractDao
     }
 
     /**
-     * @param int $uid
-     * @param int $ttl
-     *
      * @return MTQEWorkflowTemplateStruct[]
      * @throws Exception
      * @throws TypeError
@@ -127,10 +113,6 @@ final class MTQEWorkflowTemplateDao extends AbstractDao
     }
 
     /**
-     * @param int $id
-     * @param int $ttl
-     *
-     * @return MTQEWorkflowTemplateStruct|null
      * @throws Exception
      * @throws TypeError
      */
@@ -149,10 +131,6 @@ final class MTQEWorkflowTemplateDao extends AbstractDao
     }
 
     /**
-     * @param int $id
-     * @param int $uid
-     *
-     * @return int
      * @throws PDOException
      * @throws ReflectionException
      * @throws Exception
@@ -176,11 +154,6 @@ final class MTQEWorkflowTemplateDao extends AbstractDao
         return $stmt->rowCount();
     }
 
-    /**
-     * @param int $uid
-     *
-     * @return MTQEWorkflowTemplateStruct
-     */
     public function getDefaultTemplate(int $uid): MTQEWorkflowTemplateStruct
     {
         return new MTQEWorkflowTemplateStruct([
@@ -193,8 +166,6 @@ final class MTQEWorkflowTemplateDao extends AbstractDao
     }
 
     /**
-     * @param int $id
-     *
      * @throws PDOException
      * @throws ReflectionException
      */
@@ -205,9 +176,6 @@ final class MTQEWorkflowTemplateDao extends AbstractDao
     }
 
     /**
-     * @param int $id
-     * @param int $uid
-     *
      * @throws PDOException
      * @throws ReflectionException
      */
@@ -218,8 +186,6 @@ final class MTQEWorkflowTemplateDao extends AbstractDao
     }
 
     /**
-     * @param int $uid
-     *
      * @throws PDOException
      * @throws ReflectionException
      */
@@ -230,8 +196,6 @@ final class MTQEWorkflowTemplateDao extends AbstractDao
     }
 
     /**
-     * @param int $uid
-     *
      * @throws ReflectionException
      * @throws Exception
      */
@@ -243,7 +207,6 @@ final class MTQEWorkflowTemplateDao extends AbstractDao
     /**
      * @param array<string, mixed> $data
      *
-     * @return MTQEWorkflowTemplateStruct|null
      * @throws TypeError
      */
     private function hydrateTemplateStruct(array $data): ?MTQEWorkflowTemplateStruct

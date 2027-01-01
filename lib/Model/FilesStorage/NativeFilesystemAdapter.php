@@ -50,9 +50,6 @@ class NativeFilesystemAdapter implements FilesystemAdapter
         return is_file($path);
     }
 
-    /**
-     * @return string|false
-     */
     public function fileGetContents(string $path): string|false
     {
         return file_get_contents($path);

@@ -20,19 +20,10 @@ use Utils\Engines\SmartMATE;
 class SmartMATEStruct extends EngineStruct
 {
 
-    /**
-     * @var ?string
-     */
     public ?string $description = "SmartMATE engine by Capita";
 
-    /**
-     * @var ?string
-     */
     public ?string $base_url = "https://api.smartmate.co/translate/api/v2.1";
 
-    /**
-     * @var ?string
-     */
     public ?string $translate_relative_url = "translate";
 
     /**
@@ -42,9 +33,6 @@ class SmartMATEStruct extends EngineStruct
         'oauth_url' => 'https://api.smartmate.co/translate/oauth/token'
     ];
 
-    /**
-     * @var ?string
-     */
     public ?string $contribute_relative_url = "";
 
     /**
@@ -57,20 +45,11 @@ class SmartMATEStruct extends EngineStruct
         'client_secret' => ""
     ];
 
-    /**
-     * @var ?string
-     */
     public ?string $class_load = SmartMATE::class;
 
 
-    /**
-     * @var ?int
-     */
     public ?int $google_api_compliant_version = 2;
 
-    /**
-     * @var ?int
-     */
     public ?int $penalty = 14;
 
     

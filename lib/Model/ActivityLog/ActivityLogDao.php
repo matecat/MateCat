@@ -95,7 +95,6 @@ class ActivityLogDao extends AbstractDao
      *
      * Use when counters of the job value are not important but only the metadata are needed
      *
-     * @param IDaoStruct $activityQuery
      * @param array<string, int|string> $whereKeys
      *
      * @return IDaoStruct[]

@@ -507,8 +507,6 @@ class PayableRates
 
     /**
      * @param array<string, mixed> $breakdowns
-     * @param string $source
-     * @param string $target
      * @param array<string, mixed>|null $default
      *
      * @return array<string, int>

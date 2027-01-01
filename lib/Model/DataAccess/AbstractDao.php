@@ -23,7 +23,6 @@ abstract class AbstractDao
 
     /**
      * The connection object
-     * @var IDatabase
      */
     protected IDatabase $database;
 
@@ -56,9 +55,6 @@ abstract class AbstractDao
      */
     protected static array $auto_increment_field = [];
 
-    /**
-     * @var string
-     */
     const string TABLE = '';
 
     private const string FIND_BY_ID_SQL = "SELECT * FROM %s WHERE id = :id";
@@ -73,7 +69,6 @@ abstract class AbstractDao
     /**
      * @template T of IDaoStruct
      *
-     * @param int $id
      * @param class-string<T> $fetchClass
      * @param int|null $ttl Cache TTL in seconds (0 = no cache)
      *
@@ -98,10 +93,8 @@ abstract class AbstractDao
     /**
      * @template T of IDaoStruct
      *
-     * @param int $id
      * @param class-string<T> $fetchClass
      *
-     * @return bool
      * @throws PDOException
      */
     public function destroyFetchByIdCache(int $id, string $fetchClass): bool
@@ -115,7 +108,6 @@ abstract class AbstractDao
     /**
      * @param array<string, mixed> $data
      * @param array<string, mixed> $where
-     * @return int
      * @throws PDOException
      */
     public function updateFields(array $data = [], array $where = []): int
@@ -127,10 +119,8 @@ abstract class AbstractDao
      * Updates the struct. The record is found via the primary
      * key attributes provided by the struct.
      *
-     * @param IDaoStruct $struct
      * @param array{fields?: list<string>} $options
      *
-     * @return int
      * @throws Exception
      */
     public function updateStruct(IDaoStruct $struct, array $options = []): int
@@ -191,10 +181,8 @@ abstract class AbstractDao
      *
      * Returns FALSE on failure.
      *
-     * @param IDaoStruct $struct
      * @param array{ignore?: bool, no_nulls?: bool, on_duplicate_update?: array<string, string>}|null $options
      *
-     * @return int|false
      * @throws Exception
      */
     public function insertStruct(IDaoStruct $struct, ?array $options = []): int|false
@@ -226,9 +214,6 @@ abstract class AbstractDao
         }
     }
 
-    /**
-     * @return Database|IDatabase
-     */
     public function getDatabaseHandler(): Database|IDatabase
     {
         return $this->database;
@@ -311,8 +296,6 @@ abstract class AbstractDao
      * This method validates the primary key of a single object to be used in persistency.
      *
      * @param $obj IDaoStruct The input object
-     *
-     * @return void
      */
     protected function _validatePrimaryKey(IDaoStruct $obj): void
     {
@@ -323,8 +306,6 @@ abstract class AbstractDao
      * This method validates the fields of a single object that have to be not null.
      *
      * @param $obj IDaoStruct The input object
-     *
-     * @return void
      */
     protected function _validateNotNullFields(IDaoStruct $obj): void
     {
@@ -334,9 +315,6 @@ abstract class AbstractDao
     /**
      * Get a statement object by query string
      *
-     * @param string $query
-     *
-     * @return PDOStatement
      * @throws PDOException
      */
     protected function _getStatementForQuery(string $query): PDOStatement
@@ -391,7 +369,6 @@ abstract class AbstractDao
      * @param string $perIdQuery The single-entity query text, verbatim
      * @param string $perIdParamName Its one bound parameter
      * @param class-string<T> $fetchClass
-     * @param string $perIdKeyMapPrefix
      * @param callable(list<int|string>): array<int|string, list<T>> $loadMissing Uncached bulk read
      *
      * @return array<int|string, list<T>> Every requested id, in the order given. An id that matches
@@ -470,11 +447,8 @@ abstract class AbstractDao
      *
      * @template T of IDaoStruct
      *
-     * @param PDOStatement $stmt
      * @param class-string<T> $fetchClass
      * @param array<int|string, scalar|null> $bindParams
-     *
-     * @param string|null $keyMap
      *
      * @return list<T>
      * @throws ReflectionException
@@ -569,8 +543,6 @@ abstract class AbstractDao
      *
      * @param array<string, scalar|null> $attrs array of full attributes to update
      * @param list<string>|null $mask array of attributes to include in the update
-     *
-     * @return string
      */
 
     protected function buildUpdateSet(array $attrs, ?array $mask = []): string
@@ -599,8 +571,6 @@ abstract class AbstractDao
      *
      * @param array<string, scalar|null> $attrs array of attributes of the struct
      *
-     * @return string
-     *
      */
 
     protected function buildPkeyCondition(array $attrs): string
@@ -619,8 +589,6 @@ abstract class AbstractDao
     /**
      * Returns an array of the specified attributes, plus the primary
      * keys specified by the current DAO.
-     *
-     * @param AbstractDaoObjectStruct $struct
      *
      * @return array<string, scalar|null> the struct's primary keys
      */

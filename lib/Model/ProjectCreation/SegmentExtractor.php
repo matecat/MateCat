@@ -112,9 +112,7 @@ class SegmentExtractor
      * This is the main entry point, equivalent to the former
      * ProjectManager::_extractSegments().
      *
-     * @param int $fid
      * @param array<string, mixed> $file_info
-     * @param ProjectStructure $projectStructure
      *
      * @throws Exception
      * @throws TypeError
@@ -199,9 +197,7 @@ class SegmentExtractor
      * to the seg-source / non-seg-source trans-unit processing branches.
      *
      * @param array<string, mixed> $xliff_file
-     * @param int $fid
      * @param int $internalFileIndex 0-based ordinal position of this <file> element within the document
-     * @param ProjectStructure $projectStructure
      *
      * @return int Number of segments marked as show-in-cattool in this file element
      * @throws ReflectionException
@@ -278,7 +274,6 @@ class SegmentExtractor
      * and create the file-parts record if an 'original' attribute is present.
      *
      * @param array<string, mixed> $xliff_file
-     * @param int $fid
      *
      * @return int|null The file-parts ID if an 'original' attribute was found, null otherwise
      * @throws ReflectionException
@@ -330,12 +325,7 @@ class SegmentExtractor
      * Unicode entity restoration and trimming, and appends segments.
      *
      * @param array<string, mixed> $xliff_trans_unit
-     * @param string $trans_unit_reference
-     * @param string $disambiguatedId
      * @param array<string, string> $dataRefMap
-     * @param int $fid
-     * @param int|null $filePartsId
-     * @param ProjectStructure $projectStructure
      *
      * @return int Number of show-in-cattool segments produced
      * @throws AuthenticationError
@@ -424,12 +414,7 @@ class SegmentExtractor
      * notes/context extraction, and segment creation.
      *
      * @param array<string, mixed> $xliff_trans_unit
-     * @param string $trans_unit_reference
-     * @param string $disambiguatedId
      * @param array<string, string> $dataRefMap
-     * @param int $fid
-     * @param int|null $filePartsId
-     * @param ProjectStructure $projectStructure
      *
      * @return int Number of show-in-cattool segments produced (0 or 1)
      * @throws Exception
@@ -560,12 +545,7 @@ class SegmentExtractor
     /**
      * Detect whether this segment has a valid pre-translation.
      *
-     * @param string $sourceRawContent
-     * @param string $targetRawContent
      * @param array<string, mixed> $xliff_trans_unit
-     * @param int $fid
-     * @param int|null $position
-     * @param ProjectStructure $projectStructure
      * @return array{target: string, rule: XliffRuleInterface, state: ?string}|null
      * @throws AuthenticationError
      * @throws EndQueueException
@@ -637,7 +617,6 @@ class SegmentExtractor
      * @param int|null $position        mrk position (for seg-source), null for non-segmented
      * @param string $trans_unit_reference  Sanitized unit reference key
      * @param string|null $mrkId        mrk mid attribute (for seg-source), null for non-segmented
-     * @param ProjectStructure $projectStructure
      *
      * @throws Exception
      */
@@ -690,21 +669,8 @@ class SegmentExtractor
      * Build a SegmentStruct, its metadata, and original-data struct, then
      * append everything to the projectStructure arrays, and update counters.
      *
-     * @param int $fid
-     * @param int|null $filePartsId
      * @param array<string, mixed> $xliff_trans_unit
-     * @param string $disambiguatedId
-     * @param string $rawContent
-     * @param string $sourceLayer0
      * @param array<string, string> $dataRefMap
-     * @param float $wordCount
-     * @param int $showInCattool
-     * @param ProjectStructure $projectStructure
-     * @param string|null $xliffMrkId
-     * @param string|null $xliffExtPrecTags
-     * @param string|null $xliffMrkExtPrecTags
-     * @param string|null $xliffMrkExtSuccTags
-     * @param string|null $xliffExtSuccTags
      * @return array{word_count: float, show_in_cattool: int}
      */
     private function buildAndAppendSegment(
@@ -811,8 +777,6 @@ class SegmentExtractor
      * Add notes from a trans-unit to the projectStructure.
      *
      * @param array<string, mixed> $trans_unit
-     * @param string $trans_unit_reference
-     * @param ProjectStructure $projectStructure
      *
      * @throws Exception
      */
@@ -872,8 +836,6 @@ class SegmentExtractor
      * Add context-group data from a trans-unit to the projectStructure.
      *
      * @param array<string, mixed> $trans_unit
-     * @param string $trans_unit_reference
-     * @param ProjectStructure $projectStructure
      */
     private function addTUnitContextsToProjectStructure(array $trans_unit, string $trans_unit_reference, ProjectStructure $projectStructure): void
     {
@@ -891,12 +853,6 @@ class SegmentExtractor
     /**
      * Resolve the XLIFF rule for this segment and check if it's translated.
      *
-     * @param string|null $source
-     * @param string|null $target
-     * @param int $file_id
-     * @param string|null $state
-     * @param string|null $stateQualifier
-     * @param ProjectStructure $projectStructure
      * @return XliffRuleInterface|null The matching rule if the segment is translated, null otherwise.
      * @throws Exception
      */

@@ -96,19 +96,10 @@ class JobStruct extends AbstractDaoSilentStruct implements IDaoStruct, ArrayAcce
 
     public int $total_raw_wc = 0;
 
-    /**
-     * @var JobsTranslatorsStruct|null
-     */
     protected ?JobsTranslatorsStruct $_translator = null;
 
-    /**
-     * @var ?ConfirmationStruct
-     */
     protected ?ConfirmationStruct $_outsource = null;
 
-    /**
-     * @var int
-     */
     protected int $_openThreads = 0;
 
     protected bool $is_review = false;
@@ -117,7 +108,6 @@ class JobStruct extends AbstractDaoSilentStruct implements IDaoStruct, ArrayAcce
     protected int $_sourcePage = 0;
 
     /**
-     * @param ProjectDao $dao
      * @return array{project_id: ?int, project_name: string, job_id: ?int}
      * @throws ReflectionException
      */
@@ -133,8 +123,6 @@ class JobStruct extends AbstractDaoSilentStruct implements IDaoStruct, ArrayAcce
     }
 
     /**
-     * @param JobsTranslatorsDao $jTranslatorsDao
-     * @return ?JobsTranslatorsStruct
      * @throws TypeError
      */
     public function getTranslator(JobsTranslatorsDao $jTranslatorsDao): ?JobsTranslatorsStruct
@@ -147,8 +135,6 @@ class JobStruct extends AbstractDaoSilentStruct implements IDaoStruct, ArrayAcce
     }
 
     /**
-     * @param ConfirmationDao $outsourceDao
-     * @return ConfirmationStruct|null
      * @throws DomainException
      * @throws NotFoundException
      * @throws TypeError
@@ -195,7 +181,6 @@ class JobStruct extends AbstractDaoSilentStruct implements IDaoStruct, ArrayAcce
     }
 
     /**
-     * @param CommentDao $dao
      * @throws TypeError
      */
     public function getOpenThreadsCount(CommentDao $dao): int
@@ -216,7 +201,6 @@ class JobStruct extends AbstractDaoSilentStruct implements IDaoStruct, ArrayAcce
     }
 
     /**
-     * @param WarningDao $dao
      * @return object{warnings_count: int, warning_segments?: int[]}
      */
     public function getWarningsCount(WarningDao $dao): object
@@ -237,7 +221,6 @@ class JobStruct extends AbstractDaoSilentStruct implements IDaoStruct, ArrayAcce
     }
 
     /**
-     * @param FileDao $dao
      * @return FileStruct[]
      * @throws Exception
      * @throws ReflectionException
@@ -254,10 +237,6 @@ class JobStruct extends AbstractDaoSilentStruct implements IDaoStruct, ArrayAcce
      * Returns the project struct, caching the result on the instance to avoid
      * unnecessary queries.
      *
-     * @param ProjectDao $dao
-     * @param int $ttl
-     *
-     * @return ProjectStruct
      * @throws ReflectionException
      */
     public function getProject(ProjectDao $dao, int $ttl = 86400): ProjectStruct
@@ -268,7 +247,6 @@ class JobStruct extends AbstractDaoSilentStruct implements IDaoStruct, ArrayAcce
     }
 
     /**
-     * @param JobDao $dao
      * @return JobStruct[]
      * @throws Exception
      */
@@ -282,8 +260,6 @@ class JobStruct extends AbstractDaoSilentStruct implements IDaoStruct, ArrayAcce
     }
 
     /**
-     * @param JobDao $dao
-     * @return bool
      * @throws Exception
      */
     public function isSplit(JobDao $dao): bool
@@ -292,10 +268,6 @@ class JobStruct extends AbstractDaoSilentStruct implements IDaoStruct, ArrayAcce
     }
 
     /**
-     * @param UserStruct $user
-     * @param string $role
-     * @param ?UserKeysModel $uKModel
-     *
      * @return array<string, array<int, ClientTmKeyStruct>>
      * @throws Exception
      * @throws TypeError
@@ -308,8 +280,6 @@ class JobStruct extends AbstractDaoSilentStruct implements IDaoStruct, ArrayAcce
     }
 
     /**
-     * @param JobDao $dao
-     * @return float|null
      * @throws ReflectionException
      * @throws DomainException
      * @throws PDOException
@@ -329,7 +299,6 @@ class JobStruct extends AbstractDaoSilentStruct implements IDaoStruct, ArrayAcce
 
     /**
      *
-     * @return float
      * @throws TypeError
      */
     public function totalWordsCount(): float
@@ -337,25 +306,17 @@ class JobStruct extends AbstractDaoSilentStruct implements IDaoStruct, ArrayAcce
         return WordCountStruct::loadFromJob($this)->getRawTotal();
     }
 
-    /**
-     * @return bool
-     */
     public function isCanceled(): bool
     {
         return $this->status_owner == JobStatus::STATUS_CANCELLED;
     }
 
-    /**
-     * @return bool
-     */
     public function isArchived(): bool
     {
         return $this->status_owner == JobStatus::STATUS_ARCHIVED;
     }
 
     /**
-     * @param bool $is_review
-     *
      * @return $this
      */
     public function setIsReview(bool $is_review = false): JobStruct
@@ -365,48 +326,32 @@ class JobStruct extends AbstractDaoSilentStruct implements IDaoStruct, ArrayAcce
         return $this;
     }
 
-    /**
-     * @param int $_revisionNumber
-     */
     public function setSourcePage(int $_revisionNumber): void
     {
         $this->_sourcePage = $_revisionNumber;
     }
 
-    /**
-     * @return int
-     */
     public function getSourcePage(): int
     {
         return $this->_sourcePage;
     }
 
-    /**
-     * @return bool
-     */
     public function isReview(): bool
     {
         return $this->is_review;
     }
 
-    /**
-     * @return bool
-     */
     public function isSecondPassReview(): bool
     {
         return $this->is_review && $this->_sourcePage == 3;
     }
 
-    /**
-     * @return bool
-     */
     public function isDeleted(): bool
     {
         return $this->status_owner === JobStatus::STATUS_DELETED;
     }
 
     /**
-     * @param SegmentDao $dao
      * @return SegmentStruct[]
      * @throws PDOException
      * @throws DomainException
@@ -430,7 +375,6 @@ class JobStruct extends AbstractDaoSilentStruct implements IDaoStruct, ArrayAcce
     }
 
     /**
-     * @param WarningDao $dao
      * @throws PDOException
      */
     public function getErrorsCount(WarningDao $dao): int

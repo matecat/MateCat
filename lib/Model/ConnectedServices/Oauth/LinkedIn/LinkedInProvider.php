@@ -19,11 +19,6 @@ class LinkedInProvider extends AbstractProvider
 
     const string PROVIDER_NAME = 'linkedin';
 
-    /**
-     * @param string|null $redirectUrl
-     *
-     * @return LinkedinFinal
-     */
     public function getClient(?string $redirectUrl = null): LinkedinFinal
     {
         return new LinkedinFinal([
@@ -37,7 +32,6 @@ class LinkedInProvider extends AbstractProvider
     /**
      * @param string $csrfTokenState *
      *
-     * @return string
      * @throws Exception
      * @throws InvalidArgumentException
      */
@@ -58,9 +52,6 @@ class LinkedInProvider extends AbstractProvider
     }
 
     /**
-     * @param string $code
-     *
-     * @return AccessToken
      * @throws GuzzleException
      * @throws IdentityProviderException
      * @throws UnexpectedValueException
@@ -78,9 +69,6 @@ class LinkedInProvider extends AbstractProvider
     }
 
     /**
-     * @param AccessToken $token
-     *
-     * @return ProviderUser
      * @throws GuzzleException
      * @throws TypeError
      * @throws RuntimeException

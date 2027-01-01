@@ -35,15 +35,10 @@ class OCRCheck
         'application/pdf',
     ];
 
-    /**
-     * @var string
-     */
     protected string $source_lang;
 
     /**
      * OCRCheck constructor.
-     *
-     * @param string $source_lang
      */
     public function __construct(string $source_lang)
     {
@@ -51,9 +46,6 @@ class OCRCheck
     }
 
     /**
-     * @param string $filePath
-     *
-     * @return bool
      * @throws \LogicException
      */
     public function thereIsWarning(string $filePath): bool
@@ -79,9 +71,6 @@ class OCRCheck
     }
 
     /**
-     * @param string $filePath
-     *
-     * @return bool
      * @throws \LogicException
      */
     public function thereIsError(string $filePath): bool

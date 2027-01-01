@@ -24,10 +24,6 @@ class FiltersConfigTemplateDao extends AbstractDao
     const string paginated_map_key = __CLASS__ . "::getAllPaginated";
 
     /**
-     * @param string $json
-     * @param int $uid
-     *
-     * @return FiltersConfigTemplateStruct
      * @throws Exception
      * @throws TypeError
      */
@@ -40,11 +36,6 @@ class FiltersConfigTemplateDao extends AbstractDao
     }
 
     /**
-     * @param FiltersConfigTemplateStruct $templateStruct
-     * @param string $json
-     * @param int $uid
-     *
-     * @return FiltersConfigTemplateStruct
      * @throws Exception
      * @throws TypeError
      */
@@ -56,12 +47,6 @@ class FiltersConfigTemplateDao extends AbstractDao
     }
 
     /**
-     * @param int $uid
-     * @param string $baseRoute
-     * @param int $current
-     * @param int $pagination
-     * @param int $ttl
-     *
      * @return array<string, mixed>
      * @throws ReflectionException
      * @throws TypeError
@@ -97,10 +82,6 @@ class FiltersConfigTemplateDao extends AbstractDao
     }
 
     /**
-     * @param int $id
-     * @param int $ttl
-     *
-     * @return FiltersConfigTemplateStruct|null
      * @throws Exception
      * @throws TypeError
      * @throws ReflectionException
@@ -120,11 +101,6 @@ class FiltersConfigTemplateDao extends AbstractDao
     }
 
     /**
-     * @param int $id
-     * @param int $uid
-     * @param int $ttl
-     *
-     * @return FiltersConfigTemplateStruct|null
      * @throws Exception
      * @throws TypeError
      * @throws ReflectionException
@@ -145,10 +121,6 @@ class FiltersConfigTemplateDao extends AbstractDao
     }
 
     /**
-     * @param int $id
-     * @param int $uid
-     *
-     * @return int
      * @throws PDOException
      * @throws ReflectionException
      * @throws Exception
@@ -174,9 +146,6 @@ class FiltersConfigTemplateDao extends AbstractDao
     }
 
     /**
-     * @param FiltersConfigTemplateStruct $templateStruct
-     *
-     * @return FiltersConfigTemplateStruct
      * @throws Exception
      * @throws TypeError
      */
@@ -219,9 +188,6 @@ class FiltersConfigTemplateDao extends AbstractDao
     }
 
     /**
-     * @param FiltersConfigTemplateStruct $templateStruct
-     *
-     * @return FiltersConfigTemplateStruct
      * @throws Exception
      */
     public function update(FiltersConfigTemplateStruct $templateStruct): FiltersConfigTemplateStruct
@@ -269,8 +235,6 @@ class FiltersConfigTemplateDao extends AbstractDao
     }
 
     /**
-     * @param int $id
-     *
      * @throws PDOException
      * @throws ReflectionException
      */
@@ -281,9 +245,6 @@ class FiltersConfigTemplateDao extends AbstractDao
     }
 
     /**
-     * @param int $id
-     * @param int $uid
-     *
      * @throws PDOException
      * @throws ReflectionException
      */
@@ -294,8 +255,6 @@ class FiltersConfigTemplateDao extends AbstractDao
     }
 
     /**
-     * @param int $uid
-     *
      * @throws ReflectionException
      * @throws Exception
      */
@@ -307,7 +266,6 @@ class FiltersConfigTemplateDao extends AbstractDao
     /**
      * @param array<string, mixed> $data
      *
-     * @return FiltersConfigTemplateStruct|null
      * @throws TypeError
      */
     private function hydrateTemplateStruct(array $data): ?FiltersConfigTemplateStruct

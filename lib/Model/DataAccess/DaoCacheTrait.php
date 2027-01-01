@@ -22,7 +22,6 @@ trait DaoCacheTrait
 
     /**
      * The cache connection object
-     * @var ?Client
      */
     protected static ?Client $cache_con;
 
@@ -94,7 +93,6 @@ trait DaoCacheTrait
     /**
      * Cache Initialization
      *
-     * @return void
      * @throws ReflectionException
      * @throws Exception
      */
@@ -115,7 +113,6 @@ trait DaoCacheTrait
      * Sets the cache connection instance.
      *
      * @param Client|null $connection The cache connection instance to set, or null to unset.
-     * @return void
      */
     public static function setCacheConnection(?Client $connection): void
     {
@@ -176,7 +173,6 @@ trait DaoCacheTrait
     }
 
     /**
-     * @param string $keyMap
      * @param string $query A query
      *
      * @return ?list<mixed>
@@ -331,8 +327,6 @@ trait DaoCacheTrait
      * This method uses a clean, human-readable key instead of a md5 hash.
      * It also allows grouping multiple queries under a single namespace (`$keyMap`).
      *
-     * @param string $keyMap
-     * @param string $query
      * @param list<mixed> $value
      *
      * @return void|null
@@ -511,11 +505,6 @@ trait DaoCacheTrait
         );
     }
 
-    /**
-     * @param ?int $cacheSecondsTTL
-     *
-     * @return static
-     */
     public function setCacheTTL(?int $cacheSecondsTTL): static
     {
         if (!AppConfig::$SKIP_SQL_CACHE) {
@@ -557,8 +546,6 @@ trait DaoCacheTrait
      * Serialize params, ensuring values are always treated as strings.
      *
      * @param array<int|string, scalar|null> $params
-     *
-     * @return string
      */
     protected function _serializeForCacheKey(array $params): string
     {
@@ -576,9 +563,6 @@ trait DaoCacheTrait
      * Running it now would be worse than not running it at all: another connection cannot see the
      * uncommitted write, so it misses the cache, reads the old row and caches it again for the full
      * TTL — behind the eviction that has just happened, and outliving the commit.
-     *
-     * @param string $keyMap
-     * @param string $keyElementName
      *
      * @return bool True when the entry was removed, or when the eviction was queued for the commit.
      *              A queued eviction cannot report what it will find, so the two are not
@@ -626,9 +610,6 @@ trait DaoCacheTrait
      * Running it now would be worse than not running it at all: another connection cannot see the
      * uncommitted write, so it misses the cache, reads the old row and caches it again for the full
      * TTL — behind the eviction that has just happened, and outliving the commit.
-     *
-     * @param string $key
-     * @param ?bool $isReverseKeyMap
      *
      * @return bool True when the entry was removed, or when the eviction was queued for the commit.
      *              A queued eviction cannot report what it will find, so the two are not

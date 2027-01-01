@@ -122,8 +122,6 @@ class FiltersConfigTemplateStruct extends AbstractDaoSilentStruct implements Jso
      * Set YAML filter configuration DTO.
      *
      * @param Yaml|null $yaml YAML configuration.
-     *
-     * @return void
      */
     public function setYaml(?Yaml $yaml): void
     {
@@ -134,8 +132,6 @@ class FiltersConfigTemplateStruct extends AbstractDaoSilentStruct implements Jso
      * Set XML filter configuration DTO.
      *
      * @param Xml|null $xml XML configuration.
-     *
-     * @return void
      */
     public function setXml(?Xml $xml): void
     {
@@ -146,8 +142,6 @@ class FiltersConfigTemplateStruct extends AbstractDaoSilentStruct implements Jso
      * Set JSON filter configuration DTO.
      *
      * @param Json|null $json JSON configuration.
-     *
-     * @return void
      */
     public function setJson(?Json $json): void
     {
@@ -158,8 +152,6 @@ class FiltersConfigTemplateStruct extends AbstractDaoSilentStruct implements Jso
      * Set Microsoft Word filter configuration DTO.
      *
      * @param MSWord|null $ms_word MS Word configuration.
-     *
-     * @return void
      */
     public function setMsWord(?MSWord $ms_word): void
     {
@@ -170,8 +162,6 @@ class FiltersConfigTemplateStruct extends AbstractDaoSilentStruct implements Jso
      * Set Microsoft Excel filter configuration DTO.
      *
      * @param MSExcel|null $ms_excel MS Excel configuration.
-     *
-     * @return void
      */
     public function setMsExcel(?MSExcel $ms_excel): void
     {
@@ -182,8 +172,6 @@ class FiltersConfigTemplateStruct extends AbstractDaoSilentStruct implements Jso
      * Set Microsoft PowerPoint filter configuration DTO.
      *
      * @param MSPowerpoint|null $ms_powerpoint MS PowerPoint configuration.
-     *
-     * @return void
      */
     public function setMsPowerpoint(?MSPowerpoint $ms_powerpoint): void
     {
@@ -194,8 +182,6 @@ class FiltersConfigTemplateStruct extends AbstractDaoSilentStruct implements Jso
      * Set DITA filter configuration DTO.
      *
      * @param Dita|null $dita DITA configuration.
-     *
-     * @return void
      */
     public function setDita(?Dita $dita): void
     {
@@ -206,8 +192,6 @@ class FiltersConfigTemplateStruct extends AbstractDaoSilentStruct implements Jso
      * Set Markdown filter configuration DTO.
      *
      * @param Markdown|null $markdown Markdown configuration.
-     *
-     * @return void
      */
     public function setMarkdown(?Markdown $markdown): void
     {
@@ -241,8 +225,6 @@ class FiltersConfigTemplateStruct extends AbstractDaoSilentStruct implements Jso
      * Values may be arrays or JSON-encoded strings.
      *
      * @param array<string, mixed> $json Input data keyed by dto name.
-     *
-     * @return void
      */
     public function hydrateAllDto(array $json): void
     {
@@ -299,7 +281,6 @@ class FiltersConfigTemplateStruct extends AbstractDaoSilentStruct implements Jso
      * @param string $json JSON string.
      * @param int|null $uid Optional user id to use if not present in JSON.
      *
-     * @return FiltersConfigTemplateStruct
      * @throws DomainException
      * @throws TypeError
      * @throws InvalidArgumentException when the name is empty, holds a character the connection

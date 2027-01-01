@@ -18,9 +18,6 @@ class FacebookProvider extends AbstractProvider
     const string PROVIDER_NAME = 'facebook';
 
     /**
-     * @param string|null $redirectUrl
-     *
-     * @return Facebook
      * @throws InvalidArgumentException
      */
     public function getClient(?string $redirectUrl = null): Facebook
@@ -54,9 +51,6 @@ class FacebookProvider extends AbstractProvider
     }
 
     /**
-     * @param string $code
-     *
-     * @return AccessToken
      * @throws IdentityProviderException
      * @throws GuzzleException
      * @throws \UnexpectedValueException
@@ -75,9 +69,6 @@ class FacebookProvider extends AbstractProvider
     }
 
     /**
-     * @param AccessToken $token
-     *
-     * @return ProviderUser
      * @throws GuzzleException
      * @throws IdentityProviderException
      * @throws \TypeError

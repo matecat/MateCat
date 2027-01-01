@@ -83,62 +83,30 @@ class ActivityLogStruct extends AbstractDaoSilentStruct implements IDaoStruct
     /** @var array<string, mixed> */
     protected array $cached_results = [];
 
-    /**
-     * @var ?int
-     */
     public ?int $id_project = null;
 
-    /**
-     * @var ?int
-     */
     public ?int $ID = null;
 
-    /**
-     * @var ?int
-     */
     public ?int $id_job = null;
 
-    /**
-     * @var int
-     */
     public int $action;
 
     public ?string $ip = null;
 
-    /**
-     * @var ?int
-     */
     public ?int $uid = null; //nullable for anonymous users. Backward compatibility
 
-    /**
-     * @var string
-     */
     public string $event_date;
 
-    /**
-     * @var ?string
-     */
     public ?string $memory_key = null;
 
-    /**
-     * @var string
-     */
     public string $email = '';
 
-    /**
-     * @var string
-     */
     public string $first_name = '';
 
-    /**
-     * @var string
-     */
     public string $last_name = '';
 
     /**
      * @param $actionID int
-     *
-     * @return string
      */
     public static function getAction(int $actionID): string
     {

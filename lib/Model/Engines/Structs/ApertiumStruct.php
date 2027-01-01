@@ -20,40 +20,19 @@ use Utils\Engines\Apertium;
 class ApertiumStruct extends EngineStruct
 {
 
-    /**
-     * @var ?string
-     */
     public ?string $description = "Apertium engine";
 
-    /**
-     * @var ?string
-     */
     public ?string $base_url = "https://api.prompsit.com";
 
-    /**
-     * @var ?string
-     */
     public ?string $translate_relative_url = "apertiumws/";
 
-    /**
-     * @var ?string
-     */
     public ?string $contribute_relative_url = "";
 
 
-    /**
-     * @var ?string
-     */
     public ?string $class_load = Apertium::class;
 
-    /**
-     * @var ?int
-     */
     public ?int $google_api_compliant_version = 2;
 
-    /**
-     * @var ?int
-     */
     public ?int $penalty = 14;
 
     

@@ -126,11 +126,6 @@ class Filters
         return $responses;
     }
 
-    /**
-     * @param string $error
-     *
-     * @return string
-     */
     protected function formatErrorMessage(string $error): string
     {
         // Error from Excel files
@@ -162,15 +157,7 @@ class Filters
     /**
      * Convert the source file to XLIFF
      *
-     * @param string $filePath
-     * @param string $sourceLang
-     * @param string $targetLang
-     * @param string|null $segmentation
      * @param IDto|null $extractionParams
-     * @param bool $icu_enabled
-     * @param bool|null $legacy_icu
-     *
-     * @return mixed
      *
      * @throws RuntimeException
      */
@@ -386,8 +373,6 @@ class Filters
     /**
      * Creates a PDO connection to the conversions log database.
      *
-     * @return PDO
-     *
      * @throws Exception
      */
     protected function createLogConnection(): PDO
@@ -403,9 +388,6 @@ class Filters
         );
     }
 
-    /**
-     * @return MultiCurlHandler
-     */
     protected function createMultiCurlHandler(): MultiCurlHandler
     {
         return new MultiCurlHandler();
@@ -414,8 +396,6 @@ class Filters
     /**
      * Moves $sentFile to the backup folder, that is like
      *   $STORAGE_DIR/conversion_errors/YYYYMMDD/HHmmSS-filename.ext
-     *
-     * @param string $sentFile
      */
     protected function backupFailedConversion(string &$sentFile): void
     {

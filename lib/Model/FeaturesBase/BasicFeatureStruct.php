@@ -40,7 +40,6 @@ class BasicFeatureStruct extends AbstractDaoSilentStruct implements IDaoStruct
     /**
      * @param IDatabase $db Caller's handle.
      *
-     * @return BaseFeature
      * @throws Exception
      */
     public function toNewObject(IDatabase $db): BaseFeature

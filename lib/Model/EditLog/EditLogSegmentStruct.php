@@ -18,38 +18,19 @@ class EditLogSegmentStruct extends AbstractDaoObjectStruct implements IDaoStruct
     const int   EDIT_TIME_SLOW_CUT = 30;
     const float EDIT_TIME_FAST_CUT = 0.25;
 
-    /**
-     * @var int
-     */
     public int $id;
 
-    /**
-     * @var ?string
-     */
     public ?string $suggestion = null;
 
-    /**
-     * @var ?string
-     */
     public ?string $translation = null;
 
-    /**
-     * @var int
-     */
     public int $raw_word_count;
 
-    /**
-     * @var int
-     */
     public int $time_to_edit;
 
-    /**
-     * @var ?string
-     */
     public ?string $target_language = null;
 
     /**
-     * @return float
      * @throws \DivisionByZeroError
      */
     public function getSecsPerWord(): float
@@ -61,7 +42,6 @@ class EditLogSegmentStruct extends AbstractDaoObjectStruct implements IDaoStruct
 
     /**
      * Returns true if the number of seconds per word
-     * @return bool
      * @throws \DivisionByZeroError
      */
     public function isValidForEditLog(): bool
@@ -72,9 +52,6 @@ class EditLogSegmentStruct extends AbstractDaoObjectStruct implements IDaoStruct
             ($secsPerWord < self::EDIT_TIME_SLOW_CUT);
     }
 
-    /**
-     * @return float
-     */
     public function getPEE(): float
     {
         if(empty($this->suggestion) || empty($this->translation)){

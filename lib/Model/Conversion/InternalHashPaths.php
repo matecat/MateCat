@@ -33,8 +33,6 @@ class InternalHashPaths
 
     /**
      * Returns the short SHA1 hash used to locate the converted file in the cache.
-     *
-     * @return string
      */
     public function getCacheHash(): string
     {
@@ -43,8 +41,6 @@ class InternalHashPaths
 
     /**
      * Returns the full SHA1-based hash used to locate the original file on disk.
-     *
-     * @return string
      */
     public function getDiskHash(): string
     {
@@ -53,8 +49,6 @@ class InternalHashPaths
 
     /**
      * Returns true when neither hash has been set (i.e. conversion did not produce a cache entry).
-     *
-     * @return bool
      */
     public function isEmpty(): bool
     {
@@ -62,10 +56,6 @@ class InternalHashPaths
     }
 
     /**
-     * @param string $name
-     * @param mixed  $value
-     *
-     * @return void
      * @throws UnknownPropertyException
      */
     public function __set(string $name, mixed $value): void

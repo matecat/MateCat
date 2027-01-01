@@ -117,8 +117,6 @@ class ProjectManager
     /**
      * ProjectManager constructor.
      *
-     * @param ProjectStructure $projectStructure
-     * @param IDatabase $dbHandler
      * @throws ReflectionException
      * @throws Exception
      */
@@ -807,8 +805,6 @@ class ProjectManager
     }
 
     /**
-     * @param string $fileName
-     *
      * @throws Exception
      * @throws TypeError
      */

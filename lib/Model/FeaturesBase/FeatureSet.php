@@ -122,8 +122,6 @@ class FeatureSet implements EventDispatcherInterface
     }
 
     /**
-     * @param string $string
-     *
      * @throws Exception
      */
     public function loadFromString(string $string): void
@@ -158,9 +156,6 @@ class FeatureSet implements EventDispatcherInterface
      * 1. The ones explicitly defined `project_metadata`;
      * 2. The ones in the autoloaded array that can be forcedly enabled on a project.
      *
-     * @param ProjectStruct $project
-     *
-     * @return void
      * @throws Exception
      */
     public function loadForProject(ProjectStruct $project, ?MetadataDao $metadataDao = null): void
@@ -212,7 +207,6 @@ class FeatureSet implements EventDispatcherInterface
      *
      * @param string $id_customer The ID of the customer whose features are to be loaded.
      *
-     * @return void
      * @throws Exception If an error occurs during the merging process.
      */
     public function loadFromUserEmail(string $id_customer): void
@@ -254,8 +248,6 @@ class FeatureSet implements EventDispatcherInterface
      * 2. Instantiate a concrete feature class for each record
      * 3. Filter the list based on the return of autoActivateOnProject()
      * 4. Populate the featureSet with the resulting OwnerFeatureStruct
-     *
-     * @param string $id_customer
      *
      * @throws ReflectionException
      * @throws Exception
@@ -554,8 +546,6 @@ class FeatureSet implements EventDispatcherInterface
     }
 
     /**
-     * @param string $string
-     *
      * @return array<string>
      */
     public function splitString(string $string): array
@@ -565,8 +555,6 @@ class FeatureSet implements EventDispatcherInterface
 
     /**
      * Loads plugins into the FeatureSet from the list of mandatory plugins.
-     *
-     * @return void
      *
      * @throws Exception
      */

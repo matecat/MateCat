@@ -52,8 +52,6 @@ class GDriveUserAuthorizationModel
      * In the process, the current service becomes the default.
      * `is_default` flag from the other ones is removed.
      *
-     * @param string $code
-     *
      * @throws ValidationError
      * @throws \Google\Service\Exception
      * @throws Exception
@@ -80,8 +78,6 @@ class GDriveUserAuthorizationModel
     }
 
     /**
-     * @param ConnectedServiceStruct $service
-     *
      * @throws Exception
      * @throws \TypeError
      */
@@ -95,7 +91,6 @@ class GDriveUserAuthorizationModel
     }
 
     /**
-     * @return ConnectedServiceStruct
      * @throws Exception
      * @throws \TypeError
      */
@@ -122,8 +117,6 @@ class GDriveUserAuthorizationModel
     }
 
     /**
-     * @param string $code
-     *
      * @throws \Google\Service\Exception
      * @throws Exception
      * @throws TypeError

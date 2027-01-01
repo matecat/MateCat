@@ -13,19 +13,10 @@ use Utils\Engines\Intento;
 class IntentoStruct extends EngineStruct
 {
 
-    /**
-     * @var ?string
-     */
     public ?string $description = "Intento";
 
-    /**
-     * @var ?string
-     */
     public ?string $base_url = "https://api.inten.to/ai/text";
 
-    /**
-     * @var ?string
-     */
     public ?string $translate_relative_url = "translate";
 
     /**
@@ -38,15 +29,9 @@ class IntentoStruct extends EngineStruct
         'providercategory' => ""
     ];
 
-    /**
-     * @var ?string
-     */
     public ?string $class_load = Intento::class;
 
 
-    /**
-     * @var ?int
-     */
     public ?int $google_api_compliant_version = 2;
 
     

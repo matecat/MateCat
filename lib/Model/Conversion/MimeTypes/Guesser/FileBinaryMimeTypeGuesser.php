@@ -21,9 +21,6 @@ use LogicException;
  */
 class FileBinaryMimeTypeGuesser implements MimeTypeGuesserInterface
 {
-    /**
-     * @var string
-     */
     private string $cmd;
 
 
@@ -59,11 +56,6 @@ class FileBinaryMimeTypeGuesser implements MimeTypeGuesserInterface
         return $supported = 0 === $exitStatus && '' !== $binPath;
     }
 
-    /**
-     * @param string $path
-     *
-     * @return string|null
-     */
     public function guessMimeType(string $path): ?string
     {
         if (!is_file($path) || !is_readable($path)) {

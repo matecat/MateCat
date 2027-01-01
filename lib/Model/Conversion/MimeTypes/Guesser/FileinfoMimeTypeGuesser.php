@@ -26,9 +26,6 @@ use const FILEINFO_MIME_TYPE;
  */
 class FileinfoMimeTypeGuesser implements MimeTypeGuesserInterface
 {
-    /**
-     * @var string|null
-     */
     private ?string $magicFile;
 
     /**
@@ -41,19 +38,11 @@ class FileinfoMimeTypeGuesser implements MimeTypeGuesserInterface
         $this->magicFile = $magicFile;
     }
 
-    /**
-     * @return bool
-     */
     public function isGuesserSupported(): bool
     {
         return function_exists('finfo_open');
     }
 
-    /**
-     * @param string $path
-     *
-     * @return string|null
-     */
     public function guessMimeType(string $path): ?string
     {
         if (!is_file($path) || !is_readable($path)) {

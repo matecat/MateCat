@@ -16,9 +16,6 @@ class CategoryStruct extends AbstractDaoSilentStruct implements IDaoStruct
     public string $label;
     public ?string $options = null;
 
-    /**
-     * @return mixed
-     */
     public function getJsonSeverities(): mixed
     {
         return json_decode($this->severities, true);

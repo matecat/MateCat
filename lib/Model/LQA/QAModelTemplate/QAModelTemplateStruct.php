@@ -23,9 +23,6 @@ class QAModelTemplateStruct extends AbstractDaoSilentStruct implements IDaoStruc
     public ?string $modified_at = null;
     public ?string $deleted_at = null;
 
-    /**
-     * @var ?QAModelTemplatePassfailStruct
-     */
     public ?QAModelTemplatePassfailStruct $passfail = null;
 
     /**
@@ -34,9 +31,6 @@ class QAModelTemplateStruct extends AbstractDaoSilentStruct implements IDaoStruc
     public array $categories = [];
 
     /**
-     * @param $json
-     *
-     * @return QAModelTemplateStruct
      * @throws Exception
      * @throws TypeError
      * @throws InvalidArgumentException when the name is empty, holds a character the connection

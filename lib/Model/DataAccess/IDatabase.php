@@ -135,8 +135,6 @@ interface IDatabase
      *
      * @param string $table Table to insert data in
      * @param array<string, mixed> $data Data to insert, with the form (keyToUpdate => newValue)
-     *
-     * @return string
      */
     public function insert(string $table, array $data): string;
 
@@ -159,17 +157,12 @@ interface IDatabase
     /**
      * Get the underlying PDO connection
      *
-     * @return PDO
-     *
      * @throws PDOException
      */
     public function getConnection(): PDO;
 
     /**
      * Reserve and return a range of sequence IDs
-     *
-     * @param string $sequence_name
-     * @param int $seqIncrement
      *
      * @return list<int>
      *
