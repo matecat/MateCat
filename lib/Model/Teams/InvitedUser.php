@@ -41,11 +41,6 @@ class InvitedUser
     protected SessionStore $session;
 
     /**
-     * @param string $jwt
-     * @param Response|null $response
-     * @param TeamDao|null $teamDao
-     * @param RedisHandler|null $redisHandler
-     *
      * @throws ValidationError
      * @throws TypeError
      * @throws UnexpectedValueException

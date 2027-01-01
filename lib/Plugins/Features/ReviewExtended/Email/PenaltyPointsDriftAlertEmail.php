@@ -13,9 +13,6 @@ class PenaltyPointsDriftAlertEmail extends AbstractEmail
      */
     private array $mismatches;
 
-    /**
-     * @var string|null
-     */
     protected ?string $title = 'Alert: qa_chunk_reviews penalty_points drift detected';
 
     /**

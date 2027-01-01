@@ -11,26 +11,14 @@ use Utils\Registry\AppConfig;
 class BatchReviewProcessorAlertEmail extends AbstractEmail
 {
 
-    /**
-     * @var JobStruct
-     */
     private JobStruct $chunk;
 
-    /**
-     * @var ChunkReviewStruct
-     */
     private ChunkReviewStruct $chunkReview;
 
-    /**
-     * @var string|null
-     */
     protected ?string $title = 'Alert from batch review processor';
 
     /**
      * BatchEventCreatorAlertEmail constructor.
-     *
-     * @param JobStruct $chunk
-     * @param ChunkReviewStruct $chunkReview
      */
     public function __construct(JobStruct $chunk, ChunkReviewStruct $chunkReview)
     {
@@ -52,7 +40,6 @@ class BatchReviewProcessorAlertEmail extends AbstractEmail
     }
 
     /**
-     * @return void
      * @throws Exception
      */
     public function send(): void

@@ -45,7 +45,6 @@ class DetectPreTranslationTest extends AbstractTest
     // ── Test cases ──────────────────────────────────────────────────
 
     /**
-     * @return void
      * @throws Exception
      */
     #[Test]
@@ -73,7 +72,6 @@ class DetectPreTranslationTest extends AbstractTest
     }
 
     /**
-     * @return void
      * @throws Exception
      */
     #[Test]
@@ -96,7 +94,6 @@ class DetectPreTranslationTest extends AbstractTest
     }
 
     /**
-     * @return void
      * @throws Exception
      */
     #[Test]
@@ -119,7 +116,6 @@ class DetectPreTranslationTest extends AbstractTest
     }
 
     /**
-     * @return void
      * @throws Exception
      */
     #[Test]
@@ -148,7 +144,6 @@ class DetectPreTranslationTest extends AbstractTest
     }
 
     /**
-     * @return void
      * @throws Exception
      */
     #[Test]
@@ -176,7 +171,6 @@ class DetectPreTranslationTest extends AbstractTest
     }
 
     /**
-     * @return void
      * @throws Exception
      */
     #[Test]
@@ -209,7 +203,6 @@ class DetectPreTranslationTest extends AbstractTest
     }
 
     /**
-     * @return void
      * @throws Exception
      */
     #[Test]
@@ -239,7 +232,6 @@ class DetectPreTranslationTest extends AbstractTest
     }
 
     /**
-     * @return void
      * @throws Exception
      */
     #[Test]
@@ -270,7 +262,6 @@ class DetectPreTranslationTest extends AbstractTest
     // ── Test 9: Returns rule and state in result when state is present ──
 
     /**
-     * @return void
      * @throws Exception
      */
     #[Test]
@@ -297,7 +288,6 @@ class DetectPreTranslationTest extends AbstractTest
     }
 
     /**
-     * @return void
      * @throws Exception
      */
     #[Test]
@@ -318,7 +308,6 @@ class DetectPreTranslationTest extends AbstractTest
     }
 
     /**
-     * @return void
      * @throws Exception
      */
     #[Test]
@@ -342,7 +331,6 @@ class DetectPreTranslationTest extends AbstractTest
     }
 
     /**
-     * @return void
      * @throws Exception
      */
     #[Test]
@@ -365,7 +353,6 @@ class DetectPreTranslationTest extends AbstractTest
     }
 
     /**
-     * @return void
      * @throws Exception
      */
     #[Test]

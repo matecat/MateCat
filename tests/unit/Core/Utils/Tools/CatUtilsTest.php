@@ -1553,9 +1553,6 @@ class CatUtilsTest extends AbstractTest
     // =========================================================================
 
     /**
-     * @param string $filePath
-     * @param FiltersConfigTemplateStruct $struct
-     * @return IDto|null
      * @throws ReflectionException
      */
     private function invokeGetRightExtractionParameter(string $filePath, FiltersConfigTemplateStruct $struct): ?IDto

@@ -20,34 +20,16 @@ use Utils\Constants\TranslationStatus;
 class TranslationEvent
 {
 
-    /**
-     * @var SegmentTranslationStruct
-     */
     protected SegmentTranslationStruct $old_translation;
 
-    /**
-     * @var SegmentTranslationStruct
-     */
     protected SegmentTranslationStruct $wanted_translation;
 
-    /**
-     * @var UserStruct|null
-     */
     protected ?UserStruct $user;
 
-    /**
-     * @var int
-     */
     protected int $source_page;
 
-    /**
-     * @var TranslationEventStruct|null
-     */
     protected ?TranslationEventStruct $previous_event;
 
-    /**
-     * @var TranslationEventStruct
-     */
     protected TranslationEventStruct $translation_event_struct;
 
     protected bool $_shouldIncreaseTte = true;
@@ -56,19 +38,10 @@ class TranslationEvent
 
     protected bool $isAReplaceAllEvent = false;
 
-    /**
-     * @var JobStruct
-     */
     private JobStruct $chunk;
 
-    /**
-     * @var bool
-     */
     private bool $prepared = false;
 
-    /**
-     * @var bool
-     */
     private bool $revisionFlagAllowed = true;
 
     /**
@@ -90,14 +63,6 @@ class TranslationEvent
     private SegmentDao $segmentDao;
 
     /**
-     * @param SegmentTranslationStruct $old_translation
-     * @param SegmentTranslationStruct $translation
-     * @param UserStruct|null $user
-     * @param int $source_page_code
-     * @param JobStruct|null $chunk
-     * @param TranslationEventDao $translationEventDao
-     * @param SegmentDao $segmentDao
-     * @param bool $isAReplaceAllEvent
      * @throws RuntimeException
      */
     public function __construct(
@@ -132,16 +97,12 @@ class TranslationEvent
     }
 
 
-    /**
-     * @return SegmentTranslationStruct
-     */
     public function getWantedTranslation(): SegmentTranslationStruct
     {
         return $this->wanted_translation;
     }
 
     /**
-     * @return UserStruct|null
      * @throws Exception
      */
     public function getUser(): ?UserStruct
@@ -159,7 +120,6 @@ class TranslationEvent
     }
 
     /**
-     * @return SegmentTranslationStruct
      * @throws Exception
      */
     public function getOldTranslation(): SegmentTranslationStruct
@@ -190,7 +150,6 @@ class TranslationEvent
     }
 
     /**
-     * @return SegmentStruct|null
      * @throws ReflectionException
      * @throws Exception
      */
@@ -203,18 +162,12 @@ class TranslationEvent
         );
     }
 
-    /**
-     * @return JobStruct|null
-     */
     public function getChunk(): ?JobStruct
     {
         return $this->chunk;
     }
 
     /**
-     * @param ChunkReviewStruct $chunkReview
-     *
-     * @return bool
      * @throws Exception
      */
     public function currentEventIsOnThisChunk(ChunkReviewStruct $chunkReview): bool
@@ -223,7 +176,6 @@ class TranslationEvent
     }
 
     /**
-     * @return bool
      * @throws Exception
      */
     public function isLowerTransition(): bool
@@ -231,17 +183,12 @@ class TranslationEvent
         return $this->statusAsSourcePage($this->old_translation->status) > $this->statusAsSourcePage($this->wanted_translation->status);
     }
 
-    /**
-     * @return bool
-     */
     public function isPrepared(): bool
     {
         return $this->prepared;
     }
 
     /**
-     * @param bool $prepared
-     *
      * @return $this
      */
     public function setPrepared(bool $prepared): TranslationEvent
@@ -254,7 +201,6 @@ class TranslationEvent
     /**
      * This may return null in some cases because prior event can be missing.
      *
-     * @return TranslationEventStruct|null
      * @throws \PDOException
      */
     private function getLatestEventForSegment(): ?TranslationEventStruct
@@ -270,7 +216,6 @@ class TranslationEvent
     }
 
     /**
-     * @return TranslationEventStruct
      * @throws Exception
      */
     public function getTranslationEventStruct(): TranslationEventStruct
@@ -283,8 +228,6 @@ class TranslationEvent
     }
 
     /**
-     * @param TranslationEventStruct $translation_event_struct
-     *
      * @return $this
      */
     public function setTranslationEventStruct(TranslationEventStruct $translation_event_struct): TranslationEvent
@@ -295,7 +238,6 @@ class TranslationEvent
     }
 
     /**
-     * @return int
      * @throws Exception
      */
     public function getPreviousEventSourcePage(): int
@@ -325,11 +267,6 @@ class TranslationEvent
         }
     }
 
-    /**
-     * @param string $status
-     *
-     * @return int
-     */
     private function statusAsSourcePage(string $status): int
     {
         return match ($status) {
@@ -341,7 +278,6 @@ class TranslationEvent
     }
 
     /**
-     * @return int
      * @throws Exception
      */
     public function getCurrentEventSourcePage(): int
@@ -349,9 +285,6 @@ class TranslationEvent
         return $this->getTranslationEventStruct()->source_page;
     }
 
-    /**
-     * @return bool
-     */
     public function shouldIncreaseTte(): bool
     {
         return $this->_shouldIncreaseTte;
@@ -366,8 +299,6 @@ class TranslationEvent
      * Kept separate from {@see self::shouldIncreaseTte()} on purpose. Both are false for a propagated
      * event, but a replace-all must not accrue time to edit — nobody typed it — while still being a change
      * worth notifying about. One flag cannot say both.
-     *
-     * @return bool
      */
     public function isAPropagatedEvent(): bool
     {
@@ -377,8 +308,6 @@ class TranslationEvent
     /**
      * Marks this event as one of a propagation's copies: it accrues no time to edit, and it must not raise
      * a second notification for a change the originating segment already reported.
-     *
-     * @return void
      */
     public function markAsPropagated(): void
     {
@@ -386,11 +315,6 @@ class TranslationEvent
         $this->_shouldIncreaseTte  = false;
     }
 
-    /**
-     * @param bool $value
-     *
-     * @return void
-     */
     public function setShouldIncreaseTte(bool $value): void
     {
         $this->_shouldIncreaseTte = $value;
@@ -400,8 +324,6 @@ class TranslationEvent
      * This flag is meant to force setting the final_revision flag to 0
      * For events like a "GREEN" acceptance of an unmodified locked segment in the R1 phase.
      * These events by definition should be registered but not set as final_revision (no modification means any revision)
-     *
-     * @return bool
      */
     public function isFinalRevisionFlagAllowed(): bool
     {
@@ -409,8 +331,6 @@ class TranslationEvent
     }
 
     /**
-     * @param bool $revisionFlagAllowed
-     *
      * @return $this
      */
     public function setRevisionFlagAllowed(bool $revisionFlagAllowed): TranslationEvent
@@ -428,9 +348,6 @@ class TranslationEvent
         return $this->unsetFinalRevision;
     }
 
-    /**
-     * @param int $source_page
-     */
     public function setFinalRevisionToRemove(int $source_page): void
     {
         $this->unsetFinalRevision[] = $source_page;
@@ -444,9 +361,6 @@ class TranslationEvent
         return $this->chunk_reviews_partials_to_update;
     }
 
-    /**
-     * @param ChunkReviewStruct $chunk_review
-     */
     public function setChunkReviewForPassFailUpdate(ChunkReviewStruct $chunk_review): void
     {
         if (false === isset($this->chunk_reviews_partials_to_update[$chunk_review->id])) {
@@ -462,9 +376,6 @@ class TranslationEvent
         return $this->issues_to_delete;
     }
 
-    /**
-     * @param EntryWithCategoryStruct $issue
-     */
     public function addIssueToDelete(EntryWithCategoryStruct $issue): void
     {
         if (false === isset($this->issues_to_delete[$issue->id])) {
@@ -472,9 +383,6 @@ class TranslationEvent
         }
     }
 
-    /**
-     * @return bool
-     */
     public function isAReplaceAllEvent(): bool
     {
         return $this->isAReplaceAllEvent;

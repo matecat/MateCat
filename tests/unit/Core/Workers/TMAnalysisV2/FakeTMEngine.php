@@ -15,16 +15,12 @@ class FakeTMEngine extends MyMemory
     /**
      * Static canned matches data for testing.
      * Tests set this before EnginesFactory creates instances.
-     *
-     * @var array
      */
     public static array $cannedMatches = [];
 
     /**
      * Override constructor to skip HTTP client initialization.
      * Store the engine record but don't call parent's HTTP setup.
-     *
-     * @param $engineRecord
      */
     public function __construct($engineRecord, IDatabase $database)
     {
@@ -58,10 +54,6 @@ class FakeTMEngine extends MyMemory
 
     /**
      * Return canned matches from static property.
-     *
-     * @param array $_config
-     *
-     * @return GetMemoryResponse
      */
     public function get(array $_config): GetMemoryResponse
     {
@@ -75,31 +67,16 @@ class FakeTMEngine extends MyMemory
         return $response;
     }
 
-    /**
-     * @param $_config
-     *
-     * @return SetContributionResponse|null
-     */
     public function set($_config): ?SetContributionResponse
     {
         return null;
     }
 
-    /**
-     * @param $_config
-     *
-     * @return UpdateContributionResponse
-     */
     public function update($_config): UpdateContributionResponse
     {
         return new UpdateContributionResponse([]);
     }
 
-    /**
-     * @param $_config
-     *
-     * @return bool
-     */
     public function delete($_config): bool
     {
         return true;

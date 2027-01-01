@@ -35,9 +35,6 @@ class ProjectStruct extends AbstractDaoSilentStruct implements IDaoStruct, Array
     public ?int $id_assignee = null;
     public ?string $due_date = null;
 
-    /**
-     * @return bool
-     */
     public function analysisComplete(): bool
     {
         return

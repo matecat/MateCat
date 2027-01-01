@@ -27,9 +27,6 @@ class SanitizeInputTest extends AbstractTest
 {
     protected ReflectionClass $reflector;
     protected ReflectionMethod $method;
-    /**
-     * @var EngineStruct
-     */
     protected EngineStruct $struct_input;
 
     protected EngineDAO $engineDAO;

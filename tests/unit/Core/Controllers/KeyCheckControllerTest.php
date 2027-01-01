@@ -60,11 +60,8 @@ class TestableKeyCheckController extends KeyCheckController
 class KeyCheckControllerTest extends AbstractTest
 {
     private TestableKeyCheckController $controller;
-    /** @var Request&MockObject */
     private Request&MockObject $requestMock;
-    /** @var Response&MockObject */
     private Response&MockObject $responseMock;
-    /** @var ApiKeyDao&MockObject */
     private ApiKeyDao&MockObject $apiKeyDaoMock;
 
     protected function setUp(): void

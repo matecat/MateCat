@@ -16,7 +16,6 @@ class MetadataDao extends AbstractDao
     protected static string $_query_get_metadata_by_key = "SELECT * FROM project_metadata WHERE id_project = :id_project AND `key` = :key ";
 
     /**
-     * @param int $id
      * @return MetadataStruct[]
      * @throws Exception
      * @throws PDOException
@@ -77,9 +76,6 @@ class MetadataDao extends AbstractDao
     }
 
     /**
-     * @param int $id_project
-     * @param string $key
-     * @return mixed
      * @throws Exception
      * @throws PDOException
      * @throws ReflectionException
@@ -102,11 +98,6 @@ class MetadataDao extends AbstractDao
     }
 
     /**
-     * @param int $id_project
-     * @param string $key
-     * @param string $value
-     *
-     * @return boolean
      * @throws PDOException
      * @throws ReflectionException
      */
@@ -135,7 +126,6 @@ class MetadataDao extends AbstractDao
     /**
      * Bulk insert/update multiple metadata key-value pairs in a single query.
      *
-     * @param int $id_project
      * @param array<string, string> $metadata key => value pairs to upsert
      *
      * @throws PDOException
@@ -215,8 +205,6 @@ class MetadataDao extends AbstractDao
     }
 
     /**
-     * @param int $id_project
-     *
      * @return array<string, mixed>
      */
     public function getProjectStaticSubfilteringCustomHandlers(int $id_project): array

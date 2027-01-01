@@ -72,9 +72,6 @@ class PropagationTotalStruct extends AbstractDaoSilentStruct implements IDaoStru
         return $this->propagated_ids;
     }
 
-    /**
-     * @param string $id_segment
-     */
     public function addPropagatedId(string $id_segment): void
     {
         if (false === in_array($id_segment, $this->propagated_ids)) {
@@ -90,9 +87,6 @@ class PropagationTotalStruct extends AbstractDaoSilentStruct implements IDaoStru
         return $this->propagated_ids_to_update_version;
     }
 
-    /**
-     * @param string $id_segment
-     */
     public function addPropagatedIdToUpdateVersion(string $id_segment): void
     {
         if (false === in_array($id_segment, $this->propagated_ids_to_update_version)) {
@@ -108,9 +102,6 @@ class PropagationTotalStruct extends AbstractDaoSilentStruct implements IDaoStru
         return $this->segments_for_propagation;
     }
 
-    /**
-     * @param SegmentTranslationStruct $segmentTranslation
-     */
     public function addPropagatedIce(SegmentTranslationStruct $segmentTranslation): void
     {
         $this->segments_for_propagation['propagated']['ice']['id'][] = $segmentTranslation->id_segment;
@@ -118,18 +109,12 @@ class PropagationTotalStruct extends AbstractDaoSilentStruct implements IDaoStru
         $this->segments_for_propagation['propagated']['ice']['eq_word_count'][] = $segmentTranslation->eq_word_count;
     }
 
-    /**
-     * @param SegmentTranslationStruct $segmentTranslation
-     */
     public function addNotPropagatedIce(SegmentTranslationStruct $segmentTranslation): void
     {
         $this->segments_for_propagation['not_propagated']['ice']['id'][] = $segmentTranslation->id_segment;
         $this->segments_for_propagation['not_propagated']['ice']['object'][] = $segmentTranslation;
     }
 
-    /**
-     * @param SegmentTranslationStruct $segmentTranslation
-     */
     public function addPropagatedNotIce(SegmentTranslationStruct $segmentTranslation): void
     {
         $this->segments_for_propagation['propagated']['not_ice']['id'][] = $segmentTranslation->id_segment;
@@ -137,9 +122,6 @@ class PropagationTotalStruct extends AbstractDaoSilentStruct implements IDaoStru
         $this->segments_for_propagation['propagated']['not_ice']['eq_word_count'][] = $segmentTranslation->eq_word_count;
     }
 
-    /**
-     * @param SegmentTranslationStruct $segmentTranslation
-     */
     public function addNotPropagatedNotIce(SegmentTranslationStruct $segmentTranslation): void
     {
         $this->segments_for_propagation['not_propagated']['not_ice']['id'][] = $segmentTranslation->id_segment;

@@ -27,9 +27,6 @@ class TMSServiceDao
     }
 
     /**
-     * @param int $jid
-     * @param string $jPassword
-     *
      * @return list<array<string, scalar|null>>
      * @throws PDOException
      */
@@ -61,9 +58,6 @@ class TMSServiceDao
     }
 
     /**
-     * @param int $jid
-     * @param string $jPassword
-     *
      * @return list<array<string, scalar|null>>
      * @throws RuntimeException
      */
@@ -103,9 +97,6 @@ class TMSServiceDao
     }
 
     /**
-     * @param int $jid
-     * @param string $jPassword
-     *
      * @return list<array<string, mixed>>
      * @throws RuntimeException
      */

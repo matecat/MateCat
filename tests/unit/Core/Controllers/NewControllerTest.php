@@ -59,9 +59,6 @@ class NewControllerTest extends AbstractTest
     private Request $requestMock;
     private Response $responseMock;
     private ReflectionMethod $method;
-    /**
-     * @var UserStruct
-     */
     private UserStruct $user;
 
     private ?IDatabase $database_instance = null;

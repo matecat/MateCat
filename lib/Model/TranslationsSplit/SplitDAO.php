@@ -21,8 +21,6 @@ class SplitDAO extends AbstractDao
     const string STRUCT_TYPE = SegmentSplitStruct::class;
 
     /**
-     * @param SegmentSplitStruct $obj
-     *
      * @return SegmentSplitStruct[]
      * @throws Exception
      */
@@ -59,9 +57,6 @@ class SplitDAO extends AbstractDao
     }
 
     /**
-     * @param SegmentSplitStruct $obj
-     *
-     * @return null|SegmentSplitStruct
      * @throws Exception
      */
     public function atomicUpdate(SegmentSplitStruct $obj): ?SegmentSplitStruct
@@ -111,8 +106,6 @@ class SplitDAO extends AbstractDao
 
     /**
      * @param SegmentSplitStruct $obj
-     *
-     * @return void
      */
     protected function _validatePrimaryKey(IDaoStruct $obj): void
     {

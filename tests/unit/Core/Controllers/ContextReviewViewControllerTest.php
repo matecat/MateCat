@@ -84,7 +84,6 @@ class ContextReviewViewControllerTest extends AbstractTest
     /** @var ReflectionClass<TestableContextReviewViewController> */
     private ReflectionClass $reflector;
     private TestableContextReviewViewController $controller;
-    /** @var Request&MockObject */
     private Request&MockObject $requestStub;
 
     /**

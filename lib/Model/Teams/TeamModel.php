@@ -32,14 +32,8 @@ class TeamModel
     /** @var list<string> */
     protected array $member_emails = [];
 
-    /**
-     * @var TeamStruct
-     */
     protected TeamStruct $struct;
 
-    /**
-     * @var UserStruct
-     */
     protected UserStruct $user;
 
     /**

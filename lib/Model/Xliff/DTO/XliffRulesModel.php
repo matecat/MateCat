@@ -21,8 +21,6 @@ class XliffRulesModel implements JsonSerializable
     ];
 
     /**
-     * @param XliffRuleInterface $rule
-     *
      * @throws Exception
      */
     public function addRule(XliffRuleInterface $rule): void
@@ -37,10 +35,6 @@ class XliffRulesModel implements JsonSerializable
     }
 
     /**
-     * @param XliffRuleInterface $rule
-     * @param string $type
-     *
-     * @return void
      * @throws Exception
      */
     public function validateDuplicatedStates(XliffRuleInterface $rule, string $type): void
@@ -56,7 +50,6 @@ class XliffRulesModel implements JsonSerializable
     /**
      * @param array<string, array<int, array{states: string[], analysis: string, editor?: string|null, match_category?: string|null, lock?: bool}>> $structure
      *
-     * @return self
      * @throws Exception
      */
     public static function fromArray(array $structure): XliffRulesModel
@@ -80,8 +73,6 @@ class XliffRulesModel implements JsonSerializable
     }
 
     /**
-     * @param int $versionNumber
-     *
      * @return XliffRuleInterface[]
      * @throws DomainException
      */
@@ -97,11 +88,9 @@ class XliffRulesModel implements JsonSerializable
     }
 
     /**
-     * @param int $versionNumber
      * @param string|null $state
      * @param string|null $stateQualifier
      *
-     * @return XliffRuleInterface
      * @throws Exception
      */
     public function getMatchingRule(int $versionNumber, string $state = null, string $stateQualifier = null): XliffRuleInterface

@@ -23,9 +23,6 @@ abstract class BaseFeature implements IBaseFeature
     /** @var ?array<string, mixed> */
     protected ?array $configCache = null;
 
-    /**
-     * @var ?LoggerInterface
-     */
     protected ?LoggerInterface $log = null;
 
     protected string $logger_name;
@@ -101,7 +98,6 @@ abstract class BaseFeature implements IBaseFeature
     /**
      * Constructor method for the class.
      *
-     * @param BasicFeatureStruct $feature
      * @param array<string, mixed>|null $config
      * @throws LogicException
      */
@@ -145,7 +141,6 @@ abstract class BaseFeature implements IBaseFeature
     /**
      * gets a feature-specific logger
      *
-     * @return LoggerInterface
      * @throws Exception
      */
     public function getLogger(): LoggerInterface
@@ -199,8 +194,6 @@ abstract class BaseFeature implements IBaseFeature
     }
 
     /**
-     * @param Router $router
-     *
      * @return void
      * @see \Model\FeaturesBase\PluginsLoader::loadRoutes
      */

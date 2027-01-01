@@ -138,8 +138,6 @@ class LaraControllerTest extends AbstractTest
     /**
      * Build a mock PDO infrastructure that makes EngineDAO::read() return the
      * supplied EngineStruct without touching a real database.
-     *
-     * @return IDatabase
      */
     private function buildMockDatabaseForEngine(EngineStruct $engineStruct): IDatabase
     {
@@ -161,8 +159,6 @@ class LaraControllerTest extends AbstractTest
     /**
      * Create an EngineStruct that EngineDAO/_buildResult/EnginesFactory will
      * accept as a valid Lara MT engine owned by uid=42.
-     *
-     * @return EngineStruct
      */
     private function buildLaraEngineStruct(): EngineStruct
     {

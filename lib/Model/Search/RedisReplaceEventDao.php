@@ -16,14 +16,8 @@ class RedisReplaceEventDao extends AbstractDao implements ReplaceEventDAOInterfa
 
     const string TABLE = 'replace_events';
 
-    /**
-     * @var ClientInterface
-     */
     private ClientInterface $redis;
 
-    /**
-     * @var int
-     */
     private int $ttl = 10800; // 3 hours
 
     private ?SegmentTranslationDao $segmentTranslationDao;
@@ -41,9 +35,6 @@ class RedisReplaceEventDao extends AbstractDao implements ReplaceEventDAOInterfa
     }
 
     /**
-     * @param int $id_job
-     * @param int $version
-     *
      * @return ReplaceEventStruct[]
      */
     public function getEvents(int $id_job, int $version): array
@@ -58,9 +49,6 @@ class RedisReplaceEventDao extends AbstractDao implements ReplaceEventDAOInterfa
     }
 
     /**
-     * @param ReplaceEventStruct $eventStruct
-     *
-     * @return int
      * @throws PDOException
      */
     public function save(ReplaceEventStruct $eventStruct): int
@@ -89,22 +77,11 @@ class RedisReplaceEventDao extends AbstractDao implements ReplaceEventDAOInterfa
         return $result ? 1 : 0;
     }
 
-    /**
-     * @param int $idJob
-     * @param int $version
-     *
-     * @return string
-     */
     private function getRedisKey(int $idJob, int $version): string
     {
         return md5(self::TABLE . '::' . $idJob . '::' . $version);
     }
 
-    /**
-     * @param $ttl
-     *
-     * @return void
-     */
     public function setTtl(int $ttl): void
     {
         $this->ttl = $ttl;

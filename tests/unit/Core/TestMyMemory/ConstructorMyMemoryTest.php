@@ -25,9 +25,6 @@ use Utils\Registry\AppConfig;
 class ConstructorMyMemoryTest extends AbstractTest
 {
 
-    /**
-     * @var EngineStruct
-     */
     protected EngineStruct $engine_struct_param;
 
     /**

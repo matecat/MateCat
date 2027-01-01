@@ -29,8 +29,6 @@ class JobsTranslatorsDao extends AbstractDao
     protected static string $_query_by_id_and_password = "SELECT * FROM jobs_translators WHERE id_job = :id_job and job_password = :password ;";
 
     /**
-     * @param JobStruct $jobStruct
-     *
      * @return JobsTranslatorsStruct[]
      * @throws Exception
      * @throws PDOException

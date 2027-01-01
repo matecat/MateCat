@@ -37,9 +37,6 @@ class UserKeysModel
     }
 
     /**
-     * @param string $jobKeys
-     * @param int $ttl
-     *
      * @return array{totals: array<int, ClientTmKeyStruct>, job_keys: list<ClientTmKeyStruct>}
      * @throws Exception
      * @throws TypeError

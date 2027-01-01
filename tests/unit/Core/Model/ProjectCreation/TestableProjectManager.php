@@ -56,11 +56,6 @@ class TestableProjectManager extends ProjectManager
 
     /**
      * Initialize the testable instance with mocked/stubbed dependencies.
-     * @param MateCatFilter $filter
-     * @param FeatureSet $features
-     * @param MetadataDao $filesMetadataDao
-     * @param MatecatLogger $logger
-     * @param XliffRulesModel|null $xliffParameters
      */
     public function initForTest(
         MateCatFilter $filter,

@@ -138,10 +138,6 @@ abstract class AbstractTest extends TestCase
         $this->databaseMockApplied = true;
     }
 
-    /**
-     * @param IDatabase $database_instance
-     * @return mixed
-     */
     protected function getTheLastInsertIdByQuery(IDatabase $database_instance): mixed
     {
         $stmt = $database_instance->getConnection()->query("SELECT LAST_INSERT_ID()");
@@ -150,11 +146,6 @@ abstract class AbstractTest extends TestCase
         return $stmt->fetchColumn();
     }
 
-    /**
-     * @param array $preparedQuery
-     *
-     * @return string
-     */
     protected function getRawQuery(array $preparedQuery): string
     {
         $rawQuery = $preparedQuery[0];

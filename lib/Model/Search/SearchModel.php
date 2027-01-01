@@ -22,26 +22,15 @@ use Utils\Logger\LoggerFactory;
 class SearchModel
 {
 
-    /**
-     * @var SearchQueryParamsStruct
-     */
     protected SearchQueryParamsStruct $queryParams;
 
-    /**
-     * @var IDatabase
-     */
     protected IDatabase $db;
 
-    /**
-     * @var MateCatFilter
-     */
     private MateCatFilter $filters;
 
     /**
      * SearchModel constructor.
      *
-     * @param SearchQueryParamsStruct $queryParams
-     * @param MateCatFilter $filters
      * @throws TypeError
      */
     public function __construct(SearchQueryParamsStruct $queryParams, MateCatFilter $filters, IDatabase $database)
@@ -53,8 +42,6 @@ class SearchModel
     }
 
     /**
-     * @param bool $inCurrentChunkOnly
-     *
      * @return array{sid_list: list<string>, count: int}
      * @throws Exception
      * @throws TypeError
@@ -151,8 +138,6 @@ class SearchModel
 
     /**
      * @param array<int, array<int, int|string>> $matches
-     *
-     * @return bool
      */
     private function hasMatches(array $matches): bool
     {
@@ -160,9 +145,6 @@ class SearchModel
     }
 
     /**
-     * @param string $haystack
-     * @param string $needle
-     *
      * @return array<int, array<int, int|string>>
      * @throws Exception
      */
@@ -181,7 +163,6 @@ class SearchModel
     }
 
     /**
-     * @param string $sql
      * @param array<string, mixed> $params
      *
      * @return array<int, array<string, mixed>>
@@ -242,8 +223,6 @@ class SearchModel
     }
 
     /**
-     * @param bool $inCurrentChunkOnly
-     *
      * @return array{string, array<string, mixed>}
      * @throws TypeError
      */
@@ -282,8 +261,6 @@ class SearchModel
     }
 
     /**
-     * @param bool|null $inCurrentChunkOnly
-     *
      * @return array{string, array<string, mixed>}
      * @throws TypeError
      */

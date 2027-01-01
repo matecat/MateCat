@@ -61,9 +61,6 @@ class TeamDao extends AbstractDao
     /**
      * Delete a team
      *
-     * @param TeamStruct $teamStruct
-     *
-     * @return int
      * @throws PDOException
      */
     public function delete(TeamStruct $teamStruct): int
@@ -76,9 +73,6 @@ class TeamDao extends AbstractDao
     }
 
     /**
-     * @param UserStruct $user
-     *
-     * @return TeamStruct
      * @throws ReflectionException
      * @throws Exception
      * @throws TypeError
@@ -92,10 +86,8 @@ class TeamDao extends AbstractDao
     }
 
     /**
-     * @param UserStruct $orgCreatorUser
      * @param array{name: string, type: string, members?: array<int, string|null>} $params
      *
-     * @return  TeamStruct
      * @throws ReflectionException
      * @throws Exception
      * @throws TypeError
@@ -135,8 +127,6 @@ class TeamDao extends AbstractDao
     }
 
     /**
-     * @param TeamStruct $team
-     *
      * @return MembershipStruct[]
      * @throws ReflectionException
      * @throws Exception
@@ -191,9 +181,6 @@ class TeamDao extends AbstractDao
      * here: the counts change when a project is created, reassigned or moved between teams, none of
      * which touches the teams row. The caller that moved the project is the only one that knows.
      *
-     * @param TeamStruct $team
-     *
-     * @return bool
      * @throws ReflectionException
      * @throws PDOException
      * @throws Exception
@@ -225,9 +212,6 @@ class TeamDao extends AbstractDao
     }
 
     /**
-     * @param UserStruct $user
-     *
-     * @return TeamStruct
      * @throws ReflectionException
      * @throws Exception
      */
@@ -239,9 +223,6 @@ class TeamDao extends AbstractDao
     }
 
     /**
-     * @param int $uid
-     *
-     * @return TeamStruct
      * @throws ReflectionException
      * @throws Exception
      */
@@ -263,9 +244,6 @@ class TeamDao extends AbstractDao
     }
 
     /**
-     * @param int $uid
-     *
-     * @return bool
      * @throws ReflectionException
      * @throws PDOException
      */
@@ -284,9 +262,6 @@ class TeamDao extends AbstractDao
     }
 
     /**
-     * @param TeamStruct $org
-     *
-     * @return TeamStruct
      * @throws PDOException
      * @throws Throwable
      */
@@ -317,9 +292,6 @@ class TeamDao extends AbstractDao
     }
 
     /**
-     * @param TeamStruct $team
-     *
-     * @return int
      * @throws PDOException
      */
     public function deleteTeam(TeamStruct $team): int

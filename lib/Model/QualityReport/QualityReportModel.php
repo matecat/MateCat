@@ -34,9 +34,6 @@ use TypeError;
 class QualityReportModel
 {
 
-    /**
-     * @var JobStruct
-     */
     protected JobStruct $chunk;
 
     private IDatabase $database;
@@ -55,9 +52,6 @@ class QualityReportModel
 
     private ?ChunkReviewStruct $chunk_review = null;
 
-    /**
-     * @var ?IChunkReviewModel
-     */
     private ?IChunkReviewModel $chunk_review_model = null;
 
     private ?string $date_format = null;
@@ -173,9 +167,6 @@ class QualityReportModel
         ]);
     }
 
-    /**
-     * @param string $format
-     */
     public function setDateFormat(string $format): void
     {
         $this->date_format = $format;
@@ -200,7 +191,6 @@ class QualityReportModel
     }
 
     /**
-     * @param ChunkReviewStruct $chunkReview
      * @param array<string, mixed> $options
      * @throws Exception
      */
@@ -279,7 +269,6 @@ class QualityReportModel
     }
 
     /**
-     * @return void
      * @throws Exception
      */
     protected function _attachReviewsData(): void
@@ -305,7 +294,6 @@ class QualityReportModel
     }
 
     /**
-     * @return string
      * @throws Exception
      */
     protected function getReviewerName(): string

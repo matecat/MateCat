@@ -16,14 +16,8 @@ use Utils\Email\AbstractEmail;
 class RevisionChangedNotificationEmail extends AbstractEmail
 {
 
-    /**
-     * @var UserStruct|null
-     */
     protected ?UserStruct $changeAuthor;
     protected string $segmentUrl;
-    /**
-     * @var UserStruct
-     */
     protected UserStruct $recipientUser;
 
     protected ?string $title = 'Revised segment changed';
@@ -35,8 +29,6 @@ class RevisionChangedNotificationEmail extends AbstractEmail
     /**
      * @param array<string, mixed>  $segmentInfo
      * @param array<string, mixed>  $data
-     * @param string                $segmentUrl
-     * @param UserStruct|null       $changeAuthor
      * @throws TypeError
      */
     public function __construct(array $segmentInfo, array $data, string $segmentUrl, ?UserStruct $changeAuthor = null)
@@ -79,10 +71,7 @@ class RevisionChangedNotificationEmail extends AbstractEmail
     }
 
     /**
-     * @param string $email
      * @param UserStruct|null $user
-     *
-     * @return bool
      */
     private function isRecipientTheChangeAuthor(string $email, UserStruct $user = null): bool
     {

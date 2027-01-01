@@ -36,7 +36,6 @@ class S3FilesStorageUnitTest extends AbstractTest
      * Helper: create a ClientInterface stub with a __call callback.
      *
      * @param callable(string, array): mixed $callback
-     * @return ClientInterface
      */
     private function stubClient(callable $callback): ClientInterface
     {

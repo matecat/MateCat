@@ -30,13 +30,7 @@ use Utils\Logger\LoggerFactory;
 class BatchReviewProcessor
 {
 
-    /**
-     * @var CounterModel
-     */
     private CounterModel $jobWordCounter;
-    /**
-     * @var JobStruct
-     */
     private JobStruct $chunk;
 
     /**
@@ -69,9 +63,6 @@ class BatchReviewProcessor
     }
 
     /**
-     * @param JobStruct $chunk
-     * @param CounterModel|null $jobWordCounter
-     *
      * @return $this
      * @throws TypeError
      */

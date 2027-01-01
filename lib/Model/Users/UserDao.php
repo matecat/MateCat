@@ -49,9 +49,6 @@ class UserDao extends AbstractDao
     /**
      * Deletes a user together with the provider accounts linked to it: both go, or neither does.
      *
-     * @param UserStruct $userStruct
-     *
-     * @return int
      * @throws PDOException
      * @throws Exception
      * @throws Throwable
@@ -227,9 +224,6 @@ class UserDao extends AbstractDao
     }
 
     /**
-     * @param UserStruct $obj
-     *
-     * @return UserStruct|null
      * @throws Exception
      * @throws PDOException
      * @throws ReflectionException
@@ -284,9 +278,6 @@ class UserDao extends AbstractDao
     }
 
     /**
-     * @param UserStruct $obj
-     *
-     * @return UserStruct
      * @throws Exception
      * @throws PDOException
      * @throws ReflectionException
@@ -342,9 +333,6 @@ class UserDao extends AbstractDao
     }
 
     /**
-     * @param int|string $id
-     *
-     * @return ?UserStruct
      * @throws Exception
      * @throws PDOException
      * @throws ReflectionException
@@ -436,9 +424,6 @@ class UserDao extends AbstractDao
     }
 
     /**
-     * @param string $email
-     *
-     * @return ?UserStruct
      * @throws Exception
      * @throws PDOException
      * @throws ReflectionException
@@ -464,9 +449,6 @@ class UserDao extends AbstractDao
     }
 
     /**
-     * @param string $email
-     *
-     * @return bool
      * @throws PDOException
      * @throws ReflectionException
      * @throws TypeError
@@ -486,8 +468,6 @@ class UserDao extends AbstractDao
      * This method is not static and used also to cache at Redis level the values for this Job
      *
      * Use when only the metadata is necessary
-     *
-     * @param UserStruct $UserQuery
      *
      * @return UserStruct[]
      * @throws Exception
@@ -543,9 +523,6 @@ class UserDao extends AbstractDao
     }
 
     /**
-     * @param int $job_id
-     *
-     * @return ?UserStruct
      * @throws Exception
      * @throws PDOException
      * @throws ReflectionException

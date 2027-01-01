@@ -37,9 +37,6 @@ error_reporting(~E_DEPRECATED);
 class GlossaryImportTest extends AbstractTest
 {
     protected $engine_struct_param;
-    /**
-     * @var MyMemory
-     */
     protected MyMemory $engine_MyMemory;
     protected $glossary_folder_path;
     protected $filename;

@@ -109,11 +109,7 @@ class TranslatedTest extends AbstractTest
     }
 
     /**
-     * @param object             $object
-     * @param string             $methodName
      * @param array<int, mixed>  $parameters
-     *
-     * @return mixed
      */
     private static function invokeMethod(object $object, string $methodName, array $parameters = []): mixed
     {

@@ -26,23 +26,14 @@ class MembershipStruct extends AbstractDaoSilentStruct implements IDaoStruct
     public ?int $uid = null; // this shouldn't be null, but it is in the database (old records)
     public ?bool $is_admin = null; // this shouldn't be null, but this struct is used also for partial records
 
-    /**
-     * @var UserStruct|null
-     */
     private ?UserStruct $user = null;
 
-    /**
-     * @var TeamStruct|null
-     */
     private ?TeamStruct $team = null;
 
 
     /** @var list<MetadataStruct> */
     private array $user_metadata = [];
 
-    /**
-     * @var int
-     */
     private int $projects = 0;
 
     public function setUser(UserStruct $user): void
@@ -66,7 +57,6 @@ class MembershipStruct extends AbstractDaoSilentStruct implements IDaoStruct
     }
 
      /**
-      * @return UserStruct
       * @throws ReflectionException
       * @throws RuntimeException
       * @throws Exception
@@ -86,7 +76,6 @@ class MembershipStruct extends AbstractDaoSilentStruct implements IDaoStruct
     }
 
      /**
-      * @return TeamStruct
       * @throws ReflectionException
       * @throws Exception
       */
@@ -101,17 +90,12 @@ class MembershipStruct extends AbstractDaoSilentStruct implements IDaoStruct
         return $this->team;
     }
 
-    /**
-     * @return int
-     */
     public function getAssignedProjects(): int
     {
         return $this->projects;
     }
 
     /**
-     * @param int $projects
-     *
      * @return $this
      */
     public function setAssignedProjects(int $projects): MembershipStruct

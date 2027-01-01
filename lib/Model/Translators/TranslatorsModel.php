@@ -38,19 +38,10 @@ use Utils\Tools\Utils;
 class TranslatorsModel
 {
 
-    /**
-     * @var ?UserStruct
-     */
     protected ?UserStruct $callingUser = null;
 
-    /**
-     * @var JobStruct
-     */
     protected JobStruct $jStruct;
 
-    /**
-     * @var JaguaController
-     */
     protected JaguaController $controller;
 
     /**
@@ -64,22 +55,14 @@ class TranslatorsModel
     protected string $email;
     protected string $job_password;
 
-    /**
-     * @var ProjectStruct
-     */
     protected ProjectStruct $project;
 
-    /**
-     * @var FeatureSet
-     */
     protected FeatureSet $featureSet;
 
     protected IDatabase $database;
 
     /**
      * Override the Job Password from Outside
-     *
-     * @param string $job_password
      *
      * @return $this
      */
@@ -90,14 +73,9 @@ class TranslatorsModel
         return $this;
     }
 
-    /**
-     * @var JobsTranslatorsStruct|null
-     */
     protected ?JobsTranslatorsStruct $jobTranslator = null;
 
     /**
-     * @param string|int $delivery_date
-     *
      * @return $this
      *
      * @throws TypeError
@@ -133,8 +111,6 @@ class TranslatorsModel
     }
 
     /**
-     * @param string $email
-     *
      * @return $this
      */
     public function setEmail(string $email): TranslatorsModel
@@ -154,10 +130,6 @@ class TranslatorsModel
     /**
      * TranslatorsModel constructor.
      *
-     * @param JobStruct $jStruct
-     * @param IDatabase $database
-     * @param int $project_cache_TTL
-     *
      * @throws TypeError
      * @throws Exception
      */
@@ -175,8 +147,6 @@ class TranslatorsModel
     }
 
     /**
-     * @return JobsTranslatorsStruct|null
-     *
      * @throws ReflectionException
      * @throws Exception
      */
@@ -190,8 +160,6 @@ class TranslatorsModel
     }
 
     /**
-     * @return JobsTranslatorsStruct
-     *
      * @throws Exception
      * @throws TypeError
      */

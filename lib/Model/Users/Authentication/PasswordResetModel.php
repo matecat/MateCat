@@ -25,19 +25,12 @@ class PasswordResetModel
 {
 
     protected ?string $token;
-    /**
-     * @var ?UserStruct
-     */
     protected ?UserStruct $user = null;
     protected SessionStore $session;
     protected UserDao $userDao;
     protected SessionTokenStoreHandler $tokenStore;
 
     /**
-     * @param UserDao $userDao
-     * @param SessionTokenStoreHandler $tokenStore
-     * @param string|null $token
-     *
      * @throws TypeError
      */
     public function __construct(SessionStore $session, UserDao $userDao, SessionTokenStoreHandler $tokenStore, ?string $token = null)
@@ -51,9 +44,6 @@ class PasswordResetModel
         }
     }
 
-    /**
-     * @return UserStruct|null
-     */
     public function getUser(): ?UserStruct
     {
         return $this->user;
@@ -123,9 +113,6 @@ class PasswordResetModel
     }
 
     /**
-     * @param string $new_password
-     *
-     * @return void
      * @throws ValidationError
      * @throws Exception
      * @throws TypeError
@@ -183,7 +170,6 @@ class PasswordResetModel
     }
 
     /**
-     * @return string
      * @throws Exception
      */
     public function flushWantedURL(): string

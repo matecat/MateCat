@@ -121,7 +121,6 @@ class DownloadQRControllerTest extends AbstractTest
     }
 
     /**
-     * @param string $name
      * @param array<int, mixed> $args
      */
     private function invoke(string $name, array $args)

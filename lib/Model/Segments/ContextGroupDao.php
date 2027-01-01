@@ -28,8 +28,6 @@ class ContextGroupDao extends AbstractDao
     protected static string $query_get_by_segment_range = "SELECT * FROM context_groups WHERE id_segment BETWEEN :id_segment_start AND :id_segment_stop";
 
     /**
-     * @param ProjectStruct $project
-     *
      * @return ProjectStruct[]
      * @throws ReflectionException
      * @throws Exception
@@ -83,9 +81,6 @@ class ContextGroupDao extends AbstractDao
     }
 
     /**
-     * @param int $start
-     * @param int $stop
-     *
      * @return ContextStruct[]
      * @throws ReflectionException
      * @throws Exception

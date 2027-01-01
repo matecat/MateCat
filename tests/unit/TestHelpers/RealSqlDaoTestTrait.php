@@ -161,8 +161,6 @@ trait RealSqlDaoTestTrait
     /**
      * Assert the DAO under test holds the exact test connection (C-2), never a stray
      * no-arg singleton handle.
-     *
-     * @param AbstractDao $dao
      */
     protected function assertDaoUsesTestConnection(AbstractDao $dao): void
     {

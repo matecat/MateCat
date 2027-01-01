@@ -119,16 +119,12 @@ class QualityReportSegmentStruct extends AbstractDaoObjectStruct implements IDao
      */
     public array $history = [];
 
-    /**
-     * @return string
-     */
     public function getTmAnalysisStatus(): string
     {
         return $this->tm_analysis_status;
     }
 
      /**
-      * @return float
       * @throws DivisionByZeroError
       */
      public function getSecsPerWord(): float
@@ -175,9 +171,6 @@ class QualityReportSegmentStruct extends AbstractDaoObjectStruct implements IDao
         return $this->isICE();
     }
 
-    /**
-     * @return float
-     */
     public function getPEE(): float
     {
         if (empty($this->translation) || empty($this->suggestion)) {

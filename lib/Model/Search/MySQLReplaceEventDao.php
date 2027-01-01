@@ -25,9 +25,6 @@ class MySQLReplaceEventDao extends AbstractDao implements ReplaceEventDAOInterfa
     }
 
     /**
-     * @param int $id_job
-     * @param int $version
-     *
      * @return ReplaceEventStruct[]
      * @throws PDOException
      */
@@ -46,9 +43,6 @@ class MySQLReplaceEventDao extends AbstractDao implements ReplaceEventDAOInterfa
     }
 
     /**
-     * @param ReplaceEventStruct $eventStruct
-     *
-     * @return int
      * @throws PDOException
      */
     public function save(ReplaceEventStruct $eventStruct): int

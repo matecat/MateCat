@@ -45,9 +45,6 @@ class UserStruct extends AbstractDaoSilentStruct implements IDaoStruct
     public ?string $confirmation_token = null;
     public ?string $confirmation_token_created_at = null;
 
-    /**
-     * @return bool
-     */
     public function isAnonymous(): bool
     {
         return !$this->isLogged();
@@ -65,8 +62,6 @@ class UserStruct extends AbstractDaoSilentStruct implements IDaoStruct
      * authenticated. Do not add the name fields back: {@see UserStructTest::isLoggedIgnoresBlankNames}
      * guards this, because tests that populate every field or none at all cannot tell the two
      * behaviours apart.
-     *
-     * @return bool
      */
     public function isLogged(): bool
     {
@@ -188,32 +183,22 @@ class UserStruct extends AbstractDaoSilentStruct implements IDaoStruct
         return $this->email;
     }
 
-    /**
-     * @return ?int
-     */
     public function getUid(): ?int
     {
         return $this->uid;
     }
 
-    /**
-     * @return string|null
-     */
     public function getFirstName(): ?string
     {
         return $this->first_name;
     }
 
-    /**
-     * @return string|null
-     */
     public function getLastName(): ?string
     {
         return $this->last_name;
     }
 
      /**
-      * @return TeamStruct
       * @throws ReflectionException
       * @throws Exception
       */
@@ -237,7 +222,6 @@ class UserStruct extends AbstractDaoSilentStruct implements IDaoStruct
     }
 
      /**
-      * @return bool
       * @throws ReflectionException
       * @throws Exception
       */
@@ -289,8 +273,6 @@ class UserStruct extends AbstractDaoSilentStruct implements IDaoStruct
      *
      * An empty salt is left alone: those accounts do have a password, hashed against that empty
      * value, and it still has to verify.
-     *
-     * @return bool
      */
     public function passwordMatch(string $password): bool
     {
@@ -313,8 +295,6 @@ class UserStruct extends AbstractDaoSilentStruct implements IDaoStruct
      *
      * Callers must have verified $verifiedPassword first, and must persist salt and pass afterwards.
      * Returns true when the struct was modified.
-     *
-     * @return bool
      */
     public function rotateEmptySalt(string $verifiedPassword): bool
     {
@@ -331,7 +311,6 @@ class UserStruct extends AbstractDaoSilentStruct implements IDaoStruct
     /**
      * Returns the decoded access token.
      *
-     * @return null|string
      * @throws EnvironmentIsBrokenException
      * @throws Exception
      * @throws TypeError
@@ -346,9 +325,6 @@ class UserStruct extends AbstractDaoSilentStruct implements IDaoStruct
     }
 
     /**
-     * @param string|null $field
-     *
-     * @return mixed
      * @throws EnvironmentIsBrokenException
      * @throws Exception
      * @throws TypeError

@@ -22,8 +22,6 @@ class ClientUserFacade extends stdClass implements Stringable
 
     /**
      * ClientUserFacade constructor.
-     *
-     * @param UserStruct $userStruct
      */
     public function __construct(UserStruct $userStruct)
     {

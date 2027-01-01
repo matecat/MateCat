@@ -37,9 +37,6 @@ use Utils\Url\CanonicalRoutes;
 class ReviewedWordCountModel implements IReviewedWordCountModel
 {
 
-    /**
-     * @var TranslationEvent
-     */
     protected TranslationEvent $_event;
 
     protected JobStruct $_chunk;
@@ -62,9 +59,6 @@ class ReviewedWordCountModel implements IReviewedWordCountModel
      * @var TranslationEventStruct[]
      */
     private array $_finalRevisions;
-    /**
-     * @var CounterModel
-     */
     private CounterModel $_jobWordCounter;
 
     private IDatabase $_database;
@@ -107,28 +101,17 @@ class ReviewedWordCountModel implements IReviewedWordCountModel
         }, $this->_finalRevisions);
     }
 
-    /**
-     * @return TranslationEvent
-     */
     public function getEvent(): TranslationEvent
     {
         return $this->_event;
     }
 
-    /**
-     * @param ChunkReviewStruct $chunkReview
-     *
-     * @return bool
-     */
     private function aFinalRevisionExistsForThisChunk(ChunkReviewStruct $chunkReview): bool
     {
         return in_array($chunkReview->source_page, $this->_sourcePagesWithFinalRevisions);
     }
 
     /**
-     * @param ChunkReviewStruct $chunkReview
-     *
-     * @return void
      * @throws Exception
      */
     private function decreaseCounters(ChunkReviewStruct $chunkReview): void
@@ -312,8 +295,6 @@ class ReviewedWordCountModel implements IReviewedWordCountModel
     }
 
     /**
-     * @param int $source_page
-     *
      * @throws PDOException
      * @throws RuntimeException
      */
@@ -441,13 +422,9 @@ class ReviewedWordCountModel implements IReviewedWordCountModel
     /**
      * Returns the sum of penalty points to subtract, reading from the previously populated _issuesDeletionList.
      *
-     * @param int $source_page
-     *
      * EntryStruct::$penalty_points is a float, so the sum must be too — an int return type here
      * truncates (two issues of 2.75 subtract 5 instead of 5.50) and the difference is left behind
      * on the chunk review row as drift.
-     *
-     * @return float
      */
     private function getPenaltyPointsForSourcePage(int $source_page): float
     {

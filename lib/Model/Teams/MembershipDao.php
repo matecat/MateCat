@@ -57,8 +57,6 @@ class MembershipDao extends AbstractDao
      * Find ONE team for the given user. This is to enforce the temporary requirement to
      * have just one team per user.
      *
-     * @param UserStruct $user
-     *
      * @return null|TeamStruct[]
      * @throws ReflectionException
      * @throws Exception
@@ -110,7 +108,6 @@ class MembershipDao extends AbstractDao
     /**
      * Cache deletion for @param UserStruct $user
      *
-     * @return bool
      * @throws ReflectionException
      * @throws PDOException
      * @throws Exception
@@ -140,10 +137,6 @@ class MembershipDao extends AbstractDao
     /**
      * Finds a team in user scope.
      *
-     * @param int $id
-     * @param UserStruct $user
-     *
-     * @return null|TeamStruct
      * @throws ReflectionException
      * @throws Exception
      */
@@ -157,9 +150,6 @@ class MembershipDao extends AbstractDao
     /**
      * Cache deletion for @param int $id
      *
-     * @param UserStruct $user
-     *
-     * @return bool
      * @throws ReflectionException
      * @throws PDOException
      * @see MembershipDao::findTeamByIdAndUser
@@ -173,9 +163,6 @@ class MembershipDao extends AbstractDao
     }
 
     /**
-     * @param int $id_team
-     * @param bool $traverse
-     *
      * @return MembershipStruct[]
      * @throws ReflectionException
      * @throws Exception
@@ -222,9 +209,6 @@ class MembershipDao extends AbstractDao
     /**
      * Destroy cache for
      *
-     * @param int $id_team
-     *
-     * @return bool
      * @throws PDOException
      * @throws ReflectionException  @see MembershipDao::getMemberListByTeamId()
      * @throws Exception
@@ -257,10 +241,6 @@ class MembershipDao extends AbstractDao
     }
 
     /**
-     * @param int $uid
-     * @param int $teamId
-     *
-     * @return UserStruct|null
      * @throws ReflectionException
      * @throws Exception
      * @throws PDOException

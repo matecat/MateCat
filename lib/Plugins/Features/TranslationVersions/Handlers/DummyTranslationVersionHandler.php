@@ -23,11 +23,6 @@ class DummyTranslationVersionHandler implements VersionHandlerInterface
      * If so, set the new version number on $new_translation.
      *
      * Never set a new Version
-     *
-     * @param SegmentTranslationStruct $new_translation
-     * @param SegmentTranslationStruct $old_translation
-     *
-     * @return bool
      */
     public function saveVersionAndIncrement(SegmentTranslationStruct $new_translation, SegmentTranslationStruct $old_translation): bool
     {

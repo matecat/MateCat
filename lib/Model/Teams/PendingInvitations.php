@@ -23,7 +23,6 @@ class PendingInvitations
     protected array $payload;
 
     /**
-     * @param ClientInterface $redis
      * @param array{team_id: int, email: string} $payload
      */
     public function __construct(ClientInterface $redis, array $payload)

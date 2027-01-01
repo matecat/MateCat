@@ -105,7 +105,6 @@ class TranslationVersionDao extends AbstractDao
     }
 
     /**
-     * @return TranslationVersionStruct|false
      * @throws PDOException
      */
     public function getVersionNumberForTranslation(int $id_job, int $id_segment, int $version_number): TranslationVersionStruct|false
@@ -281,7 +280,6 @@ class TranslationVersionDao extends AbstractDao
      * id, which is the order they were written.
      *
      * @param array<int|string> $segments_id
-     * @param int $job_id
      * @return array<HistoryElementStruct>
      * @throws PDOException
      */
@@ -338,7 +336,6 @@ class TranslationVersionDao extends AbstractDao
 
     /**
      * @param list<int> $segments_id
-     * @param int $job_id
      *
      * @return list<SegmentEventsStruct>
      * @throws PDOException

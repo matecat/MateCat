@@ -95,8 +95,6 @@ class LaraClientTest extends AbstractTest
     /**
      * The SDK client built through its real constructor, which opens the curl handle its destructor
      * closes, with only post() mocked.
-     *
-     * @return HttpClient&MockObject
      */
     private function httpClient(): HttpClient&MockObject
     {

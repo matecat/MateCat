@@ -700,7 +700,6 @@ class TestableProjectModel extends ProjectModel
     }
 
     /**
-     * @param string $method
      * @param array<int, mixed> $args
      */
     private function invokePrivate(string $method, array $args = []): mixed

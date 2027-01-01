@@ -78,7 +78,6 @@ class QualityReportSegmentModel
 
     /**
      * @param int $step
-     * @param int $ref_segment
      * @param string $where
      * @param array<string, mixed> $options
      *
@@ -125,10 +124,6 @@ class QualityReportSegmentModel
 
     /**
      * Whether the category filter names specific categories, as opposed to none or "Any".
-     *
-     * @param mixed $issueCategory
-     *
-     * @return bool
      */
     private static function selectsSpecificCategories(mixed $issueCategory): bool
     {
@@ -145,9 +140,6 @@ class QualityReportSegmentModel
      * The filter takes one id or a list of them. Issues are filed against leaf categories, so a
      * parent alone would match nothing. If no valid id is left, the value is returned untouched,
      * so the query still filters and matches nothing instead of losing the filter.
-     *
-     * @param int $idQaModel
-     * @param mixed $issueCategory
      *
      * @return mixed list<int> when at least one id is valid, the input otherwise
      * @throws PDOException
@@ -349,8 +341,6 @@ class QualityReportSegmentModel
      * @param bool $isForUI Indicates whether the translation should be processed for UI display purposes.
      *
      * @throws Exception
-     *
-     * @return void
      */
     protected function _populateHistory(
         QualityReportSegmentStruct $seg,
@@ -416,10 +406,7 @@ class QualityReportSegmentModel
     }
 
     /**
-     * @param QualityReportSegmentStruct $seg
-     * @param MateCatFilter $Filter
      * @param SegmentEventsStruct[] $events
-     * @param bool $isForUI
      *
      * @throws Exception
      * @throws TypeError
@@ -479,9 +466,6 @@ class QualityReportSegmentModel
 
     /**
      * @param SegmentEventsStruct[] $haystack_events
-     * @param int $needle_segment_id
-     *
-     * @return bool
      */
     protected function isSegmentEventInArray(int $needle_segment_id, array $haystack_events): bool
     {
@@ -495,8 +479,6 @@ class QualityReportSegmentModel
     }
 
     /**
-     * @param int $needle_segment_id
-     * @param int $needle_source_page
      * @param SegmentEventsStruct[] $haystack_events
      *
      * @return mixed|null

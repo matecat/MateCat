@@ -25,15 +25,9 @@ class XliffConfigTemplateStruct extends AbstractDaoSilentStruct implements JsonS
     public ?string $modified_at = null;
     public ?string $deleted_at = null;
 
-    /**
-     * @var XliffRulesModel|null
-     */
     public ?XliffRulesModel $rules = null;
 
     /**
-     * @param string $json
-     * @param int|null $uid
-     *
      * @return $this
      * @throws Exception
      * @throws TypeError
@@ -111,9 +105,6 @@ class XliffConfigTemplateStruct extends AbstractDaoSilentStruct implements JsonS
     }
 
     /**
-     * @param string $jsonRules
-     *
-     * @return XliffConfigTemplateStruct
      * @throws Exception
      */
     public function hydrateRulesFromJson(string $jsonRules): XliffConfigTemplateStruct

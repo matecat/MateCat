@@ -31,28 +31,16 @@ class TranslationEventsHandler
      */
     protected array $_events = [];
 
-    /**
-     * @var FeatureSet
-     */
     protected FeatureSet $_featureSet;
 
-    /**
-     * @var JobStruct
-     */
     protected JobStruct $_chunk;
 
-    /**
-     * @var ProjectStruct
-     */
     protected ProjectStruct $_project;
 
     private TranslationEventDao $translationEventDao;
 
     /**
      * TranslationEventsHandler constructor.
-     *
-     * @param JobStruct $chunkStruct
-     * @param TranslationEventDao $translationEventDao
      */
     public function __construct(
         JobStruct $chunkStruct,
@@ -80,33 +68,22 @@ class TranslationEventsHandler
         });
     }
 
-    /**
-     * @param FeatureSet $featureSet
-     */
     public function setFeatureSet(FeatureSet $featureSet): void
     {
         $this->_featureSet = $featureSet;
     }
 
-    /**
-     * @param TranslationEvent $eventModel
-     */
     public function addEvent(TranslationEvent $eventModel): void
     {
         $this->_events[] = $eventModel;
     }
 
-    /**
-     * @return ProjectStruct
-     */
     public function getProject(): ProjectStruct
     {
         return $this->_project;
     }
 
     /**
-     * @param ProjectStruct $project
-     *
      * @return $this
      */
     public function setProject(ProjectStruct $project): TranslationEventsHandler
@@ -192,8 +169,6 @@ class TranslationEventsHandler
     /**
      * Save events
      *
-     * @param BatchReviewProcessor $batchReviewProcessor
-     *
      * @throws Exception
      * @throws TypeError
      * @throws Throwable the write runs inside a transaction scope, which aborts the transaction on
@@ -217,9 +192,6 @@ class TranslationEventsHandler
         });
     }
 
-    /**
-     * @return JobStruct
-     */
     public function getChunk(): JobStruct
     {
         return $this->_chunk;

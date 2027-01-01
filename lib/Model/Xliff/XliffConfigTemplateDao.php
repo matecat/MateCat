@@ -38,12 +38,6 @@ class XliffConfigTemplateDao extends AbstractDao
     }
 
     /**
-     * @param int $uid
-     * @param string $baseRoute
-     * @param int $current
-     * @param int $pagination
-     * @param int $ttl
-     *
      * @return array<string, mixed>
      * @throws ReflectionException
      * @throws Exception
@@ -77,11 +71,6 @@ class XliffConfigTemplateDao extends AbstractDao
         return $result;
     }
 
-    /**
-     * @param int $uid
-     *
-     * @return XliffConfigTemplateStruct
-     */
     public function getDefaultTemplate(int $uid): XliffConfigTemplateStruct
     {
         $default = new XliffConfigTemplateStruct();
@@ -95,10 +84,6 @@ class XliffConfigTemplateDao extends AbstractDao
     }
 
     /**
-     * @param string $json
-     * @param int $uid
-     *
-     * @return XliffConfigTemplateStruct
      * @throws Exception
      * @throws TypeError
      */
@@ -111,11 +96,6 @@ class XliffConfigTemplateDao extends AbstractDao
     }
 
     /**
-     * @param XliffConfigTemplateStruct $templateStruct
-     * @param string $json
-     * @param int $uid
-     *
-     * @return XliffConfigTemplateStruct
      * @throws Exception
      * @throws TypeError
      */
@@ -129,10 +109,6 @@ class XliffConfigTemplateDao extends AbstractDao
     /**
      * WARNING Use this method only when no user authentication is needed or when it is already performed
      *
-     * @param int $id
-     * @param int $ttl
-     *
-     * @return XliffConfigTemplateStruct|null
      * @throws ReflectionException
      * @throws Exception
      * @throws TypeError
@@ -152,11 +128,6 @@ class XliffConfigTemplateDao extends AbstractDao
     }
 
     /**
-     * @param int $id
-     * @param int $uid
-     * @param int $ttl
-     *
-     * @return XliffConfigTemplateStruct|null
      * @throws Exception
      * @throws TypeError
      */
@@ -176,9 +147,6 @@ class XliffConfigTemplateDao extends AbstractDao
     }
 
     /**
-     * @param int $uid
-     * @param int $ttl
-     *
      * @return XliffConfigTemplateStruct[]
      * @throws Exception
      * @throws TypeError
@@ -204,10 +172,6 @@ class XliffConfigTemplateDao extends AbstractDao
     }
 
     /**
-     * @param int $id
-     * @param int $uid
-     *
-     * @return int
      * @throws PDOException
      * @throws ReflectionException
      * @throws Exception
@@ -234,9 +198,6 @@ class XliffConfigTemplateDao extends AbstractDao
     }
 
     /**
-     * @param PDO $conn
-     * @param int $id
-     *
      * @throws PDOException
      * @throws ReflectionException
      */
@@ -247,9 +208,6 @@ class XliffConfigTemplateDao extends AbstractDao
     }
 
     /**
-     * @param PDO $conn
-     * @param int $uid
-     *
      * @throws PDOException
      * @throws ReflectionException
      */
@@ -260,10 +218,6 @@ class XliffConfigTemplateDao extends AbstractDao
     }
 
     /**
-     * @param PDO $conn
-     * @param int $id
-     * @param int $uid
-     *
      * @throws PDOException
      * @throws ReflectionException
      */
@@ -274,8 +228,6 @@ class XliffConfigTemplateDao extends AbstractDao
     }
 
     /**
-     * @param int $uid
-     *
      * @throws ReflectionException
      * @throws Exception
      */
@@ -288,7 +240,6 @@ class XliffConfigTemplateDao extends AbstractDao
     /**
      * @param array<string, int|string|null> $data
      *
-     * @return XliffConfigTemplateStruct|null
      * @throws Exception
      * @throws TypeError
      */
@@ -317,9 +268,6 @@ class XliffConfigTemplateDao extends AbstractDao
     }
 
     /**
-     * @param XliffConfigTemplateStruct $templateStruct
-     *
-     * @return XliffConfigTemplateStruct
      * @throws Exception
      * @throws TypeError
      */
@@ -354,9 +302,6 @@ class XliffConfigTemplateDao extends AbstractDao
     }
 
     /**
-     * @param XliffConfigTemplateStruct $templateStruct
-     *
-     * @return XliffConfigTemplateStruct
      * @throws Exception
      */
     public function update(XliffConfigTemplateStruct $templateStruct): XliffConfigTemplateStruct

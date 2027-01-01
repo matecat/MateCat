@@ -32,19 +32,10 @@ use Utils\Constants\TranslationStatus;
 class TranslationVersionsHandler implements VersionHandlerInterface
 {
 
-    /**
-     * @var TranslationVersionDao
-     */
     private TranslationVersionDao $dao;
 
-    /**
-     * @var JobStruct
-     */
     private JobStruct $chunkStruct;
 
-    /**
-     * @var int
-     */
     private int $id_segment;
 
     private ProjectStruct $projectStruct;
@@ -55,11 +46,6 @@ class TranslationVersionsHandler implements VersionHandlerInterface
 
     /**
      * TranslationVersionsHandler constructor.
-     *
-     * @param JobStruct $chunkStruct
-     * @param int|null $id_segment
-     * @param ProjectStruct $projectStruct
-     * @param IDatabase $database
      *
      * @throws RuntimeException
      */
@@ -86,10 +72,6 @@ class TranslationVersionsHandler implements VersionHandlerInterface
      *
      * If returns true it means that a new version of the parent segment was persisted
      *
-     * @param SegmentTranslationStruct $new_translation
-     * @param SegmentTranslationStruct $old_translation
-     *
-     * @return bool
      * @throws \TypeError
      * @throws \PDOException
      */
@@ -122,10 +104,6 @@ class TranslationVersionsHandler implements VersionHandlerInterface
     /**
      * Evaluates the need to save a new translation version to the database.
      *
-     * @param SegmentTranslationStruct $new_translation
-     * @param SegmentTranslationStruct $old_translation
-     *
-     * @return bool
      * @throws \TypeError
      * @throws \PDOException
      */

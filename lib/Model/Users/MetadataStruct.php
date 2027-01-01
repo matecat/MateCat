@@ -28,9 +28,6 @@ class MetadataStruct extends AbstractDaoObjectStruct implements IDaoStruct, Json
         ];
     }
 
-    /**
-     * @return int|float|object|string
-     */
     public function getValue(): object|int|float|string
     {
         // in the case of numeric value, return int or float

@@ -34,8 +34,6 @@ class TranslatorsProfilesDao extends AbstractDao
     /**
      * Get the value by UNIQUE Key
      *
-     * @param TranslatorProfilesStruct $profile
-     *
      * @return TranslatorProfilesStruct
      * @throws Exception
      * @throws PDOException

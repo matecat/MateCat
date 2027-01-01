@@ -68,7 +68,6 @@ class RegisterNativeXliffsAsConvertedTest extends AbstractTest
     // ── Skipping converted files ─────────────────────────────────────
 
     /**
-     * @return void
      * @throws Exception
      */
     #[Test]
@@ -98,7 +97,6 @@ class RegisterNativeXliffsAsConvertedTest extends AbstractTest
     // ── Successful processing of a native XLIFF ──────────────────────
 
     /**
-     * @return void
      * @throws Exception
      */
     #[Test]
@@ -141,7 +139,6 @@ class RegisterNativeXliffsAsConvertedTest extends AbstractTest
     // ── Multiple native XLIFFs ───────────────────────────────────────
 
     /**
-     * @return void
      * @throws Exception
      */
     #[Test]
@@ -177,7 +174,6 @@ class RegisterNativeXliffsAsConvertedTest extends AbstractTest
     // ── Mix of converted and native files ────────────────────────────
 
     /**
-     * @return void
      * @throws Exception
      */
     #[Test]
@@ -212,7 +208,6 @@ class RegisterNativeXliffsAsConvertedTest extends AbstractTest
     // ── Deduplication ────────────────────────────────────────────────
 
     /**
-     * @return void
      * @throws Exception
      */
     #[Test]
@@ -331,7 +326,6 @@ class RegisterNativeXliffsAsConvertedTest extends AbstractTest
     // ── Empty file list ──────────────────────────────────────────────
 
     /**
-     * @return void
      * @throws Exception
      */
     #[Test]

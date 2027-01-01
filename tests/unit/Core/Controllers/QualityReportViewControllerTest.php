@@ -59,7 +59,6 @@ class QualityReportViewControllerTest extends AbstractTest
 
     private ReflectionClass $reflector;
     private TestableQualityReportViewController $controller;
-    /** @var Request&MockObject */
     private Request&MockObject $requestStub;
 
     /** @throws ReflectionException */

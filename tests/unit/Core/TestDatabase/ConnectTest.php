@@ -25,9 +25,6 @@ class ConnectTest extends AbstractTest
 {
     protected ReflectionClass $reflector;
 
-    /**
-     * @var IDatabase
-     */
     protected IDatabase $databaseInstance;
 
     /**

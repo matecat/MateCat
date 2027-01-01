@@ -249,8 +249,6 @@ class FastAnalysisTest extends AbstractTest
     }
 
     /**
-     * @param FastAnalysisFakeRedis $redis
-     *
      * @return list<mixed> the argument of each del() call, in order
      */
     private function delArgs(FastAnalysisFakeRedis $redis): array
@@ -266,8 +264,6 @@ class FastAnalysisTest extends AbstractTest
     }
 
     /**
-     * @param FastAnalysisFakeRedis $redis
-     *
      * @return list<array{0: string, 1: string}> the [key, token] of each lock release, in order
      */
     private function releasedLocks(FastAnalysisFakeRedis $redis): array
@@ -283,8 +279,6 @@ class FastAnalysisTest extends AbstractTest
     }
 
     /**
-     * @param FastAnalysisFakeRedis $redis
-     *
      * @return string the token the daemon stored when it took the processing lock
      */
     private function acquiredToken(FastAnalysisFakeRedis $redis): string
@@ -299,8 +293,6 @@ class FastAnalysisTest extends AbstractTest
     }
 
     /**
-     * @param FastAnalysisFakeRedis $redis
-     *
      * @return list<string> the command names invoked, in order
      */
     private function redisCommands(FastAnalysisFakeRedis $redis): array

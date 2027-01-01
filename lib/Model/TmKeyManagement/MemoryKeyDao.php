@@ -34,8 +34,6 @@ class MemoryKeyDao extends AbstractDao
     const int MAX_INSERT_NUMBER = 10;
 
     /**
-     * @param MemoryKeyStruct $obj
-     *
      * @return MemoryKeyStruct|null The inserted object on success, null otherwise
      * @throws Exception
      */
@@ -70,8 +68,6 @@ class MemoryKeyDao extends AbstractDao
     }
 
     /**
-     * @param int $uid
-     *
      * @return MemoryKeyStruct[]
      */
     public function getKeyringOwnerKeysByUid(int $uid): array
@@ -91,10 +87,6 @@ class MemoryKeyDao extends AbstractDao
     }
 
     /**
-     * @param MemoryKeyStruct $obj
-     * @param bool $traverse
-     * @param int $ttl
-     *
      * @return MemoryKeyStruct[]
      * @throws ReflectionException
      * @throws Exception
@@ -176,9 +168,6 @@ class MemoryKeyDao extends AbstractDao
     }
 
     /**
-     * @param MemoryKeyStruct $obj
-     *
-     * @return MemoryKeyStruct|null
      * @throws Exception
      */
     public function atomicUpdate(MemoryKeyStruct $obj): ?MemoryKeyStruct

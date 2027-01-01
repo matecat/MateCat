@@ -30,27 +30,15 @@ use Utils\Tools\Utils;
 class TranslationIssueModel
 {
 
-    /**
-     * @var ProjectStruct
-     */
     protected ProjectStruct $project;
 
     /** @var array<mixed>|null */
     private ?array $diff = null;
 
-    /**
-     * @var EntryStruct
-     */
     protected EntryStruct $issue;
 
-    /**
-     * @var ChunkReviewStruct
-     */
     protected ChunkReviewStruct $chunk_review;
 
-    /**
-     * @var JobStruct
-     */
     protected JobStruct $chunk;
 
     private ChunkReviewDao $chunkReviewDao;
@@ -58,15 +46,6 @@ class TranslationIssueModel
     private TranslationVersionDao $translationVersionDao;
 
     /**
-     * @param int                   $id_job
-     * @param string                $password
-     * @param EntryStruct           $issue
-     * @param ChunkReviewDao        $chunkReviewDao
-     * @param EntryDao              $entryDao
-     * @param TranslationVersionDao $translationVersionDao
-     * @param ProjectDao            $projectDao
-     * @param UserStruct            $actingUser
-     *
      * @throws Exception
      * @throws TypeError|Throwable
      */
@@ -110,7 +89,6 @@ class TranslationIssueModel
     /**
      * Inserts the struct in database and updates review result
      *
-     * @return EntryStruct
      * @throws ValidationError
      * @throws Exception
      * @throws TypeError

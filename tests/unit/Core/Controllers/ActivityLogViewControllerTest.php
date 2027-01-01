@@ -94,7 +94,6 @@ class ActivityLogViewControllerTest extends AbstractTest
     /** @var ReflectionClass<TestableActivityLogViewController> */
     private ReflectionClass $reflector;
     private TestableActivityLogViewController $controller;
-    /** @var Request&MockObject */
     private Request&MockObject $requestStub;
 
     /**

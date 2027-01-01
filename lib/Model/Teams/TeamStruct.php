@@ -46,11 +46,6 @@ class TeamStruct extends AbstractDaoSilentStruct implements IDaoStruct
         return $this->members;
     }
 
-    /**
-     * @param int $uid
-     *
-     * @return bool
-     */
     public function hasUser(int $uid): bool
     {
         foreach ($this->getMembers() as $member) {

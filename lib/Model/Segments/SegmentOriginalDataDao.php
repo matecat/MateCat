@@ -8,10 +8,6 @@ class SegmentOriginalDataDao extends AbstractDao
 {
 
 /**
-     * @param int $id_segment
-     * @param int $ttl
-     *
-     * @return SegmentOriginalDataStruct|null
      * @throws \ReflectionException
      * @throws \PDOException
      * @throws \Exception
@@ -28,9 +24,6 @@ class SegmentOriginalDataDao extends AbstractDao
     }
 
     /**
-     * @param int $id_segment
-     * @param int $ttl
-     *
      * @return array<string, mixed>
      * @throws \ReflectionException
      * @throws \Exception
@@ -50,7 +43,6 @@ class SegmentOriginalDataDao extends AbstractDao
     }
 
     /**
-     * @param int $id_segment
      * @param array<string, mixed> $map
      * @throws \PDOException
      */

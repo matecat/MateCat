@@ -460,8 +460,6 @@ class JobsTranslatorsControllerTest extends AbstractTest
     }
 
     /**
-     * @return TranslatorsModel&MockObject
-     *
      * @throws MockObjectException
      */
     private function makeFluentModelMock(): TranslatorsModel&MockObject

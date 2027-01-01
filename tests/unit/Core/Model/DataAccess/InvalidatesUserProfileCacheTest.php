@@ -35,7 +35,6 @@ class InvalidatesUserProfileCacheTest extends AbstractTest
     private PDO $pdoStub;
     private PDOStatement $stmtStub;
 
-    /** @var UserStateStore&MockObject */
     private UserStateStore&MockObject $store;
 
     protected function setUp(): void

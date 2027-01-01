@@ -16,9 +16,6 @@ class FeedbackDAO extends AbstractDao
     const string STRUCT_TYPE = FeedbackStruct::class;
 
     /**
-     * @param FeedbackStruct $feedbackStruct
-     *
-     * @return int
      * @throws PDOException
      */
     public function insertOrUpdate(FeedbackStruct $feedbackStruct): int
@@ -43,12 +40,6 @@ class FeedbackDAO extends AbstractDao
     }
 
     /**
-     * @param int $id_job
-     * @param string $old_password
-     * @param string $new_password
-     * @param int $revision_number
-     *
-     * @return int
      * @throws PDOException
      */
     public function updateFeedbackPassword(int $id_job, string $old_password, string $new_password, int $revision_number): int
@@ -79,7 +70,6 @@ class FeedbackDAO extends AbstractDao
      * @param string|null $password
      * @param int|null $revision_number
      *
-     * @return ShapelessConcreteStruct|null
      * @throws ReflectionException
      * @throws PDOException
      * @throws Exception

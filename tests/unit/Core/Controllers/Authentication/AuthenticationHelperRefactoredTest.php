@@ -28,10 +28,8 @@ use PHPUnit\Framework\MockObject\MockObject;
 #[CoversClass(AuthenticationHelper::class)]
 class AuthenticationHelperRefactoredTest extends AbstractTest
 {
-    /** @var ApiKeyDao&MockObject */
     private ApiKeyDao&MockObject $apiKeyDaoMock;
 
-    /** @var UserDao&MockObject */
     private UserDao&MockObject $userDaoMock;
 
     private AuthCookie&MockObject $authCookieMock;

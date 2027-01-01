@@ -28,7 +28,6 @@ class TestableXliffConfigTemplateController extends XliffConfigTemplateControlle
     }
 
     /**
-     * @param string $json
      * @throws \Swaggest\JsonSchema\Exception
      */
     protected function validateJSON(string $json): void
@@ -42,11 +41,8 @@ class XliffConfigTemplateControllerTest extends AbstractTest
 {
     private ReflectionClass $reflector;
     private TestableXliffConfigTemplateController $controller;
-    /** @var Request&MockObject */
     private Request&MockObject $requestStub;
-    /** @var Response&MockObject */
     private Response&MockObject $responseMock;
-    /** @var XliffConfigTemplateDao&MockObject */
     private XliffConfigTemplateDao&MockObject $daoMock;
 
     /** @throws ReflectionException */

@@ -28,9 +28,6 @@ class ValidatePrimaryKeyTest extends AbstractTest
 
     protected ReflectionMethod $method;
     protected ReflectionClass $reflector;
-    /**
-     * @var EngineStruct
-     */
     protected EngineStruct $engine_struct_param;
     protected EngineDAO $engineDAO;
 

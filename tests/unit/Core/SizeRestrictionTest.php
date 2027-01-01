@@ -241,9 +241,6 @@ class SizeRestrictionTest extends AbstractTest
     }
 
     /**
-     * @param $string
-     * @param $limit
-     *
      * @throws Exception
      */
     private function sizeRestrictionAsserts($string, $limit): void

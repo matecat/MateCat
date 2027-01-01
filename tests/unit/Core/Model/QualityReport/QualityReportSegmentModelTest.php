@@ -962,9 +962,7 @@ class QualityReportSegmentModelTest extends AbstractTest
     /**
      * Run getSegmentsIdForQR with an injected CategoryDao and return the filter the SegmentDao got.
      *
-     * @param mixed $issueCategory
      * @param array<int, list<int>> $subcategoriesByParent parent id => subcategory ids
-     * @param int|null $idQaModel
      *
      * @return array<string, mixed>
      */

@@ -111,10 +111,6 @@ class WordCounterDao extends AbstractDao
      * Leave untouched for getSegmentsController, split job recalculation
      * because of file level granularity in payable words
      *
-     * @param int $id_job
-     * @param int|null $id_file
-     * @param string|null $jPassword
-     *
      * @return array<int, array<string, mixed>>
      * @throws PDOException
      */

@@ -86,8 +86,6 @@ class ProjectTemplateStruct extends AbstractDaoSilentStruct implements IDaoStruc
 
     /**
      * @phpstan-param HydrationInput $decodedObject
-     * @param int $uid
-     * @param int|null $id
      *
      * @return $this
      * @throws InvalidArgumentException when the name is empty or will not fit the column
@@ -138,9 +136,6 @@ class ProjectTemplateStruct extends AbstractDaoSilentStruct implements IDaoStruc
         return $this;
     }
 
-    /**
-     * @return object
-     */
     public function getSegmentationRule(): object
     {
         if (!empty($this->segmentation_rule)) {
@@ -150,9 +145,6 @@ class ProjectTemplateStruct extends AbstractDaoSilentStruct implements IDaoStruc
         return new stdClass();
     }
 
-    /**
-     * @return object
-     */
     public function getMt(): object
     {
         if (!empty($this->mt)) {
